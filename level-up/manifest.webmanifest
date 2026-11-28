@@ -1,0 +1,22 @@
+{
+  "id": "/level-up/",
+  "name": "현실 레벨업 : STATUS",
+  "short_name": "LEVEL UP",
+  "description": "물 한 잔도 EXP가 되는 현실 RPG 상태창. 퀘스트로 레벨과 5대 스탯을 올리고 코인으로 현실 보상을 교환하세요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/level-up/",
+  "scope": "/level-up/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#04060B",
+  "theme_color": "#04060B",
+  "categories": ["lifestyle", "productivity", "games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

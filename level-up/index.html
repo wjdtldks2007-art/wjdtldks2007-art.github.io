@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="naver-site-verification" content="4abd9c88c584afc4a3177594d91446796b81fe75" />
+<meta name="google-site-verification" content="jYSlBA72Mb35ZYG-_oT56KLNQTm2DvZlT0kwC0I4Q4g" />
+
+<title>현실 레벨업 : STATUS — REALITY LEVEL UP | 하루가 게임이 되는 상태창</title>
+<meta name="description" content="물 한 잔도 EXP가 되는 현실 RPG 상태창. 퀘스트를 완료해 5대 스탯(체력·지력·재력·매력·의지)과 레벨을 올리고, 모은 코인으로 현실 보상을 교환하세요. 설치 없이 무료, 기록은 내 폰에만 저장됩니다." />
+<meta name="keywords" content="현실 레벨업, RPG 상태창, 퀘스트 앱, 레벨업 앱, 자기관리 게임, 습관 게이미피케이션, 스탯, EXP, 생산성 앱, REALITY LEVEL UP" />
+<meta name="robots" content="index, follow" />
+<meta name="author" content="SIAN STUDIO" />
+<meta name="theme-color" content="#04060B" />
+<link rel="canonical" href="https://wjdtldks2007-art.github.io/level-up/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="SIAN STUDIO" />
+<meta property="og:title" content="현실 레벨업 : STATUS — REALITY LEVEL UP" />
+<meta property="og:description" content="퀘스트를 깨고 레벨을 올려 나만의 상태창을 완성하세요. 5대 스탯 · 연속 출석 · 코인 보상 상점 · 상태창 카드 저장." />
+<meta property="og:url" content="https://wjdtldks2007-art.github.io/level-up/" />
+<meta property="og:image" content="https://wjdtldks2007-art.github.io/level-up/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="현실 레벨업 : STATUS — 푸른 네온 오라를 두른 헌터의 상태창" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="현실 레벨업 : STATUS — REALITY LEVEL UP" />
+<meta name="twitter:description" content="물 한 잔도 EXP가 되는 현실 RPG 상태창. 퀘스트로 레벨업하고 상태창 카드로 자랑하세요." />
+<meta name="twitter:image" content="https://wjdtldks2007-art.github.io/level-up/og-image.png" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2304060B'/%3E%3Cpath d='M50 14 82 32v36L50 86 18 68V32z' fill='none' stroke='%233AE4FF' stroke-width='4'/%3E%3Cpath d='M50 34v26M38 50l12 12 12-12' fill='none' stroke='%23F5C453' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+<!-- ===================== 홈 화면 앱(PWA) ===================== -->
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="LEVEL UP" />
+
+<link rel="preload" href="fonts/pretendard-extrabold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="img/hero-hunter.webp" as="image" type="image/webp" />
+<link rel="stylesheet" href="style.css" />
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "@id":"https://wjdtldks2007-art.github.io/level-up/#app",
+  "name":"현실 레벨업 : STATUS",
+  "alternateName":"REALITY LEVEL UP",
+  "url":"https://wjdtldks2007-art.github.io/level-up/",
+  "applicationCategory":"LifestyleApplication",
+  "operatingSystem":"Any",
+  "inLanguage":"ko-KR",
+  "description":"일상 행동을 퀘스트로 깨고 레벨·5대 스탯·코인을 얻는 현실 RPG 상태창. 진행 상황은 기기에만 저장되는 무료 웹앱.",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},
+  "author":{"@type":"Person","name":"정시안","url":"https://github.com/wjdtldks2007-art"},
+  "publisher":{"@type":"Organization","name":"SIAN STUDIO"}
+}
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body data-rank="E">
+
+<!-- ============================== 배경 ============================== -->
+<div class="bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+  <div class="scanlines"></div>
+  <div class="noise"></div>
+  <div class="vignette"></div>
+</div>
+
+<!-- ============================== 부팅 ============================== -->
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-sigil"><span>RL</span></div>
+    <div class="boot-log" id="bootLog"></div>
+    <div class="boot-bar"><span></span></div>
+    <div class="boot-skip">TAP TO SKIP</div>
+  </div>
+</div>
+
+<!-- ============================== HUD ============================== -->
+<header class="hud">
+  <a class="brand" href="#status" aria-label="REALITY LEVEL UP — 상태창으로">
+    <span class="brand-mark">◈</span>
+    <span class="brand-txt"><b>REALITY</b><i>LEVEL <em>UP</em></i></span>
+  </a>
+  <div class="hud-pills">
+    <div class="pill coin" title="보유 코인"><span class="ico">◆</span><b id="hudCoins">0</b></div>
+    <div class="pill streak" title="연속 출석"><span class="ico">🔥</span><b id="hudStreak">1</b><i>일</i></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============================== 상태창 ============================== -->
+  <section id="status" class="panel reveal" aria-label="플레이어 상태창">
+    <div class="panel-head">
+      <span class="ph-label">PLAYER STATUS</span>
+      <span class="ph-code">SYS-001</span>
+    </div>
+
+    <div class="hero">
+      <picture>
+        <source srcset="img/hero-hunter.webp" type="image/webp" />
+        <img class="hero-img" src="img/hero-hunter.jpg" alt="푸른 네온 오라를 두른 검은 코트의 헌터 일러스트" width="1024" height="1536" fetchpriority="high" />
+      </picture>
+      <div class="hero-aura" aria-hidden="true"></div>
+      <div class="hero-scan" aria-hidden="true"></div>
+
+      <div class="rank-badge" aria-label="등급">
+        <span class="rb-in"><b id="rankLetter">E</b><i>RANK</i></span>
+      </div>
+
+      <div class="hero-info">
+        <div class="name-row">
+          <h1 class="name" id="playerName">헌터</h1>
+          <button class="edit-name" id="btnName" aria-label="플레이어 이름 변경">✎</button>
+        </div>
+        <p class="p-title"><span class="tt" id="playerTitle">각성자</span><span class="dot">·</span><span id="playerClass">현실 헌터</span></p>
+      </div>
+      <div class="lv-chip" aria-label="레벨"><i>LV</i><b id="lvNum">1</b></div>
+    </div>
+
+    <div class="exp-block">
+      <div class="exp-top"><span>EXP</span><span class="ev"><b id="expCur">0</b> / <span id="expNext">100</span></span></div>
+      <div class="exp-bar" id="expBar"><div class="exp-fill" id="expFill"></div></div>
+      <div class="exp-meta">
+        <span id="streakText">🔥 1일 연속 출석</span>
+        <span class="nx" id="nextTitle">다음 칭호 <b>Lv.3 루키</b></span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="radar-wrap">
+        <svg id="radar" viewBox="0 0 240 240" role="img" aria-label="5대 스탯 레이더">
+          <defs>
+            <radialGradient id="radarFill" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(58,228,255,.42)" />
+              <stop offset="70%" stop-color="rgba(58,228,255,.16)" />
+              <stop offset="100%" stop-color="rgba(58,228,255,.05)" />
+            </radialGradient>
+            <filter id="radarGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+        </svg>
+      </div>
+      <ul class="stat-list" id="statList"></ul>
+    </div>
+
+    <div class="record">
+      <div><i>완료 퀘스트</i><b id="recQuests">0<span>회</span></b></div>
+      <div><i>누적 EXP</i><b id="recExp">0</b></div>
+      <div><i>최고 연속</i><b id="recBest">1<span>일</span></b></div>
+    </div>
+  </section>
+
+  <!-- ============================== 퀘스트 ============================== -->
+  <section id="quests" class="panel reveal" aria-label="퀘스트 보드">
+    <div class="panel-head">
+      <span class="ph-label">QUEST BOARD</span>
+      <span class="ph-code" id="questCode">DAILY</span>
+    </div>
+
+    <div class="q-toolbar">
+      <div class="reset-timer">일일 리셋까지 <b id="resetTimer">00:00:00</b></div>
+      <button class="edit-toggle" id="btnEdit" aria-pressed="false">편집</button>
+    </div>
+
+    <div class="qgroup">
+      <h3>일일 퀘스트 <span class="cnt" id="dailyCount"><b>0</b> / 5</span></h3>
+      <ul class="qlist" id="dailyList"></ul>
+    </div>
+
+    <div class="qgroup">
+      <h3>자유 퀘스트 <span class="cnt">반복 가능</span></h3>
+      <ul class="qlist" id="freeList"></ul>
+    </div>
+
+    <button class="btn-add" id="btnAddQuest">＋ 새 퀘스트 등록</button>
+  </section>
+
+  <!-- ============================== 상점 ============================== -->
+  <section id="shop" class="panel reveal" aria-label="보상 상점">
+    <div class="panel-head">
+      <span class="ph-label">REWARD SHOP</span>
+      <span class="ph-code">EXCHANGE</span>
+    </div>
+
+    <div class="shop-balance">
+      <div class="sb-l"><span>MY COIN</span><i>◆</i><b id="shopCoins">0</b></div>
+      <div class="sb-r">퀘스트로 모은 코인으로 교환</div>
+    </div>
+
+    <ul class="shop-grid" id="rewardGrid"></ul>
+    <button class="btn-add" id="btnAddReward">＋ 보상 추가</button>
+
+    <div class="inventory">
+      <h3>교환한 보상</h3>
+      <ul class="inv-list" id="invList"></ul>
+    </div>
+  </section>
+
+  <!-- ============================== 공유 카드 ============================== -->
+  <section class="card-section" aria-label="상태창 카드 저장">
+    <button class="btn-share" id="btnShare">
+      <b>상태창 카드로 저장하기</b>
+      <i>PNG · 친구에게 자랑하기</i>
+    </button>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="fbrand">SIAN STUDIO</div>
+  <p>REALITY LEVEL UP : STATUS — 하루가 게임이 되는 상태창<br />모든 기록은 이 기기(브라우저)에만 저장됩니다.</p>
+  <div class="links">
+    <a href="/">SIAN STUDIO</a>
+    <a href="/saju/">사주 분석</a>
+    <a href="/love-test/">연애 테스트</a>
+    <a href="/a1ba-ca1c-2026/">알바 계산기</a>
+  </div>
+  <button class="reset-data" id="btnReset">기록 초기화</button>
+</footer>
+
+<!-- ============================== 탭바 ============================== -->
+<nav class="tabbar" aria-label="주요 메뉴">
+  <button class="tab on" data-target="status">
+    <svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M8 14V11M12 14V9M16 14v-4"/></svg>
+    <span>상태창</span>
+  </button>
+  <button class="tab" data-target="quests">
+    <svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-3-6 3V4Z"/><path d="M9.5 9.5l1.8 1.8 3.4-3.4"/></svg>
+    <span>퀘스트</span>
+  </button>
+  <button class="tab" data-target="shop">
+    <svg viewBox="0 0 24 24"><path d="M4 9h16l-1.2 11H5.2L4 9Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>
+    <span>상점</span>
+  </button>
+  <button class="tab" data-target="card">
+    <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 15h4"/></svg>
+    <span>카드</span>
+  </button>
+</nav>
+
+<!-- ============================== 바텀시트 ============================== -->
+<div class="backdrop" id="backdrop"></div>
+
+<section class="sheet" id="sheetName" aria-hidden="true" aria-label="이름 변경">
+  <div class="sheet-head">
+    <b><em>PLAYER NAME</em>플레이어 이름</b>
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+  </div>
+  <form id="nameForm">
+    <label class="field"><span>NAME</span>
+      <input id="nameInput" type="text" maxlength="12" placeholder="헌터" autocomplete="off" />
+    </label>
+    <button class="btn-primary" type="submit">적용하기</button>
+    <button class="btn-cancel" type="button" data-close>취소</button>
+  </form>
+</section>
+
+<section class="sheet" id="sheetQuest" aria-hidden="true" aria-label="새 퀘스트 등록">
+  <div class="sheet-head">
+    <b><em>NEW QUEST</em>새 퀘스트 등록</b>
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+  </div>
+  <form id="questForm">
+    <label class="field"><span>QUEST NAME</span>
+      <input id="qName" type="text" maxlength="40" placeholder="예: 책 10쪽 읽기" autocomplete="off" required />
+    </label>
+    <div class="field"><span>TYPE</span>
+      <div class="seg" id="qKindSeg">
+        <button type="button" data-v="daily" class="on">일일 · 매일 리셋</button>
+        <button type="button" data-v="free">자유 · 반복 가능</button>
+      </div>
+    </div>
+    <div class="field"><span>STAT</span>
+      <div class="stat-pick" id="qStatPick">
+        <button type="button" data-v="STR" class="on" style="--c:var(--c-str)"><b>STR</b><span>체력</span></button>
+        <button type="button" data-v="INT" style="--c:var(--c-int)"><b>INT</b><span>지력</span></button>
+        <button type="button" data-v="WLT" style="--c:var(--c-wlt)"><b>WLT</b><span>재력</span></button>
+        <button type="button" data-v="CHA" style="--c:var(--c-cha)"><b>CHA</b><span>매력</span></button>
+        <button type="button" data-v="WIL" style="--c:var(--c-wil)"><b>WIL</b><span>의지</span></button>
+      </div>
+    </div>
+    <div class="row2">
+      <label class="field"><span>EXP</span>
+        <input id="qExp" type="number" value="25" min="5" max="200" step="5" inputmode="numeric" />
+      </label>
+      <label class="field"><span>COIN</span>
+        <input id="qCoin" type="number" value="5" min="0" max="100" step="1" inputmode="numeric" />
+      </label>
+    </div>
+    <button class="btn-primary" type="submit">퀘스트 등록</button>
+    <button class="btn-cancel" type="button" data-close>취소</button>
+  </form>
+</section>
+
+<section class="sheet" id="sheetReward" aria-hidden="true" aria-label="보상 추가">
+  <div class="sheet-head">
+    <b><em>NEW REWARD</em>나만의 보상 추가</b>
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+  </div>
+  <form id="rewardForm">
+    <label class="field"><span>REWARD NAME</span>
+      <input id="rName" type="text" maxlength="30" placeholder="예: 좋아하는 과자 한 봉지" autocomplete="off" required />
+    </label>
+    <label class="field"><span>COIN COST</span>
+      <input id="rCost" type="number" value="30" min="5" max="999" step="5" inputmode="numeric" />
+    </label>
+    <button class="btn-primary gold" type="submit">보상 등록</button>
+    <button class="btn-cancel" type="button" data-close>취소</button>
+  </form>
+</section>
+
+<section class="sheet" id="sheetConfirm" aria-hidden="true" aria-label="확인">
+  <div class="sheet-head">
+    <b><em>CONFIRM</em><span id="cfTitle">확인</span></b>
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+  </div>
+  <p class="confirm-txt" id="cfText"></p>
+  <button class="btn-primary" id="cfOk">확인</button>
+  <button class="btn-cancel" type="button" data-close>취소</button>
+</section>
+
+<section class="sheet card-sheet" id="cardSheet" aria-hidden="true" aria-label="상태창 카드">
+  <div class="sheet-head">
+    <b><em>STATUS CARD</em>상태창 카드 완성</b>
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+  </div>
+  <img class="card-preview" id="cardPreview" alt="내 상태창 카드 미리보기" />
+  <p class="card-hint">아이폰은 이미지를 <b>길게 눌러 '사진에 저장'</b>하면 돼요.<br />아래 버튼은 PNG 파일로 내려받아요.</p>
+  <button class="btn-primary" id="cardShare" type="button" hidden>공유하기</button>
+  <a class="btn-primary gold" id="cardDownload" download="REALITY-LEVEL-UP.png" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">PNG로 저장</a>
+  <button class="btn-cancel" type="button" data-close>닫기</button>
+</section>
+
+<!-- ============================== 레벨업 연출 ============================== -->
+<div class="levelup" id="levelup" hidden role="dialog" aria-modal="true" aria-label="레벨 업">
+  <div class="lu-veil"></div>
+  <div class="lu-flash"></div>
+  <div class="lu-rays"></div>
+  <span class="lu-ring"></span><span class="lu-ring r2"></span><span class="lu-ring r3"></span>
+  <div class="lu-content">
+    <p class="lu-kicker">SYSTEM NOTICE</p>
+    <h2 class="lu-title" data-t="LEVEL UP">LEVEL UP</h2>
+    <div class="lu-lv"><i>LV.</i><b id="luLv">2</b></div>
+    <p class="lu-title-name" id="luTitleName">추적자</p>
+    <p class="lu-sub" id="luSub">새로운 힘이 깨어났습니다.<br />상태창이 갱신되었습니다.</p>
+    <div class="lu-rewards"><span>◆ <b id="luCoin">+25</b> 코인</span></div>
+    <button class="lu-btn" id="luOk">확인</button>
+  </div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
