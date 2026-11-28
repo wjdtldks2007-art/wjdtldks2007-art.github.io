@@ -1,5 +1,5 @@
 /* REALITY LEVEL UP : STATUS — 오프라인에서도 상태창이 열리도록 하는 서비스 워커 */
-const CACHE = "rlu-cache-v1";
+const CACHE = "rlu-cache-v2";
 const ASSETS = [
   "./",
   "./index.html",
