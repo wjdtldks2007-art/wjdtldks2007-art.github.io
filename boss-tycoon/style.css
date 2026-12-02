@@ -146,8 +146,9 @@ img,svg{display:block;}
 /* ============================== 탭 ============================== */
 .tabs{
   position:sticky;top:var(--hud-h);z-index:35;
-  display:flex;gap:6px;padding:4px 14px 8px;max-width:760px;margin:0 auto;
-  background:linear-gradient(180deg,rgba(8,6,4,.9),rgba(8,6,4,.55) 70%,transparent);
+  display:flex;gap:6px;padding:5px 14px 9px;max-width:760px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(8,6,4,.98) 0%,rgba(8,6,4,.95) 72%,rgba(8,6,4,.80) 100%);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
 .tab{
   flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
