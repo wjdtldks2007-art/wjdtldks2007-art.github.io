@@ -37,7 +37,7 @@ const INV_TIME = 2.4;         // 리스폰 무적
 const SAFE_SPAWN = { x: 225, y: 470 };  // 골목 시작점
 const NPC_R = 15;
 const NPC_HP = 90;
-const NPC_HP_BOSS = 240;
+const NPC_HP_BOSS = 180;
 const NPC_AGGRO = 340;
 const NPC_RANGE = 420;
 const NPC_RESPAWN = 20;
@@ -1403,6 +1403,7 @@ function respawnPlayer() {
   P.reloadT = 0;
   P.fireCd = 0;
   P.dashCd = 0;
+  stickTarget = null;
   computeCamera(true);
   flash = .8;
   if (paid > 0) addFloat(P.x, P.y - 50, '-' + fmtExact(paid), '#FF9C86', 15);
