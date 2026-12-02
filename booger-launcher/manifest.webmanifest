@@ -1,0 +1,22 @@
+{
+  "id": "/booger-launcher/",
+  "name": "전설의 코딱지 키우기 & 날리기",
+  "short_name": "코딱지",
+  "description": "콧구멍 속 코딱지를 굴려 거대화시키고 튕겨 날려 비거리를 겨루는 병맛 물리 웹게임. 다섯 코딱지 캐릭터와 친구 대결.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/booger-launcher/",
+  "scope": "/booger-launcher/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "background_color": "#07110C",
+  "theme_color": "#07110C",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

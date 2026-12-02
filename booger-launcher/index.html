@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="naver-site-verification" content="4abd9c88c584afc4a3177594d91446796b81fe75" />
+<meta name="google-site-verification" content="jYSlBA72Mb35ZYG-_oT56KLNQTm2DvZlT0kwC0I4Q4g" />
+
+<title>전설의 코딱지 키우기 &amp; 날리기 — 손가락으로 굴려 우주까지 날리는 병맛 물리 게임 | SIAN STUDIO</title>
+<meta name="description" content="콧구멍 속 코딱지를 손가락으로 굴려 거대화시키고, 새총처럼 튕겨 방·도시·구름·우주까지 날려 비거리를 겨루는 무료 2D 물리 웹게임. 시안·선우·동훈·차차·원우 다섯 코딱지 중 하나를 골라 친구와 실시간 비거리 대결, 비거리 인증서 저장까지. 설치 없이 폰에서 바로, 기록은 내 기기에만 저장됩니다." />
+<meta name="keywords" content="코딱지 게임, 코딱지 키우기, 코딱지 날리기, 병맛 게임, 물리 게임, 거리 늘리기 게임, 튕기기 게임, 미니게임, 무료 웹게임, 모바일 게임, 친구 대결, 멀티플레이, 시안딱지, 선우 돌딱지, 동훈 끈적이, 차차 젤리딱지, 원우 미사일딱지, SIAN STUDIO, 전설의 코딱지" />
+<meta name="robots" content="index, follow" />
+<meta name="author" content="SIAN STUDIO" />
+<meta name="theme-color" content="#07110C" />
+<link rel="canonical" href="https://wjdtldks2007-art.github.io/booger-launcher/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="SIAN STUDIO" />
+<meta property="og:title" content="전설의 코딱지 키우기 &amp; 날리기" />
+<meta property="og:description" content="손가락으로 굴려 거대화시킨 코딱지를 콧구멍 밖으로 튕겨 우주까지. 친구와 실시간 비거리 대결하는 병맛 물리 웹게임." />
+<meta property="og:url" content="https://wjdtldks2007-art.github.io/booger-launcher/" />
+<meta property="og:image" content="https://wjdtldks2007-art.github.io/booger-launcher/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="전설의 코딱지 키우기 &amp; 날리기 — 초록 코딱지 캐릭터가 도시 상공을 날아가는 게임 키아트" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="전설의 코딱지 키우기 &amp; 날리기" />
+<meta name="twitter:description" content="손가락으로 굴려 거대화시킨 코딱지를 콧구멍 밖으로 튕겨 우주까지. 친구와 실시간 비거리 대결하는 병맛 물리 웹게임." />
+<meta name="twitter:image" content="https://wjdtldks2007-art.github.io/booger-launcher/og-image.png" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='b' cx='38%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23D9FF8A'/%3E%3Cstop offset='55%25' stop-color='%2389D93A'/%3E%3Cstop offset='100%25' stop-color='%233E7A1C'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2307110C'/%3E%3Cellipse cx='50' cy='54' rx='32' ry='29' fill='url(%23b)'/%3E%3Ccircle cx='40' cy='48' r='5' fill='%230B1A10'/%3E%3Ccircle cx='61' cy='48' r='5' fill='%230B1A10'/%3E%3Ccircle cx='41.6' cy='46.4' r='1.7' fill='%23fff'/%3E%3Ccircle cx='62.6' cy='46.4' r='1.7' fill='%23fff'/%3E%3Cpath d='M39 64 Q50 74 61 64' stroke='%23243D12' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+<!-- ===================== 홈 화면 앱(PWA) ===================== -->
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="전설의 코딱지" />
+
+<link rel="preload" href="fonts/pretendard-extrabold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/pretendard-bold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="style.css" />
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "@id":"https://wjdtldks2007-art.github.io/booger-launcher/#game",
+  "name":"전설의 코딱지 키우기 & 날리기",
+  "alternateName":"Booger Launcher",
+  "url":"https://wjdtldks2007-art.github.io/booger-launcher/",
+  "applicationCategory":"GameApplication",
+  "genre":["Arcade","Physics","Casual"],
+  "operatingSystem":"Any",
+  "inLanguage":"ko-KR",
+  "description":"콧구멍 속 코딱지를 손가락으로 굴려 거대화시키고, 새총처럼 튕겨 방·도시·구름·우주까지 날려 비거리를 겨루는 2D 물리 웹게임. 다섯 가지 코딱지 캐릭터와 실시간 친구 대결, 비거리 인증서 저장을 지원합니다.",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},
+  "author":{"@type":"Person","name":"정시안","url":"https://github.com/wjdtldks2007-art"},
+  "publisher":{"@type":"Organization","name":"SIAN STUDIO"}
+}
+</script>
+<script>
+(function(){
+  try{
+    if(/\.vercel\.app$/.test(location.hostname)){
+      var s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.appendChild(s);
+    }
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+
+<div id="app" class="mode-title">
+
+  <!-- ============================== 게임 화면 ============================== -->
+  <canvas id="game" aria-label="전설의 코딱지 게임 화면"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ============================== 상단 바 ============================== -->
+  <header class="topbar" id="topbar">
+    <a class="brand" href="https://wjdtldks2007-art.github.io/" aria-label="SIAN STUDIO 홈으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="22" rx="15" ry="13" fill="#8FDD45"/><ellipse cx="15" cy="18" rx="5" ry="4" fill="#D6FF96" opacity=".85"/><circle cx="15.5" cy="20.5" r="2.4" fill="#10210C"/><circle cx="24.5" cy="20.5" r="2.4" fill="#10210C"/><path d="M15 27.5q5 4.5 10 0" stroke="#243D12" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-txt"><b>전설의 코딱지</b><i>SIAN STUDIO · 06</i></span>
+    </a>
+    <div class="top-right">
+      <div class="coinpill" title="콧물 머니">
+        <span class="coin-ico" aria-hidden="true">🫧</span>
+        <b id="coinNum">0</b>
+        <i>냥</i>
+      </div>
+      <button class="icobtn" id="soundBtn" type="button" aria-label="소리 끄기" aria-pressed="true">🔊</button>
+      <button class="icobtn mp" id="mpBtn" type="button" aria-label="친구와 대결">
+        <span aria-hidden="true">🌐</span>
+        <i class="mpdot" id="mpDot" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== 굴리기 HUD ============================== -->
+  <div class="hud hud-roll" id="rollHud" aria-hidden="true">
+    <div class="growcard">
+      <div class="grow-top">
+        <span class="stage-k">EVOLUTION</span>
+        <span class="stagechip" id="stageChip">1단계 · 촉촉 말랑 콧물딱지</span>
+      </div>
+      <div class="growbar"><i id="growBar"></i><span class="shine" aria-hidden="true"></span></div>
+      <div class="grow-meta">
+        <span id="growSize">지름 4.0mm</span>
+        <span id="growWeight">0.9g</span>
+        <span id="growPct">0%</span>
+      </div>
+    </div>
+    <div class="roll-hint" id="rollHint">
+      <b>손가락으로 문질러</b> 코딱지를 굴리세요 <span>먼지·꽃가루를 흡수하면 커집니다</span>
+    </div>
+    <button class="firebtn" id="fireBtn" type="button">
+      <span class="fb-ico" aria-hidden="true">🚀</span>
+      <span class="fb-txt">발사 준비!</span>
+      <span class="fb-pow" id="firePow">파워 0%</span>
+    </button>
+  </div>
+
+  <!-- ============================== 날리기 HUD ============================== -->
+  <div class="hud hud-fly" id="flyHud" aria-hidden="true">
+    <div class="distbox">
+      <span class="dist-k">DISTANCE</span>
+      <b id="distNum">0</b><i>m</i>
+      <em id="altNum">고도 0m</em>
+      <span class="zone-tag" id="zoneTag">콧구멍</span>
+    </div>
+    <div class="boostwrap" id="boostWrap">
+      <span class="boost-k">부스터</span>
+      <div class="boostpips" id="boostPips"></div>
+    </div>
+    <div class="fly-hint" id="flyHint">뒤로 당겼다 놓으면 발사!</div>
+    <div class="aimbar" id="aimBar" aria-hidden="true"><i id="aimFill"></i></div>
+    <button class="backbtn" id="flyBack" type="button" aria-label="그만두기">✕</button>
+  </div>
+
+  <!-- ============================== 친구 비거리 스트립 ============================== -->
+  <div class="mpstrip" id="mpStrip" aria-hidden="true">
+    <div class="strip-head"><span>ROOM <b id="stripCode">----</b></span><i>친구 비거리</i></div>
+    <div class="strip-track" id="stripTrack"><span class="strip-me" id="stripMe">나</span></div>
+    <div class="strip-ranks" id="stripRanks"></div>
+  </div>
+
+  <!-- ============================== 타이틀 ============================== -->
+  <section class="scene title-scene" id="titleScene" aria-label="게임 시작">
+    <div class="title-inner">
+      <div class="newbadge"><span class="pulse"></span>NEW · 06번째 작품</div>
+      <h1 class="logo">
+        <span class="logo-top">전설의</span>
+        <span class="logo-big">코딱지</span>
+        <span class="logo-sub">키우기 &amp; 날리기</span>
+      </h1>
+      <p class="tagline">손가락으로 굴려 <b>거대화</b> → 콧구멍 밖으로 <b>튕겨 날리기</b><br />방 · 도시 · 구름 · 우주까지, 오늘의 비거리를 겨뤄라.</p>
+
+      <div class="recordbar">
+        <div class="rec">
+          <span>최고 비거리</span>
+          <b id="bestNum">0<i>m</i></b>
+        </div>
+        <div class="rec-div" aria-hidden="true"></div>
+        <div class="rec">
+          <span>최고 등급</span>
+          <b id="bestGrade" class="gradev">—</b>
+        </div>
+        <div class="rec-div" aria-hidden="true"></div>
+        <div class="rec">
+          <span>총 도전</span>
+          <b id="playNum">0<i>회</i></b>
+        </div>
+      </div>
+
+      <div class="section-label">
+        <span>내 코딱지 고르기</span>
+        <button class="linkbtn" id="openDexTop" type="button">도감 전체 보기 →</button>
+      </div>
+      <div class="skinrail" id="skinRail" role="listbox" aria-label="코딱지 캐릭터 선택"><!-- JS --></div>
+
+      <div class="title-actions">
+        <button class="playbtn" id="startBtn" type="button">
+          <span class="pb-play" aria-hidden="true">▶</span>
+          <span class="pb-txt">게임 시작</span>
+          <span class="pb-sub">코 파고 굴리고 날리자</span>
+        </button>
+        <div class="mini-actions">
+          <button class="ghostbtn" id="labBtn" type="button"><span aria-hidden="true">🧪</span>연구소</button>
+          <button class="ghostbtn" id="mpTitleBtn" type="button"><span aria-hidden="true">🌐</span>친구 대결</button>
+          <button class="ghostbtn" id="howBtn" type="button"><span aria-hidden="true">❓</span>어떻게 해?</button>
+        </div>
+      </div>
+
+      <div class="howto" id="howto">
+        <div class="ht"><b>1</b><span>코딱지를 <em>문질러 굴려</em> 먼지를 먹이고</span></div>
+        <div class="ht"><b>2</b><span><em>뒤로 당겼다 놓아</em> 콧구멍 밖으로 발사</span></div>
+        <div class="ht"><b>3</b><span>날아가는 동안 <em>화면을 탭</em>해 부스터</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== 결과 ============================== -->
+  <section class="scene result-scene" id="resultScene" aria-hidden="true" aria-label="비거리 결과">
+    <div class="result-card">
+      <span class="res-k">FLIGHT RESULT</span>
+      <div class="grade" id="resGrade">C</div>
+      <p class="res-name" id="resName">촉촉 말랑 콧물딱지</p>
+      <div class="res-dist"><b id="resDist">0</b><i>m</i></div>
+      <div class="res-km" id="resKm"></div>
+      <p class="res-line" id="resLine">방 안에서 멈췄습니다. 다시 도전!</p>
+
+      <div class="res-grid">
+        <div><span>도달 지대</span><b id="resZone">내 방</b></div>
+        <div><span>공중 부스터</span><b id="resBoost">0회</b></div>
+        <div><span>획득 콧물머니</span><b id="resCoin">+0</b></div>
+        <div><span>최고 기록</span><b id="resBest">0m</b></div>
+      </div>
+      <div class="newrecord" id="newRecord" hidden>🎉 신기록! 코딱지가 전설이 되었습니다</div>
+
+      <div class="room-rank" id="roomRank" hidden>
+        <span class="rr-k">ROOM RANK</span>
+        <ol id="roomRankList"></ol>
+      </div>
+
+      <div class="res-actions">
+        <button class="playbtn small" id="againBtn" type="button"><span class="pb-play" aria-hidden="true">↻</span><span class="pb-txt">다시 도전</span></button>
+        <button class="ghostbtn wide" id="labBtn2" type="button"><span aria-hidden="true">🧪</span>연구소</button>
+        <button class="ghostbtn wide" id="certBtn" type="button"><span aria-hidden="true">📜</span>인증서</button>
+        <button class="ghostbtn wide" id="mpResultBtn" type="button"><span aria-hidden="true">🌐</span>친구 대결</button>
+      </div>
+      <button class="linkbtn home" id="homeBtn" type="button">← 처음 화면으로</button>
+    </div>
+  </section>
+
+  <!-- ============================== 연구소 / 도감 ============================== -->
+  <section class="sheet" id="labSheet" aria-hidden="true" aria-label="연구소">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sh-title">
+        <span class="kicker">BOOGER LAB</span>
+        <h2>연구소</h2>
+      </div>
+      <div class="sh-coins"><span aria-hidden="true">🫧</span><b id="labCoins">0</b></div>
+      <button class="closebtn" id="labClose" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="up" role="tab" aria-selected="true">강화</button>
+      <button class="tab" data-tab="dex" role="tab" aria-selected="false">코딱지 도감</button>
+    </div>
+
+    <div class="tabpane on" id="paneUp">
+      <p class="sheet-sub">콧물머니로 코딱지 능력을 영구 강화합니다. <b>자동 저장</b>되니 걱정 마세요.</p>
+      <div class="uplist" id="upList"><!-- JS --></div>
+      <div class="lab-stats">
+        <div><span>누적 비행</span><b id="stTotal">0m</b></div>
+        <div><span>최고 비거리</span><b id="stBest">0m</b></div>
+        <div><span>최고 진화</span><b id="stStage">1단계</b></div>
+      </div>
+      <div class="lab-foot">
+        <span class="savechip"><i></i>자동 저장 켜짐</span>
+        <button class="link-danger" id="resetBtn" type="button">기록 초기화</button>
+      </div>
+    </div>
+
+    <div class="tabpane" id="paneDex">
+      <p class="sheet-sub">다섯 코딱지가 각자 다른 능력을 가집니다. <b>최고 비거리</b>를 넘기면 공짜로 해금되고, 콧물머니로 바로 열 수도 있습니다.</p>
+      <div class="dexlist" id="dexList"><!-- JS --></div>
+    </div>
+
+    <section class="coupang-ad" aria-label="쿠팡 파트너스 광고">
+      <div class="coupang-banner">
+        <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+        try{ new PartnersCoupang.G({"id":1059648,"template":"carousel","trackingCode":"AF4969621","width":"320","height":"100","tsource":""}); }catch(e){}
+        </script>
+      </div>
+      <p class="ad-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </section>
+
+    <footer class="foot">
+      <p class="made">Made by 정시안<span class="sep">·</span><span class="place">Jinju, KR</span></p>
+      <p class="legal">© 2026 SIAN STUDIO. 게임 기록은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다. 등장하는 코딱지 캐릭터는 모두 실제 지인의 허락을 받은 장난입니다.</p>
+    </footer>
+  </section>
+
+  <!-- ============================== 친구 대결 모달 ============================== -->
+  <div class="modal" id="mpModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="친구 대결">
+    <div class="modal-card mp-card">
+      <button class="closebtn" id="mpClose" type="button" aria-label="닫기">✕</button>
+      <span class="kicker">MULTIPLAY</span>
+      <h3>친구와 비거리 대결</h3>
+      <p class="mp-lead">같은 방에 들어온 친구들의 <b>최고 비거리</b>가 실시간으로 순위표에 뜹니다. 방 코드 하나면 끝!</p>
+
+      <div class="mp-body" id="mpBody">
+        <label class="field">
+          <span>내 이름</span>
+          <input id="mpName" type="text" maxlength="10" placeholder="정시안" autocomplete="off" />
+        </label>
+
+        <button class="playbtn small full" id="mpHostBtn" type="button"><span class="pb-txt">방 만들기</span><span class="pb-sub">4자리 코드 생성</span></button>
+
+        <div class="mp-or"><i></i><span>또는 코드로 참가</span><i></i></div>
+        <div class="join-row">
+          <input id="mpCodeInput" class="codeinput" type="text" maxlength="4" placeholder="ABCD" inputmode="latin" autocomplete="off" aria-label="방 코드 4자리" />
+          <button class="ghostbtn" id="mpJoinBtn" type="button">참가</button>
+        </div>
+      </div>
+
+      <div class="mp-live" id="mpLive" hidden>
+        <div class="roomcode">
+          <span>ROOM CODE</span>
+          <b id="mpCodeBig">----</b>
+        </div>
+        <div class="mp-linkrow">
+          <input id="mpLink" type="text" readonly aria-label="초대 링크" />
+          <button class="ghostbtn" id="mpCopyBtn" type="button">복사</button>
+        </div>
+        <div class="mp-players"><span class="rr-k">함께 있는 사람</span><ul id="mpPlayers"></ul></div>
+        <button class="link-danger" id="mpLeaveBtn" type="button">방 나가기</button>
+      </div>
+
+      <div class="mp-wait" id="mpWait" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <b id="mpWaitTitle">연결 중…</b>
+        <p id="mpWaitNote">실시간 연결을 준비하는 중…</p>
+        <button class="linkbtn" id="mpCancelBtn" type="button">취소</button>
+      </div>
+
+      <p class="mp-note" id="mpNote">서버 없이 공개 WebSocket 릴레이로 연결됩니다. 카톡 인앱 브라우저·LTE에서도 동작합니다.</p>
+    </div>
+  </div>
+
+  <!-- ============================== 인증서 모달 ============================== -->
+  <div class="modal" id="certModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="비거리 인증서">
+    <div class="modal-card cert-card">
+      <button class="closebtn" id="certClose" type="button" aria-label="닫기">✕</button>
+      <span class="kicker">CERTIFICATE</span>
+      <h3>코딱지 비거리 인증서</h3>
+      <div class="cert-frame"><canvas id="certCanvas" width="1080" height="1350"></canvas></div>
+      <div class="cert-actions">
+        <button class="playbtn small" id="certSave" type="button"><span class="pb-txt">PNG 저장</span></button>
+        <button class="ghostbtn wide" id="certShare" type="button"><span aria-hidden="true">📤</span>공유하기</button>
+      </div>
+      <p class="cert-note">저장한 이미지를 단톡방에 올려서 친구 코딱지를 도발하세요.</p>
+    </div>
+  </div>
+
+  <!-- ============================== 토스트 ============================== -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <div class="loading" id="loading"><span class="ld-booger" aria-hidden="true"></span><b>콧구멍 여는 중…</b></div>
+</div>
+
+<noscript><p style="color:#E8F7DA;padding:24px;font-family:sans-serif">이 게임은 JavaScript가 필요합니다.</p></noscript>
+
+<script src="app.js" defer></script>
+</body>
+</html>
