@@ -367,6 +367,15 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
   box-shadow:0 0 12px rgba(232,200,126,.7);
 }
 .tab.on .ti{color:var(--gold)}
+.tab-badge{
+  position:absolute;top:5px;right:calc(50% - 33px);
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  display:grid;place-items:center;
+  font-size:9px;font-weight:800;letter-spacing:0;font-style:normal;
+  color:#082019;background:linear-gradient(180deg,#9DF6E0,#46C9AB);
+  box-shadow:0 0 10px rgba(95,227,192,.5);
+}
+.tab-badge[hidden]{display:none}
 
 /* ============================== 시트 ============================== */
 .sheet{
@@ -489,6 +498,93 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
 .btn.tiny span{font-size:9px;font-weight:700;color:rgba(230,216,190,.8)}
 .btn.tiny b{font-size:11px;font-weight:800;color:var(--gold-2);font-variant-numeric:tabular-nums}
 .btn.tiny:disabled{opacity:.45}
+
+/* ============================== 조직원(크루) ============================== */
+.sheet-crew{height:min(74dvh,740px)}
+.crew-team{
+  display:flex;align-items:baseline;gap:3px;flex:0 0 auto;
+  padding:5px 11px;border-radius:999px;
+  border:1px solid rgba(95,227,192,.32);
+  background:linear-gradient(180deg,rgba(95,227,192,.13),rgba(95,227,192,.04));
+  white-space:nowrap;
+}
+.crew-team span{font-size:8.5px;font-weight:800;letter-spacing:.1em;color:rgba(160,230,215,.8)}
+.crew-team b{font-size:16px;font-weight:800;color:#9DF6E0;font-variant-numeric:tabular-nums;line-height:1}
+.crew-team i{font-size:9px;font-style:normal;font-weight:800;color:rgba(160,230,215,.8)}
+.crew-list{
+  flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:2px 12px 12px;
+  display:flex;flex-direction:column;gap:9px;
+  touch-action:pan-y;
+}
+.crew-card{
+  display:flex;flex-direction:column;gap:8px;
+  padding:11px 12px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.038),rgba(255,255,255,.012));
+  border:1px solid rgba(255,255,255,.065);
+  transition:border-color .2s, background .2s;
+}
+.crew-card.has{border-color:rgba(95,227,192,.24);background:linear-gradient(180deg,rgba(95,227,192,.055),rgba(255,255,255,.012))}
+.cr-head{display:flex;align-items:center;gap:9px}
+.cr-ico{
+  width:34px;height:34px;flex:0 0 34px;border-radius:9px;
+  display:grid;place-items:center;font-size:16px;
+  background:radial-gradient(circle at 40% 30%,rgba(95,227,192,.18),rgba(0,0,0,.4));
+  border:1px solid rgba(95,227,192,.22);
+}
+.cr-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cr-title b{font-size:13px;font-weight:800;color:#F2EBDD}
+.cr-title span{font-size:9px;color:rgba(163,190,180,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-count{
+  flex:0 0 auto;font-size:10px;font-weight:800;color:#9DF6E0;
+  padding:3px 8px;border-radius:6px;
+  background:rgba(95,227,192,.1);border:1px solid rgba(95,227,192,.2);
+  font-variant-numeric:tabular-nums;
+}
+.cr-desc{margin:0;font-size:10px;line-height:1.55;color:rgba(168,158,140,.92)}
+.cr-members{display:flex;flex-direction:column;gap:5px}
+.cr-member{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 8px;border-radius:9px;
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.05);
+}
+.cm-badge{
+  width:22px;height:22px;flex:0 0 22px;border-radius:6px;
+  display:grid;place-items:center;
+  font-size:8.5px;font-weight:800;color:#9DF6E0;
+  background:rgba(95,227,192,.09);border:1px solid rgba(95,227,192,.2);
+}
+.cm-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-info b{font-size:11px;font-weight:800;color:#F1E7D2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-info b i{font-style:normal;font-size:9px;color:#9DF6E0;margin-left:2px}
+.cm-info span{font-size:8.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-up{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;
+  min-width:62px;padding:5px 7px;border-radius:7px;line-height:1.15;
+  background:linear-gradient(180deg,#9DF6E0,#4FD0B2);color:#0A1A16;
+  box-shadow:0 3px 10px rgba(80,210,180,.2);
+}
+.cm-up span{font-size:8px;font-weight:800;letter-spacing:.04em;color:rgba(8,32,25,.75)}
+.cm-up b{font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+.cm-up:disabled{background:rgba(255,255,255,.045);color:rgba(150,148,138,.6);box-shadow:none;border:1px solid rgba(255,255,255,.06)}
+.cm-up:disabled span{color:rgba(150,148,138,.55)}
+.cr-hire{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:9px;border-radius:9px;
+  font-size:11px;font-weight:800;color:#0A1A16;
+  background:linear-gradient(180deg,#9DF6E0,#4FD0B2);
+  box-shadow:0 5px 16px rgba(80,210,180,.18);
+}
+.cr-hire span{font-size:12px;line-height:1}
+.cr-hire b{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.cr-hire:disabled{background:rgba(255,255,255,.04);color:rgba(150,148,138,.55);box-shadow:none;border:1px solid rgba(255,255,255,.07)}
+.cr-hire.maxed{background:rgba(95,227,192,.07);color:rgba(160,230,215,.7);border:1px dashed rgba(95,227,192,.25);box-shadow:none;font-size:10px}
+.crew-foot{justify-content:space-between}
+.crew-foot .biz-total b{color:#9DF6E0}
+.crew-lv{display:flex;flex-direction:column;gap:1px;align-items:flex-end;text-align:right}
+.crew-lv span{font-size:8.5px;letter-spacing:.12em;color:var(--muted-2);font-weight:700}
+.crew-lv b{font-size:14px;font-weight:800;color:#D8E9E2;font-variant-numeric:tabular-nums}
 
 /* ============================== 명함 ============================== */
 .sheet-wide{height:min(76dvh,760px)}

@@ -50,6 +50,29 @@ const GUNS = [
   { id: 'golden',   name: '황금 데저트 이글', en: 'GOLDEN EAGLE', dmg: 105, cd: .46, pellets: 1, spread: .012, spd: 1500, ammo: 14, reload: 1.00, color: '#FFF0B4', shake: .50, cost: 4200000 }
 ];
 
+/* --- 내 조직원(크루) --- */
+const CREW_MAX_LV = 20;
+const CREW_ROLES = [
+  {
+    id: 'shooter', name: '행동대원', en: 'SHOOTER', ico: '🔫', max: 3,
+    color: '#5FE3C0', hire: [2200, 9500, 42000], upBase: 1500,
+    tag: '보디가드 · 슈터',
+    desc: '검은 정장에 선글라스. 보스 뒤를 지키며 사거리 안의 라이벌을 자동으로 조준해 함께 쏩니다.'
+  },
+  {
+    id: 'collector', name: '수금원', en: 'COLLECTOR', ico: '💼', max: 2,
+    color: '#E8C87E', hire: [3800, 24000], upBase: 1900,
+    tag: '콜렉터 · 회수',
+    desc: '인수한 사업장을 직접 돌며 금고를 비우고, 길에 떨어진 현금 다발까지 주워 보스 계좌로 넣습니다.'
+  },
+  {
+    id: 'fixer', name: '해결사', en: 'FIXER', ico: '🩺', max: 1,
+    color: '#7BE0A0', hire: [6500], upBase: 2400,
+    tag: '메딕 · 로비스트',
+    desc: '곁에서 체력을 계속 회복시키고 수배 감소를 앞당깁니다. 가까운 라이벌에게 견제 사격도 합니다.'
+  }
+];
+
 const RIVAL_CAMPS = [
   { id: 'alley',  name: '레드 스컬', x: 610,  y: 800,  r: 170 },
   { id: 'docks',  name: '레드 스컬', x: 790,  y: 1445, r: 200 },
@@ -205,6 +228,8 @@ function defaultState() {
     px: 225,
     py: 470,
     gunLv: 0,
+    crew: { shooter: [], collector: [], fixer: [] },
+    crewEarned: 0,
     kills: 0,
     deaths: 0,
     lastEvent: 0,
@@ -246,6 +271,16 @@ function loadState() {
   out.px = clamp(num(s.px, d.px), 20, WORLD.w - 20);
   out.py = clamp(num(s.py, d.py), 20, WORLD.h - 20);
   out.gunLv = clamp(Math.floor(num(s.gunLv, 0)), 0, GUNS.length - 1);
+  out.crew = { shooter: [], collector: [], fixer: [] };
+  if (s.crew && typeof s.crew === 'object') {
+    for (let r = 0; r < CREW_ROLES.length; r++) {
+      const role = CREW_ROLES[r];
+      const arr = Array.isArray(s.crew[role.id]) ? s.crew[role.id] : [];
+      out.crew[role.id] = arr.slice(0, role.max)
+        .map(v => clamp(Math.floor(num(v, 1)), 1, CREW_MAX_LV));
+    }
+  }
+  out.crewEarned = Math.max(0, num(s.crewEarned, 0));
   out.kills = Math.max(0, Math.floor(num(s.kills, 0)));
   out.deaths = Math.max(0, Math.floor(num(s.deaths, 0)));
   return out;
@@ -300,6 +335,63 @@ function maxAffordable(i) {
   while (n < 5000 && costFor(i, n + 1) <= S.cash) n++;
   return n;
 }
+/* --- 조직원 계산 --- */
+function crewRole(id) {
+  for (let i = 0; i < CREW_ROLES.length; i++) if (CREW_ROLES[i].id === id) return CREW_ROLES[i];
+  return CREW_ROLES[0];
+}
+function crewLv(roleId, i) {
+  const arr = S.crew && S.crew[roleId];
+  if (!arr || i < 0 || i >= arr.length) return 0;
+  return clamp(Math.floor(arr[i] || 1), 1, CREW_MAX_LV);
+}
+function crewCount() {
+  let n = 0;
+  for (let r = 0; r < CREW_ROLES.length; r++) {
+    const arr = S.crew[CREW_ROLES[r].id];
+    if (arr) n += arr.length;
+  }
+  return n;
+}
+function crewStats(roleId, lv) {
+  const k = clamp((lv | 0) - 1, 0, CREW_MAX_LV - 1);
+  if (roleId === 'shooter') {
+    return {
+      dmg: 10 + k * 2.3,
+      cd: Math.max(.42, .92 - k * .025),
+      spd: 214 + k * 4.2,
+      range: 300 + k * 6
+    };
+  }
+  if (roleId === 'collector') {
+    return { bonus: .06 + k * .03, spd: 200 + k * 4.6, range: 340 };
+  }
+  return {
+    heal: 1.8 + k * .5,
+    heat: 2.2 + k * .09,
+    dmg: 6 + k * 1.2,
+    cd: Math.max(.9, 1.6 - k * .035),
+    spd: 220 + k * 3.6,
+    range: 270 + k * 5
+  };
+}
+function crewHireCost(roleId) {
+  const role = crewRole(roleId);
+  const arr = S.crew[roleId] || [];
+  if (arr.length >= role.max) return -1;
+  return role.hire[Math.min(arr.length, role.hire.length - 1)];
+}
+function crewUpCost(roleId, i) {
+  const lv = crewLv(roleId, i);
+  if (lv <= 0 || lv >= CREW_MAX_LV) return -1;
+  return Math.ceil(crewRole(roleId).upBase * Math.pow(1.52, lv - 1) / 50) * 50;
+}
+function crewFixerLv() { return crewLv('fixer', 0); }
+function crewHeatMult() {
+  const lv = crewFixerLv();
+  return lv ? crewStats('fixer', lv).heat : 1;
+}
+
 function wantedLevel() {
   if (S.heat >= 85) return 3;
   if (S.heat >= 55) return 2;
@@ -322,7 +414,8 @@ const el = {};
   'modalRoot', 'toastWrap', 'loading', 'hud', 'sheet-biz', 'sheet-card',
   'mpBtn', 'mpDot', 'mpPanel', 'mpPanelCode', 'mpPanelCount', 'mpPanelList',
   'hpBar', 'hpTxt', 'hpMeter', 'btnFire', 'fireAmmo', 'gunName', 'gunStat', 'gunUpCost',
-  'gunUpBtn', 'killCount', 'armoryChip'
+  'gunUpBtn', 'killCount', 'armoryChip',
+  'crewList', 'crewTeamCount', 'crewEarned', 'crewLvTotal', 'crewTabBadge', 'sheet-crew'
 ].forEach(id => { el[id] = document.getElementById(id); });
 
 /* ==========================================================================
@@ -811,7 +904,8 @@ function keyDown(e) {
   if (k === 'e' || k === 'enter') { interact(); }
   if (k === '1') setTab('map');
   if (k === '2') setTab('biz');
-  if (k === '3') setTab('card');
+  if (k === '3') setTab('crew');
+  if (k === '4') setTab('card');
   if (k === 'escape') { if (modalOpen) closeModal(); else setTab('map'); }
 }
 function keyUp(e) {
@@ -1551,7 +1645,7 @@ function updateBullets(dt) {
       dead = true;
     }
 
-    if (!dead && b.owner === 'p') {
+    if (!dead && (b.owner === 'p' || b.owner === 'a')) {
       for (let k = 0; k < npcs.length; k++) {
         const n = npcs[k];
         if (n.st === 2) continue;
@@ -1621,6 +1715,7 @@ function updateCombat(dt, t) {
   updateRivals(dt, t);
   updateBullets(dt);
   updateDrops(dt);
+  updateAllies(dt, t);
 
   /* 위험 구역 진입 알림 */
   let inside = -1;
@@ -1632,6 +1727,487 @@ function updateCombat(dt, t) {
     campInside = inside;
     if (inside >= 0) toast('레드 스컬 구역', '라이벌 조직원이 순찰 중입니다 · 총으로 제압하세요', 'bad', 2600);
   }
+}
+
+/* ==========================================================================
+   10-2c. 내 조직원(크루) — 대형 · 자동 전투 · 수금
+   ========================================================================== */
+const allies = [];
+let allySfxT = 0;
+
+/* 보스 기준 대형 위치 */
+function crewSlot(roleId, idx, n) {
+  const dx = P.dirX, dy = P.dirY;
+  const rx = -dy, ry = dx;
+  let side = 0, back = 0;
+  if (roleId === 'shooter') {
+    side = (idx - (n - 1) / 2) * 34;
+    back = 36 + (idx % 2) * 10;
+  } else if (roleId === 'collector') {
+    side = idx === 0 ? -46 : 46;
+    back = -10;
+  } else {
+    side = -30;
+    back = 6;
+  }
+  return { x: P.x + rx * side - dx * back, y: P.y + ry * side - dy * back };
+}
+
+function findAlly(roleId, idx) {
+  for (let i = 0; i < allies.length; i++) {
+    if (allies[i].role === roleId && allies[i].idx === idx) return allies[i];
+  }
+  return null;
+}
+
+function makeAlly(roleId, idx) {
+  const slot = crewSlot(roleId, idx, (S.crew[roleId] || []).length);
+  let x = slot.x, y = slot.y;
+  if (blocked(x, y, 11)) {
+    x = P.x; y = P.y;
+    for (let k = 0; k < 40; k++) {
+      const ang = rand(0, TAU), d = rand(18, 64);
+      const tx = clamp(P.x + Math.cos(ang) * d, 20, WORLD.w - 20);
+      const ty = clamp(P.y + Math.sin(ang) * d, 20, WORLD.h - 20);
+      if (!blocked(tx, ty, 11)) { x = tx; y = ty; break; }
+    }
+  }
+  return {
+    role: roleId, idx: idx, x: x, y: y, dirX: P.dirX, dirY: P.dirY,
+    walk: rand(0, TAU), moving: false, aimA: P.aimA,
+    fireCd: rand(.35, 1.0), muzzleT: 0, popT: 0,
+    tx: x, ty: y, idleT: rand(.6, 2.4), target: -1, stuckT: 0
+  };
+}
+
+/* 세이브와 실제 맵 위 크루를 맞춘다 */
+function syncCrew(snap) {
+  for (let r = 0; r < CREW_ROLES.length; r++) {
+    const role = CREW_ROLES[r];
+    const arr = S.crew[role.id] || [];
+    for (let i = 0; i < arr.length; i++) {
+      if (!findAlly(role.id, i)) allies.push(makeAlly(role.id, i));
+    }
+  }
+  for (let i = allies.length - 1; i >= 0; i--) {
+    const a = allies[i];
+    if (!S.crew[a.role] || a.idx >= S.crew[a.role].length) allies.splice(i, 1);
+  }
+  if (snap) {
+    for (let i = 0; i < allies.length; i++) {
+      const a = allies[i];
+      const n = (S.crew[a.role] || []).length;
+      const slot = crewSlot(a.role, a.idx, n);
+      if (blocked(slot.x, slot.y, 11)) continue;
+      if (Math.hypot(a.x - P.x, a.y - P.y) > 520) { a.x = slot.x; a.y = slot.y; }
+      a.tx = slot.x; a.ty = slot.y;
+    }
+  }
+}
+
+function moveAlly(a, dx, dy) {
+  const R = 11;
+  let moved = false;
+  if (dx) {
+    const nx = a.x + dx;
+    if (!blocked(nx, a.y, R)) { a.x = nx; moved = true; }
+  }
+  if (dy) {
+    const ny = a.y + dy;
+    if (!blocked(a.x, ny, R)) { a.y = ny; moved = true; }
+  }
+  a.x = clamp(a.x, 18, WORLD.w - 18);
+  a.y = clamp(a.y, 18, WORLD.h - 18);
+  return moved;
+}
+
+/* 건물 모서리에서 막히면 45°/90° 옆으로 비켜서 따라온다 */
+function allyDirOk(a, dx, dy) {
+  const d = Math.hypot(dx, dy) || 1;
+  return !blocked(a.x + dx / d * 16, a.y + dy / d * 16, 11);
+}
+function stepAlly(a, ux, uy, step) {
+  const c = [
+    [ux, uy],
+    [ux - uy, uy + ux],
+    [ux + uy, uy - ux],
+    [-uy, ux],
+    [uy, -ux],
+    [-ux, -uy]
+  ];
+  for (let i = 0; i < c.length; i++) {
+    const n = Math.hypot(c[i][0], c[i][1]) || 1;
+    const dx = c[i][0] / n, dy = c[i][1] / n;
+    if (!allyDirOk(a, dx, dy)) continue;
+    if (moveAlly(a, dx * step, dy * step)) return true;
+  }
+  return false;
+}
+
+function lineFree(x1, y1, x2, y2) {
+  for (let i = 1; i < 5; i++) {
+    const k = i / 5;
+    if (blocked(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 4)) return false;
+  }
+  return true;
+}
+
+function sfxAllyShot() {
+  if (allySfxT > 0) return;
+  allySfxT = .11;
+  sfxNoise(0.05, 3000, 0.07, 1.35);
+  sfxTone('square', 520, 200, 0.04, 0.035);
+}
+
+/* --- 수금원 --- */
+function collectorVaultTarget(a) {
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    if (S.biz[i] <= 0) continue;
+    if (S.vault[i] < Math.max(1, bizCps(i) * 8)) continue;
+    let taken = false;
+    for (let j = 0; j < allies.length; j++) {
+      const o = allies[j];
+      if (o === a || o.role !== 'collector' || o.idx > a.idx) continue;
+      if (o.target === i) { taken = true; break; }
+    }
+    if (taken) continue;
+    const d = dist2(a.x, a.y, BUILDINGS[i].dx, BUILDINGS[i].dy);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+function crewCollectVault(a, i) {
+  const v = S.vault[i];
+  if (v < 1) return;
+  const st = crewStats('collector', crewLv(a.role, a.idx));
+  const gain = v * collectBonus() * (1 + st.bonus) * (feverOn() ? 2 : 1);
+  S.vault[i] = 0;
+  addCash(gain);
+  S.crewEarned += gain;
+  const b = BUILDINGS[i];
+  addFloat(a.x, a.y - 58, '+' + fmt(gain) + ' (수금)', '#9BF0D8', 15, -30);
+  spawnMoneyBurst(b.dx, b.dy - 14, 8);
+  spawnSpark(a.x, a.y - 12, '#9BF0D8', 6);
+  addHeat(1.6);
+  addFever(3);
+  a.popT = .5;
+  if (dist2(P.x, P.y, a.x, a.y) < 520 * 520) sfxPickup();
+}
+
+function crewGrabPickup(a, p) {
+  const idx = pickups.indexOf(p);
+  if (idx < 0) return;
+  pickups.splice(idx, 1);
+  const st = crewStats('collector', crewLv(a.role, a.idx));
+  const gain = p.val * collectBonus() * (1 + st.bonus) * (feverOn() ? 2 : 1);
+  addCash(gain);
+  S.crewEarned += gain;
+  addFloat(p.x, p.y - 30, '+' + fmt(gain) + ' (수금)', '#9BF0D8', 14, -26);
+  spawnSpark(p.x, p.y - 6, p.chip ? '#ffd166' : '#8cebd2', p.chip ? 9 : 5);
+  addFever(p.chip ? 6 : 2.5);
+  sfxPickup();
+  a.popT = .4;
+}
+
+function collectorRoamBase(a) {
+  let best = null, bd = 1e9;
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    if (S.biz[i] <= 0) continue;
+    const d = dist2(a.x, a.y, BUILDINGS[i].dx, BUILDINGS[i].dy);
+    if (d < bd) { bd = d; best = BUILDINGS[i]; }
+  }
+  if (best) return { x: best.dx, y: best.dy + 26 };
+  return { x: P.x, y: P.y };
+}
+
+/* --- 사격 --- */
+function crewShoot(a, target, st) {
+  const ang = Math.atan2(target.y - a.y, target.x - a.x) + rand(-.055, .055);
+  a.aimA = ang;
+  a.muzzleT = .1;
+  a.fireCd = st.cd * rand(.92, 1.1);
+  spawnBullet(a.x + Math.cos(ang) * 15, a.y - 16 + Math.sin(ang) * 13, ang, 980, st.dmg, 'a', a.role === 'fixer' ? '#B6F2A8' : '#8CEBD2', 1.9);
+  muzzleFx(a.x + Math.cos(ang) * 18, a.y - 16 + Math.sin(ang) * 12, ang, a.role === 'fixer' ? '#B6F2A8' : '#9BF0D8', 13);
+  if (dist2(P.x, P.y, a.x, a.y) < 640 * 640) sfxAllyShot();
+}
+
+/* --- 업데이트 --- */
+function updateAllies(dt, t) {
+  if (allySfxT > 0) allySfxT -= dt;
+  if (!allies.length) return;
+
+  for (let ai = 0; ai < allies.length; ai++) {
+    const a = allies[ai];
+    const lv = crewLv(a.role, a.idx);
+    if (!lv) continue;
+    const st = crewStats(a.role, lv);
+    if (a.muzzleT > 0) a.muzzleT -= dt;
+    if (a.fireCd > 0) a.fireCd -= dt;
+    if (a.popT > 0) a.popT -= dt;
+
+    /* 화면 밖까지 멀어지면 대형 자리로 복귀 (수금원은 임무 수행 중이므로 더 멀리서만) */
+    const far = a.role === 'collector' ? 1500 : 760;
+    const d2p = dist2(a.x, a.y, P.x, P.y);
+    if (d2p > far * far || (a.role !== 'collector' && d2p > 380 * 380 && !lineFree(a.x, a.y, P.x, P.y))) {
+      const s0 = crewSlot(a.role, a.idx, (S.crew[a.role] || []).length);
+      if (!blocked(s0.x, s0.y, 11)) {
+        a.x = s0.x; a.y = s0.y; a.tx = s0.x; a.ty = s0.y;
+        a.target = -1; a.stuckT = 0;
+      }
+    }
+
+    let goalX = a.x, goalY = a.y;
+    let speed = st.spd;
+    let moveK = 1;
+
+    if (a.role === 'collector') {
+      /* 1) 비울 금고 2) 떨어진 현금 3) 사업장/보스 주변 배회 */
+      const bi = collectorVaultTarget(a);
+      a.target = bi;
+      let hasGoal = false;
+      if (bi >= 0) {
+        const b = BUILDINGS[bi];
+        goalX = b.dx;
+        goalY = b.dy + 22;
+        hasGoal = true;
+        if (dist2(a.x, a.y, b.dx, b.dy) < 46 * 46) crewCollectVault(a, bi);
+      }
+      if (!hasGoal) {
+        let pk = null, pd = 340 * 340;
+        for (let i = 0; i < pickups.length; i++) {
+          const p = pickups[i];
+          const d = dist2(a.x, a.y, p.x, p.y);
+          if (d < pd) { pd = d; pk = p; }
+        }
+        if (pk) {
+          goalX = pk.x;
+          goalY = pk.y;
+          hasGoal = true;
+          if (pd < 30 * 30) crewGrabPickup(a, pk);
+        }
+      }
+      if (!hasGoal) {
+        a.idleT -= dt;
+        if (a.idleT <= 0 || dist2(a.x, a.y, a.tx, a.ty) < 12 * 12) {
+          a.idleT = rand(2.6, 4.8);
+          const base = collectorRoamBase(a);
+          const ang = rand(0, TAU), rr = rand(26, 120);
+          a.tx = clamp(base.x + Math.cos(ang) * rr, 26, WORLD.w - 26);
+          a.ty = clamp(base.y + Math.sin(ang) * rr, 26, WORLD.h - 26);
+        }
+        goalX = a.tx;
+        goalY = a.ty;
+      }
+    } else {
+      const n = (S.crew[a.role] || []).length;
+      const slot = crewSlot(a.role, a.idx, n);
+      goalX = slot.x;
+      goalY = slot.y;
+
+      const target = nearestRival(a.x, a.y, st.range);
+      if (target && lineFree(a.x, a.y, target.x, target.y)) {
+        a.aimA = Math.atan2(target.y - a.y, target.x - a.x);
+        moveK = .38;
+        if (a.fireCd <= 0) crewShoot(a, target, st);
+      }
+
+      if (a.role === 'fixer') {
+        /* 체력 지속 회복 */
+        if (P.downT <= 0 && dist2(a.x, a.y, P.x, P.y) < 200 * 200) {
+          if (P.hp < P.hpMax) {
+            P.hp = Math.min(P.hpMax, P.hp + st.heal * dt);
+            if (a.popT <= 0) {
+              a.popT = 2.8;
+              addFloat(P.x, P.y - 62, '+치료', '#9BE7B0', 12, -22);
+              spawnSpark(P.x, P.y - 14, '#9BE7B0', 3);
+            }
+          }
+        }
+      }
+    }
+
+    /* 이동 */
+    const ddx = goalX - a.x, ddy = goalY - a.y;
+    const dd = Math.hypot(ddx, ddy);
+    if (dd > 9) {
+      const ux = ddx / dd, uy = ddy / dd;
+      const step = speed * moveK * dt;
+      const ok = stepAlly(a, ux, uy, step);
+      a.moving = true;
+      a.walk += dt * (moveK < 1 ? 5 : 9.5);
+      if (dd > 18) { a.dirX = ux; a.dirY = uy; }
+      if (!ok) {
+        a.stuckT += dt;
+        if (a.stuckT > .35) {
+          a.stuckT = 0;
+          const ang = rand(0, TAU);
+          moveAlly(a, Math.cos(ang) * step * 2, Math.sin(ang) * step * 2);
+          if (a.role === 'collector') { a.idleT = 0; a.tx = a.x; a.ty = a.y; a.target = -1; }
+        }
+      } else {
+        a.stuckT = 0;
+      }
+    } else {
+      a.moving = false;
+      a.walk += dt * 2;
+      a.stuckT = 0;
+    }
+  }
+}
+
+/* --- 렌더 --- */
+function drawAlly(a, t) {
+  if (!inViewPad(a.x, a.y, 100)) return;
+  const lv = crewLv(a.role, a.idx);
+  const role = crewRole(a.role);
+  const rgb = a.role === 'collector' ? '232,200,126' : (a.role === 'fixer' ? '123,224,160' : '95,227,192');
+  const hex = role.color;
+  const bob = a.moving ? -Math.abs(Math.sin(a.walk)) * 1.5 : Math.sin(t * 2 + a.idx) * .5;
+  const sw = a.moving ? Math.sin(a.walk) * 2.6 : 0;
+
+  ctx.save();
+
+  /* 수금 직후 반짝임 */
+  if (a.popT > 0) {
+    ctx.fillStyle = 'rgba(' + rgb + ',' + (a.popT * .5).toFixed(2) + ')';
+    ctx.beginPath(); ctx.ellipse(a.x, a.y + 2, 24, 11, 0, 0, TAU); ctx.fill();
+  }
+
+  /* 아군 표식 링 */
+  const pulse = .46 + Math.sin(t * 2.6 + a.idx) * .13;
+  ctx.strokeStyle = 'rgba(' + rgb + ',' + pulse.toFixed(2) + ')';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(a.x, a.y + 4, 16, 7.5, 0, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(' + rgb + ',.13)';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.ellipse(a.x, a.y + 4, 16, 7.5, 0, 0, TAU); ctx.stroke();
+
+  /* 그림자 */
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.beginPath(); ctx.ellipse(a.x, a.y + 4, 12, 5.5, 0, 0, TAU); ctx.fill();
+
+  ctx.translate(a.x, a.y + bob);
+
+  /* 다리 */
+  const liftL = Math.max(0, sw), liftR = Math.max(0, -sw);
+  ctx.fillStyle = '#0c0b12';
+  rrect(ctx, -7, -11 - liftL, 6, 12, 2.6); ctx.fill();
+  rrect(ctx, 1, -11 - liftR, 6, 12, 2.6); ctx.fill();
+  ctx.fillStyle = '#1b1724';
+  rrect(ctx, -7.5, -2 - liftL, 7, 4, 2); ctx.fill();
+  rrect(ctx, 0.5, -2 - liftR, 7, 4, 2); ctx.fill();
+
+  /* 검은 정장 */
+  const bodyG = ctx.createLinearGradient(-9, 0, 9, 0);
+  bodyG.addColorStop(0, '#2e2c40');
+  bodyG.addColorStop(.5, '#191725');
+  bodyG.addColorStop(1, '#0d0c14');
+  ctx.fillStyle = bodyG;
+  rrect(ctx, -9, -29, 18, 21, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(' + rgb + ',.48)';
+  ctx.lineWidth = 1; ctx.stroke();
+
+  /* 셔츠 + 역할색 넥타이 */
+  ctx.fillStyle = '#E8E2D4';
+  ctx.beginPath();
+  ctx.moveTo(-3.6, -29); ctx.lineTo(3.6, -29); ctx.lineTo(1.6, -19); ctx.lineTo(-1.6, -19);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = hex;
+  ctx.beginPath();
+  ctx.moveTo(-1.2, -28.4); ctx.lineTo(1.2, -28.4); ctx.lineTo(1.5, -21); ctx.lineTo(0, -19); ctx.lineTo(-1.5, -21);
+  ctx.closePath(); ctx.fill();
+
+  /* 역할 배지 */
+  if (a.role === 'fixer') {
+    ctx.fillStyle = '#EAF7EC';
+    rrect(ctx, -7.6, -26, 4.4, 4.4, .8); ctx.fill();
+    ctx.fillStyle = '#2FA65A';
+    ctx.fillRect(-6.4, -25.4, .9, 3.2);
+    ctx.fillRect(-6.1, -24, 2.6, .9);
+  } else if (a.role === 'collector') {
+    ctx.fillStyle = 'rgba(232,200,126,.92)';
+    ctx.beginPath(); ctx.arc(-5.6, -23.6, 2.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2A1E08';
+    ctx.font = '800 4.6px Pretendard, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('₩', -5.6, -23.4);
+  } else {
+    ctx.fillStyle = 'rgba(95,227,192,.95)';
+    rrect(ctx, -7.8, -25.6, 3.2, 3.2, 1); ctx.fill();
+  }
+
+  /* 팔 */
+  ctx.fillStyle = '#191725';
+  rrect(ctx, -11.6, -26 + sw * .6, 4.6, 12, 2.2); ctx.fill();
+  rrect(ctx, 7, -26 - sw * .6, 4.6, 12, 2.2); ctx.fill();
+  ctx.fillStyle = '#C79A78';
+  ctx.beginPath(); ctx.arc(-9.4, -13.6 + sw * .6, 2.1, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(9.4, -13.6 - sw * .6, 2.1, 0, TAU); ctx.fill();
+
+  /* 목 · 머리 */
+  ctx.fillStyle = '#A5765A';
+  rrect(ctx, -2.6, -33, 5.2, 5, 1.8); ctx.fill();
+  ctx.fillStyle = '#221b2a';
+  ctx.beginPath(); ctx.arc(0, -39, 8, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#BE8E6C';
+  ctx.beginPath(); ctx.ellipse(0, -38.6, 6.9, 7.3, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#1d1724';
+  ctx.beginPath(); ctx.arc(0, -39.4, 7.1, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  /* 선글라스 (아군 공통) */
+  ctx.fillStyle = '#06050a';
+  rrect(ctx, -6, -41.4, 12, 4.4, 1.7); ctx.fill();
+  ctx.fillStyle = 'rgba(' + rgb + ',.6)';
+  ctx.fillRect(-5, -40.6, 2.1, 1.1);
+  ctx.fillRect(2.4, -40.6, 1.5, 1);
+  /* 턱 */
+  ctx.fillStyle = 'rgba(90,58,42,.32)';
+  ctx.fillRect(-2, -34.2, 4, 1);
+
+  /* 무기 또는 가방 */
+  if (a.role === 'collector') {
+    ctx.fillStyle = '#241b0e';
+    rrect(ctx, -16, -19, 9, 8.4, 1.8); ctx.fill();
+    ctx.fillStyle = hex;
+    rrect(ctx, -16, -19, 9, 2, 1); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,14,6,.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(-11.5, -19.6, 2, Math.PI, TAU); ctx.stroke();
+  } else {
+    const fa = a.aimA;
+    ctx.save();
+    ctx.translate(Math.cos(fa) * 5, -17 + Math.sin(fa) * 4);
+    ctx.rotate(fa);
+    ctx.fillStyle = '#191725';
+    rrect(ctx, -2, -2.4, 11, 4.8, 2.2); ctx.fill();
+    ctx.fillStyle = a.role === 'fixer' ? '#2E4638' : '#14131b';
+    rrect(ctx, 7, -1.9, 11, 3.8, 1.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(' + rgb + ',.5)';
+    ctx.lineWidth = .8; ctx.stroke();
+    ctx.fillStyle = '#3b3a48';
+    rrect(ctx, 8, 1.1, 3.2, 4, 1); ctx.fill();
+    if (a.muzzleT > 0) {
+      const k = clamp(a.muzzleT / .1, 0, 1);
+      ctx.fillStyle = 'rgba(255,240,200,' + (.9 * k).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(19, 0, 4.6 * k + 1.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(155,240,216,' + (.55 * k).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(22, 0, 7 * k + 2, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* 아군 표식 (머리 위 화살표 + 레벨) */
+  ctx.fillStyle = 'rgba(' + rgb + ',.95)';
+  ctx.beginPath();
+  ctx.moveTo(0, -50); ctx.lineTo(-4.2, -56.5); ctx.lineTo(4.2, -56.5);
+  ctx.closePath(); ctx.fill();
+  ctx.font = '800 8.5px Pretendard, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(210,255,244,.88)';
+  ctx.fillText('Lv.' + lv, 0, -63);
+
+  ctx.restore();
 }
 
 /* ==========================================================================
@@ -1953,7 +2529,7 @@ function update(dt, t) {
 
   /* 열기 */
   if (heatHoldT > 0) heatHoldT -= dt;
-  else if (S.heat > 0) S.heat = Math.max(0, S.heat - dt * 1.25);
+  else if (S.heat > 0) S.heat = Math.max(0, S.heat - dt * 1.25 * crewHeatMult());
 
   /* 파티클/플로터/잔상 */
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -2946,6 +3522,7 @@ function render(nowMs) {
   for (let i = 0; i < cops.length; i++) ents.push({ y: cops[i].y, kind: 'cop', ref: cops[i] });
   for (let i = 0; i < vips.length; i++) ents.push({ y: vips[i].y, kind: 'vip', ref: vips[i] });
   for (let i = 0; i < npcs.length; i++) ents.push({ y: npcs[i].y, kind: 'rival', ref: npcs[i] });
+  for (let i = 0; i < allies.length; i++) ents.push({ y: allies[i].y, kind: 'ally', ref: allies[i] });
   for (const rp of remotePlayers.values()) ents.push({ y: rp.y, kind: 'remote', ref: rp });
   ents.push({ y: P.y, kind: 'player', ref: null });
   ents.sort((a, b) => a.y - b.y);
@@ -2954,6 +3531,7 @@ function render(nowMs) {
     if (e.kind === 'cop') drawCop(e.ref, t);
     else if (e.kind === 'vip') drawVip(e.ref, t);
     else if (e.kind === 'rival') drawRival(e.ref, t);
+    else if (e.kind === 'ally') drawAlly(e.ref, t);
     else if (e.kind === 'remote') drawRemotePlayer(t, e.ref);
     else drawPlayer(t);
   }
@@ -3094,6 +3672,13 @@ function updateHUD() {
     el.btnFire.classList.toggle('reloading', P.reloadT > 0);
     el.btnFire.classList.toggle('empty', P.ammo <= 0 && P.reloadT <= 0);
     el.btnFire.classList.toggle('down', P.downT > 0);
+  }
+
+  /* 조직원 수 뱃지 */
+  if (el.crewTabBadge) {
+    const n = crewCount();
+    if (el.crewTabBadge.textContent !== String(n)) el.crewTabBadge.textContent = n;
+    el.crewTabBadge.hidden = n === 0;
   }
 }
 
@@ -3283,6 +3868,118 @@ function updateBizRows() {
   el.bizList.dataset.owned = String(owned);
 }
 
+function crewStatLine(roleId, lv) {
+  const st = crewStats(roleId, lv);
+  if (roleId === 'shooter') return '공격 ' + st.dmg.toFixed(1) + ' · 연사 ' + (1 / st.cd).toFixed(1) + '/초 · 사거리 ' + Math.round(st.range);
+  if (roleId === 'collector') return '수금 +' + Math.round(st.bonus * 100) + '% · 이동 ' + Math.round(st.spd);
+  return '회복 ' + st.heal.toFixed(1) + '/초 · 수배 감소 ×' + st.heat.toFixed(1) + ' · 견제 사격';
+}
+
+function crewMemberHTML(role, i) {
+  const lv = crewLv(role.id, i);
+  const cost = crewUpCost(role.id, i);
+  const maxed = cost < 0;
+  return '<div class="cr-member">' +
+    '<span class="cm-badge">' + String(i + 1).padStart(2, '0') + '</span>' +
+    '<div class="cm-info">' +
+      '<b>' + role.name + ' ' + String(i + 1).padStart(2, '0') + ' <i>Lv.' + lv + '</i></b>' +
+      '<span>' + crewStatLine(role.id, lv) + '</span>' +
+    '</div>' +
+    '<button class="cm-up" data-crewup="' + role.id + '" data-i="' + i + '" type="button"' +
+      (maxed || S.cash < cost ? ' disabled' : '') + '>' +
+      '<span>' + (maxed ? '최고' : '강화') + '</span>' +
+      '<b>' + (maxed ? 'Lv.' + CREW_MAX_LV : fmt(cost)) + '</b>' +
+    '</button>' +
+  '</div>';
+}
+
+function crewCardHTML(role) {
+  const arr = S.crew[role.id] || [];
+  const full = arr.length >= role.max;
+  const cost = crewHireCost(role.id);
+  const members = arr.map((_, i) => crewMemberHTML(role, i)).join('');
+  const foot = full
+    ? '<div class="cr-hire maxed">최대 ' + role.max + '명 영입 완료</div>'
+    : '<button class="cr-hire" data-crewhire="' + role.id + '" type="button"' + (S.cash < cost ? ' disabled' : '') + '>' +
+        '<span>' + role.ico + '</span>' + role.name + ' 영입 <b>' + fmt(cost) + '</b>' +
+      '</button>';
+  return '<div class="crew-card' + (arr.length ? ' has' : '') + '">' +
+    '<div class="cr-head">' +
+      '<span class="cr-ico" aria-hidden="true">' + role.ico + '</span>' +
+      '<div class="cr-title"><b>' + role.name + '</b><span>' + role.tag + ' · 최대 ' + role.max + '명</span></div>' +
+      '<span class="cr-count">' + arr.length + '/' + role.max + '</span>' +
+    '</div>' +
+    '<p class="cr-desc">' + role.desc + '</p>' +
+    (members ? '<div class="cr-members">' + members + '</div>' : '') +
+    foot +
+  '</div>';
+}
+
+function updateCrewSheet() {
+  if (!el.crewList) return;
+  el.crewList.innerHTML = CREW_ROLES.map(crewCardHTML).join('');
+  let lvSum = 0;
+  for (let r = 0; r < CREW_ROLES.length; r++) {
+    const arr = S.crew[CREW_ROLES[r].id] || [];
+    for (let i = 0; i < arr.length; i++) lvSum += crewLv(CREW_ROLES[r].id, i);
+  }
+  if (el.crewTeamCount) el.crewTeamCount.textContent = crewCount();
+  if (el.crewLvTotal) el.crewLvTotal.textContent = 'Lv.' + lvSum;
+  if (el.crewEarned) el.crewEarned.textContent = fmt(S.crewEarned || 0);
+}
+
+function crewFlavor(roleId) {
+  if (roleId === 'shooter') return '보스 뒤를 지키며 라이벌을 함께 쏩니다';
+  if (roleId === 'collector') return '사업장을 돌며 금고를 비워 옵니다';
+  return '체력을 회복시키고 수배 감소를 앞당깁니다';
+}
+
+function hireCrew(roleId) {
+  const role = crewRole(roleId);
+  const cost = crewHireCost(roleId);
+  if (cost < 0) {
+    toast('이미 최대 인원입니다', role.name + '은(는) ' + role.max + '명까지 영입됩니다', 'bad');
+    return;
+  }
+  if (S.cash < cost) {
+    toast('자금이 부족합니다', fmt(cost) + ' 필요', 'bad');
+    return;
+  }
+  S.cash -= cost;
+  S.crew[roleId].push(1);
+  syncCrew(false);
+  toast(role.name + ' 영입 완료', crewFlavor(roleId), 'gold', 2800);
+  addFloat(P.x, P.y - 64, '+ ' + role.name, role.color, 15, -30);
+  spawnSpark(P.x, P.y - 12, role.color, 18);
+  sfxPickup();
+  updateCrewSheet();
+  updateHUD();
+  saveNow(true);
+}
+
+function upgradeCrew(roleId, i) {
+  const role = crewRole(roleId);
+  const lv = crewLv(roleId, i);
+  const cost = crewUpCost(roleId, i);
+  if (cost < 0) {
+    toast('최고 레벨입니다', role.name + ' Lv.' + CREW_MAX_LV + ' · 더 강해질 수 없습니다', 'bad');
+    return;
+  }
+  if (S.cash < cost) {
+    toast('자금이 부족합니다', '강화 ' + fmt(cost) + ' 필요', 'bad');
+    return;
+  }
+  S.cash -= cost;
+  S.crew[roleId][i] = lv + 1;
+  const next = lv + 1;
+  toast(role.name + ' ' + String(i + 1).padStart(2, '0') + ' Lv.' + next, crewStatLine(roleId, next), 'gold', 2400);
+  spawnSpark(P.x, P.y - 12, role.color, 12);
+  sfxPickup();
+  updateCrewSheet();
+  updateHUD();
+  saveNow(true);
+}
+
 function buyBiz(i, count, quick) {
   if (count <= 0) {
     if (quick) toast('자금이 부족합니다', '사업장 구매 불가', 'bad');
@@ -3335,6 +4032,7 @@ function setTab(name) {
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   if (name === 'biz') openSheet('biz');
+  else if (name === 'crew') openSheet('crew');
   else if (name === 'card') openSheet('card');
   else closeSheets();
 }
@@ -3346,12 +4044,13 @@ function openSheet(name) {
   el['sheet-' + name].setAttribute('aria-hidden', 'false');
   pauseUI = true;
   if (name === 'biz') updateBizRows();
+  if (name === 'crew') updateCrewSheet();
   if (name === 'card') updateCard();
 }
 
 function closeSheets() {
   sheetOpen = null;
-  ['biz', 'card'].forEach(n => {
+  ['biz', 'crew', 'card'].forEach(n => {
     el['sheet-' + n].classList.remove('on');
     el['sheet-' + n].setAttribute('aria-hidden', 'true');
   });
@@ -3491,6 +4190,7 @@ function showIntro() {
       '<div><i>»</i><div><b>DASH</b><span>순간 돌진. 경찰이나 라이벌 총알을 따돌릴 때 · PC는 Shift</span></div></div>' +
       '<div><i>☠</i><div><b>레드 스컬 사냥</b><span>골목·부두 창고·카지노 뒤편에서 라이벌을 제압하고 현금을 뺏으세요</span></div></div>' +
       '<div><i>✦</i><div><b>건물 앞에서 인수 · 강화</b><span>빛나는 자리에 걸어가면 자동 수금, ✦ 버튼은 인수·강화</span></div></div>' +
+      '<div><i>♣</i><div><b>조직원 영입</b><span>하단 조직원 탭에서 행동대원·수금원·해결사를 고용해 함께 싸우세요</span></div></div>' +
     '</div>' +
     '<p class="body" style="margin-top:12px;font-size:10.5px;color:#6F6555">진행 상황은 이 기기에만 자동 저장됩니다.</p>' +
     '<div class="actions"><button class="btn gold" id="introOk" type="button">출근하기</button></div>',
@@ -3769,6 +4469,15 @@ function bindUI() {
     }
   });
 
+  if (el.crewList) {
+    el.crewList.addEventListener('click', (e) => {
+      const hire = e.target.closest('[data-crewhire]');
+      if (hire) { hireCrew(hire.dataset.crewhire); return; }
+      const up = e.target.closest('[data-crewup]');
+      if (up) upgradeCrew(up.dataset.crewup, Number(up.dataset.i));
+    });
+  }
+
   el.tapUpBtn.addEventListener('click', () => {
     const cost = tapUpCost();
     if (S.cash < cost) { toast('자금이 부족합니다', fmt(cost) + ' 필요', 'bad'); return; }
@@ -3868,9 +4577,11 @@ function bindUI() {
       el.bossName.value = S.name;
       cops.length = 0; pickups.length = 0; vips.length = 0; parts.length = 0; floats.length = 0;
       bullets.length = 0; drops.length = 0;
+      allies.length = 0;
       P.hp = P.hpMax; P.ammo = gunDef().ammo; P.reloadT = 0; P.downT = 0; P.invT = 0; P.hurtT = 99;
       firing = false;
       initRivals();
+      syncCrew(true);
       closeModal();
       closeSheets();
       computeCamera(true);
@@ -3920,9 +4631,10 @@ function doPrestige() {
   S.buffs = [];
   cops.length = 0; pickups.length = 0; vips.length = 0;
   P.x = BUILDINGS[0].dx; P.y = BUILDINGS[0].dy + 60;
+  syncCrew(true);
   computeCamera(true);
   saveNow(true);
-  updateHUD(); updateBizRows(); updateCard();
+  updateHUD(); updateBizRows(); updateCard(); updateCrewSheet();
 }
 
 /* ==========================================================================
@@ -5144,12 +5856,14 @@ function boot() {
   P.ammo = gunDef().ammo;
   P.hp = P.hpMax;
   initRivals();
+  syncCrew(true);
   computeCamera(true);
   updateHUD();
   updateBizRows();
   updateCard();
   updateDistrict();
   updateArmory();
+  updateCrewSheet();
 
   el.saveState.innerHTML = '<i></i>자동 저장 켜짐';
   el.loading.classList.add('done');
@@ -5201,6 +5915,16 @@ function boot() {
       gunLv: () => S.gunLv
     },
     ready: true,
+    crew: {
+      allies: allies,
+      count: crewCount,
+      hire: hireCrew,
+      up: upgradeCrew,
+      stats: crewStats,
+      list: () => allies.map(a => ({ role: a.role, idx: a.idx, lv: crewLv(a.role, a.idx), x: Math.round(a.x), y: Math.round(a.y), target: a.target })),
+      snap: () => syncCrew(true),
+      earn: () => S.crewEarned || 0
+    },
     mp: {
       state: () => MP.state,
       role: () => MP.role,

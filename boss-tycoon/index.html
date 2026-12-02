@@ -7,8 +7,8 @@
 <meta name="google-site-verification" content="jYSlBA72Mb35ZYG-_oT56KLNQTm2DvZlT0kwC0I4Q4g" />
 
 <title>BLACK SYNDICATE — 직접 조종하는 뒷골목 보스 2D 게임 | SIAN STUDIO</title>
-<meta name="description" content="가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 걸어 다니세요. 8개 사업장을 직접 찾아가 수금하고, 총으로 라이벌 조직 레드 스컬을 제압해 현금을 뺏고, 경찰을 대시로 따돌리며 도시를 삼키는 무료 2D 탑다운 액션 경영 웹게임. 설치 없이 폰에서 바로, 기록은 내 기기에만 저장됩니다." />
-<meta name="keywords" content="2D 게임, 탑다운 게임, 총게임, 직접 조종, 보스 키우기, 카지노 게임, 조직 경영, 라이벌 조직, 타이쿤, BLACK SYNDICATE, 뒷골목 보스, 무료 웹게임, 모바일 게임, 웹게임 추천, SIAN STUDIO" />
+<meta name="description" content="가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 걸어 다니세요. 8개 사업장을 직접 찾아가 수금하고, 행동대원·수금원·해결사 조직원을 영입해 함께 라이벌 조직 레드 스컬을 제압하고, 경찰을 대시로 따돌리며 도시를 삼키는 무료 2D 탑다운 액션 경영 웹게임. 설치 없이 폰에서 바로, 기록은 내 기기에만 저장됩니다." />
+<meta name="keywords" content="2D 게임, 탑다운 게임, 총게임, 직접 조종, 보스 키우기, 카지노 게임, 조직 경영, 조직원 영입, 동료, 라이벌 조직, 타이쿤, BLACK SYNDICATE, 뒷골목 보스, 무료 웹게임, 모바일 게임, 웹게임 추천, SIAN STUDIO" />
 <meta name="robots" content="index, follow" />
 <meta name="author" content="SIAN STUDIO" />
 <meta name="theme-color" content="#080604" />
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="SIAN STUDIO" />
 <meta property="og:title" content="BLACK SYNDICATE — 직접 조종하는 뒷골목 보스" />
-<meta property="og:description" content="조이스틱으로 직접 걸어 다니며 돈을 줍고 사업장을 키우는 2D 탑다운 액션 경영 게임. 경찰을 따돌리고 도시를 삼키세요." />
+<meta property="og:description" content="조이스틱으로 직접 걸어 다니며 돈을 줍고 사업장을 키우는 2D 탑다운 액션 경영 게임. 조직원을 영입해 함께 싸우고 경찰을 따돌리세요." />
 <meta property="og:url" content="https://wjdtldks2007-art.github.io/boss-tycoon/" />
 <meta property="og:image" content="https://wjdtldks2007-art.github.io/boss-tycoon/og-image.png" />
 <meta property="og:image:type" content="image/png" />
@@ -58,7 +58,7 @@
   "genre":["Action","Tycoon","Idle Game"],
   "operatingSystem":"Any",
   "inLanguage":"ko-KR",
-  "description":"가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 누비며 사업장을 키우는 2D 탑다운 액션 경영 웹게임. 진행 상황은 기기에만 저장됩니다.",
+  "description":"가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 누비며 사업장을 키우고 조직원을 영입해 라이벌과 싸우는 2D 탑다운 액션 경영 웹게임. 진행 상황은 기기에만 저장됩니다.",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},
   "author":{"@type":"Person","name":"정시안","url":"https://github.com/wjdtldks2007-art"},
   "publisher":{"@type":"Organization","name":"SIAN STUDIO"}
@@ -162,13 +162,14 @@
   </div>
 
   <div class="keyhint" id="keyHint">
-    <b>WASD</b> 이동 · <b>SHIFT</b> 대시 · <b>SPACE/F</b> 사격 · <b>R</b> 장전 · <b>E</b> 상호작용 · <b>1/2/3</b> 패널
+    <b>WASD</b> 이동 · <b>SHIFT</b> 대시 · <b>SPACE/F</b> 사격 · <b>R</b> 장전 · <b>E</b> 상호작용 · <b>1/2/3/4</b> 패널
   </div>
 
   <!-- ============================== 탭 ============================== -->
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="게임 메뉴">
     <button class="tab on" data-tab="map" role="tab" aria-selected="true"><span class="ti">◈</span>맵</button>
     <button class="tab" data-tab="biz" role="tab" aria-selected="false"><span class="ti">▦</span>사업장</button>
+    <button class="tab" data-tab="crew" role="tab" aria-selected="false"><span class="ti">♣</span>조직원<i class="tab-badge" id="crewTabBadge" hidden>0</i></button>
     <button class="tab" data-tab="card" role="tab" aria-selected="false"><span class="ti">✦</span>명함</button>
   </nav>
 
@@ -178,7 +179,7 @@
     <div class="sheet-head">
       <div class="sh-title">
         <span class="kicker">EMPIRE</span>
-        <h2>사업장 &amp; 조직원</h2>
+        <h2>사업장</h2>
       </div>
       <div class="buy-mode" role="group" aria-label="구매 단위">
         <button class="bm on" data-buy="1" type="button">1x</button>
@@ -194,6 +195,24 @@
         <span>수완 강화 · Lv.<b id="tapLv">0</b></span>
         <b id="tapUpCost">₩1,500</b>
       </button>
+    </div>
+  </section>
+
+  <!-- ============================== 조직원 시트 ============================== -->
+  <section class="sheet sheet-crew" id="sheet-crew" aria-label="내 조직원" aria-hidden="true">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sh-title">
+        <span class="kicker">CREW · ORGANIZATION</span>
+        <h2>내 조직원</h2>
+      </div>
+      <div class="crew-team"><span>팀</span><b id="crewTeamCount">0</b><i>명</i></div>
+    </div>
+    <p class="sheet-sub">영입한 조직원은 맵에서 <b>보스를 따라다니며</b> 함께 싸우고, 사업장 금고를 비워 옵니다.</p>
+    <div class="crew-list" id="crewList"><!-- JS --></div>
+    <div class="biz-foot crew-foot">
+      <div class="biz-total"><span>조직원이 걷어온 돈</span><b id="crewEarned">₩0</b></div>
+      <div class="crew-lv"><span>팀 강화 합계</span><b id="crewLvTotal">Lv.0</b></div>
     </div>
   </section>
 
