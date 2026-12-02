@@ -3677,7 +3677,7 @@ function init() {
   window.addEventListener('pagehide', function () { saveNow(); if (MP.role) { try { mpPub({ t: 'bye' }); } catch (e) { } } });
 }
 
-/* 테스트/디버그용 읽기 전용 핸들 */
+/* 상태 확인용 읽기 전용 핸들 (콘솔에서 현재 상태만 볼 수 있음) */
 window.__BG = {
   save: function () { return JSON.parse(JSON.stringify(S)); },
   mode: function () { return MODE; },
@@ -3685,12 +3685,7 @@ window.__BG = {
   fly: function () { return { phase: F.phase, dist: F.dist, maxX: F.maxX, alt: F.maxAlt, x: F.x, y: F.y, vx: F.vx, vy: F.vy, r: F.r, boosts: F.boostsLeft, hits: F.hits, ended: F.ended }; },
   result: function () { return F.result; },
   mp: function () { return { role: MP.role, state: MP.state, code: MP.code, players: mpRanking() }; },
-  stats: stats,
-  grant: function (n) { S.coins += n; saveNow(); updateCoins(true); renderLab(); },
-  win: function () { if (MODE === 'fly' || MODE === 'result') { F.maxX = Math.max(F.maxX, 9000); endFlight(); } },
-  mpScore: function (d) { S.best = Math.max(S.best, d); mpSendThrow(d, 'A', 2); return mpRanking(); },
-  rollSet: function (g) { R.grow = g; R.stage = 0; for (let i = 0; i < STAGE_CUTS.length; i++) if (g >= STAGE_CUTS[i]) R.stage = i + 1; return { g: R.grow, stage: R.stage }; },
-  jump: function (d, alt) { F.phase = 'fly'; F.ended = false; F.x = d / M_PER_PX; F.y = -alt / M_PER_PX; F.maxX = F.x; F.maxAlt = Math.max(F.maxAlt, -F.y); F.cam.x = F.x; F.cam.y = F.y - 40; }
+  stats: stats
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
