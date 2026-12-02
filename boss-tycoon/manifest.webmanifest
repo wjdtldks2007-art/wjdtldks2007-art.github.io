@@ -2,19 +2,36 @@
   "id": "/boss-tycoon/",
   "name": "BLACK SYNDICATE — 뒷골목 보스 키우기",
   "short_name": "BLACK SYNDICATE",
-  "description": "금고를 탭해 자금을 모으고 사업장과 조직원을 키워 보스 등급을 올리는 무료 방치형 클리커 게임.",
+  "description": "가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 누비며 사업장을 키우는 무료 2D 탑다운 액션 경영 웹게임.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/boss-tycoon/",
   "scope": "/boss-tycoon/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait",
   "background_color": "#080604",
   "theme_color": "#080604",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
