@@ -1495,7 +1495,6 @@ function launch() {
   const hint = $('#flyHint');
   if (hint) { hint.textContent = '화면을 탭하면 공중 부스터!'; hint.classList.remove('hide'); setTimeout(function () { if (hint) hint.classList.add('hide'); }, 2600); }
   const aim = $('#aimBar'); if (aim) aim.classList.remove('on');
-  toast('발사!', '하늘로 날아갑니다', '🚀', 1500);
 }
 
 function boost() {
@@ -1640,7 +1639,7 @@ function updateFly(dt) {
     const zi = zoneIndex(F.dist);
     if (zi !== F.zone) {
       if (F.zone >= 0) {
-        toast(ZONES[zi].n + ' 진입!', Math.round(F.dist) + 'm 돌파', '📍', 2000);
+        toast(ZONES[zi].n + ' 진입!', Math.round(F.dist) + 'm 돌파', '📍', 1500);
         SFX.coin();
       }
       F.zone = zi;
@@ -1832,7 +1831,7 @@ function drawSky(c) {
     disc.addColorStop(1, 'rgba(236,228,196,' + (0.96 * moonA) + ')');
     c.fillStyle = disc;
     c.beginPath(); c.arc(mx, my, 44, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(210,196,158,' + (0.5 * moonA) + ')';
+    c.fillStyle = 'rgba(214,202,166,' + (0.24 * moonA) + ')';
     c.beginPath(); c.arc(mx - 12, my - 6, 7, 0, TAU); c.fill();
     c.beginPath(); c.arc(mx + 12, my + 10, 10, 0, TAU); c.fill();
     c.beginPath(); c.arc(mx + 4, my - 18, 5, 0, TAU); c.fill();
@@ -2124,6 +2123,7 @@ function drawRoom(c, alpha) {
   c.restore();
 }
 
+function zz(o) { return 0.72; }
 function drawObject(c, o) {
   const p = W2S(o.x + (o.type === 'bird' ? Math.sin(F.t * o.spd + o.ph) * o.amp : 0), o.y);
   const s = F.cam.s;
@@ -2136,11 +2136,10 @@ function drawObject(c, o) {
   c.scale(sc, sc);
 
   if (o.type === 'cloud') {
-    c.globalAlpha = (o.done ? 0.15 : 0.5);
-    c.fillStyle = 'rgba(210,235,255,.55)';
     const rr = o.r;
-    [[-rr * .6, 0, rr * .55], [0, -rr * .18, rr * .7], [rr * .62, 0.02, rr * .5], [-rr * .1, rr * .12, rr * .62]].forEach(function (q) {
-      c.beginPath(); c.arc(q[0], q[1], q[2], 0, TAU); c.fill();
+    const ca = (o.done ? 0.12 : 0.30);
+    [[-rr * .6, 0, rr * .58], [0, -rr * .18, rr * zz(o)], [rr * .62, 0.02, rr * .54], [-rr * .1, rr * .12, rr * .64]].forEach(function (q) {
+      softPuff(c, q[0], q[1], q[2], ca);
     });
   } else if (o.type === 'bird') {
     const flap = Math.sin(F.t * 8 + o.ph) * 10;
@@ -2209,6 +2208,15 @@ function drawObject(c, o) {
   }
 }
 
+function softPuff(c, x, y, r, a) {
+  const g = c.createRadialGradient(x, y, r * 0.12, x, y, r);
+  g.addColorStop(0, 'rgba(222,240,255,' + a + ')');
+  g.addColorStop(0.55, 'rgba(206,228,255,' + (a * 0.62) + ')');
+  g.addColorStop(1, 'rgba(196,218,255,0)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+}
+
 function drawCloudLayer(c) {
   const alt = Math.max(0, -F.y);
   const a = clamp((alt - 350) / 800, 0, 1) * clamp(1 - (alt - 3300) / 1500, 0, 1);
@@ -2229,14 +2237,9 @@ function drawCloudLayer(c) {
       const p = W2S(wx, wy);
       if (p.x < -240 || p.x > W + 240 || p.y < -160 || p.y > H + 160) continue;
       const r = (44 + r1 * 66) * s * (0.75 + j * 0.09);
-      c.globalAlpha = a * (0.18 + r2 * 0.16);
-      c.fillStyle = 'rgba(214,236,255,.85)';
-      const puffs = [[-r * .62, r * .1, r * .52], [0, -r * .24, r * .68], [r * .6, r * .08, r * .5], [0, r * .16, r * .56]];
-      for (let k = 0; k < puffs.length; k++) {
-        c.beginPath();
-        c.ellipse(p.x + puffs[k][0], p.y + puffs[k][1], puffs[k][2], puffs[k][2] * 0.66, 0, 0, TAU);
-        c.fill();
-      }
+      const pa = a * (0.16 + r2 * 0.14);
+      const puffs = [[-r * .62, r * .1, r * .58], [0, -r * .26, r * .74], [r * .6, r * .08, r * .56], [0, r * .14, r * .62]];
+      for (let k = 0; k < puffs.length; k++) softPuff(c, p.x + puffs[k][0], p.y + puffs[k][1], puffs[k][2], pa);
     }
   }
   c.restore();
@@ -2510,7 +2513,7 @@ let toastSeq = 0;
 function toast(title, sub, icon, ms, cls) {
   const wrap = $('#toastWrap');
   if (!wrap) return;
-  if (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+  if (wrap.children.length > 2) wrap.removeChild(wrap.firstChild);
   const d = document.createElement('div');
   d.className = 'toast' + (cls ? ' ' + cls : '');
   d.innerHTML = '<span class="ti" aria-hidden="true">' + (icon || '🦠') + '</span>' +
