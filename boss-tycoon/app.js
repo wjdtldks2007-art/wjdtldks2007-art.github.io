@@ -3433,10 +3433,6 @@ function closeModal() {
   el.modalRoot.innerHTML = '';
   modalOpen = false;
   pauseUI = !!sheetOpen;
-  if (rankPending) {
-    rankPending = false;
-    setTimeout(showRankUp, 380);
-  }
 }
 
 function showRankUp() {
