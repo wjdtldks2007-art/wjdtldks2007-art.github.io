@@ -511,7 +511,11 @@ function updateBiz() {
     const key = buyMode + ':' + count + ':' + Math.floor(cost);
     if (btn.dataset.k !== key) {
       btn.dataset.k = key;
-      btn.innerHTML = `<small>${buyMode === 'max' ? (count > 0 ? `MAX ×${count}` : 'MAX') : `구매 ×${count}`}</small><b>${fmt(cost)}</b>`;
+      if (count <= 0) {
+        btn.innerHTML = `<small>${buyMode === 'max' ? 'MAX' : '구매'}</small><b style="font-size:10px">자금 부족</b>`;
+      } else {
+        btn.innerHTML = `<small>${buyMode === 'max' ? `MAX ×${count}` : `구매 ×${count}`}</small><b>${fmt(cost)}</b>`;
+      }
       btn.title = count > 0 ? `${count}레벨 · ${fmtExact(cost)}` : '자금 부족';
     }
     btn.disabled = count <= 0 || cost > S.cash;
@@ -660,7 +664,7 @@ function bossName() {
 function updateCardPreview() {
   el.cpAssets.textContent = fmt(S.lifetime);
   el.cpCps.textContent = fmt(cpsIdle());
-  el.cpCities.textContent = S.cities;
+  el.cpCities.textContent = S.cities + '곳';
   el.cpName.textContent = bossName();
 }
 

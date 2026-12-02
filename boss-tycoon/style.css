@@ -559,7 +559,7 @@ body.fever .fever{border-color:rgba(232,200,126,.45);box-shadow:0 0 30px -10px r
 @media (max-width:400px){.coupang-banner{width:calc(100% + 28px);margin-left:-14px;margin-right:-14px;}}
 
 /* ============================== 토스트 / 모달 ============================== */
-.toast-wrap{position:fixed;left:50%;top:calc(var(--hud-h) + 58px);transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;width:calc(100% - 28px);max-width:380px;}
+.toast-wrap{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;width:calc(100% - 28px);max-width:380px;}
 .toast{
   padding:9px 15px;border-radius:10px;
   background:rgba(16,12,8,.94);border:1px solid rgba(232,200,126,.32);
@@ -571,9 +571,9 @@ body.fever .fever{border-color:rgba(232,200,126,.45);box-shadow:0 0 30px -10px r
 }
 .toast.crimson{border-color:rgba(192,57,43,.55);color:#FFC4B6;background:rgba(26,10,8,.95);}
 .toast small{display:block;font-weight:400;color:var(--muted);font-size:10px;margin-top:2px;}
-@keyframes toastIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 .toast.out{animation:toastOut .3s ease forwards;}
-@keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
 
 .modal-root{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;}
 .modal-root.open{display:flex;}
@@ -675,7 +675,6 @@ body.fever .fever{border-color:rgba(232,200,126,.45);box-shadow:0 0 30px -10px r
   .cp-rank{font-size:20px;}
   .foot{max-width:760px;}
   .modal-root{padding:32px;}
-  .toast-wrap{top:calc(var(--hud-h) + 12px);}
 }
 @media (min-width:1200px){
   .tap-core{width:320px;}
