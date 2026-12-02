@@ -2012,7 +2012,7 @@ function drawRoom(c, alpha) {
   }
 
   /* 창문 */
-  const wA = P(60, -420), wB = P(280, -20);
+  const wA = P(40, -420), wB = P(245, -20);
   const wx0 = wA.x, wy0 = wA.y, wx1 = wB.x, wy1 = wB.y;
   const ww = wx1 - wx0, wh = wy1 - wy0;
   if (ww > 10 && wh > 10) {
