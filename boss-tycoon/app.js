@@ -1738,13 +1738,26 @@ function drawPlayer(t) {
     ctx.fillRect(gx - 2.2, hy + 3.6, 4.4, 1.1);
   } else {
     /* 뒷모습 */
-    ctx.fillStyle = '#221b2a';
-    ctx.beginPath(); ctx.arc(hx, hy, 8, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1e1826';
+    ctx.beginPath(); ctx.ellipse(hx, hy, 8.3, 8.5, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,148,190,.35)';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.arc(hx - 1, hy - 1, 6.2, Math.PI * 1.06, Math.PI * 1.54); ctx.stroke();
+    /* 목덜미 */
     ctx.fillStyle = '#A5765A';
-    ctx.fillRect(hx - 3.4, hy + 5.2, 6.8, 2.4);
-    ctx.strokeStyle = 'rgba(232,200,126,.35)';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(hx, hy, 8, .3, Math.PI - .3); ctx.stroke();
+    rrect(ctx, hx - 3.2, hy + 5.2, 6.4, 3.2, 1.4); ctx.fill();
+    /* 셔츠 깃 */
+    ctx.fillStyle = '#EFE4CE';
+    ctx.beginPath();
+    ctx.moveTo(hx - 5.6, hy + 6.4); ctx.lineTo(hx, hy + 9.6); ctx.lineTo(hx + 5.6, hy + 6.4);
+    ctx.lineTo(hx + 5.6, hy + 8.2); ctx.lineTo(hx, hy + 11.2); ctx.lineTo(hx - 5.6, hy + 8.2);
+    ctx.closePath(); ctx.fill();
+    /* 코트 깃 */
+    ctx.fillStyle = ri >= 2 ? 'rgba(74,26,30,.95)' : 'rgba(38,33,54,.95)';
+    ctx.beginPath();
+    ctx.moveTo(hx - 8.6, hy + 8.6); ctx.lineTo(hx - 5.2, hy + 6.2); ctx.lineTo(hx - 3.4, hy + 8.4); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(hx + 8.6, hy + 8.6); ctx.lineTo(hx + 5.2, hy + 6.2); ctx.lineTo(hx + 3.4, hy + 8.4); ctx.closePath(); ctx.fill();
   }
 
   /* 등급 5+ 왕관 글린트 */
