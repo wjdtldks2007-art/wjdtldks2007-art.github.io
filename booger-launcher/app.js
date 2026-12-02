@@ -2123,7 +2123,6 @@ function drawRoom(c, alpha) {
   c.restore();
 }
 
-function zz(o) { return 0.72; }
 function drawObject(c, o) {
   const p = W2S(o.x + (o.type === 'bird' ? Math.sin(F.t * o.spd + o.ph) * o.amp : 0), o.y);
   const s = F.cam.s;
@@ -2138,7 +2137,7 @@ function drawObject(c, o) {
   if (o.type === 'cloud') {
     const rr = o.r;
     const ca = (o.done ? 0.12 : 0.30);
-    [[-rr * .6, 0, rr * .58], [0, -rr * .18, rr * zz(o)], [rr * .62, 0.02, rr * .54], [-rr * .1, rr * .12, rr * .64]].forEach(function (q) {
+    [[-rr * .6, 0, rr * .58], [0, -rr * .18, rr * .72], [rr * .62, 0.02, rr * .54], [-rr * .1, rr * .12, rr * .64]].forEach(function (q) {
       softPuff(c, q[0], q[1], q[2], ca);
     });
   } else if (o.type === 'bird') {
