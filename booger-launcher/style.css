@@ -458,7 +458,7 @@ input{font-family:inherit;color:inherit;}
 .result-scene{
   align-items:center;justify-content:center;overflow-y:auto;
   padding:calc(56px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
-  background:radial-gradient(ellipse 85% 60% at 50% 22%,rgba(16,48,26,.5),rgba(4,10,7,.82) 100%);
+  background:radial-gradient(ellipse 85% 60% at 50% 22%,rgba(12,38,22,.72),rgba(4,10,7,.94) 100%);
 }
 .result-card{
   position:relative;width:100%;max-width:430px;padding:20px 18px 16px;border-radius:26px;text-align:center;
@@ -509,9 +509,9 @@ input{font-family:inherit;color:inherit;}
 .room-rank li .rk{width:15px;font-weight:800;color:var(--ink-3);}
 .room-rank li.me{color:#fff;}
 .room-rank li.me .rk{color:var(--snot);}
-.res-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
-.res-actions .playbtn{flex:1;min-width:140px;}
-.res-actions .ghostbtn{height:52px;font-size:11.5px;flex:1 1 0;min-width:78px;padding:0 8px;}
+.res-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px;}
+.res-actions .playbtn{grid-column:1 / -1;}
+.res-actions .ghostbtn{height:52px;font-size:11.5px;padding:0 6px;min-width:0;}
 .linkbtn.home{margin-top:10px;font-size:11px;color:var(--ink-3);}
 
 /* ============================ 시트 (연구소) ============================ */
