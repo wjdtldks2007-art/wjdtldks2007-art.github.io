@@ -764,7 +764,7 @@ input{font-family:inherit;color:inherit;}
 }
 
 /* HUD가 있는 화면에서는 토스트를 HUD 아래로 */
-#app.mode-roll .toast-wrap{top:calc(304px + env(safe-area-inset-top));}
+#app.mode-roll .toast-wrap{top:auto;bottom:calc(124px + env(safe-area-inset-bottom));left:14px;transform:none;align-items:flex-start;width:min(330px,calc(100% - 128px));}
 #app.mode-fly .toast-wrap{top:calc(228px + env(safe-area-inset-top));}
 #app.mode-result .toast-wrap{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));}
 
