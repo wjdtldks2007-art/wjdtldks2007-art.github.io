@@ -4766,7 +4766,7 @@ function mpReadRoom() {
     if (!raw) return null;
     const o = JSON.parse(raw);
     if (!o || !o.c || !o.r) return null;
-    if (Date.now() - (+o.t || 0) > 6 * 3600 * 1000) return null;
+    if (Date.now() - (+o.t || 0) > 3 * 3600 * 1000) return null;
     return o;
   } catch (e) { return null; }
 }
@@ -5059,7 +5059,7 @@ function mpHostGoLive(quiet) {
   MP.role = 'host';
   MP.state = 'live';
   MP.nextRace = Math.max(MP.nextRace, Date.now() + 6000);
-  mpStoreRoom('host', MP.code);
+  if (!quiet) mpStoreRoom('host', MP.code);
   mpRenderDialog();
   mpShowPanel(true);
   mpRefreshUI();
