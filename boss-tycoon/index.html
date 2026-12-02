@@ -7,8 +7,8 @@
 <meta name="google-site-verification" content="jYSlBA72Mb35ZYG-_oT56KLNQTm2DvZlT0kwC0I4Q4g" />
 
 <title>BLACK SYNDICATE — 직접 조종하는 뒷골목 보스 2D 게임 | SIAN STUDIO</title>
-<meta name="description" content="가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 걸어 다니세요. 8개 사업장을 직접 찾아가 수금하고, 길거리 현금과 VIP 거래를 챙기고, 경찰을 대시로 따돌리며 도시를 삼키는 무료 2D 탑다운 액션 경영 웹게임. 설치 없이 폰에서 바로, 기록은 내 기기에만 저장됩니다." />
-<meta name="keywords" content="2D 게임, 탑다운 게임, 직접 조종, 보스 키우기, 카지노 게임, 조직 경영, 타이쿤, BLACK SYNDICATE, 뒷골목 보스, 무료 웹게임, 모바일 게임, 웹게임 추천, SIAN STUDIO" />
+<meta name="description" content="가상 조이스틱으로 보스를 직접 조종해 네온 뒷골목을 걸어 다니세요. 8개 사업장을 직접 찾아가 수금하고, 총으로 라이벌 조직 레드 스컬을 제압해 현금을 뺏고, 경찰을 대시로 따돌리며 도시를 삼키는 무료 2D 탑다운 액션 경영 웹게임. 설치 없이 폰에서 바로, 기록은 내 기기에만 저장됩니다." />
+<meta name="keywords" content="2D 게임, 탑다운 게임, 총게임, 직접 조종, 보스 키우기, 카지노 게임, 조직 경영, 라이벌 조직, 타이쿤, BLACK SYNDICATE, 뒷골목 보스, 무료 웹게임, 모바일 게임, 웹게임 추천, SIAN STUDIO" />
 <meta name="robots" content="index, follow" />
 <meta name="author" content="SIAN STUDIO" />
 <meta name="theme-color" content="#080604" />
@@ -108,6 +108,7 @@
         <b id="cps">₩0</b>
       </div>
       <div class="meters">
+        <div class="meter hpM" id="hpMeter"><i id="hpBar"></i><span id="hpTxt">HP 100/100</span></div>
         <div class="meter feverM"><i id="feverBar"></i><span id="feverTxt">FEVER</span></div>
         <div class="meter heatM"><i id="heatBar"></i><span id="heatTxt">수배 0</span></div>
       </div>
@@ -151,11 +152,17 @@
         <span class="rb-ico">»</span>
         <span class="rb-lbl">DASH</span>
       </button>
+      <button class="rbtn fire" id="btnFire" type="button" aria-label="총 발사">
+        <span class="fire-ring" aria-hidden="true"></span>
+        <span class="rb-ico" aria-hidden="true">🔫</span>
+        <span class="rb-lbl">FIRE</span>
+        <span class="fire-ammo" id="fireAmmo">18</span>
+      </button>
     </div>
   </div>
 
   <div class="keyhint" id="keyHint">
-    <b>WASD</b> 이동 · <b>SHIFT</b> 대시 · <b>E</b> 상호작용 · <b>1/2/3</b> 패널
+    <b>WASD</b> 이동 · <b>SHIFT</b> 대시 · <b>SPACE/F</b> 사격 · <b>R</b> 장전 · <b>E</b> 상호작용 · <b>1/2/3</b> 패널
   </div>
 
   <!-- ============================== 탭 ============================== -->
@@ -250,6 +257,25 @@
       <div class="pz-track"><i id="pzBar"></i></div>
       <p class="pz-need" id="pzNeed">이번 도시 누적 ₩0 / 필요 ₩25,000,000</p>
       <button class="btn crimson" id="prestigeBtn" type="button" disabled>아직 확장할 수 없습니다</button>
+    </div>
+
+    <div class="armory" id="armory">
+      <div class="pz-head">
+        <span class="kicker">ARMORY · RIVAL HUNT</span>
+        <h3 class="display">무기고 · 레드 스컬 사냥</h3>
+      </div>
+      <div class="armory-top">
+        <div class="armory-gun">
+          <span class="am-ico" aria-hidden="true">🔫</span>
+          <div><b id="gunName">낡은 권총</b><span id="gunStat">공격력 26 · 탄창 18발</span></div>
+        </div>
+        <div class="armory-kills"><span>처치한 라이벌</span><b id="killCount">0명</b></div>
+      </div>
+      <button class="btn ghost armory-up" id="gunUpBtn" type="button">
+        <span>다음 화기 · <b data-gun-next>리볼버</b></span>
+        <b id="gunUpCost">₩9,000</b>
+      </button>
+      <p class="armory-note">골목·부두 창고·카지노 뒤편에서 <b>레드 스컬</b>이 순찰합니다. 총으로 제압하면 <b>₩2,000~₩50,000</b> 현금과 탄약이 떨어집니다.</p>
     </div>
 
     <div class="save-row">

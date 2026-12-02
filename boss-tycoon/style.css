@@ -172,6 +172,11 @@ a{color:inherit}
 .feverM i{background:linear-gradient(90deg,#8a3a1c,#E8A15C,#F7DDA4);box-shadow:0 0 10px rgba(247,160,80,.6)}
 .heatM i{background:linear-gradient(90deg,#2b4a6b,#5C8FC0,#A8D2F0)}
 .heatM.hot i{background:linear-gradient(90deg,#7a1d1d,#C0392B,#FF8A6B);box-shadow:0 0 10px rgba(224,90,70,.6)}
+.hpM i{background:linear-gradient(90deg,#5e1010,#C0392B,#FF8A72);box-shadow:0 0 10px rgba(224,70,60,.55)}
+.hpM span{color:#FFDFD7}
+.hpM.low{border-color:rgba(255,90,80,.6);animation:hpLow 1s ease-in-out infinite}
+.hpM.low span{color:#FFD3CC}
+@keyframes hpLow{0%,100%{box-shadow:0 0 0 rgba(255,60,50,0)}50%{box-shadow:0 0 12px rgba(255,60,50,.55)}}
 body.fever .feverM{border-color:rgba(247,200,140,.55)}
 
 /* ============================== 지구 표시 ============================== */
@@ -274,6 +279,48 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
 .rbtn.interact.on .rb-ico{animation:pulseIco 1.6s ease-in-out infinite}
 @keyframes pulseIco{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
 
+/* FIRE */
+.rbtn.fire{
+  width:96px;height:96px;
+  background:radial-gradient(circle at 38% 30%, rgba(158,36,40,.98), rgba(44,8,10,.99));
+  border-color:rgba(255,112,92,.52);
+  box-shadow:0 6px 22px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,160,140,.28), 0 0 26px rgba(220,50,40,.22);
+}
+.rbtn.fire .rb-ico{font-size:25px;line-height:1;filter:drop-shadow(0 0 7px rgba(255,140,90,.75))}
+.rbtn.fire .rb-lbl{color:#FFD8CC;letter-spacing:.16em;font-size:9.5px}
+.rbtn.fire .fire-ammo{font-size:11px;font-weight:800;color:#FFC7B4;font-variant-numeric:tabular-nums;line-height:1}
+.rbtn.fire .fire-ring{position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(255,160,140,.26);pointer-events:none}
+.rbtn.fire:active{transform:scale(.93);box-shadow:0 0 32px rgba(255,90,70,.55), inset 0 1px 0 rgba(255,160,140,.3)}
+.rbtn.fire.reloading .fire-ammo{color:#FFB37A}
+.rbtn.fire.empty .fire-ammo{color:#FF7A66}
+.rbtn.fire.down{opacity:.4}
+
+/* 무기고 */
+.armory{
+  margin:0 16px 12px;padding:13px 14px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(158,46,32,.08),rgba(255,255,255,.012));
+  border:1px solid rgba(216,86,64,.24);flex:0 0 auto;
+}
+.armory .pz-head h3{margin:2px 0 9px}
+.armory-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 10px}
+.armory-gun{display:flex;align-items:center;gap:9px;min-width:0}
+.armory-gun .am-ico{
+  width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+  background:radial-gradient(circle at 40% 30%,#3a1416,#12090a);border:1px solid rgba(255,120,100,.3);
+}
+.armory-gun b{display:block;font-size:13px;color:#F6E2D8;font-weight:800}
+.armory-gun span{display:block;font-size:10px;color:#9C887E;margin-top:2px;font-variant-numeric:tabular-nums}
+.armory-kills{text-align:right;flex:0 0 auto}
+.armory-kills span{display:block;font-size:8.5px;letter-spacing:.1em;color:#8A7570;font-weight:700}
+.armory-kills b{font-size:15px;color:#FFB6A4;font-variant-numeric:tabular-nums}
+.armory-up{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-size:11.5px}
+.armory-up span{font-size:11px;color:rgba(240,226,200,.8);font-weight:600}
+.armory-up b{font-size:12px;color:var(--gold-2);font-variant-numeric:tabular-nums;font-weight:800}
+.armory-up:disabled{opacity:.45}
+.armory-up.maxed{opacity:.6}
+.armory-note{font-size:10px;line-height:1.6;color:#6F6555;margin:9px 0 0}
+.armory-note b{color:#E28C74}
+
 .keyhint{
   display:none;
   position:absolute;left:18px;bottom:calc(var(--tabh) + var(--safe-b) + 16px);
@@ -291,6 +338,9 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
   .stick-knob{width:50px;height:50px;margin:-25px 0 0 -25px}
   .rbtn.dash{width:72px;height:72px}
   .rbtn.interact{width:64px;height:64px}
+  .rbtn.fire{width:84px;height:84px}
+  .rbtn.fire .rb-ico{font-size:22px}
+  .rbtns{gap:10px}
 }
 
 /* ============================== 탭바 ============================== */
@@ -662,6 +712,8 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
   .rbtns{right:28px;bottom:calc(var(--tabh) + var(--safe-b) + 24px)}
   .rbtn.dash{width:92px;height:92px}
   .rbtn.interact{width:78px;height:78px}
+  .rbtn.fire{width:104px;height:104px}
+  .rbtn.fire .rb-ico{font-size:28px}
   .sheet{left:auto;right:18px;width:560px;border-radius:18px 18px 0 0;bottom:calc(var(--tabh) + var(--safe-b))}
   .sheet-wide{width:720px;height:min(80dvh,820px)}
   .card-layout{padding:0 20px 14px}
@@ -693,6 +745,9 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
   .stick-knob{width:44px;height:44px;margin:-22px 0 0 -22px}
   .rbtn.dash{width:66px;height:66px}
   .rbtn.interact{width:58px;height:58px}
+  .rbtn.fire{width:74px;height:74px}
+  .rbtn.fire .rb-ico{font-size:19px}
+  .rbtns{gap:8px}
   .hud-top{margin-bottom:4px}
   .money b{font-size:18px}
   .sheet{height:min(84dvh,420px)}
