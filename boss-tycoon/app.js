@@ -77,7 +77,7 @@ const EVENTS = [
         }
       }
     ],
-    auto: 0
+    auto: 1
   },
   {
     id: 'vip', tag: 'VIP VISIT', sig: '♦', title: '해외 큰손이 VIP 테이블을 찾았습니다',
@@ -99,7 +99,7 @@ const EVENTS = [
         apply() { const g = Math.max(cpsIdle() * 60, S.cash * 0.02); addCash(g); return { msg: `테이블 수익 ${fmt(g)}`, kind: 'good' }; }
       }
     ],
-    auto: 0
+    auto: 1
   },
   {
     id: 'deal', tag: 'BLACK DEAL', sig: '♠', title: '이름 없는 컨테이너가 도착했습니다',
@@ -218,7 +218,7 @@ function fmtExact(n) {
   return '₩\u2009' + Math.floor(Math.max(0, n)).toLocaleString('ko-KR');
 }
 
-function pct(n) { return fmtExact(n); }
+function pct(n) { return fmt(n); }
 
 function pctOfCash(p) { return Math.max(0, Math.floor(S.cash * p)); }
 function cashPct(p) { return pctOfCash(p); }
