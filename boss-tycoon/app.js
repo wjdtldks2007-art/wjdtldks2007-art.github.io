@@ -201,7 +201,9 @@ function fmt(n) {
     if (n >= v) {
       const x = n / v;
       const d = x >= 100 ? 0 : x >= 10 ? 1 : 2;
-      return '₩' + trimNum(x, d) + label;
+      const fixed = trimNum(x, d);
+      const parts = fixed.split('.');
+      return '₩' + Number(parts[0]).toLocaleString('ko-KR') + (parts[1] ? '.' + parts[1] : '') + label;
     }
   }
   return '₩' + Math.floor(n).toLocaleString('ko-KR');
