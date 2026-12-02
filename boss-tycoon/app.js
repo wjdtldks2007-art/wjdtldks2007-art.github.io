@@ -298,7 +298,7 @@ const el = {
   tapLv: $('tapLv'), tapPower: $('tapPower'), tapUpgrade: $('tapUpgrade'), tapUpgradeCost: $('tapUpgradeCost'),
   bizList: $('bizList'), bizOwned: $('bizOwned'), bizTotalCps: $('bizTotalCps'),
   cpSig: $('cpSig'), cpRank: $('cpRank'), cpAssets: $('cpAssets'), cpCps: $('cpCps'),
-  cpCities: $('cpCities'), cpName: $('cpName'), bossName: $('bossName'),
+  cpCities: $('cpCities'), cpName: $('cpName'), cpWm: $('cpWm'), bossName: $('bossName'),
   cityCount: $('cityCount'), permMult: $('permMult'), pzGain: $('pzGain'),
   pzBar: $('pzBar'), pzNeed: $('pzNeed'), prestigeBtn: $('prestigeBtn'),
   saveCard: $('saveCard'), shareLink: $('shareLink'), resetBtn: $('resetBtn'),
@@ -666,6 +666,7 @@ function updateCardPreview() {
   el.cpCps.textContent = fmt(cpsIdle());
   el.cpCities.textContent = S.cities + '곳';
   el.cpName.textContent = bossName();
+  el.cpWm.textContent = rankObj().sig;
 }
 
 el.bossName.value = S.name;
