@@ -299,6 +299,7 @@ const el = {
   cpCities: $('cpCities'), cpName: $('cpName'), bossName: $('bossName'),
   cityCount: $('cityCount'), permMult: $('permMult'), pzGain: $('pzGain'),
   pzBar: $('pzBar'), pzNeed: $('pzNeed'), prestigeBtn: $('prestigeBtn'),
+  saveCard: $('saveCard'), shareLink: $('shareLink'), resetBtn: $('resetBtn'),
   saveState: $('saveState'), feedList: $('feedList'),
   modalRoot: $('modalRoot'), toastWrap: $('toastWrap')
 };
