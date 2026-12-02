@@ -701,3 +701,88 @@ body.fever .feverM{border-color:rgba(247,200,140,.55)}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* ============================== 멀티플레이 (친구 룸) ============================== */
+.hud-right{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto}
+.mpbtn{
+  position:relative;display:flex;align-items:center;gap:5px;flex:0 0 auto;
+  padding:5px 9px;border-radius:999px;
+  border:1px solid rgba(99,216,232,.28);
+  background:linear-gradient(180deg,rgba(14,26,32,.92),rgba(8,12,16,.94));
+  color:#BFEAF2;font-size:11px;font-weight:800;letter-spacing:.02em;
+  box-shadow:0 2px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(120,230,255,.12);
+  pointer-events:auto;
+}
+.mpbtn span{font-size:12px;line-height:1}
+.mpbtn b{font-size:10.5px;font-weight:800}
+.mpbtn.on{border-color:rgba(120,230,255,.62);color:#DFF8FF;box-shadow:0 0 14px rgba(99,216,232,.25)}
+.mpdot{position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:#4b5560;box-shadow:0 0 0 2px rgba(6,5,9,.9)}
+.mpdot.on{background:#57E08A;animation:mpPulse 1.6s ease-in-out infinite}
+@keyframes mpPulse{0%,100%{box-shadow:0 0 0 2px rgba(6,5,9,.9),0 0 0 0 rgba(87,224,138,.5)}50%{box-shadow:0 0 0 2px rgba(6,5,9,.9),0 0 0 5px rgba(87,224,138,0)}}
+
+.mp-panel{
+  position:absolute;top:calc(var(--safe-t) + var(--hud-h) + 6px);right:10px;width:162px;
+  z-index:15;display:none;flex-direction:column;
+  border-radius:12px;overflow:hidden;
+  border:1px solid rgba(99,216,232,.24);
+  background:linear-gradient(180deg,rgba(10,14,20,.9),rgba(6,8,12,.94));
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  pointer-events:auto;
+}
+.mp-panel.on{display:flex}
+.mp-phead{display:flex;align-items:center;gap:6px;padding:7px 9px;width:100%;text-align:left;
+  border-bottom:1px solid rgba(99,216,232,.14);background:rgba(255,255,255,.02)}
+.mp-k{font-size:7.5px;letter-spacing:.16em;color:rgba(163,152,127,.9);font-weight:800}
+.mp-k b{font-family:var(--font-serif);font-size:12px;letter-spacing:.12em;color:#BFEAF2;margin-left:3px}
+.mp-cnt{margin-left:auto;font-size:9px;font-weight:800;color:rgba(120,230,255,.85)}
+.mp-pbody{display:flex;flex-direction:column}
+.mp-panel.min .mp-pbody{display:none}
+.mp-rlist{padding:4px;display:flex;flex-direction:column;gap:2px}
+.mp-row{display:grid;grid-template-columns:15px minmax(0,1fr);gap:0 4px;align-items:center;
+  padding:4px 5px;border-radius:7px;background:rgba(255,255,255,.025)}
+.mp-row.me{background:rgba(99,216,232,.09);border:1px solid rgba(99,216,232,.18)}
+.mp-rk{font-size:10px;text-align:center;color:#E8C87E;font-weight:800;line-height:1}
+.mp-rm{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.mp-rm b{font-size:9.5px;color:#F0E3C6;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-rm b i{font-style:normal;font-size:7.5px;color:#7FD8E8;font-weight:700}
+.mp-rm span{font-size:7.5px;color:rgba(163,152,127,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mp-pfoot{display:flex;border-top:1px solid rgba(255,255,255,.06)}
+.mp-pfoot button{flex:1;padding:6px 2px;font-size:8.5px;font-weight:800;color:#BFEAF2;background:rgba(255,255,255,.03)}
+.mp-pfoot button+button{border-left:1px solid rgba(255,255,255,.05)}
+
+/* 멀티플레이 설정 모달 */
+.mp-namefield{margin:2px 0 12px;text-align:left}
+.mp-make{margin-top:10px}
+.mp-make .btn{width:100%;padding:12px;font-size:13px}
+.mp-or{text-align:center;margin:14px 0 8px}
+.mp-or i{font-style:normal;font-size:8.5px;letter-spacing:.14em;color:var(--muted-2);font-weight:800}
+.mp-joinrow{display:flex;gap:7px}
+.mp-joinrow input{flex:1;min-width:0;padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(232,200,126,.2);color:#F6EBD6;font-size:15px;font-weight:800;
+  letter-spacing:.2em;text-align:center;text-transform:uppercase;outline:none}
+.mp-joinrow input:focus{border-color:rgba(232,200,126,.55);box-shadow:0 0 0 3px rgba(232,200,126,.08)}
+.mp-joinrow .btn{flex:0 0 auto;padding:10px 16px;font-size:12px}
+.mp-codebox{padding:12px;border-radius:12px;border:1px dashed rgba(232,200,126,.45);
+  background:radial-gradient(circle at 50% 0%,rgba(232,200,126,.12),rgba(255,255,255,.01));margin:2px 0 10px}
+.mp-codebox b{display:block;font-family:var(--font-serif);font-size:30px;letter-spacing:.34em;color:#F8E9C4;text-indent:.34em;line-height:1.1}
+.mp-codebox span{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--muted-2);font-weight:800;margin-top:3px}
+.mp-share{display:flex;gap:7px}
+.mp-share .btn{flex:1;font-size:11px;padding:10px 8px}
+.mp-roomlist{margin:12px 0 10px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07);text-align:left}
+.mp-rl-head{display:flex;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,.03);font-size:9px;color:var(--muted);font-weight:800}
+.mp-rl-head b{color:#BFEAF2}
+#mpRoomList .mp-row{border-radius:0;background:transparent;padding:5px 8px}
+#mpRoomList .mp-row.me{background:rgba(99,216,232,.08);border:0}
+.mp-hint{font-size:9.5px;line-height:1.55;color:var(--muted-2);margin:0 0 4px;text-align:left}
+.mp-hint b{color:var(--gold-2)}
+.mp-spin{display:flex;justify-content:center;margin:16px 0 4px}
+.mp-spin i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(232,200,126,.2);border-top-color:#E8C87E;animation:mpSpin .9s linear infinite}
+@keyframes mpSpin{to{transform:rotate(360deg)}}
+@media (max-width:430px){
+  .rankchip{max-width:40vw}
+  .mpbtn{padding:5px 8px}
+  .mpbtn b{font-size:10px}
+  .mp-panel{width:150px}
+}
+@media (max-width:340px){ .mpbtn b{display:none} }

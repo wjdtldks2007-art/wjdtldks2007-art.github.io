@@ -88,9 +88,14 @@
         <span class="brand-mark" aria-hidden="true">BS</span>
         <span class="brand-txt"><b>BLACK SYNDICATE</b><i>SIAN STUDIO · 05</i></span>
       </a>
-      <div class="rankchip" id="rankChip" title="현재 보스 등급">
-        <span class="sig" id="hudSig">♠</span>
-        <span class="nm" id="hudRankName">뒷골목 심부름꾼</span>
+      <div class="hud-right">
+        <div class="rankchip" id="rankChip" title="현재 보스 등급">
+          <span class="sig" id="hudSig">♠</span>
+          <span class="nm" id="hudRankName">뒷골목 심부름꾼</span>
+        </div>
+        <button class="mpbtn" id="mpBtn" type="button" aria-label="친구와 멀티플레이">
+          <span aria-hidden="true">🌐</span><b>친구</b><i class="mpdot" id="mpDot" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
     <div class="hud-bottom">
@@ -112,6 +117,21 @@
   <!-- ============================== 맵 정보 ============================== -->
   <div class="district" id="districtTag"><span>BACK ALLEY</span><b>골목</b></div>
   <div class="ctx" id="ctxPrompt" aria-live="polite"></div>
+
+  <!-- ============================== 실시간 룸 랭킹 ============================== -->
+  <aside class="mp-panel" id="mpPanel" aria-label="실시간 룸 랭킹" aria-hidden="true">
+    <button class="mp-phead" id="mpPanelToggle" type="button" aria-label="룸 랭킹 접기">
+      <span class="mp-k">ROOM <b id="mpPanelCode">----</b></span>
+      <span class="mp-cnt" id="mpPanelCount">1/5</span>
+    </button>
+    <div class="mp-pbody">
+      <div class="mp-rlist" id="mpPanelList"></div>
+      <div class="mp-pfoot">
+        <button id="mpPanelInvite" type="button">초대 링크</button>
+        <button id="mpPanelRoom" type="button">설정</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- ============================== 조작 ============================== -->
   <div class="controls" id="controls">

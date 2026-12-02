@@ -285,7 +285,8 @@ const el = {};
   'bossName', 'cpSig', 'cpRank', 'cpAssets', 'cpCps', 'cpCities', 'cpName', 'cpWm',
   'msBiz', 'msCities', 'msWanted', 'wantedChip', 'cityCount', 'permMult', 'pzGain', 'pzBar',
   'pzNeed', 'prestigeBtn', 'saveCard', 'shareLink', 'resetBtn', 'saveState',
-  'modalRoot', 'toastWrap', 'loading', 'hud', 'sheet-biz', 'sheet-card'
+  'modalRoot', 'toastWrap', 'loading', 'hud', 'sheet-biz', 'sheet-card',
+  'mpBtn', 'mpDot', 'mpPanel', 'mpPanelCode', 'mpPanelCount', 'mpPanelList'
 ].forEach(id => { el[id] = document.getElementById(id); });
 
 /* ==========================================================================
@@ -1043,6 +1044,9 @@ function update(dt, t) {
   if (cam.shake > 0) cam.shake = Math.max(0, cam.shake - dt * 2.4);
   if (flash > 0) flash = Math.max(0, flash - dt * 2.2);
 
+  /* 친구 캐릭터 보간(멈춰 있어도 항상) */
+  mpUpdateNet(dt);
+
   if (pauseUI) {
     computeCamera(false);
     hudT += dt;
@@ -1084,6 +1088,21 @@ function update(dt, t) {
       if (S.vault[i] >= Math.max(1, bizCps(i) * 2.2)) collectVault(i);
     }
   }
+
+  /* 선착순 현금 / VIP 경쟁(룸) */
+  for (let i = racePickups.length - 1; i >= 0; i--) {
+    const rp = racePickups[i];
+    rp.t += dt;
+    if (rp.taken) {
+      if (Date.now() - rp.takenAt > 1200) racePickups.splice(i, 1);
+      continue;
+    }
+    if (rp.t > rp.life) { racePickups.splice(i, 1); continue; }
+    if (dist2(P.x, P.y, rp.x, rp.y) < 36 * 36) mpCollectRace(rp);
+  }
+
+  /* 친구와 가까우면 하이파이브 / 시비 */
+  if (MP.role && remotePlayers.size) mpProximity();
 
   /* 현금 줍기 */
   spawnT -= dt;
@@ -1587,9 +1606,12 @@ function drawCop(c, t) {
 }
 
 function drawPlayer(t) {
-  const px = P.x, py = P.y;
-  const ri = rankIndex();
-  const fx = P.dirX, fy = P.dirY;
+  drawBoss(t, P, rankIndex(), { local: true, name: MP.role ? bossName() : '' });
+}
+
+function drawBoss(t, a, ri, opt) {
+  const px = a.x, py = a.y;
+  const fx = a.dirX, fy = a.dirY;
   const faceUp = fy < -0.35;
   let side = fx;
   if (Math.abs(side) < 0.2) side = 0;
@@ -1615,26 +1637,28 @@ function drawPlayer(t) {
   ctx.fillStyle = 'rgba(0,0,0,.5)';
   ctx.beginPath(); ctx.ellipse(px, py + 4, 14, 6.5, 0, 0, TAU); ctx.fill();
 
-  /* 대시 잔상 */
-  for (let i = 0; i < trails.length; i++) {
-    const tr = trails[i];
-    const k = 1 - tr.t / tr.dur;
-    ctx.save();
-    ctx.globalAlpha = k * .22;
-    ctx.fillStyle = '#E8C87E';
-    ctx.beginPath(); ctx.ellipse(tr.x, tr.y - 14, 9 * k + 3, 18 * k + 4, 0, 0, TAU); ctx.fill();
-    ctx.restore();
+  /* 대시 잔상 (내 캐릭터만) */
+  if (opt && opt.local) {
+    for (let i = 0; i < trails.length; i++) {
+      const tr = trails[i];
+      const k = 1 - tr.t / tr.dur;
+      ctx.save();
+      ctx.globalAlpha = k * .22;
+      ctx.fillStyle = '#E8C87E';
+      ctx.beginPath(); ctx.ellipse(tr.x, tr.y - 14, 9 * k + 3, 18 * k + 4, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
   }
 
-  const bob = P.moving ? -Math.abs(Math.sin(P.walk)) * 1.6 : Math.sin(t * 2) * .6;
-  const sw = P.moving ? Math.sin(P.walk) * 3.2 : 0;
+  const bob = a.moving ? -Math.abs(Math.sin(a.walk)) * 1.6 : Math.sin(t * 2) * .6;
+  const sw = a.moving ? Math.sin(a.walk) * 3.2 : 0;
 
   ctx.save();
   ctx.translate(px, py + bob);
 
   /* 코트 (등급 2+) */
   if (ri >= 2) {
-    const sway = Math.sin(P.walk * .9) * 2.4;
+    const sway = Math.sin(a.walk * .9) * 2.4;
     ctx.fillStyle = ri >= 4 ? 'rgba(74,26,30,.96)' : 'rgba(48,22,26,.94)';
     ctx.beginPath();
     ctx.moveTo(-10, -28);
@@ -1795,6 +1819,8 @@ function drawPlayer(t) {
     }
     ctx.restore();
   }
+
+  if (opt && opt.name) drawNamePlate(px, py, opt.name, ri);
 }
 
 function drawFootprints() {
@@ -1943,6 +1969,9 @@ function render(nowMs) {
   /* 줍는 돈 */
   for (let i = 0; i < pickups.length; i++) drawPickup(pickups[i], t);
 
+  /* 선착순 현금 / VIP */
+  for (let i = 0; i < racePickups.length; i++) drawRacePickup(racePickups[i], t);
+
   /* 건물(뒤) */
   for (let i = 0; i < BUILDINGS.length; i++) {
     const b = BUILDINGS[i];
@@ -1953,12 +1982,14 @@ function render(nowMs) {
   const ents = [];
   for (let i = 0; i < cops.length; i++) ents.push({ y: cops[i].y, kind: 'cop', ref: cops[i] });
   for (let i = 0; i < vips.length; i++) ents.push({ y: vips[i].y, kind: 'vip', ref: vips[i] });
+  for (const rp of remotePlayers.values()) ents.push({ y: rp.y, kind: 'remote', ref: rp });
   ents.push({ y: P.y, kind: 'player', ref: null });
   ents.sort((a, b) => a.y - b.y);
   for (let i = 0; i < ents.length; i++) {
     const e = ents[i];
     if (e.kind === 'cop') drawCop(e.ref, t);
     else if (e.kind === 'vip') drawVip(e.ref, t);
+    else if (e.kind === 'remote') drawRemotePlayer(t, e.ref);
     else drawPlayer(t);
   }
 
@@ -2618,6 +2649,9 @@ function saveNow(silent) {
 function bindUI() {
   bindStick();
 
+  if (el.mpBtn) el.mpBtn.addEventListener('click', () => { if (modalOpen) return; mpOpenDialog(); });
+  mpBindPanel();
+
   el.btnInteract.addEventListener('click', interact);
   el.btnDash.addEventListener('click', tryDash);
   el.btnDash.addEventListener('pointerdown', (e) => { e.preventDefault(); tryDash(); });
@@ -2799,6 +2833,1060 @@ function doPrestige() {
   updateHUD(); updateBizRows(); updateCard();
 }
 
+/* ==========================================================================
+   18. 멀티플레이 (PeerJS P2P · 서버 없음)
+   - 호스트가 방을 열면 4자리 코드가 생기고, 초대 링크(?room=코드)로 친구가 들어옵니다.
+   - 접속한 친구의 캐릭터·이름표·등급이 같은 지도에 실시간으로 나타납니다.
+   - 방 안에서 자산 순위를 실시간으로 겨루고, 길거리 현금/VIP를 선착순으로 줍습니다.
+   - 시그널링/연결이 막혀도 혼자 플레이는 그대로 동작합니다(우아한 폴백).
+   ========================================================================== */
+const MP_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MP_PREFIX = 'bsx9-';
+const MP_MAX_PLAYERS = 5;
+const MP_STEP_MS = 66;
+const MP_REMOTE_TIMEOUT = 7000;
+
+const remotePlayers = new Map();
+const racePickups = [];
+
+const MP = {
+  role: null,          // 'host' | 'guest' | null
+  code: '',
+  id: '',
+  peer: null,
+  hostConn: null,
+  conns: new Map(),    // host: pid -> { conn, name, ri, life, cps, x, y, ... ping }
+  seq: 0,
+  state: 'idle',       // idle | connecting | live | error
+  errTitle: '',
+  errBody: '',
+  rtt: 0,
+  libPromise: null,
+  pendingRoom: '',
+  lastUi: 0,
+  pingAt: 0,
+  nextRace: 0,
+  joinCode: '',
+  retry: null,
+  lastSend: 0
+};
+
+/* 초대 링크(?room=코드)로 들어온 경우 자동 참가 준비 */
+try {
+  const q = new URLSearchParams(location.search);
+  const rm = (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (rm.length >= 4) MP.pendingRoom = rm;
+} catch (e) {}
+
+/* 테스트 모드(?test=1): 콘솔 오류 수집 */
+window.__BS_ERRS = [];
+try {
+  if (/(^|[?&])test=1(&|$)/.test(location.search)) {
+    window.addEventListener('error', function (e) { window.__BS_ERRS.push(String((e && e.message) || 'error')); });
+    window.addEventListener('unhandledrejection', function (e) { window.__BS_ERRS.push('rejection: ' + String((e && e.reason && e.reason.message) || '')); });
+  }
+} catch (e) {}
+
+/* --- 작은 도우미 --- */
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+
+function mpNewCode() {
+  let s = '';
+  for (let i = 0; i < 4; i++) s += MP_CHARS[Math.floor(Math.random() * MP_CHARS.length)];
+  return s;
+}
+
+function mpName() {
+  const n = (S.name || '').trim();
+  return (n || '익명의 보스').slice(0, 12);
+}
+
+function mpInviteURL() {
+  const base = location.origin + location.pathname;
+  return base + '?room=' + MP.code;
+}
+
+function mpPlayerCount() {
+  return 1 + (MP.role === 'host' ? MP.conns.size : remotePlayers.size);
+}
+
+function mpErrText(err) {
+  if (!err) return '알 수 없는 오류가 발생했습니다.';
+  if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') return '시그널링 서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  if (err.type === 'peer-unavailable') return '방을 찾을 수 없습니다. 코드를 확인해 주세요.';
+  if (err.type === 'browser-incompatible') return '이 브라우저는 실시간 연결을 지원하지 않습니다.';
+  return String(err.message || err.type || '연결 오류');
+}
+
+/* --- PeerJS 라이브러리 (여러 CDN 시도) --- */
+function mpLoadLib() {
+  if (window.Peer) return Promise.resolve(window.Peer);
+  if (MP.libPromise) return MP.libPromise;
+  MP.libPromise = new Promise((resolve, reject) => {
+    const urls = [
+      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+    ];
+    let i = 0;
+    const tryNext = () => {
+      if (i >= urls.length) { MP.libPromise = null; reject(new Error('peerjs-unavailable')); return; }
+      const url = urls[i++];
+      const s = document.createElement('script');
+      let settled = false;
+      const timer = setTimeout(() => { if (!settled) { settled = true; try { s.remove(); } catch (e) {} tryNext(); } }, 9000);
+      s.src = url;
+      s.async = true;
+      s.onload = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (window.Peer) resolve(window.Peer);
+        else { try { s.remove(); } catch (e) {} tryNext(); }
+      };
+      s.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try { s.remove(); } catch (e) {}
+        tryNext();
+      };
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+  return MP.libPromise;
+}
+
+function mpPeerOptions() {
+  return {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' }
+      ]
+    }
+  };
+}
+
+/* --- 내 상태 --- */
+function mpSelfRecord() {
+  return {
+    id: MP.id || 'me',
+    name: mpName(),
+    ri: rankIndex(),
+    life: Math.floor(S.lifetime),
+    cps: Math.floor(cpsIdle()),
+    x: Math.round(P.x),
+    y: Math.round(P.y),
+    dx: +P.dirX.toFixed(2),
+    dy: +P.dirY.toFixed(2),
+    walk: +(P.walk % 6.283).toFixed(2),
+    mov: P.moving ? 1 : 0,
+    dash: P.dashT > 0 ? 1 : 0,
+    ping: Math.round(MP.rtt || 0)
+  };
+}
+
+/* ==========================================================================
+   18-1. 방 만들기 / 들어가기 / 나가기
+   ========================================================================== */
+function mpHost() {
+  if (MP.role) return;
+  MP.state = 'connecting';
+  MP.errTitle = '';
+  MP.errBody = '';
+  MP.joinCode = '';
+  MP.retry = mpHost;
+  mpRenderDialog();
+  mpLoadLib().then(() => {
+    let attempt = 0;
+    let peer = null;
+    let timer = 0;
+    const create = () => {
+      if (MP.state !== 'connecting') return;
+      const code = mpNewCode();
+      try { peer = new window.Peer(MP_PREFIX + code, mpPeerOptions()); }
+      catch (e) { mpFail('연결을 시작하지 못했습니다', String(e && e.message || e)); return; }
+
+      timer = setTimeout(() => {
+        if (MP.state === 'connecting') {
+          mpFail('방 생성 응답이 없습니다', '시그널링 서버에 닿지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+          try { peer.destroy(); } catch (e) {}
+        }
+      }, 15000);
+
+      peer.on('open', () => {
+        clearTimeout(timer);
+        MP.peer = peer;
+        MP.role = 'host';
+        MP.code = code;
+        MP.id = 'h';
+        MP.state = 'live';
+        MP.conns.clear();
+        MP.seq = 0;
+        MP.nextRace = Date.now() + 6000;
+        mpAttachPeer(peer);
+        mpRenderDialog();
+        mpShowPanel(true);
+        mpRefreshUI();
+        toast('방이 열렸습니다 · 코드 ' + code, '친구에게 초대 링크를 보내세요', 'gold', 3400);
+      });
+
+      peer.on('error', (err) => {
+        clearTimeout(timer);
+        if (MP.state === 'live') {
+          if (err && (err.type === 'network' || err.type === 'socket-error' || err.type === 'socket-closed' || err.type === 'server-error')) {
+            try { peer.reconnect(); } catch (e) {}
+          }
+          return;
+        }
+        if (err && err.type === 'unavailable-id' && attempt < 4) {
+          attempt++;
+          try { peer.destroy(); } catch (e) {}
+          setTimeout(create, 280);
+          return;
+        }
+        mpFail('방을 열지 못했습니다', mpErrText(err));
+        try { peer.destroy(); } catch (e) {}
+      });
+    };
+    create();
+  }).catch(() => {
+    mpFail('연결 모듈을 불러오지 못했습니다', '인터넷이 막힌 환경에서는 친구 연결만 되지 않고, 혼자 플레이는 그대로 됩니다.');
+  });
+}
+
+function mpJoin(codeRaw) {
+  if (MP.role) return;
+  const code = String(codeRaw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (code.length < 4) {
+    mpFail('코드가 짧습니다', '친구에게 받은 4자리 코드를 입력해 주세요.');
+    return;
+  }
+  MP.state = 'connecting';
+  MP.errTitle = '';
+  MP.errBody = '';
+  MP.code = code;
+  MP.joinCode = code;
+  MP.retry = () => mpJoin(code);
+  mpRenderDialog();
+  mpLoadLib().then(() => {
+    if (MP.state !== 'connecting') return;
+    let peer = null;
+    let timer = 0;
+    try { peer = new window.Peer(mpPeerOptions()); }
+    catch (e) { mpFail('연결을 시작하지 못했습니다', String(e && e.message || e)); return; }
+
+    timer = setTimeout(() => {
+      if (MP.state === 'connecting') {
+        mpFail('방에 들어가지 못했습니다', '호스트가 방을 닫았거나 코드가 다를 수 있습니다.');
+        try { peer.destroy(); } catch (e) {}
+      }
+    }, 18000);
+
+    peer.on('open', () => {
+      MP.peer = peer;
+      let conn = null;
+      try { conn = peer.connect(MP_PREFIX + code, { reliable: true, metadata: { name: mpName() } }); }
+      catch (e) { mpFail('연결하지 못했습니다', String(e && e.message || e)); return; }
+      MP.hostConn = conn;
+      conn.on('open', () => {
+        clearTimeout(timer);
+        try { conn.send({ t: 'hi', name: mpName(), ri: rankIndex() }); } catch (e) {}
+        MP.joinTimer = setTimeout(function () {
+          if (MP.state === 'connecting') {
+            mpFail('방 응답이 없습니다', '호스트가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.');
+          }
+        }, 10000);
+      });
+      conn.on('data', mpGuestData);
+      conn.on('close', () => {
+        clearTimeout(timer);
+        if (MP.role === 'guest') mpGuestLost('호스트가 방을 닫았거나 연결이 끊겼습니다');
+      });
+      conn.on('error', () => {});
+    });
+
+    peer.on('error', (err) => {
+      clearTimeout(timer);
+      if (MP.state !== 'connecting') return;
+      mpFail('연결하지 못했습니다', mpErrText(err));
+      try { peer.destroy(); } catch (e) {}
+    });
+
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  }).catch(() => {
+    mpFail('연결 모듈을 불러오지 못했습니다', '인터넷이 막힌 환경에서는 친구 연결만 되지 않고, 혼자 플레이는 그대로 됩니다.');
+  });
+}
+
+function mpLeave(quiet) {
+  const wasLive = !!MP.role;
+  if (MP.role === 'host') {
+    try { for (const r of MP.conns.values()) { r.conn.send({ t: 'bye' }); r.conn.close(); } } catch (e) {}
+  } else if (MP.hostConn) {
+    try { MP.hostConn.send({ t: 'bye' }); MP.hostConn.close(); } catch (e) {}
+  }
+  const peer = MP.peer;
+  MP.role = null;
+  MP.state = 'idle';
+  MP.code = '';
+  MP.id = '';
+  MP.peer = null;
+  MP.hostConn = null;
+  MP.conns.clear();
+  remotePlayers.clear();
+  racePickups.length = 0;
+  MP.nextRace = 0;
+  try { if (peer) peer.destroy(); } catch (e) {}
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('room')) {
+      u.searchParams.delete('room');
+      history.replaceState(null, '', u.pathname + (u.search ? u.search : ''));
+    }
+  } catch (e) {}
+  mpShowPanel(false);
+  mpRenderDialog();
+  mpRefreshUI();
+  if (!quiet && wasLive) toast('방에서 나왔습니다', '혼자 플레이로 계속됩니다');
+}
+
+function mpGuestLost(msg) {
+  const was = MP.role === 'guest';
+  try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
+  MP.role = null;
+  MP.state = 'idle';
+  MP.code = '';
+  MP.id = '';
+  MP.peer = null;
+  MP.hostConn = null;
+  remotePlayers.clear();
+  racePickups.length = 0;
+  mpShowPanel(false);
+  mpRefreshUI();
+  if (was) toast('친구 연결이 끊겼습니다', (msg || '') + ' · 혼자 플레이로 계속됩니다', 'bad', 3600);
+}
+
+function mpFail(title, body) {
+  const wasLive = MP.state === 'live';
+  MP.state = 'error';
+  MP.errTitle = title || '연결하지 못했습니다';
+  MP.errBody = body || '';
+  if (!wasLive) {
+    MP.role = null;
+    MP.code = '';
+    MP.id = '';
+    MP.conns.clear();
+    remotePlayers.clear();
+    racePickups.length = 0;
+    try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
+    MP.peer = null;
+    MP.hostConn = null;
+  }
+  mpShowPanel(false);
+  mpRenderDialog();
+  mpRefreshUI();
+}
+
+/* ==========================================================================
+   18-2. 연결 처리
+   ========================================================================== */
+function mpAttachPeer(peer) {
+  peer.on('connection', (conn) => mpHostAccept(conn));
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  peer.on('close', () => {
+    if (MP.role === 'host') {
+      mpLeave(true);
+      mpFail('방 연결이 닫혔습니다', '다시 방을 만들어 주세요.');
+    }
+  });
+}
+
+function mpHostAccept(conn) {
+  if (MP.conns.size >= MP_MAX_PLAYERS - 1) {
+    try {
+      conn.on('open', () => {
+        conn.send({ t: 'full' });
+        setTimeout(() => { try { conn.close(); } catch (e) {} }, 500);
+      });
+    } catch (e) {}
+    return;
+  }
+  let pid = '';
+  conn.on('open', () => {
+    pid = 'g' + (++MP.seq);
+    const meta = conn.metadata || {};
+    const rec = {
+      id: pid, conn: conn,
+      name: String(meta.name || '친구').slice(0, 12) || '친구',
+      ri: clamp(Math.floor(+meta.ri || 0), 0, RANKS.length - 1),
+      life: 0, cps: 0,
+      x: 0, y: 0, dx: 0, dy: 1, walk: 0, mov: 0, dash: 0,
+      ping: 0, last: Date.now()
+    };
+    MP.conns.set(pid, rec);
+    try { conn.send({ t: 'welcome', id: pid, code: MP.code, host: mpSelfRecord(), races: racePickups.filter(r => !r.taken).map(r => ({ id: r.id, x: r.x, y: r.y, val: r.val, vip: r.vip ? 1 : 0, life: Math.max(2, r.life - r.t) })) }); } catch (e) {}
+    mpRefreshUI();
+    toast(rec.name + ' 님이 들어왔습니다', '같은 지도에서 함께 뛰고 있습니다', 'gold', 3000);
+  });
+  conn.on('data', (d) => { const rec = MP.conns.get(pid); if (rec) mpHostData(rec, d); });
+  conn.on('close', () => {
+    const rec = MP.conns.get(pid);
+    if (!rec) return;
+    MP.conns.delete(pid);
+    remotePlayers.delete(pid);
+    mpRefreshUI();
+    toast(rec.name + ' 님이 나갔습니다', '방은 계속 열려 있습니다', null, 2400);
+  });
+  conn.on('error', () => {});
+}
+
+function mpSanitizePlayer(p) {
+  return {
+    name: String(p.name || '친구').slice(0, 12) || '친구',
+    ri: clamp(Math.floor(+p.ri || 0), 0, RANKS.length - 1),
+    life: Math.max(0, +p.life || 0),
+    cps: Math.max(0, +p.cps || 0),
+    x: clamp(+p.x || 0, 0, WORLD.w),
+    y: clamp(+p.y || 0, 0, WORLD.h),
+    dx: clamp(+p.dx || 0, -1, 1),
+    dy: clamp(+p.dy || 1, -1, 1),
+    walk: Math.max(0, +p.walk || 0),
+    mov: p.mov ? 1 : 0,
+    dash: p.dash ? 1 : 0
+  };
+}
+
+function mpHostData(rec, msg) {
+  if (!msg || typeof msg !== 'object') return;
+  rec.last = Date.now();
+  switch (msg.t) {
+    case 'hi':
+      rec.name = String(msg.name || rec.name || '친구').slice(0, 12) || '친구';
+      rec.ri = clamp(Math.floor(+msg.ri || 0), 0, RANKS.length - 1);
+      break;
+    case 's':
+      if (msg.p) Object.assign(rec, mpSanitizePlayer(msg.p));
+      break;
+    case 'pg':
+      try { rec.conn.send({ t: 'po', ts: msg.ts }); } catch (e) {}
+      break;
+    case 'po':
+      rec.ping = Math.max(1, Math.round(performance.now() - (+msg.ts || performance.now())));
+      break;
+    case 'claim':
+      mpHostClaim(String(msg.id || ''), rec.name);
+      break;
+    case 'bye':
+      try { rec.conn.close(); } catch (e) {}
+      break;
+  }
+}
+
+function mpGuestData(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  switch (msg.t) {
+    case 'welcome': {
+      if (MP.joinTimer) { clearTimeout(MP.joinTimer); MP.joinTimer = 0; }
+      MP.role = 'guest';
+      MP.state = 'live';
+      MP.id = String(msg.id || 'g1');
+      if (msg.code) MP.code = String(msg.code).toUpperCase().slice(0, 6);
+      if (msg.host) mpApplyStates([msg.host]);
+      if (Array.isArray(msg.races)) for (let i = 0; i < msg.races.length; i++) mpAddRace(msg.races[i]);
+      MP.rtt = 0;
+      mpRenderDialog();
+      mpShowPanel(true);
+      mpRefreshUI();
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('room', MP.code);
+        history.replaceState(null, '', u.pathname + u.search);
+      } catch (e) {}
+      toast('친구 방에 접속했습니다', '코드 ' + MP.code + ' · 함께 뛰고 순위를 겨뤄보세요', 'gold', 3200);
+      setTimeout(function () { if (modalOpen && el.modalRoot.querySelector('.sheet-modal.mp-modal')) closeModal(); }, 1400);
+      break;
+    }
+    case 's':
+      mpApplyStates(msg.ps);
+      break;
+    case 'pg':
+      if (MP.hostConn && MP.hostConn.open) { try { MP.hostConn.send({ t: 'po', ts: msg.ts }); } catch (e) {} }
+      break;
+    case 'po':
+      MP.rtt = Math.max(1, Math.round(performance.now() - (+msg.ts || performance.now())));
+      break;
+    case 'race':
+      mpAddRace(msg.p);
+      break;
+    case 'raceEnd':
+      mpEndRace(String(msg.id || ''), String(msg.by || ''));
+      break;
+    case 'full':
+      mpFail('방이 가득 찼습니다', '이 방은 ' + MP_MAX_PLAYERS + '명까지 들어갈 수 있습니다. 친구에게 새 방을 부탁하세요.');
+      break;
+    case 'bye':
+      mpGuestLost('호스트가 방을 닫았습니다');
+      break;
+  }
+}
+
+function mpApplyStates(ps) {
+  if (!Array.isArray(ps)) return;
+  const now = Date.now();
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    if (!p || typeof p.id !== 'string') continue;
+    if (p.id === MP.id) continue;
+    const isNew = !remotePlayers.has(p.id);
+    const rp = isNew
+      ? { id: p.id, x: +p.x || 0, y: +p.y || 0, tx: +p.x || 0, ty: +p.y || 0, walk: 0, dirX: 0, dirY: 1, at: now, fxAt: 0 }
+      : remotePlayers.get(p.id);
+    rp.name = String(p.name || '친구').slice(0, 12) || '친구';
+    rp.ri = clamp(Math.floor(+p.ri || 0), 0, RANKS.length - 1);
+    rp.life = Math.max(0, +p.life || 0);
+    rp.cps = Math.max(0, +p.cps || 0);
+    rp.tx = clamp(+p.x || 0, 0, WORLD.w);
+    rp.ty = clamp(+p.y || 0, 0, WORLD.h);
+    if (isNew || Math.hypot(rp.tx - rp.x, rp.ty - rp.y) > 520) { rp.x = rp.tx; rp.y = rp.ty; }
+    rp.dirX = clamp(+p.dx || 0, -1, 1);
+    rp.dirY = clamp(+p.dy || 1, -1, 1);
+    rp.moving = !!p.mov;
+    rp.dash = !!p.dash;
+    rp.ping = Math.max(0, Math.round(+p.ping || 0));
+    if (p.id === 'h') rp.ping = MP.rtt;
+    rp.at = now;
+    remotePlayers.set(p.id, rp);
+  }
+}
+
+/* --- 주기 전송 --- */
+function mpSend(msg) {
+  if (MP.role === 'host') {
+    for (const rec of MP.conns.values()) { try { rec.conn.send(msg); } catch (e) {} }
+  } else if (MP.hostConn && MP.hostConn.open) {
+    try { MP.hostConn.send(msg); } catch (e) {}
+  }
+}
+
+function mpHostBroadcastState() {
+  const self = mpSelfRecord();
+  self.host = 1;
+  const ps = [self];
+  for (const rec of MP.conns.values()) {
+    ps.push({
+      id: rec.id, name: rec.name, ri: rec.ri, life: Math.floor(rec.life || 0), cps: Math.floor(rec.cps || 0),
+      x: Math.round(rec.x || 0), y: Math.round(rec.y || 0), dx: rec.dx, dy: rec.dy,
+      walk: rec.walk, mov: rec.mov, dash: rec.dash, ping: rec.ping || 0, host: 0
+    });
+  }
+  const msg = { t: 's', ps: ps };
+  for (const rec of MP.conns.values()) { try { rec.conn.send(msg); } catch (e) {} }
+}
+
+function mpGuestSendState() {
+  if (!MP.hostConn || !MP.hostConn.open) return;
+  const p = mpSelfRecord();
+  try { MP.hostConn.send({ t: 's', p: p }); } catch (e) {}
+}
+
+function mpNetTick() {
+  if (!MP.role || MP.state !== 'live') return;
+  const now = performance.now();
+  if (now - MP.pingAt > 2000) {
+    MP.pingAt = now;
+    mpSend({ t: 'pg', ts: Math.round(now) });
+  }
+  if (MP.role === 'host') {
+    mpHostBroadcastState();
+    mpRaceTick();
+  } else {
+    mpGuestSendState();
+  }
+  const t = Date.now();
+  for (const [id, rp] of remotePlayers) if (t - rp.at > MP_REMOTE_TIMEOUT) remotePlayers.delete(id);
+  if (t - MP.lastUi > 350) { MP.lastUi = t; mpRefreshUI(); }
+}
+
+/* ==========================================================================
+   18-3. 선착순 현금 / VIP 경쟁
+   ========================================================================== */
+function mpRaceTick() {
+  if (MP.role !== 'host' || MP.state !== 'live') return;
+  if (!MP.conns.size || pauseUI || modalOpen) return;
+  if (racePickups.length >= 2) return;
+  const now = Date.now();
+  if (!MP.nextRace) MP.nextRace = now + 5000;
+  if (now < MP.nextRace) return;
+  MP.nextRace = now + rand(7500, 11500);
+
+  const spot = SPAWNS[Math.floor(Math.random() * SPAWNS.length)];
+  let maxCps = cpsIdle();
+  for (const r of MP.conns.values()) maxCps = Math.max(maxCps, r.cps || 0);
+  const vip = Math.random() < 0.28;
+  const val = Math.round(Math.max(vip ? 1500 : 400, maxCps * (vip ? 26 : 9)) * rand(.85, 1.25));
+  const p = {
+    id: 'r' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
+    x: clamp(Math.round(spot.x + rand(-30, 30)), 30, WORLD.w - 30),
+    y: clamp(Math.round(spot.y + rand(-24, 24)), 30, WORLD.h - 30),
+    val: val, vip: vip ? 1 : 0, life: 22
+  };
+  mpAddRace(p);
+  mpSend({ t: 'race', p: p });
+  toast(vip ? 'VIP 손님 등장' : '길거리 현금 등장', '친구보다 먼저 달려가 챙기세요!', 'gold', 2400);
+}
+
+function mpAddRace(p) {
+  if (!p || !p.id) return;
+  if (racePickups.some(function (r) { return r.id === p.id; })) return;
+  racePickups.push({
+    id: String(p.id), x: clamp(+p.x || 0, 0, WORLD.w), y: clamp(+p.y || 0, 0, WORLD.h),
+    val: Math.max(1, +p.val || 300), vip: !!p.vip, life: Math.max(6, +p.life || 20),
+    t: 0, taken: false, by: '', takenAt: 0
+  });
+}
+
+function mpCollectRace(p) {
+  if (!p || p.taken) return;
+  p.taken = true;
+  p.takenAt = Date.now();
+  p.by = mpName();
+  const gain = p.val * collectBonus() * (feverOn() ? 2 : 1);
+  addCash(gain);
+  addFever(p.vip ? 22 : 7);
+  addHeat(p.vip ? 3 : 0.6);
+  addFloat(p.x, p.y - 26, (p.vip ? 'VIP 선착순 +' : '선착순 +') + fmt(gain), p.vip ? '#FFE9B0' : '#F6E3B4', 15);
+  spawnSpark(p.x, p.y, '#ffd166', p.vip ? 16 : 10);
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  if (MP.role === 'host') {
+    mpSend({ t: 'raceEnd', id: p.id, by: mpName() });
+  } else {
+    mpSend({ t: 'claim', id: p.id });
+  }
+  toast(p.vip ? 'VIP를 먼저 챙겼습니다' : '현금을 먼저 챙겼습니다', '+' + fmt(gain) + ' · 친구보다 빨랐습니다', 'gold', 2200);
+}
+
+function mpHostClaim(id, byName) {
+  const p = racePickups.find(function (r) { return r.id === id; });
+  const by = p && p.taken ? (p.by || byName) : byName;
+  if (p && !p.taken) { p.taken = true; p.takenAt = Date.now(); p.by = byName; }
+  mpSend({ t: 'raceEnd', id: id, by: by });
+}
+
+function mpEndRace(id, byName) {
+  const p = racePickups.find(function (r) { return r.id === id; });
+  if (!p) return;
+  if (!p.taken) { p.taken = true; p.takenAt = Date.now(); p.by = byName || ''; }
+  if (byName && byName !== mpName() && p.x && inViewPad(p.x, p.y, 260)) {
+    addFloat(p.x, p.y - 30, byName + ' 님이 먼저!', '#FF9C86', 12);
+  }
+}
+
+function drawRacePickup(p, t) {
+  const fading = p.taken ? Math.max(0, 1 - (Date.now() - p.takenAt) / 1000) : 1;
+  if (fading <= 0) return;
+  if (!inViewPad(p.x, p.y, 70)) return;
+  const bob = Math.sin(t * 3 + p.x * .05) * 3;
+  const x = p.x, y = p.y + bob;
+  ctx.save();
+  ctx.globalAlpha = fading;
+
+  if (p.vip) {
+    const beam = ctx.createLinearGradient(0, y - 170, 0, y);
+    beam.addColorStop(0, 'rgba(255,209,102,0)');
+    beam.addColorStop(.55, 'rgba(255,209,102,.08)');
+    beam.addColorStop(1, 'rgba(255,209,102,.24)');
+    ctx.fillStyle = beam;
+    ctx.fillRect(x - 14, y - 170, 28, 170);
+  } else {
+    ctx.strokeStyle = 'rgba(120,230,255,.28)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(x, y + 10, 24 + Math.sin(t * 3) * 3, 10, 0, 0, TAU); ctx.stroke();
+  }
+
+  const pulse = .55 + Math.sin(t * 4.2) * .35;
+  ctx.globalAlpha = fading * (p.vip ? .55 : .4) + pulse * .12;
+  ctx.drawImage(spr.glowGold, x - 40, y - 44, 80, 80);
+  ctx.globalAlpha = fading;
+
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(t * 1.6 + p.x) * .1);
+  ctx.drawImage(p.vip ? spr.chip : spr.cash, -20, -20, 40, 40);
+  ctx.restore();
+
+  /* 선착순 라벨 */
+  const label = (p.vip ? 'VIP 선착순 ' : '선착순 ') + fmt(p.val);
+  ctx.save();
+  ctx.globalAlpha = fading;
+  ctx.font = '800 11px Pretendard, "Apple SD Gothic Neo", sans-serif';
+  const w = ctx.measureText(label).width + 18;
+  const ly = p.y - 40 + bob;
+  ctx.fillStyle = p.vip ? 'rgba(38,20,6,.9)' : 'rgba(8,14,20,.86)';
+  rrect(ctx, x - w / 2, ly - 10, w, 20, 10);
+  ctx.fill();
+  ctx.strokeStyle = p.vip ? 'rgba(255,209,102,.65)' : 'rgba(120,230,255,.5)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = p.vip ? '#FFE9B0' : '#BDEFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, ly + .5);
+  ctx.restore();
+}
+
+/* ==========================================================================
+   18-4. 원격 캐릭터 / 이름표 / 근접 이펙트
+   ========================================================================== */
+function mpUpdateNet(dt) {
+  const k = 1 - Math.exp(-dt * 14);
+  for (const rp of remotePlayers.values()) {
+    rp.x += (rp.tx - rp.x) * k;
+    rp.y += (rp.ty - rp.y) * k;
+    if (rp.moving) rp.walk += dt * 11;
+  }
+}
+
+function drawNamePlate(x, y, name, ri) {
+  const r = RANKS[clamp(ri | 0, 0, RANKS.length - 1)];
+  const nm = String(name || '친구').slice(0, 12);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 11px Pretendard, "Apple SD Gothic Neo", sans-serif';
+  const nw = ctx.measureText(nm).width;
+  const w = Math.max(58, nw + 30);
+  const top = y - 74;
+  ctx.fillStyle = 'rgba(8,6,10,.8)';
+  rrect(ctx, x - w / 2, top, w, 19, 9.5);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232,200,126,.42)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = '#E8C87E';
+  ctx.font = '11px "Noto Serif KR", Georgia, serif';
+  ctx.fillText(r.sig, x - w / 2 + 11, top + 10);
+  ctx.fillStyle = '#F4ECDD';
+  ctx.font = '800 11px Pretendard, "Apple SD Gothic Neo", sans-serif';
+  ctx.fillText(nm, x + 6, top + 10.5);
+
+  ctx.font = '700 8.5px Pretendard, "Apple SD Gothic Neo", sans-serif';
+  ctx.fillStyle = 'rgba(210,190,152,.82)';
+  ctx.fillText(r.name, x, top + 26);
+  ctx.restore();
+}
+
+function drawRemotePlayer(t, rp) {
+  if (!inViewPad(rp.x, rp.y, 90)) return;
+  if (rp.dash) {
+    ctx.save();
+    ctx.globalAlpha = .3;
+    ctx.fillStyle = '#8FE3FF';
+    ctx.beginPath();
+    ctx.ellipse(rp.x - rp.dirX * 14, rp.y - rp.dirY * 14 - 12, 7, 15, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  drawBoss(t, {
+    x: rp.x, y: rp.y, dirX: rp.dirX, dirY: rp.dirY,
+    walk: rp.walk, moving: rp.moving, dashT: rp.dash ? 1 : 0
+  }, rp.ri, { name: rp.name });
+}
+
+function mpProximity() {
+  const now = Date.now();
+  for (const rp of remotePlayers.values()) {
+    const d = Math.hypot(P.x - rp.x, P.y - rp.y);
+    if (d > 64) continue;
+    if (now - (rp.fxAt || 0) < 7000) continue;
+    rp.fxAt = now;
+    const hi = Math.random() < .6;
+    addFloat((P.x + rp.x) / 2, Math.min(P.y, rp.y) - 56,
+      hi ? '✋ 하이파이브!' : '₩1,000 슬쩍!',
+      hi ? '#A9EBFF' : '#FFE6A8', 12, -20);
+    spawnSpark((P.x + rp.x) / 2, (P.y + rp.y) / 2, hi ? '#8fe3ff' : '#ffd166', 8);
+  }
+}
+
+/* ==========================================================================
+   18-5. UI — 상단 버튼 / 룸 랭킹 패널 / 설정 모달
+   ========================================================================== */
+function mpShowPanel(on) {
+  const p = $('mpPanel');
+  if (!p) return;
+  p.classList.toggle('on', !!on);
+  p.setAttribute('aria-hidden', on ? 'false' : 'true');
+}
+
+function mpListHTML() {
+  const rows = [];
+  const mePing = MP.role === 'guest' ? MP.rtt : 0;
+  rows.push({ id: 'me', name: mpName(), life: Math.floor(S.lifetime), cps: Math.floor(cpsIdle()), ri: rankIndex(), ping: mePing, me: true });
+  if (MP.role === 'host') {
+    for (const rec of MP.conns.values()) {
+      rows.push({ id: rec.id, name: rec.name, life: Math.floor(rec.life || 0), cps: Math.floor(rec.cps || 0), ri: rec.ri || 0, ping: rec.ping || 0, me: false });
+    }
+  } else {
+    for (const rp of remotePlayers.values()) {
+      rows.push({ id: rp.id, name: rp.name, life: Math.floor(rp.life || 0), cps: Math.floor(rp.cps || 0), ri: rp.ri || 0, ping: rp.ping || 0, me: false });
+    }
+  }
+  rows.sort(function (a, b) { return b.life - a.life; });
+  let html = '';
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const crown = i === 0 ? '👑' : String(i + 1);
+    html += '<div class="mp-row' + (r.me ? ' me' : '') + '">' +
+      '<span class="mp-rk">' + crown + '</span>' +
+      '<div class="mp-rm"><b>' + mpEsc(r.name) + (r.me ? ' <i>나</i>' : '') + '</b>' +
+      '<span>' + fmt(r.life) + ' · ' + fmt(r.cps) + '/초' + (r.ping ? ' · ' + r.ping + 'ms' : '') + '</span></div>' +
+      '</div>';
+  }
+  return html;
+}
+
+function mpEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function mpRefreshUI() {
+  const live = MP.state === 'live' && !!MP.role;
+  if (el.mpBtn) {
+    el.mpBtn.classList.toggle('on', live);
+    const b = el.mpBtn.querySelector('b');
+    if (b) b.textContent = live ? String(mpPlayerCount()) : '친구';
+  }
+  if (el.mpDot) el.mpDot.classList.toggle('on', live);
+  const panel = $('mpPanel');
+  if (panel) {
+    panel.classList.toggle('live', live);
+    if (el.mpPanelCode) el.mpPanelCode.textContent = MP.code || '----';
+    if (el.mpPanelCount) el.mpPanelCount.textContent = live ? (mpPlayerCount() + '/' + MP_MAX_PLAYERS) : '';
+    if (live && el.mpPanelList) el.mpPanelList.innerHTML = mpListHTML();
+  }
+  const roomList = $('mpRoomList');
+  if (roomList) roomList.innerHTML = mpListHTML();
+  const roomCount = $('mpRoomCount');
+  if (roomCount) roomCount.textContent = mpPlayerCount() + '/' + MP_MAX_PLAYERS;
+}
+
+function mpIdleHTML() {
+  return '<span class="kicker">MULTIPLAYER · 0원 P2P</span>' +
+    '<h2>친구와 같은 뒷골목에서</h2>' +
+    '<p class="body">방을 만들면 <b>초대 링크</b>가 생깁니다. 카톡으로 보내면 친구가 같은 지도로 들어와 함께 뛰고, <b>실시간 자산 순위</b>와 <b>선착순 현금</b>을 겨룹니다.</p>' +
+    '<label class="name-field mp-namefield"><span>내 보스 닉네임</span>' +
+      '<input id="mpNameInput" type="text" maxlength="12" autocomplete="off" placeholder="보스 이름" value="' + mpEsc(S.name || '') + '">' +
+    '</label>' +
+    '<div class="mp-make"><button class="btn gold" id="mpMakeBtn" type="button">🌐 방 만들기</button></div>' +
+    '<div class="mp-or"><i>또는 친구 초대 코드</i></div>' +
+    '<div class="mp-joinrow">' +
+      '<input id="mpCodeInput" type="text" maxlength="6" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="4자리 코드">' +
+      '<button class="btn ghost" id="mpJoinBtn" type="button">참가</button>' +
+    '</div>' +
+    '<p class="note">서버 없이 브라우저끼리 직접 연결합니다. 연결이 막히면 혼자 플레이로 그대로 이어집니다.</p>';
+}
+
+function mpConnectingHTML() {
+  const host = MP.retry === mpHost;
+  return '<span class="kicker">MULTIPLAYER</span>' +
+    '<h2>' + (host ? '방을 여는 중…' : '친구 방에 들어가는 중…') + '</h2>' +
+    '<p class="body">' + (host ? '방 코드를 만들고 있습니다.' : '코드 <b>' + mpEsc(MP.joinCode || MP.code) + '</b> 방을 찾고 있습니다.') + '</p>' +
+    '<div class="mp-spin"><i></i></div>' +
+    '<div class="actions"><button class="btn ghost" id="mpCancelBtn" type="button">취소</button></div>' +
+    '<p class="note">10초 넘게 걸리면 네트워크가 실시간 연결을 막고 있을 수 있습니다.</p>';
+}
+
+function mpErrorHTML() {
+  return '<span class="kicker">MULTIPLAYER</span>' +
+    '<h2>' + mpEsc(MP.errTitle) + '</h2>' +
+    '<p class="body">' + mpEsc(MP.errBody) + '</p>' +
+    '<div class="actions">' +
+      '<button class="btn ghost" id="mpSoloBtn" type="button">혼자 하기</button>' +
+      '<button class="btn gold" id="mpRetryBtn" type="button">다시 시도</button>' +
+    '</div>' +
+    '<p class="note">혼자 플레이에서는 모든 기능이 그대로 동작합니다.</p>';
+}
+
+function mpRoomHTML() {
+  const host = MP.role === 'host';
+  return '<span class="kicker">ROOM · 실시간 대전</span>' +
+    '<h2>' + (host ? '친구를 기다리는 중' : '친구 방에 접속했습니다') + '</h2>' +
+    '<p class="body">' + (host
+      ? '아래 초대 링크를 카톡으로 보내면 친구가 이 방으로 들어옵니다.'
+      : '같은 지도에서 함께 뛰고 있습니다. 방을 나가도 혼자 플레이는 그대로 이어집니다.') + '</p>' +
+    '<div class="mp-codebox"><b>' + mpEsc(MP.code) + '</b><span>방 코드</span></div>' +
+    (host
+      ? '<div class="mp-share">' +
+          '<button class="btn gold" id="mpCopyBtn" type="button">초대 링크 복사</button>' +
+          '<button class="btn ghost" id="mpShareBtn" type="button">카톡으로 보내기</button>' +
+        '</div>'
+      : '') +
+    '<div class="mp-roomlist">' +
+      '<div class="mp-rl-head"><span>접속 중</span><b id="mpRoomCount">' + mpPlayerCount() + '/' + MP_MAX_PLAYERS + '</b></div>' +
+      '<div id="mpRoomList">' + mpListHTML() + '</div>' +
+    '</div>' +
+    '<div class="mp-hint">길거리에 뜨는 <b>선착순 현금 · VIP</b>를 친구보다 먼저 챙기고, 오른쪽 순위표에서 자산 1위를 노리세요.</div>' +
+    '<div class="actions">' +
+      '<button class="btn ghost" id="mpDialogClose" type="button">닫기</button>' +
+      '<button class="btn crimson" id="mpLeaveBtn" type="button">방 나가기</button>' +
+    '</div>';
+}
+
+function mpDialogHTML() {
+  if (MP.state === 'error') return mpErrorHTML();
+  if (MP.state === 'connecting') return mpConnectingHTML();
+  if (MP.state === 'live' && MP.role) return mpRoomHTML();
+  return mpIdleHTML();
+}
+
+function mpRenderDialog() {
+  if (!modalOpen) { MP.dialogOpen = false; return; }
+  const sheet = el.modalRoot.querySelector('.sheet-modal.mp-modal');
+  if (!sheet) { MP.dialogOpen = false; return; }
+  sheet.innerHTML = mpDialogHTML();
+  mpBindDialog(sheet);
+}
+
+function mpBindDialog(sheet) {
+  const makeBtn = sheet.querySelector('#mpMakeBtn');
+  if (makeBtn) makeBtn.addEventListener('click', () => {
+    const inp = sheet.querySelector('#mpNameInput');
+    if (inp) mpSetName(inp.value);
+    mpHost();
+  });
+
+  const joinBtn = sheet.querySelector('#mpJoinBtn');
+  const codeInput = sheet.querySelector('#mpCodeInput');
+  const doJoin = () => mpJoin(codeInput ? codeInput.value : '');
+  if (joinBtn) joinBtn.addEventListener('click', doJoin);
+  if (codeInput) {
+    codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doJoin(); } });
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    });
+  }
+
+  const nameInput = sheet.querySelector('#mpNameInput');
+  if (nameInput) {
+    nameInput.addEventListener('change', () => mpSetName(nameInput.value));
+    nameInput.addEventListener('blur', () => mpSetName(nameInput.value));
+  }
+
+  const cancelBtn = sheet.querySelector('#mpCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', () => {
+    MP.state = 'idle';
+    try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
+    MP.peer = null;
+    MP.hostConn = null;
+    MP.role = null;
+    MP.code = '';
+    MP.conns.clear();
+    mpRenderDialog();
+  });
+
+  const retryBtn = sheet.querySelector('#mpRetryBtn');
+  if (retryBtn) retryBtn.addEventListener('click', () => {
+    const fn = MP.retry;
+    MP.state = 'idle';
+    if (fn) fn(); else { MP.state = 'idle'; mpRenderDialog(); }
+  });
+
+  const soloBtn = sheet.querySelector('#mpSoloBtn');
+  if (soloBtn) soloBtn.addEventListener('click', () => { MP.state = 'idle'; closeModal(); });
+
+  const copyBtn = sheet.querySelector('#mpCopyBtn');
+  if (copyBtn) copyBtn.addEventListener('click', mpCopyInvite);
+
+  const shareBtn = sheet.querySelector('#mpShareBtn');
+  if (shareBtn) shareBtn.addEventListener('click', mpShareInvite);
+
+  const leaveBtn = sheet.querySelector('#mpLeaveBtn');
+  if (leaveBtn) leaveBtn.addEventListener('click', () => { mpLeave(false); closeModal(); });
+
+  const closeBtn = sheet.querySelector('#mpDialogClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+}
+
+function mpSetName(v) {
+  const name = String(v || '').trim().slice(0, 12);
+  if (!name) return;
+  S.name = name;
+  const bn = $('bossName');
+  if (bn) bn.value = name;
+  const cp = $('cpName');
+  if (cp) cp.textContent = name;
+  saveNow(true);
+  if (MP.role) mpSend({ t: 'hi', name: mpName(), ri: rankIndex() });
+}
+
+function mpOpenDialog() {
+  if (modalOpen) return;
+  MP.dialogOpen = true;
+  const sheet = openModal(mpDialogHTML());
+  sheet.classList.add('mp-modal');
+  mpBindDialog(sheet);
+  mpRefreshUI();
+}
+
+async function mpCopyInvite() {
+  if (!MP.code) return;
+  const url = mpInviteURL();
+  const text = '🕶️ BLACK SYNDICATE에서 한판 어때?\n같은 뒷골목에서 같이 뛰고 자산 순위 겨루자\n' + url;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    }
+  } catch (e) { ok = false; }
+  if (!ok) ok = fallbackCopy(url);
+  toast(ok ? '초대 링크를 복사했습니다' : '초대 링크', ok ? '카톡에 붙여넣어 보내세요' : url, ok ? 'gold' : null, ok ? 3000 : 6000);
+  if (!ok && navigator.share) {
+    try { await navigator.share({ title: 'BLACK SYNDICATE', text: text, url: url }); } catch (e) {}
+  }
+}
+
+async function mpShareInvite() {
+  if (!MP.code) return;
+  const url = mpInviteURL();
+  const text = '🕶️ BLACK SYNDICATE에서 한판 어때?\n같은 뒷골목에서 같이 뛰고 자산 순위 겨루자\n' + url;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'BLACK SYNDICATE', text: '같은 뒷골목에서 같이 뛰고 자산 순위 겨루자', url: url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  await mpCopyInvite();
+}
+
+function mpBindPanel() {
+  const toggle = $('mpPanelToggle');
+  if (toggle) toggle.addEventListener('click', () => {
+    const p = $('mpPanel');
+    if (p) p.classList.toggle('min');
+  });
+  const inv = $('mpPanelInvite');
+  if (inv) inv.addEventListener('click', mpCopyInvite);
+  const room = $('mpPanelRoom');
+  if (room) room.addEventListener('click', mpOpenDialog);
+}
+
 /* --- 메인 루프 --- */
 let lastFrame = 0;
 function loop(now) {
@@ -2810,6 +3898,7 @@ function loop(now) {
     render(now);
   } catch (err) {
     console.error(err);
+    if (window.__BS_ERRS) window.__BS_ERRS.push('loop: ' + String((err && err.message) || err));
   }
   requestAnimationFrame(loop);
 }
@@ -2848,8 +3937,15 @@ function boot() {
   requestAnimationFrame(loop);
   setInterval(() => saveNow(true), 6000);
   setInterval(() => { if (!feverOn()) updateHUD(); }, 600);
+  setInterval(mpNetTick, MP_STEP_MS);
 
-  if (!S.intro) {
+  if (MP.pendingRoom) {
+    setTimeout(() => {
+      if (modalOpen) return;
+      mpOpenDialog();
+      mpJoin(MP.pendingRoom);
+    }, 500);
+  } else if (!S.intro) {
     setTimeout(showIntro, 420);
   } else if (pendingGain > 0) {
     setTimeout(() => showOffline(pendingGain, AWAY_AT_BOOT), 420);
@@ -2868,8 +3964,27 @@ function boot() {
     wanted: wantedLevel,
     spawnVip: spawnVip,
     spawnPickup: spawnPickup,
-    ready: true
+    ready: true,
+    mp: {
+      state: () => MP.state,
+      role: () => MP.role,
+      code: () => MP.code,
+      room: () => MP.code,
+      host: mpHost,
+      join: mpJoin,
+      leave: mpLeave,
+      remote: () => Array.from(remotePlayers.values()).map(r => ({ id: r.id, name: r.name, x: Math.round(r.x), y: Math.round(r.y), ri: r.ri, ping: r.ping })),
+      count: () => remotePlayers.size,
+      race: () => racePickups.map(r => ({ id: r.id, x: r.x, y: r.y, val: r.val, taken: r.taken })),
+      fake: (id, name, x, y, ri) => { mpApplyStates([{ id: id || 'fake1', name: name || '테스트', ri: ri == null ? 2 : ri, life: 120000, cps: 3400, x: x == null ? P.x + 60 : x, y: y == null ? P.y : y, dx: 1, dy: 0, walk: 0, mov: 1, ping: 24 }]); return remotePlayers.size; },
+      open: mpOpenDialog,
+      rtt: () => MP.rtt
+    },
+    errs: window.__BS_ERRS || []
   };
+  if (/(^|[?&])test=1(&|$)/.test(location.search)) {
+    window.__BS._t = { mpGuestData: mpGuestData, mpHostData: mpHostData, mpApplyStates: mpApplyStates, mpAddRace: mpAddRace, mpRaceTick: mpRaceTick, mpCollectRace: mpCollectRace, MP: MP, remotePlayers: remotePlayers, racePickups: racePickups };
+  }
 }
 
 if (document.readyState === 'loading') {
