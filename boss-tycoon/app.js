@@ -203,19 +203,19 @@ function fmt(n) {
       const d = x >= 100 ? 0 : x >= 10 ? 1 : 2;
       const fixed = trimNum(x, d);
       const parts = fixed.split('.');
-      return '₩' + Number(parts[0]).toLocaleString('ko-KR') + (parts[1] ? '.' + parts[1] : '') + label;
+      return '₩\u2009' + Number(parts[0]).toLocaleString('ko-KR') + (parts[1] ? '.' + parts[1] : '') + label;
     }
   }
-  return '₩' + Math.floor(n).toLocaleString('ko-KR');
+  return '₩\u2009' + Math.floor(n).toLocaleString('ko-KR');
 }
 
 function fmtNoWon(n) {
   const s = fmt(n);
-  return s.charAt(0) === '₩' ? s.slice(1) : s;
+  return s.replace(/^₩\u2009?/, '');
 }
 
 function fmtExact(n) {
-  return '₩' + Math.floor(Math.max(0, n)).toLocaleString('ko-KR');
+  return '₩\u2009' + Math.floor(Math.max(0, n)).toLocaleString('ko-KR');
 }
 
 function pct(n) { return fmtExact(n); }
