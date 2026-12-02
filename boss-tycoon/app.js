@@ -3736,6 +3736,9 @@ function mpRoomHTML() {
       ? '아래 초대 링크를 카톡으로 보내면 친구가 이 방으로 들어옵니다.'
       : '같은 지도에서 함께 뛰고 있습니다. 방을 나가도 혼자 플레이는 그대로 이어집니다.') + '</p>' +
     '<div class="mp-codebox"><b>' + mpEsc(MP.code) + '</b><span>방 코드</span></div>' +
+    '<label class="name-field mp-namefield"><span>내 보스 닉네임</span>' +
+      '<input id="mpNameInput" type="text" maxlength="12" autocomplete="off" value="' + mpEsc(S.name || '') + '">' +
+    '</label>' +
     (host
       ? '<div class="mp-share">' +
           '<button class="btn gold" id="mpCopyBtn" type="button">초대 링크 복사</button>' +
