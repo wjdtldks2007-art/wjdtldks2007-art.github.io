@@ -492,8 +492,8 @@ body.fever .fever{border-color:rgba(232,200,126,.45);box-shadow:0 0 30px -10px r
 .cp-stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:4px;text-align:center;}
 .cp-stats span{display:block;font-size:7px;letter-spacing:.14em;color:var(--muted-2);font-weight:700;margin-bottom:2px;}
 .cp-stats b{font-size:11px;color:var(--cream);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.cp-name{margin-top:7px;font-size:8.5px;letter-spacing:.2em;color:var(--muted-2);font-weight:700;}
-.cp-quote{margin-top:auto;font-family:var(--serif);font-size:9px;color:#8A7F6A;letter-spacing:0;text-align:center;padding-bottom:2px;}
+.cp-name{margin-top:auto;font-size:8.5px;letter-spacing:.2em;color:var(--muted-2);font-weight:700;}
+.cp-quote{margin-top:6px;font-family:var(--serif);font-size:9px;color:#8A7F6A;letter-spacing:0;text-align:center;}
 .cp-name b{font-family:var(--serif);font-size:13px;letter-spacing:.02em;color:var(--gold-2);margin-left:5px;}
 .cp-foot{margin-top:6px;font-size:6.5px;letter-spacing:.09em;color:#5C5344;}
 
