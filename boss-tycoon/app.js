@@ -1359,7 +1359,7 @@ function npcFire(n) {
   const a = Math.atan2(P.y - n.y, P.x - n.x) + rand(-.11, .11);
   n.ang = a;
   n.muzzleT = .1;
-  spawnBullet(n.x + Math.cos(a) * 15, n.y + Math.sin(a) * 15, a, 560, n.tier ? 10 : 6, 'n', '#FF6B4A', 2);
+  spawnBullet(n.x + Math.cos(a) * 15, n.y + Math.sin(a) * 15, a, 560, n.tier ? 9 : 5, 'n', '#FF6B4A', 2);
   muzzleFx(n.x + Math.cos(a) * 18, n.y - 15 + Math.sin(a) * 15, a, '#FF8A5C', 14);
   if (npcSfxT <= 0 && dist2(P.x, P.y, n.x, n.y) < 720 * 720) { npcSfxT = .09; sfxNpcShot(); }
   if (MP.role === 'host') mpSend({ t: 'nshot', id: n.id });
@@ -4458,7 +4458,7 @@ function mpGuestData(msg) {
         const a = Math.atan2(P.y - n.y, P.x - n.x) + rand(-.11, .11);
         n.ang = a;
         n.muzzleT = .1;
-        spawnBullet(n.x + Math.cos(a) * 15, n.y + Math.sin(a) * 15, a, 560, n.tier ? 10 : 6, 'n', '#FF6B4A', 2);
+        spawnBullet(n.x + Math.cos(a) * 15, n.y + Math.sin(a) * 15, a, 560, n.tier ? 9 : 5, 'n', '#FF6B4A', 2);
         muzzleFx(n.x + Math.cos(a) * 18, n.y - 15 + Math.sin(a) * 15, a, '#FF8A5C', 14);
         if (npcSfxT <= 0 && dist2(P.x, P.y, n.x, n.y) < 720 * 720) { npcSfxT = .09; sfxNpcShot(); }
       }
