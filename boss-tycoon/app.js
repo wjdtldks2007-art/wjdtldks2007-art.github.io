@@ -3237,7 +3237,7 @@ function mpHostAccept(conn) {
       name: String(meta.name || '친구').slice(0, 12) || '친구',
       ri: clamp(Math.floor(+meta.ri || 0), 0, RANKS.length - 1),
       life: 0, cps: 0,
-      x: 0, y: 0, dx: 0, dy: 1, walk: 0, mov: 0, dash: 0,
+      x: P.x, y: P.y, dx: 0, dy: 1, walk: 0, mov: 0, dash: 0,
       ping: 0, last: Date.now()
     };
     MP.conns.set(pid, rec);
@@ -3282,7 +3282,10 @@ function mpHostData(rec, msg) {
       rec.ri = clamp(Math.floor(+msg.ri || 0), 0, RANKS.length - 1);
       break;
     case 's':
-      if (msg.p) Object.assign(rec, mpSanitizePlayer(msg.p));
+      if (msg.p) {
+        Object.assign(rec, mpSanitizePlayer(msg.p));
+        mpApplyStates([{ id: rec.id, name: rec.name, ri: rec.ri, life: rec.life, cps: rec.cps, x: rec.x, y: rec.y, dx: rec.dx, dy: rec.dy, walk: rec.walk, mov: rec.mov, dash: rec.dash, ping: rec.ping }]);
+      }
       break;
     case 'pg':
       try { rec.conn.send({ t: 'po', ts: msg.ts }); } catch (e) {}
