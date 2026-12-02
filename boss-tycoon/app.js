@@ -3539,7 +3539,7 @@ function drawRacePickup(p, t) {
   ctx.globalAlpha = fading;
   ctx.font = '800 11px Pretendard, "Apple SD Gothic Neo", sans-serif';
   const w = ctx.measureText(label).width + 18;
-  const ly = p.y - 40 + bob;
+  const ly = p.y + 26 + bob;
   ctx.fillStyle = p.vip ? 'rgba(38,20,6,.9)' : 'rgba(8,14,20,.86)';
   rrect(ctx, x - w / 2, ly - 10, w, 20, 10);
   ctx.fill();
