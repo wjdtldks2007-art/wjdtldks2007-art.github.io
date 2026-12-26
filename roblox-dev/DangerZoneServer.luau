@@ -976,6 +976,16 @@ local function prepareZones()
 	local safeZone = getZonePart("SafeZone")
 	local dangerZone = getZonePart("DangerZone")
 	if safeZone then
+		-- [1차 수정] 광장 크기를 가로·세로 2배(넓이 4배 = 120x120)로 자동 확장 (앞쪽 게이트 경계선은 유지하고 뒤/양옆으로 확장)
+		if safeZone.Size.X < 120 or safeZone.Size.Z < 120 then
+			local oldZ = safeZone.Size.Z
+			local newX = math.max(safeZone.Size.X, 120)
+			local newZ = math.max(safeZone.Size.Z, 120)
+			safeZone.Size = Vector3.new(newX, safeZone.Size.Y, newZ)
+			if newZ > oldZ then
+				safeZone.Position = Vector3.new(safeZone.Position.X, safeZone.Position.Y, safeZone.Position.Z - (newZ - oldZ) * 0.5)
+			end
+		end
 		-- [1차 수정] 초록 잔디 → 검은 금속 타일 (광장 느낌 + 청록 네온 라인과 어울리게)
 		safeZone.Material = Enum.Material.DiamondPlate
 		safeZone.Color = Color3.fromRGB(28, 32, 38)
@@ -990,7 +1000,7 @@ local function prepareZones()
 		local overlapX = dx < (safeZone.Size.X + dangerZone.Size.X) * 0.5
 		local overlapZ = dz < (safeZone.Size.Z + dangerZone.Size.Z) * 0.5
 		if overlapX and overlapZ then
-			-- 두 파트가 겹치면 SafeZone 을 DangerZone 보다 살짝(0.2스터드) 위로 올림
+			-- 두 파트가 겹치면 X/Z 위치는 유지하고 SafeZone 을 DangerZone 보다 살짝(0.2스터드) 위로 올림
 			local targetY = dangerZone.Position.Y + 0.2
 			if safeZone.Position.Y < targetY then
 				safeZone.Position = Vector3.new(safeZone.Position.X, targetY, safeZone.Position.Z)
@@ -1029,8 +1039,8 @@ local function newMapPart(parent, name, size, cframe, color, material, opts)
 	return part
 end
 
--- [1차 수정] 빛 번짐(블룸·포인트라이트)을 25~30% 낮춰 구조물 디테일이 또렷하게 보이게!
-local LIGHT_DIMMER = 0.72
+-- [1차 수정] 빛 번짐(블룸·포인트라이트)을 대폭 낮춰 눈부심 없이 구조물이 또렷하게 보이게!
+local LIGHT_DIMMER = 0.40
 
 local function addPointLight(parent, color, brightness, range)
 	local light = Instance.new("PointLight")
@@ -1049,16 +1059,16 @@ local function applyLightingAtmosphere()
 	end)
 	if not ok or not Lighting then return end
 	pcall(function()
-		Lighting.Ambient = Color3.fromRGB(70, 74, 94)
-		Lighting.OutdoorAmbient = Color3.fromRGB(88, 92, 118)
-		Lighting.Brightness = 1.75   -- [1차 수정] 2.4 → 1.75 (약 27% 낮춤 — 눈부심 방지)
+		Lighting.Ambient = Color3.fromRGB(62, 66, 84)
+		Lighting.OutdoorAmbient = Color3.fromRGB(76, 82, 104)
+		Lighting.Brightness = 1.35   -- [1차 수정] 눈부심 없이 차분하고 고급스럽게
 		Lighting.ClockTime = 18.6
 		Lighting.GlobalShadows = true
 		-- 먼 산맥이 은은하게 안개에 어우러지도록 안개 시작·끝 거리 조절
 		Lighting.FogStart = 70
 		Lighting.FogEnd = 520
-		Lighting.EnvironmentDiffuseScale = 0.32
-		Lighting.EnvironmentSpecularScale = 0.5
+		Lighting.EnvironmentDiffuseScale = 0.25
+		Lighting.EnvironmentSpecularScale = 0.4
 	end)
 	local function ensureEffect(className, name, props)
 		local existing = Lighting:FindFirstChild(name)
@@ -1073,11 +1083,11 @@ local function applyLightingAtmosphere()
 		effect.Parent = Lighting
 	end
 	ensureEffect("Atmosphere", "DZ_Atmosphere", {
-		Density = 0.25, Offset = 0.2, Color = Color3.fromRGB(142, 154, 182),
-		Decay = Color3.fromRGB(66, 76, 108), Glare = 0.08, Haze = 1.3,
+		Density = 0.25, Offset = 0.2, Color = Color3.fromRGB(130, 142, 170),
+		Decay = Color3.fromRGB(58, 68, 98), Glare = 0.04, Haze = 1.2,
 	})
-	-- [1차 수정] 블룸을 대폭 낮춤 (0.55 → 0.3, Threshold 0.9 → 1.25) — 네온이 하얗게 번지지 않게
-	ensureEffect("BloomEffect", "DZ_Bloom", { Intensity = 0.3, Size = 18, Threshold = 1.25 })
+	-- [1차 수정] 블룸을 거의 꺼두듯 낮춤 — 네온이 하얗게 눈부시게 번지지 않게
+	ensureEffect("BloomEffect", "DZ_Bloom", { Intensity = 0.06, Size = 12, Threshold = 2.0 })
 	ensureEffect("ColorCorrectionEffect", "DZ_ColorCorrection", {
 		Saturation = 0.1, Contrast = 0.05, Brightness = 0.0, TintColor = Color3.fromRGB(255, 250, 244),
 	})
@@ -1170,7 +1180,7 @@ function DZ.buildExchangeHall(base, cx, topY, cz)
 	local backZ = hallCz - hallD * 0.5    -- 뒤쪽 안쪽 벽
 	local columnH = 12
 	local steel = Color3.fromRGB(52, 60, 78)        -- 어두운 금속 프레임
-	local cyan = Color3.fromRGB(0, 225, 235)        -- 은은한 청록 네온
+	local cyan = Color3.fromRGB(0, 175, 190)        -- 은은하고 눈 안 부신 청록 네온
 	local deepMetal = Color3.fromRGB(24, 28, 38)
 	local hall = Instance.new("Folder")
 	hall.Name = "ExchangeHall"
@@ -1185,8 +1195,8 @@ function DZ.buildExchangeHall(base, cx, topY, cz)
 	-- 기둥 (앞 4 · 뒤 4) + 네온 기둥
 	local columnXs = { -10.5, -5.5, 5.5, 10.5 }
 	for index, offsetX in ipairs(columnXs) do
-		newMapPart(hall, "ExchangeColumnFront_" .. index, Vector3.new(1.5, columnH, 1.5), CFrame.new(cx + offsetX, topY + columnH * 0.5, frontZ - 0.7), ivory, Enum.Material.Metal)
-		newMapPart(hall, "ExchangeColumnBack_" .. index, Vector3.new(1.5, columnH, 1.5), CFrame.new(cx + offsetX, topY + columnH * 0.5, backZ + 0.7), ivory, Enum.Material.Metal)
+		newMapPart(hall, "ExchangeColumnFront_" .. index, Vector3.new(1.5, columnH, 1.5), CFrame.new(cx + offsetX, topY + columnH * 0.5, frontZ - 0.7), steel, Enum.Material.Metal)
+		newMapPart(hall, "ExchangeColumnBack_" .. index, Vector3.new(1.5, columnH, 1.5), CFrame.new(cx + offsetX, topY + columnH * 0.5, backZ + 0.7), steel, Enum.Material.Metal)
 		local neon = newMapPart(hall, "ExchangeNeonFront_" .. index, Vector3.new(0.42, columnH - 0.6, 0.42), CFrame.new(cx + offsetX, topY + columnH * 0.5, frontZ + 0.15), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 		if index == 2 or index == 3 then
 			addPointLight(neon, cyan, 1.8, 18)
@@ -1359,8 +1369,8 @@ local function buildSafeBase(mapFolder, safeZone)
 		newMapPart(base, "TreeLeaves_" .. index, Vector3.new(4.4, 4.4, 4.4), CFrame.new(tree.x, topY + 6.4, tree.z), Color3.fromRGB(58, 150, 84), Enum.Material.Grass, { shape = Enum.PartType.Ball })
 	end
 
-	-- 10-2) [1차 수정] 광장 바닥 청록 네온 라인 — 바닥 외곽 테두리 + 십자 + 대각선 + 타일 그리드
-	local lineColor = Color3.fromRGB(0, 225, 235)
+	-- 10-2) [1차 수정] 광장 바닥 청록 네온 라인 — 차분한 청록(눈 안 부시게) + 넓은 광장 타일 그리드
+	local lineColor = Color3.fromRGB(0, 170, 185)
 	local lineY = topY + 0.05
 	local lineOpts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 	local inset = 1.6
@@ -1380,24 +1390,29 @@ local function buildSafeBase(mapFolder, safeZone)
 	-- ③ 중앙에서 네 모서리로 뻗는 대각선 (X자)
 	local diagOffsets = { { sx = 1, sz = 1 }, { sx = 1, sz = -1 }, { sx = -1, sz = 1 }, { sx = -1, sz = -1 } }
 	for index, diag in ipairs(diagOffsets) do
-		local reach = 22
+		local reach = math.min(innerHalfX, innerHalfZ) - 6
 		local offsetX = diag.sx * reach * 0.5
 		local offsetZ = diag.sz * reach * 0.5
 		local rotation = -diag.sx * diag.sz * 45
 		newMapPart(base, "PlazaLine_Diag_" .. index, Vector3.new(reach * 1.4142, 0.08, 0.28), CFrame.new(cx + offsetX, lineY, cz + offsetZ), lineColor, Enum.Material.Neon, { rotation = rotation, canCollide = false, canQuery = false, canTouch = false, castShadow = false })
 	end
-	-- ④ 타일 그리드 라인 (10스터드 간격, 가는 선)
-	local gridColor = Color3.fromRGB(0, 170, 185)
-	for step = 1, 2 do
-		local dist = step * 10
-		newMapPart(base, "PlazaLine_GridX_" .. step, Vector3.new(0.24, 0.07, innerHalfZ * 2), CFrame.new(cx - dist, topY + 0.045, cz), gridColor, Enum.Material.Neon, lineOpts)
-		newMapPart(base, "PlazaLine_GridX2_" .. step, Vector3.new(0.24, 0.07, innerHalfZ * 2), CFrame.new(cx + dist, topY + 0.045, cz), gridColor, Enum.Material.Neon, lineOpts)
-		newMapPart(base, "PlazaLine_GridZ_" .. step, Vector3.new(innerHalfX * 2, 0.07, 0.24), CFrame.new(cx, topY + 0.045, cz - dist), gridColor, Enum.Material.Neon, lineOpts)
-		newMapPart(base, "PlazaLine_GridZ2_" .. step, Vector3.new(innerHalfX * 2, 0.07, 0.24), CFrame.new(cx, topY + 0.045, cz + dist), gridColor, Enum.Material.Neon, lineOpts)
+	-- ④ 타일 그리드 라인 (15스터드 간격, 가는 선)
+	local gridColor = Color3.fromRGB(0, 125, 140)
+	local maxSteps = math.max(2, math.floor((innerHalfX - 8) / 15))
+	for step = 1, maxSteps do
+		local dist = step * 15
+		if dist < innerHalfX - 2 then
+			newMapPart(base, "PlazaLine_GridX_" .. step, Vector3.new(0.24, 0.07, innerHalfZ * 2), CFrame.new(cx - dist, topY + 0.045, cz), gridColor, Enum.Material.Neon, lineOpts)
+			newMapPart(base, "PlazaLine_GridX2_" .. step, Vector3.new(0.24, 0.07, innerHalfZ * 2), CFrame.new(cx + dist, topY + 0.045, cz), gridColor, Enum.Material.Neon, lineOpts)
+		end
+		if dist < innerHalfZ - 2 then
+			newMapPart(base, "PlazaLine_GridZ_" .. step, Vector3.new(innerHalfX * 2, 0.07, 0.24), CFrame.new(cx, topY + 0.045, cz - dist), gridColor, Enum.Material.Neon, lineOpts)
+			newMapPart(base, "PlazaLine_GridZ2_" .. step, Vector3.new(innerHalfX * 2, 0.07, 0.24), CFrame.new(cx, topY + 0.045, cz + dist), gridColor, Enum.Material.Neon, lineOpts)
+		end
 	end
 
 	-- 11) 스폰 자리 네온 링 장식 (광장 한가운데 = 스폰 위치)
-	local ringColor = Color3.fromRGB(90, 220, 255)
+	local ringColor = Color3.fromRGB(65, 175, 200)
 	newMapPart(base, "SpawnRing_N", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, topY + 0.07, cz + 3.6), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	newMapPart(base, "SpawnRing_S", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, topY + 0.07, cz - 3.6), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	newMapPart(base, "SpawnRing_W", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx - 3.6, topY + 0.07, cz), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })

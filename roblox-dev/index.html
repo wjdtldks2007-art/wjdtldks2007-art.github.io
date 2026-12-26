@@ -1442,6 +1442,16 @@ footer a:hover{color:var(--sky)}
 	<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
 	<span class="k">local</span> dangerZone = <span class="f">getZonePart</span>(<span class="s">"DangerZone"</span>)
 	<span class="k">if</span> safeZone <span class="k">then</span>
+		<span class="c">-- [1차 수정] 광장 크기를 가로·세로 2배(넓이 4배 = 120x120)로 자동 확장 (앞쪽 게이트 경계선은 유지하고 뒤/양옆으로 확장)</span>
+		<span class="k">if</span> safeZone.<span class="t">Size.X</span> &lt; <span class="n">120</span> <span class="k">or</span> safeZone.<span class="t">Size.Z</span> &lt; <span class="n">120</span> <span class="k">then</span>
+			<span class="k">local</span> oldZ = safeZone.<span class="t">Size.Z</span>
+			<span class="k">local</span> newX = math.<span class="f">max</span>(safeZone.<span class="t">Size.X</span>, <span class="n">120</span>)
+			<span class="k">local</span> newZ = math.<span class="f">max</span>(safeZone.<span class="t">Size.Z</span>, <span class="n">120</span>)
+			safeZone.Size = <span class="t">Vector3.new</span>(newX, safeZone.<span class="t">Size.Y</span>, newZ)
+			<span class="k">if</span> newZ &gt; oldZ <span class="k">then</span>
+				safeZone.Position = <span class="t">Vector3.new</span>(safeZone.<span class="t">Position.X</span>, safeZone.<span class="t">Position.Y</span>, safeZone.<span class="t">Position.Z</span> - (newZ - oldZ) * <span class="n">0.5</span>)
+			<span class="k">end</span>
+		<span class="k">end</span>
 		<span class="c">-- [1차 수정] 초록 잔디 → 검은 금속 타일 (광장 느낌 + 청록 네온 라인과 어울리게)</span>
 		safeZone.Material = <span class="t">Enum.Material.DiamondPlate</span>
 		safeZone.Color = <span class="t">Color3.fromRGB</span>(<span class="n">28</span>, <span class="n">32</span>, <span class="n">38</span>)
@@ -1456,7 +1466,7 @@ footer a:hover{color:var(--sky)}
 		<span class="k">local</span> overlapX = dx &lt; (safeZone.<span class="t">Size.X</span> + dangerZone.<span class="t">Size.X</span>) * <span class="n">0.5</span>
 		<span class="k">local</span> overlapZ = dz &lt; (safeZone.<span class="t">Size.Z</span> + dangerZone.<span class="t">Size.Z</span>) * <span class="n">0.5</span>
 		<span class="k">if</span> overlapX <span class="k">and</span> overlapZ <span class="k">then</span>
-			<span class="c">-- 두 파트가 겹치면 SafeZone 을 DangerZone 보다 살짝(0.2스터드) 위로 올림</span>
+			<span class="c">-- 두 파트가 겹치면 X/Z 위치는 유지하고 SafeZone 을 DangerZone 보다 살짝(0.2스터드) 위로 올림</span>
 			<span class="k">local</span> targetY = dangerZone.<span class="t">Position.Y</span> + <span class="n">0.2</span>
 			<span class="k">if</span> safeZone.<span class="t">Position.Y</span> &lt; targetY <span class="k">then</span>
 				safeZone.Position = <span class="t">Vector3.new</span>(safeZone.<span class="t">Position.X</span>, targetY, safeZone.<span class="t">Position.Z</span>)
@@ -1495,8 +1505,8 @@ footer a:hover{color:var(--sky)}
 	<span class="k">return</span> part
 <span class="k">end</span>
 
-<span class="c">-- [1차 수정] 빛 번짐(블룸·포인트라이트)을 25~30% 낮춰 구조물 디테일이 또렷하게 보이게!</span>
-<span class="k">local</span> LIGHT_DIMMER = <span class="n">0.72</span>
+<span class="c">-- [1차 수정] 빛 번짐(블룸·포인트라이트)을 대폭 낮춰 눈부심 없이 구조물이 또렷하게 보이게!</span>
+<span class="k">local</span> LIGHT_DIMMER = <span class="n">0.40</span>
 
 <span class="k">local</span> <span class="k">function</span> <span class="f">addPointLight</span>(parent, color, brightness, range)
 	<span class="k">local</span> light = <span class="t">Instance.new</span>(<span class="s">"PointLight"</span>)
@@ -1515,16 +1525,16 @@ footer a:hover{color:var(--sky)}
 	<span class="k">end</span>)
 	<span class="k">if</span> <span class="k">not</span> ok <span class="k">or</span> <span class="k">not</span> Lighting <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
 	<span class="f">pcall</span>(<span class="k">function</span>()
-		<span class="t">Lighting.Ambient</span> = <span class="t">Color3.fromRGB</span>(<span class="n">70</span>, <span class="n">74</span>, <span class="n">94</span>)
-		<span class="t">Lighting.OutdoorAmbient</span> = <span class="t">Color3.fromRGB</span>(<span class="n">88</span>, <span class="n">92</span>, <span class="n">118</span>)
-		<span class="t">Lighting.Brightness</span> = <span class="n">1.75</span>   <span class="c">-- [1차 수정] 2.4 → 1.75 (약 27% 낮춤 — 눈부심 방지)</span>
+		<span class="t">Lighting.Ambient</span> = <span class="t">Color3.fromRGB</span>(<span class="n">62</span>, <span class="n">66</span>, <span class="n">84</span>)
+		<span class="t">Lighting.OutdoorAmbient</span> = <span class="t">Color3.fromRGB</span>(<span class="n">76</span>, <span class="n">82</span>, <span class="n">104</span>)
+		<span class="t">Lighting.Brightness</span> = <span class="n">1.35</span>   <span class="c">-- [1차 수정] 눈부심 없이 차분하고 고급스럽게</span>
 		<span class="t">Lighting.ClockTime</span> = <span class="n">18.6</span>
 		<span class="t">Lighting.GlobalShadows</span> = <span class="k">true</span>
 		<span class="c">-- 먼 산맥이 은은하게 안개에 어우러지도록 안개 시작·끝 거리 조절</span>
 		<span class="t">Lighting.FogStart</span> = <span class="n">70</span>
 		<span class="t">Lighting.FogEnd</span> = <span class="n">520</span>
-		<span class="t">Lighting.EnvironmentDiffuseScale</span> = <span class="n">0.32</span>
-		<span class="t">Lighting.EnvironmentSpecularScale</span> = <span class="n">0.5</span>
+		<span class="t">Lighting.EnvironmentDiffuseScale</span> = <span class="n">0.25</span>
+		<span class="t">Lighting.EnvironmentSpecularScale</span> = <span class="n">0.4</span>
 	<span class="k">end</span>)
 	<span class="k">local</span> <span class="k">function</span> <span class="f">ensureEffect</span>(className, name, props)
 		<span class="k">local</span> existing = Lighting:<span class="f">FindFirstChild</span>(name)
@@ -1539,11 +1549,11 @@ footer a:hover{color:var(--sky)}
 		effect.Parent = Lighting
 	<span class="k">end</span>
 	<span class="f">ensureEffect</span>(<span class="s">"Atmosphere"</span>, <span class="s">"DZ_Atmosphere"</span>, {
-		Density = <span class="n">0.25</span>, Offset = <span class="n">0.2</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">142</span>, <span class="n">154</span>, <span class="n">182</span>),
-		Decay = <span class="t">Color3.fromRGB</span>(<span class="n">66</span>, <span class="n">76</span>, <span class="n">108</span>), Glare = <span class="n">0.08</span>, Haze = <span class="n">1.3</span>,
+		Density = <span class="n">0.25</span>, Offset = <span class="n">0.2</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">130</span>, <span class="n">142</span>, <span class="n">170</span>),
+		Decay = <span class="t">Color3.fromRGB</span>(<span class="n">58</span>, <span class="n">68</span>, <span class="n">98</span>), Glare = <span class="n">0.04</span>, Haze = <span class="n">1.2</span>,
 	})
-	<span class="c">-- [1차 수정] 블룸을 대폭 낮춤 (0.55 → 0.3, Threshold 0.9 → 1.25) — 네온이 하얗게 번지지 않게</span>
-	<span class="f">ensureEffect</span>(<span class="s">"BloomEffect"</span>, <span class="s">"DZ_Bloom"</span>, { Intensity = <span class="n">0.3</span>, Size = <span class="n">18</span>, Threshold = <span class="n">1.25</span> })
+	<span class="c">-- [1차 수정] 블룸을 거의 꺼두듯 낮춤 — 네온이 하얗게 눈부시게 번지지 않게</span>
+	<span class="f">ensureEffect</span>(<span class="s">"BloomEffect"</span>, <span class="s">"DZ_Bloom"</span>, { Intensity = <span class="n">0.06</span>, Size = <span class="n">12</span>, Threshold = <span class="n">2.0</span> })
 	<span class="f">ensureEffect</span>(<span class="s">"ColorCorrectionEffect"</span>, <span class="s">"DZ_ColorCorrection"</span>, {
 		Saturation = <span class="n">0.1</span>, Contrast = <span class="n">0.05</span>, Brightness = <span class="n">0.0</span>, TintColor = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">250</span>, <span class="n">244</span>),
 	})
@@ -1636,7 +1646,7 @@ footer a:hover{color:var(--sky)}
 	<span class="k">local</span> backZ = hallCz - hallD * <span class="n">0.5</span>    <span class="c">-- 뒤쪽 안쪽 벽</span>
 	<span class="k">local</span> columnH = <span class="n">12</span>
 	<span class="k">local</span> steel = <span class="t">Color3.fromRGB</span>(<span class="n">52</span>, <span class="n">60</span>, <span class="n">78</span>)        <span class="c">-- 어두운 금속 프레임</span>
-	<span class="k">local</span> cyan = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">225</span>, <span class="n">235</span>)        <span class="c">-- 은은한 청록 네온</span>
+	<span class="k">local</span> cyan = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">175</span>, <span class="n">190</span>)        <span class="c">-- 은은하고 눈 안 부신 청록 네온</span>
 	<span class="k">local</span> deepMetal = <span class="t">Color3.fromRGB</span>(<span class="n">24</span>, <span class="n">28</span>, <span class="n">38</span>)
 	<span class="k">local</span> hall = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
 	hall.Name = <span class="s">"ExchangeHall"</span>
@@ -1651,8 +1661,8 @@ footer a:hover{color:var(--sky)}
 	<span class="c">-- 기둥 (앞 4 · 뒤 4) + 네온 기둥</span>
 	<span class="k">local</span> columnXs = { -<span class="n">10.5</span>, -<span class="n">5.5</span>, <span class="n">5.5</span>, <span class="n">10.5</span> }
 	<span class="k">for</span> index, offsetX <span class="k">in</span> <span class="f">ipairs</span>(columnXs) <span class="k">do</span>
-		<span class="f">newMapPart</span>(hall, <span class="s">"ExchangeColumnFront_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">1.5</span>, columnH, <span class="n">1.5</span>), <span class="t">CFrame.new</span>(cx + offsetX, topY + columnH * <span class="n">0.5</span>, frontZ - <span class="n">0.7</span>), ivory, <span class="t">Enum.Material.Metal</span>)
-		<span class="f">newMapPart</span>(hall, <span class="s">"ExchangeColumnBack_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">1.5</span>, columnH, <span class="n">1.5</span>), <span class="t">CFrame.new</span>(cx + offsetX, topY + columnH * <span class="n">0.5</span>, backZ + <span class="n">0.7</span>), ivory, <span class="t">Enum.Material.Metal</span>)
+		<span class="f">newMapPart</span>(hall, <span class="s">"ExchangeColumnFront_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">1.5</span>, columnH, <span class="n">1.5</span>), <span class="t">CFrame.new</span>(cx + offsetX, topY + columnH * <span class="n">0.5</span>, frontZ - <span class="n">0.7</span>), steel, <span class="t">Enum.Material.Metal</span>)
+		<span class="f">newMapPart</span>(hall, <span class="s">"ExchangeColumnBack_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">1.5</span>, columnH, <span class="n">1.5</span>), <span class="t">CFrame.new</span>(cx + offsetX, topY + columnH * <span class="n">0.5</span>, backZ + <span class="n">0.7</span>), steel, <span class="t">Enum.Material.Metal</span>)
 		<span class="k">local</span> neon = <span class="f">newMapPart</span>(hall, <span class="s">"ExchangeNeonFront_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">0.42</span>, columnH - <span class="n">0.6</span>, <span class="n">0.42</span>), <span class="t">CFrame.new</span>(cx + offsetX, topY + columnH * <span class="n">0.5</span>, frontZ + <span class="n">0.15</span>), cyan, <span class="t">Enum.Material.Neon</span>, { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, castShadow = <span class="k">false</span> })
 		<span class="k">if</span> index == <span class="n">2</span> <span class="k">or</span> index == <span class="n">3</span> <span class="k">then</span>
 			<span class="f">addPointLight</span>(neon, cyan, <span class="n">1.8</span>, <span class="n">18</span>)
@@ -1825,8 +1835,8 @@ footer a:hover{color:var(--sky)}
 		<span class="f">newMapPart</span>(base, <span class="s">"TreeLeaves_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">4.4</span>, <span class="n">4.4</span>, <span class="n">4.4</span>), <span class="t">CFrame.new</span>(tree.x, topY + <span class="n">6.4</span>, tree.z), <span class="t">Color3.fromRGB</span>(<span class="n">58</span>, <span class="n">150</span>, <span class="n">84</span>), <span class="t">Enum.Material.Grass</span>, { shape = <span class="t">Enum.PartType.Ball</span> })
 	<span class="k">end</span>
 
-	<span class="c">-- 10-2) [1차 수정] 광장 바닥 청록 네온 라인 — 바닥 외곽 테두리 + 십자 + 대각선 + 타일 그리드</span>
-	<span class="k">local</span> lineColor = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">225</span>, <span class="n">235</span>)
+	<span class="c">-- 10-2) [1차 수정] 광장 바닥 청록 네온 라인 — 차분한 청록(눈 안 부시게) + 넓은 광장 타일 그리드</span>
+	<span class="k">local</span> lineColor = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">170</span>, <span class="n">185</span>)
 	<span class="k">local</span> lineY = topY + <span class="n">0.05</span>
 	<span class="k">local</span> lineOpts = { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, canTouch = <span class="k">false</span>, castShadow = <span class="k">false</span> }
 	<span class="k">local</span> inset = <span class="n">1.6</span>
@@ -1846,24 +1856,29 @@ footer a:hover{color:var(--sky)}
 	<span class="c">-- ③ 중앙에서 네 모서리로 뻗는 대각선 (X자)</span>
 	<span class="k">local</span> diagOffsets = { { sx = <span class="n">1</span>, sz = <span class="n">1</span> }, { sx = <span class="n">1</span>, sz = -<span class="n">1</span> }, { sx = -<span class="n">1</span>, sz = <span class="n">1</span> }, { sx = -<span class="n">1</span>, sz = -<span class="n">1</span> } }
 	<span class="k">for</span> index, diag <span class="k">in</span> <span class="f">ipairs</span>(diagOffsets) <span class="k">do</span>
-		<span class="k">local</span> reach = <span class="n">22</span>
+		<span class="k">local</span> reach = math.<span class="f">min</span>(innerHalfX, innerHalfZ) - <span class="n">6</span>
 		<span class="k">local</span> offsetX = diag.sx * reach * <span class="n">0.5</span>
 		<span class="k">local</span> offsetZ = diag.sz * reach * <span class="n">0.5</span>
 		<span class="k">local</span> rotation = -diag.sx * diag.sz * <span class="n">45</span>
 		<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_Diag_"</span> .. index, <span class="t">Vector3.new</span>(reach * <span class="n">1.4142</span>, <span class="n">0.08</span>, <span class="n">0.28</span>), <span class="t">CFrame.new</span>(cx + offsetX, lineY, cz + offsetZ), lineColor, <span class="t">Enum.Material.Neon</span>, { rotation = rotation, canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, canTouch = <span class="k">false</span>, castShadow = <span class="k">false</span> })
 	<span class="k">end</span>
-	<span class="c">-- ④ 타일 그리드 라인 (10스터드 간격, 가는 선)</span>
-	<span class="k">local</span> gridColor = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">170</span>, <span class="n">185</span>)
-	<span class="k">for</span> step = <span class="n">1</span>, <span class="n">2</span> <span class="k">do</span>
-		<span class="k">local</span> dist = step * <span class="n">10</span>
-		<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridX_"</span> .. step, <span class="t">Vector3.new</span>(<span class="n">0.24</span>, <span class="n">0.07</span>, innerHalfZ * <span class="n">2</span>), <span class="t">CFrame.new</span>(cx - dist, topY + <span class="n">0.045</span>, cz), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
-		<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridX2_"</span> .. step, <span class="t">Vector3.new</span>(<span class="n">0.24</span>, <span class="n">0.07</span>, innerHalfZ * <span class="n">2</span>), <span class="t">CFrame.new</span>(cx + dist, topY + <span class="n">0.045</span>, cz), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
-		<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridZ_"</span> .. step, <span class="t">Vector3.new</span>(innerHalfX * <span class="n">2</span>, <span class="n">0.07</span>, <span class="n">0.24</span>), <span class="t">CFrame.new</span>(cx, topY + <span class="n">0.045</span>, cz - dist), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
-		<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridZ2_"</span> .. step, <span class="t">Vector3.new</span>(innerHalfX * <span class="n">2</span>, <span class="n">0.07</span>, <span class="n">0.24</span>), <span class="t">CFrame.new</span>(cx, topY + <span class="n">0.045</span>, cz + dist), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
+	<span class="c">-- ④ 타일 그리드 라인 (15스터드 간격, 가는 선)</span>
+	<span class="k">local</span> gridColor = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">125</span>, <span class="n">140</span>)
+	<span class="k">local</span> maxSteps = math.<span class="f">max</span>(<span class="n">2</span>, math.<span class="f">floor</span>((innerHalfX - <span class="n">8</span>) / <span class="n">15</span>))
+	<span class="k">for</span> step = <span class="n">1</span>, maxSteps <span class="k">do</span>
+		<span class="k">local</span> dist = step * <span class="n">15</span>
+		<span class="k">if</span> dist &lt; innerHalfX - <span class="n">2</span> <span class="k">then</span>
+			<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridX_"</span> .. step, <span class="t">Vector3.new</span>(<span class="n">0.24</span>, <span class="n">0.07</span>, innerHalfZ * <span class="n">2</span>), <span class="t">CFrame.new</span>(cx - dist, topY + <span class="n">0.045</span>, cz), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
+			<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridX2_"</span> .. step, <span class="t">Vector3.new</span>(<span class="n">0.24</span>, <span class="n">0.07</span>, innerHalfZ * <span class="n">2</span>), <span class="t">CFrame.new</span>(cx + dist, topY + <span class="n">0.045</span>, cz), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
+		<span class="k">end</span>
+		<span class="k">if</span> dist &lt; innerHalfZ - <span class="n">2</span> <span class="k">then</span>
+			<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridZ_"</span> .. step, <span class="t">Vector3.new</span>(innerHalfX * <span class="n">2</span>, <span class="n">0.07</span>, <span class="n">0.24</span>), <span class="t">CFrame.new</span>(cx, topY + <span class="n">0.045</span>, cz - dist), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
+			<span class="f">newMapPart</span>(base, <span class="s">"PlazaLine_GridZ2_"</span> .. step, <span class="t">Vector3.new</span>(innerHalfX * <span class="n">2</span>, <span class="n">0.07</span>, <span class="n">0.24</span>), <span class="t">CFrame.new</span>(cx, topY + <span class="n">0.045</span>, cz + dist), gridColor, <span class="t">Enum.Material.Neon</span>, lineOpts)
+		<span class="k">end</span>
 	<span class="k">end</span>
 
 	<span class="c">-- 11) 스폰 자리 네온 링 장식 (광장 한가운데 = 스폰 위치)</span>
-	<span class="k">local</span> ringColor = <span class="t">Color3.fromRGB</span>(<span class="n">90</span>, <span class="n">220</span>, <span class="n">255</span>)
+	<span class="k">local</span> ringColor = <span class="t">Color3.fromRGB</span>(<span class="n">65</span>, <span class="n">175</span>, <span class="n">200</span>)
 	<span class="f">newMapPart</span>(base, <span class="s">"SpawnRing_N"</span>, <span class="t">Vector3.new</span>(<span class="n">7.6</span>, <span class="n">0.12</span>, <span class="n">0.5</span>), <span class="t">CFrame.new</span>(cx, topY + <span class="n">0.07</span>, cz + <span class="n">3.6</span>), ringColor, <span class="t">Enum.Material.Neon</span>, { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, castShadow = <span class="k">false</span> })
 	<span class="f">newMapPart</span>(base, <span class="s">"SpawnRing_S"</span>, <span class="t">Vector3.new</span>(<span class="n">7.6</span>, <span class="n">0.12</span>, <span class="n">0.5</span>), <span class="t">CFrame.new</span>(cx, topY + <span class="n">0.07</span>, cz - <span class="n">3.6</span>), ringColor, <span class="t">Enum.Material.Neon</span>, { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, castShadow = <span class="k">false</span> })
 	<span class="f">newMapPart</span>(base, <span class="s">"SpawnRing_W"</span>, <span class="t">Vector3.new</span>(<span class="n">0.5</span>, <span class="n">0.12</span>, <span class="n">7.6</span>), <span class="t">CFrame.new</span>(cx - <span class="n">3.6</span>, topY + <span class="n">0.07</span>, cz), ringColor, <span class="t">Enum.Material.Neon</span>, { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, castShadow = <span class="k">false</span> })
@@ -4934,7 +4949,7 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 
 <span class="f">print</span>(<span class="s">"[위험구역] 서버 스크립트(1차 광장·무기·보석·수배) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요."</span>)
 </code></pre>
-  <div class="code-foot">서버 스크립트 · 4469줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">서버 스크립트 · 4484줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
       <div class="callout tip"><span class="ico">💡</span><div>이 코드 맨 위 <b>설정값</b> 블록에 상점 가격·업그레이드 효과·보급 상자·보스·미션 수치가 전부 모여 있어요. <b>게임패스 ID 4개</b>(<code>GAMEPASS_IDS</code>) · <b>보석 충전 상품 ID 3개</b>(<code>GEM_PRODUCT_IDS</code>) · 무기 표(<code>DZ.Weapons</code>) · 수배(<code>DZ.Wanted</code>) · 무료 상자(<code>DZ.FreeChest</code>)도 맨 위에 있어요!</div></div>
     </div>
