@@ -161,7 +161,7 @@ footer a:hover{color:var(--sky)}
     <div class="crumbs"><a href="../">SIAN STUDIO</a> <span>/</span> <span>roblox-dev</span></div>
     <div class="badge">🎮 ROBLOX STUDIO · 2단계 업데이트 — 자동 맵 건축 + 상점·업그레이드 + VIP 패스 + 미션·보스 + 한/영</div>
     <h1>위험구역 파밍 &amp; 약탈전</h1>
-    <p class="lead"><b>2단계 업데이트!</b> 이미 1단계를 해 뒀다면 <b>5단계(서버 스크립트) · 6단계(클라이언트 스크립트) 코드만 새 걸로 덮어쓰기</b> 하면 돼요. 코드가 <b>안전기지·위험구역 구조물을 자동으로 세우고</b> 상점·VIP 패스·보급 상자·순찰 보스·미션·칭호·실시간 랭킹판까지 바로 동작해요.</p>
+    <p class="lead"><b>2단계 업데이트!</b> 이미 1단계를 해 뒀다면 <b>5단계(서버 스크립트) · 6단계(클라이언트 스크립트) 코드만 새 걸로 덮어쓰기</b> 하면 돼요. 코드가 <b>안전기지·위험구역 구조물을 자동으로 세우고</b> 상점·VIP 패스·보급 상자·순찰 보스·미션·칭호·실시간 랭킹판까지 바로 동작해요. <b>🔧 최신 수정:</b> 3D 글자는 가까이 가야 보이고(멀리서 겹침 제거), 맵 바깥에 산맥·소나무 숲·성벽 배경을 자동으로 채워요!</p>
     <ul class="chips">
       <li>⏱ 코드 2개만 덮어쓰면 끝 (~3분)</li>
       <li>🏗 자동 맵 건축 (안전기지·위험구역)</li>
@@ -169,6 +169,7 @@ footer a:hover{color:var(--sky)}
       <li>📦 대박 보급 상자 · 🤖 순찰 보스</li>
       <li>🎯 미션 · 🏅 칭호 · 🏆 3D 랭킹판</li>
       <li>🌐 한국어 / English 자동</li>
+      <li>🔧 글자 겹침 수정 · 외곽 배경 채우기</li>
     </ul>
   </div>
 </header>
@@ -188,6 +189,7 @@ footer a:hover{color:var(--sky)}
   <div class="callout ok"><span class="ico">✅</span><div><b>이미 1단계를 끝낸 분:</b> 스튜디오에 만들어 둔 <code>SafeZone</code> · <code>DangerZone</code> · <code>LootSpawns</code> 파트는 <b>그대로 두세요.</b> <b>5단계</b>에서 <code>ServerScriptService ▸ DangerZoneServer</code> 를 새 코드로 <b>전체 덮어쓰기</b>, <b>6단계</b>에서 <code>StarterPlayerScripts ▸ DangerZoneClient</code> 를 새 코드로 <b>전체 덮어쓰기</b> → <kbd>Ctrl</kbd>+<kbd>S</kbd> → ▶ Play! 끝이에요.</div></div>
   <ol class="flow">
     <li><span class="flow-ico safe"></span><div><b>🏗 자동 맵 건축 (MapBuilder)</b> — 서버가 켜지자마자 <code>Workspace ▸ GeneratedMap</code> 폴더에 <b>안전기지</b>(펜스·네온 아치 게이트·"위험구역 입구" 표지판·상점 부스/상인 NPC·3D 랭킹판·가로등 4개·벤치·나무·힐링 패드·네온 스폰 링·길 안내 화살표)와 <b>위험구역</b>(컨테이너 5개·폐허 기둥 8개·바위·나무 상자 더미·네온 비컨 8개·경계 말뚝·중앙 보급 플랫폼)을 통째로 세워요. 손으로 배치할 필요 없음!</div></li>
+    <li><span class="flow-ico loot"></span><div><b>🔧 수정 — 글자 겹침 정리 · 외곽 배경</b> — 3D 안내 문구(BillboardGui)를 <b>스터드 크기 + 짧은 MaxDistance(전리품 18 · 상점/힐링 20~22 · 게이트/보급 32 · 보스 35) + AlwaysOnTop=false</b>로 바꿔서 멀리서 글자가 겹쳐 보이지 않고 <b>가까이 가야 보여요</b>. 맵 바깥 110~230스터드 둘레에는 <b>여러 겹 톤의 바위 산맥 · 소나무 숲 · 경계 성벽/감시탑 · 흙/이끼 패치</b>를 자동으로 채우고 <code>Baseplate</code>는 어두운 잔디 톤으로 정리! SafeZone 밖 <code>SpawnLocation</code>도 자동으로 SafeZone 중앙으로 옮겨요.</div></li>
     <li><span class="flow-ico loot"></span><div><b>🎨 고퀄 분위기</b> — <code>SafeZone</code> 은 잔디(Grass), <code>DangerZone</code> 은 갈라진 용암(CrackedLava) 재질로 자동 변경. <code>Lighting</code> 에 <b>Atmosphere·Bloom·색감 보정</b> + 포인트라이트 조명. 두 구역이 겹쳐 있으면 <code>SafeZone</code> 을 <b>0.2스터드 위로</b> 자동 보정하고, <b>SafeZone 이 항상 우선</b> 판정돼요!</div></li>
     <li><span class="flow-ico sword"></span><div><b>🛒 상점 &amp; 업그레이드 4종</b> — HUD <code>🛒 상점</code> 버튼 / <kbd>B</kbd> 키 / 상점 부스에 가까이 가면 자동 열림. <b>가방 크기 · 검 · 이동속도 · 최대 체력</b>을 코인으로 강화. <b>안전구역에서만</b> 구매 가능(서버가 직접 검증), 업그레이드 레벨은 DataStore 에 자동 저장!</div></li>
     <li><span class="flow-ico loot"></span><div><b>💎 VIP 패스 (로벅스) 탭</b> — 상점 창 안 <b>💎 VIP 패스</b> 탭에서 <b>가방 2배 · 코인 2배 · 전리품 보호권 · 슈퍼 대시</b> 4종을 로벅스로 구매. <code>MarketplaceService</code> 와 연결돼 있고, 서버 스크립트 맨 위 <code>GAMEPASS_IDS</code> 에 숫자 ID 4개만 넣으면 실제 결제가 열려요. (ID 가 0이면 결제 대신 친절한 안내만 떠요)</div></li>
@@ -434,7 +436,9 @@ footer a:hover{color:var(--sky)}
 <span class="c">--       안전기지: 펜스·네온 아치 게이트·상점 부스/상인 NPC·3D 실시간 랭킹판·가로등·벤치·</span>
 <span class="c">--                 나무·힐링 패드·출입구 안내 화살표</span>
 <span class="c">--       위험구역: 컨테이너·폐허 기둥·바위·나무 상자 더미·네온 비컨·경계 말뚝·중앙 보급 플랫폼</span>
-<span class="c">--       조명: 재질 변경 + Lighting 분위기(Atmosphere·Bloom·색감 보정)</span>
+<span class="c">--       외곽 배경: 맵 둘레 110~230스터드에 산맥·소나무 숲·성벽/감시탑 + Baseplate 색 정리</span>
+<span class="c">--       조명: 재질 변경 + Lighting 분위기(Atmosphere·Bloom·색감 보정·안개)</span>
+<span class="c">--       스폰: SafeZone 밖 SpawnLocation 자동 이동 + 캐릭터 즉시 SafeZone 중앙 리스폰</span>
 <span class="c">--   · 전리품(코인·보석·황금 유물) 자동 스폰 → 가까이 가면 가방에 자동으로 담김</span>
 <span class="c">--   · 위험구역에서만 PvP — 레벨별 검(약탈용 검 → 강철 검 → 사이버 블레이드 → 황금 대검)</span>
 <span class="c">--   · 상점 &amp; 업그레이드 4종 (가방·검·이동속도·최대 체력) — 안전구역에서만, 서버 검증</span>
@@ -1151,7 +1155,9 @@ footer a:hover{color:var(--sky)}
 		<span class="t">Lighting.Brightness</span> = <span class="n">2.4</span>
 		<span class="t">Lighting.ClockTime</span> = <span class="n">18.6</span>
 		<span class="t">Lighting.GlobalShadows</span> = <span class="k">true</span>
-		<span class="t">Lighting.FogEnd</span> = <span class="n">800</span>
+		<span class="c">-- 먼 산맥이 은은하게 안개에 어우러지도록 안개 시작·끝 거리 조절</span>
+		<span class="t">Lighting.FogStart</span> = <span class="n">70</span>
+		<span class="t">Lighting.FogEnd</span> = <span class="n">520</span>
 		<span class="t">Lighting.EnvironmentDiffuseScale</span> = <span class="n">0.35</span>
 		<span class="t">Lighting.EnvironmentSpecularScale</span> = <span class="n">0.6</span>
 	<span class="k">end</span>)
@@ -1168,8 +1174,8 @@ footer a:hover{color:var(--sky)}
 		effect.Parent = Lighting
 	<span class="k">end</span>
 	<span class="f">ensureEffect</span>(<span class="s">"Atmosphere"</span>, <span class="s">"DZ_Atmosphere"</span>, {
-		Density = <span class="n">0.32</span>, Offset = <span class="n">0.2</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">150</span>, <span class="n">160</span>, <span class="n">190</span>),
-		Decay = <span class="t">Color3.fromRGB</span>(<span class="n">70</span>, <span class="n">78</span>, <span class="n">110</span>), Glare = <span class="n">0.15</span>, Haze = <span class="n">1.6</span>,
+		Density = <span class="n">0.27</span>, Offset = <span class="n">0.22</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">150</span>, <span class="n">162</span>, <span class="n">190</span>),
+		Decay = <span class="t">Color3.fromRGB</span>(<span class="n">66</span>, <span class="n">76</span>, <span class="n">108</span>), Glare = <span class="n">0.12</span>, Haze = <span class="n">1.4</span>,
 	})
 	<span class="f">ensureEffect</span>(<span class="s">"BloomEffect"</span>, <span class="s">"DZ_Bloom"</span>, { Intensity = <span class="n">0.55</span>, Size = <span class="n">22</span>, Threshold = <span class="n">0.9</span> })
 	<span class="f">ensureEffect</span>(<span class="s">"ColorCorrectionEffect"</span>, <span class="s">"DZ_ColorCorrection"</span>, {
@@ -1538,6 +1544,181 @@ footer a:hover{color:var(--sky)}
 	<span class="k">end</span>
 <span class="k">end</span>
 
+<span class="c">-- ── 스폰 위치 보정: SafeZone 밖에 있는 SpawnLocation 은 SafeZone 한가운데로 옮김 ──</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">ensureSafeSpawnLocation</span>(safeZone)
+	<span class="k">if</span> <span class="k">not</span> safeZone <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	<span class="k">local</span> spawnPosition = safeZone.Position + <span class="t">Vector3.new</span>(<span class="n">0</span>, math.<span class="f">max</span>(<span class="n">1.5</span>, safeZone.<span class="t">Size.Y</span> * <span class="n">0.5</span> + <span class="n">1.0</span>), <span class="n">0</span>)
+	<span class="k">local</span> halfSize = safeZone.Size * <span class="n">0.5</span>
+	<span class="k">for</span> _, child <span class="k">in</span> <span class="f">ipairs</span>(Workspace:<span class="f">GetChildren</span>()) <span class="k">do</span>
+		<span class="k">if</span> child:<span class="f">IsA</span>(<span class="s">"SpawnLocation"</span>) <span class="k">then</span>
+			<span class="k">local</span> localPoint = safeZone.CFrame:<span class="f">PointToObjectSpace</span>(child.Position)
+			<span class="k">local</span> inside = math.<span class="f">abs</span>(localPoint.X) &lt;= halfSize.X - <span class="n">2</span> <span class="k">and</span> math.<span class="f">abs</span>(localPoint.Z) &lt;= halfSize.Z - <span class="n">2</span>
+			<span class="k">if</span> <span class="k">not</span> inside <span class="k">then</span>
+				child.Anchored = <span class="k">true</span>
+				child.Position = spawnPosition
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ── 맵 바깥 배경 환경: 외곽 산맥 · 소나무 숲 · 경계 성벽/감시탑 · 바닥 정리 ──</span>
+<span class="c">--   (맵 반경 110~230스터드 둘레를 여러 겹의 바위 산·숲·성벽으로 채워 휑한 벌판을 없앤다)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">buildOuterScenery</span>(mapFolder, safeZone, dangerZone)
+	<span class="k">local</span> scenery = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
+	scenery.Name = <span class="s">"OuterScenery"</span>
+	scenery.Parent = mapFolder
+
+	<span class="c">-- 맵(안전기지 + 위험구역)을 모두 감싸는 중심·크기 계산</span>
+	<span class="k">local</span> minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+	<span class="k">local</span> baseY = math.huge
+	<span class="k">for</span> _, zone <span class="k">in</span> <span class="f">ipairs</span>({ safeZone, dangerZone }) <span class="k">do</span>
+		<span class="k">if</span> zone <span class="k">then</span>
+			<span class="k">local</span> halfX = zone.<span class="t">Size.X</span> * <span class="n">0.5</span>
+			<span class="k">local</span> halfZ = zone.<span class="t">Size.Z</span> * <span class="n">0.5</span>
+			minX = math.<span class="f">min</span>(minX, zone.<span class="t">Position.X</span> - halfX)
+			maxX = math.<span class="f">max</span>(maxX, zone.<span class="t">Position.X</span> + halfX)
+			minZ = math.<span class="f">min</span>(minZ, zone.<span class="t">Position.Z</span> - halfZ)
+			maxZ = math.<span class="f">max</span>(maxZ, zone.<span class="t">Position.Z</span> + halfZ)
+			baseY = math.<span class="f">min</span>(baseY, zone.<span class="t">Position.Y</span> - zone.<span class="t">Size.Y</span> * <span class="n">0.5</span>)
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">if</span> minX == math.huge <span class="k">then</span>
+		minX, maxX, minZ, maxZ = -<span class="n">60</span>, <span class="n">60</span>, -<span class="n">60</span>, <span class="n">60</span>
+	<span class="k">end</span>
+	<span class="k">if</span> baseY == math.huge <span class="k">then</span> baseY = <span class="n">0</span> <span class="k">end</span>
+	<span class="k">local</span> centerX = (minX + maxX) * <span class="n">0.5</span>
+	<span class="k">local</span> centerZ = (minZ + maxZ) * <span class="n">0.5</span>
+	<span class="k">local</span> halfX = (maxX - minX) * <span class="n">0.5</span>
+	<span class="k">local</span> halfZ = (maxZ - minZ) * <span class="n">0.5</span>
+	<span class="c">-- 외곽 배경이 맵과 절대 겹치지 않도록 하는 최소 반지름 (최소 110스터드)</span>
+	<span class="k">local</span> innerRadius = math.<span class="f">max</span>(<span class="n">110</span>, math.<span class="f">sqrt</span>(halfX * halfX + halfZ * halfZ) + <span class="n">18</span>)
+
+	<span class="c">-- 1) 밋밋한 회색 Baseplate → 어두운 잔디/흙 바닥으로 정리 (없으면 외곽 바닥 자동 생성)</span>
+	<span class="k">local</span> baseplate = Workspace:<span class="f">FindFirstChild</span>(<span class="s">"Baseplate"</span>)
+	<span class="k">if</span> baseplate <span class="k">and</span> baseplate:<span class="f">IsA</span>(<span class="s">"BasePart"</span>) <span class="k">then</span>
+		baseplate.Material = <span class="t">Enum.Material.Grass</span>
+		baseplate.Color = <span class="t">Color3.fromRGB</span>(<span class="n">54</span>, <span class="n">72</span>, <span class="n">52</span>)
+		baseplate.TopSurface = <span class="t">Enum.SurfaceType.Smooth</span>
+		<span class="k">if</span> baseplate.<span class="t">Size.X</span> &lt; <span class="n">600</span> <span class="k">or</span> baseplate.<span class="t">Size.Z</span> &lt; <span class="n">600</span> <span class="k">then</span>
+			baseplate.Anchored = <span class="k">true</span>
+			baseplate.Size = <span class="t">Vector3.new</span>(math.<span class="f">max</span>(baseplate.<span class="t">Size.X</span>, <span class="n">1200</span>), baseplate.<span class="t">Size.Y</span>, math.<span class="f">max</span>(baseplate.<span class="t">Size.Z</span>, <span class="n">1200</span>))
+		<span class="k">end</span>
+	<span class="k">else</span>
+		<span class="k">local</span> ground = <span class="f">newMapPart</span>(scenery, <span class="s">"OuterGround"</span>, <span class="t">Vector3.new</span>(<span class="n">1200</span>, <span class="n">2</span>, <span class="n">1200</span>), <span class="t">CFrame.new</span>(centerX, baseY - <span class="n">1.04</span>, centerZ), <span class="t">Color3.fromRGB</span>(<span class="n">54</span>, <span class="n">72</span>, <span class="n">52</span>), <span class="t">Enum.Material.Grass</span>, { castShadow = <span class="k">false</span> })
+		ground.TopSurface = <span class="t">Enum.SurfaceType.Smooth</span>
+	<span class="k">end</span>
+
+	<span class="c">-- 2) 바닥 색 변화용 흙·이끼 패치 (맵 바깥 둘레에 넓게 깔아 단조로움 제거)</span>
+	<span class="k">local</span> patchColors = {
+		<span class="t">Color3.fromRGB</span>(<span class="n">66</span>, <span class="n">58</span>, <span class="n">42</span>),
+		<span class="t">Color3.fromRGB</span>(<span class="n">48</span>, <span class="n">66</span>, <span class="n">46</span>),
+		<span class="t">Color3.fromRGB</span>(<span class="n">72</span>, <span class="n">78</span>, <span class="n">56</span>),
+	}
+	<span class="k">for</span> index = <span class="n">1</span>, <span class="n">12</span> <span class="k">do</span>
+		<span class="k">local</span> angle = (index - <span class="n">1</span>) / <span class="n">12</span> * math.pi * <span class="n">2</span> + <span class="n">0.2</span>
+		<span class="k">local</span> radius = innerRadius + <span class="n">20</span> + ((index % <span class="n">3</span>) * <span class="n">16</span>)
+		<span class="k">local</span> px = centerX + math.<span class="f">cos</span>(angle) * radius
+		<span class="k">local</span> pz = centerZ + math.<span class="f">sin</span>(angle) * radius
+		<span class="k">local</span> patchSize = <span class="t">Vector3.new</span>(<span class="n">34</span> + (index % <span class="n">4</span>) * <span class="n">8</span>, <span class="n">0.08</span>, <span class="n">24</span> + (index % <span class="n">3</span>) * <span class="n">7</span>)
+		<span class="f">newMapPart</span>(scenery, <span class="s">"GroundPatch_"</span> .. index, patchSize, <span class="t">CFrame.new</span>(px, baseY + <span class="n">0.02</span>, pz), patchColors[(index % <span class="n">3</span>) + <span class="n">1</span>], <span class="t">Enum.Material.Grass</span>, { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, castShadow = <span class="k">false</span>, rotation = (index * <span class="n">41</span>) % <span class="n">90</span> })
+	<span class="k">end</span>
+
+	<span class="c">-- 3) 외곽 경계 성벽 + 감시탑 실루엣 (맵 둘레를 한 바퀴 감싸는 폐허 성벽)</span>
+	<span class="k">local</span> wallFolder = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
+	wallFolder.Name = <span class="s">"OuterWalls"</span>
+	wallFolder.Parent = scenery
+	<span class="k">local</span> wallColor = <span class="t">Color3.fromRGB</span>(<span class="n">58</span>, <span class="n">60</span>, <span class="n">74</span>)
+	<span class="k">local</span> wallTrim = <span class="t">Color3.fromRGB</span>(<span class="n">82</span>, <span class="n">86</span>, <span class="n">104</span>)
+	<span class="k">local</span> wallRadius = innerRadius + <span class="n">2</span>
+	<span class="k">local</span> wallSegments = <span class="n">20</span>
+	<span class="k">for</span> index = <span class="n">1</span>, wallSegments <span class="k">do</span>
+		<span class="k">if</span> index % <span class="n">5</span> ~= <span class="n">0</span> <span class="k">then</span>   <span class="c">-- 5칸마다 성벽이 무너진 틈</span>
+			<span class="k">local</span> angle = (index - <span class="n">1</span>) / wallSegments * math.pi * <span class="n">2</span>
+			<span class="k">local</span> wx = centerX + math.<span class="f">cos</span>(angle) * wallRadius
+			<span class="k">local</span> wz = centerZ + math.<span class="f">sin</span>(angle) * wallRadius
+			<span class="k">local</span> length = <span class="n">2</span> * math.pi * wallRadius / wallSegments - <span class="n">6</span>
+			<span class="k">local</span> height = <span class="n">7</span> + ((index * <span class="n">3</span>) % <span class="n">4</span>)
+			<span class="f">newMapPart</span>(wallFolder, <span class="s">"OuterWall_"</span> .. index, <span class="t">Vector3.new</span>(length, height, <span class="n">2.4</span>), <span class="t">CFrame.new</span>(wx, baseY + height * <span class="n">0.5</span>, wz), wallColor, <span class="t">Enum.Material.Slate</span>, { rotation = math.<span class="f">deg</span>(angle) + <span class="n">90</span>, castShadow = <span class="k">false</span> })
+			<span class="k">if</span> index % <span class="n">2</span> == <span class="n">0</span> <span class="k">then</span>
+				<span class="f">newMapPart</span>(wallFolder, <span class="s">"OuterWallTop_"</span> .. index, <span class="t">Vector3.new</span>(length * <span class="n">0.6</span>, <span class="n">0.7</span>, <span class="n">2.8</span>), <span class="t">CFrame.new</span>(wx, baseY + height + <span class="n">0.3</span>, wz), wallTrim, <span class="t">Enum.Material.Slate</span>, { rotation = math.<span class="f">deg</span>(angle) + <span class="n">90</span>, canCollide = <span class="k">false</span>, castShadow = <span class="k">false</span> })
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="c">-- 감시탑 4곳 (따뜻한 네온 불빛으로 실루엣이 은은하게 보이게)</span>
+	<span class="k">local</span> towerAngles = { <span class="n">0.6</span>, <span class="n">2.17</span>, <span class="n">3.74</span>, <span class="n">5.31</span> }
+	<span class="k">for</span> index, angle <span class="k">in</span> <span class="f">ipairs</span>(towerAngles) <span class="k">do</span>
+		<span class="k">local</span> tx = centerX + math.<span class="f">cos</span>(angle) * wallRadius
+		<span class="k">local</span> tz = centerZ + math.<span class="f">sin</span>(angle) * wallRadius
+		<span class="k">local</span> towerYaw = math.<span class="f">deg</span>(angle)
+		<span class="f">newMapPart</span>(wallFolder, <span class="s">"WatchTowerBase_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">7.5</span>, <span class="n">16</span>, <span class="n">7.5</span>), <span class="t">CFrame.new</span>(tx, baseY + <span class="n">8</span>, tz), wallColor, <span class="t">Enum.Material.Slate</span>, { rotation = towerYaw, castShadow = <span class="k">false</span> })
+		<span class="f">newMapPart</span>(wallFolder, <span class="s">"WatchTowerTop_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">9.5</span>, <span class="n">1.2</span>, <span class="n">9.5</span>), <span class="t">CFrame.new</span>(tx, baseY + <span class="n">16.6</span>, tz), wallTrim, <span class="t">Enum.Material.Slate</span>, { rotation = towerYaw, castShadow = <span class="k">false</span> })
+		<span class="f">newMapPart</span>(wallFolder, <span class="s">"WatchTowerRoof_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">6</span>, <span class="n">3.2</span>, <span class="n">6</span>), <span class="t">CFrame.new</span>(tx, baseY + <span class="n">20.6</span>, tz), <span class="t">Color3.fromRGB</span>(<span class="n">44</span>, <span class="n">46</span>, <span class="n">60</span>), <span class="t">Enum.Material.Slate</span>, { rotation = towerYaw + <span class="n">45</span>, canCollide = <span class="k">false</span>, castShadow = <span class="k">false</span> })
+		<span class="k">local</span> towerLightColor = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">178</span>, <span class="n">84</span>)
+		<span class="k">local</span> beacon = <span class="f">newMapPart</span>(wallFolder, <span class="s">"WatchTowerLight_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">1.6</span>, <span class="n">1.6</span>, <span class="n">1.6</span>), <span class="t">CFrame.new</span>(tx, baseY + <span class="n">18.2</span>, tz), towerLightColor, <span class="t">Enum.Material.Neon</span>, { canCollide = <span class="k">false</span>, canQuery = <span class="k">false</span>, castShadow = <span class="k">false</span> })
+		<span class="f">addPointLight</span>(beacon, towerLightColor, <span class="n">1.6</span>, <span class="n">36</span>)
+	<span class="k">end</span>
+
+	<span class="c">-- 4) 소나무 숲 (성벽 바깥 둘레에 빽빽하게 — 멀리서 보면 짙은 숲 실루엣)</span>
+	<span class="k">local</span> forestFolder = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
+	forestFolder.Name = <span class="s">"OuterForest"</span>
+	forestFolder.Parent = scenery
+	<span class="k">local</span> pineDark = <span class="t">Color3.fromRGB</span>(<span class="n">30</span>, <span class="n">72</span>, <span class="n">52</span>)
+	<span class="k">local</span> pineMid = <span class="t">Color3.fromRGB</span>(<span class="n">38</span>, <span class="n">90</span>, <span class="n">62</span>)
+	<span class="k">local</span> pineTop = <span class="t">Color3.fromRGB</span>(<span class="n">52</span>, <span class="n">112</span>, <span class="n">76</span>)
+	<span class="k">local</span> pineCount = <span class="n">44</span>
+	<span class="k">for</span> index = <span class="n">1</span>, pineCount <span class="k">do</span>
+		<span class="k">local</span> angle = (index - <span class="n">1</span>) / pineCount * math.pi * <span class="n">2</span> + ((index % <span class="n">3</span>) * <span class="n">0.045</span>)
+		<span class="k">local</span> radius = innerRadius + <span class="n">14</span> + ((index * <span class="n">13</span>) % <span class="n">22</span>)
+		<span class="k">local</span> px = centerX + math.<span class="f">cos</span>(angle) * radius
+		<span class="k">local</span> pz = centerZ + math.<span class="f">sin</span>(angle) * radius
+		<span class="k">local</span> scale = <span class="n">0.8</span> + ((index * <span class="n">7</span>) % <span class="n">5</span>) * <span class="n">0.14</span>
+		<span class="k">local</span> yaw = (index * <span class="n">37</span>) % <span class="n">90</span>
+		<span class="f">newMapPart</span>(forestFolder, <span class="s">"PineTrunk_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">5.2</span> * scale, <span class="n">1.2</span> * scale, <span class="n">1.2</span> * scale), <span class="t">CFrame.new</span>(px, baseY + <span class="n">2.2</span> * scale, pz), <span class="t">Color3.fromRGB</span>(<span class="n">92</span>, <span class="n">62</span>, <span class="n">40</span>), <span class="t">Enum.Material.Wood</span>, { shape = <span class="t">Enum.PartType.Cylinder</span>, tiltZ = <span class="n">90</span>, castShadow = <span class="k">false</span> })
+		<span class="f">newMapPart</span>(forestFolder, <span class="s">"PineLeaves1_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">5.4</span> * scale, <span class="n">3.6</span> * scale, <span class="n">5.4</span> * scale), <span class="t">CFrame.new</span>(px, baseY + <span class="n">4.4</span> * scale, pz), pineDark, <span class="t">Enum.Material.Grass</span>, { rotation = yaw, castShadow = <span class="k">false</span> })
+		<span class="f">newMapPart</span>(forestFolder, <span class="s">"PineLeaves2_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">4.2</span> * scale, <span class="n">3.2</span> * scale, <span class="n">4.2</span> * scale), <span class="t">CFrame.new</span>(px, baseY + <span class="n">7.0</span> * scale, pz), pineMid, <span class="t">Enum.Material.Grass</span>, { rotation = yaw + <span class="n">22</span>, castShadow = <span class="k">false</span> })
+		<span class="f">newMapPart</span>(forestFolder, <span class="s">"PineLeaves3_"</span> .. index, <span class="t">Vector3.new</span>(<span class="n">2.6</span> * scale, <span class="n">2.6</span> * scale, <span class="n">2.6</span> * scale), <span class="t">CFrame.new</span>(px, baseY + <span class="n">9.4</span> * scale, pz), pineTop, <span class="t">Enum.Material.Grass</span>, { rotation = yaw + <span class="n">45</span>, castShadow = <span class="k">false</span> })
+	<span class="k">end</span>
+
+	<span class="c">-- 5) 여러 겹의 톤이 다른 바위 산맥 (안쪽 낮은 언덕 → 바깥 높은 산)</span>
+	<span class="k">local</span> mountainsFolder = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
+	mountainsFolder.Name = <span class="s">"OuterMountains"</span>
+	mountainsFolder.Parent = scenery
+	<span class="k">local</span> rockTones = {
+		<span class="t">Color3.fromRGB</span>(<span class="n">54</span>, <span class="n">60</span>, <span class="n">78</span>),
+		<span class="t">Color3.fromRGB</span>(<span class="n">64</span>, <span class="n">70</span>, <span class="n">90</span>),
+		<span class="t">Color3.fromRGB</span>(<span class="n">46</span>, <span class="n">52</span>, <span class="n">68</span>),
+		<span class="t">Color3.fromRGB</span>(<span class="n">72</span>, <span class="n">78</span>, <span class="n">98</span>),
+	}
+	<span class="k">local</span> peakTone = <span class="t">Color3.fromRGB</span>(<span class="n">128</span>, <span class="n">138</span>, <span class="n">162</span>)
+	<span class="k">local</span> <span class="k">function</span> <span class="f">addMountain</span>(index, angle, radius, baseWidth, baseDepth, baseHeight, yaw, tone)
+		<span class="k">local</span> mx = centerX + math.<span class="f">cos</span>(angle) * radius
+		<span class="k">local</span> mz = centerZ + math.<span class="f">sin</span>(angle) * radius
+		<span class="f">newMapPart</span>(mountainsFolder, <span class="s">"MountainBase_"</span> .. index, <span class="t">Vector3.new</span>(baseWidth, baseHeight, baseDepth), <span class="t">CFrame.new</span>(mx, baseY + baseHeight * <span class="n">0.5</span>, mz), tone, <span class="t">Enum.Material.Slate</span>, { rotation = yaw, castShadow = <span class="k">false</span> })
+		<span class="k">local</span> midH = baseHeight * <span class="n">0.66</span>
+		<span class="f">newMapPart</span>(mountainsFolder, <span class="s">"MountainMid_"</span> .. index, <span class="t">Vector3.new</span>(baseWidth * <span class="n">0.66</span>, midH, baseDepth * <span class="n">0.7</span>), <span class="t">CFrame.new</span>(mx + math.<span class="f">sin</span>(angle) * <span class="n">2</span>, baseY + baseHeight + midH * <span class="n">0.5</span> - <span class="n">2.5</span>, mz - math.<span class="f">cos</span>(angle) * <span class="n">2</span>), rockTones[(index % #rockTones) + <span class="n">1</span>], <span class="t">Enum.Material.Slate</span>, { rotation = yaw + <span class="n">14</span>, castShadow = <span class="k">false</span> })
+		<span class="k">local</span> capH = baseHeight * <span class="n">0.34</span>
+		<span class="f">newMapPart</span>(mountainsFolder, <span class="s">"MountainPeak_"</span> .. index, <span class="t">Vector3.new</span>(baseWidth * <span class="n">0.34</span>, capH, baseDepth * <span class="n">0.38</span>), <span class="t">CFrame.new</span>(mx, baseY + baseHeight + midH - <span class="n">4</span> + capH * <span class="n">0.5</span>, mz), peakTone, <span class="t">Enum.Material.Slate</span>, { rotation = yaw - <span class="n">10</span>, castShadow = <span class="k">false</span> })
+	<span class="k">end</span>
+	<span class="k">local</span> innerHills = <span class="n">24</span>
+	<span class="k">for</span> index = <span class="n">1</span>, innerHills <span class="k">do</span>
+		<span class="k">local</span> angle = (index - <span class="n">1</span>) / innerHills * math.pi * <span class="n">2</span> + <span class="n">0.16</span>
+		<span class="k">local</span> radius = innerRadius + <span class="n">48</span> + ((index % <span class="n">4</span>) * <span class="n">11</span>)
+		<span class="k">local</span> w = <span class="n">28</span> + ((index * <span class="n">11</span>) % <span class="n">16</span>)
+		<span class="k">local</span> d = <span class="n">20</span> + ((index * <span class="n">7</span>) % <span class="n">12</span>)
+		<span class="k">local</span> h = <span class="n">18</span> + ((index * <span class="n">17</span>) % <span class="n">17</span>)
+		<span class="f">addMountain</span>(index, angle, radius, w, d, h, math.<span class="f">deg</span>(angle) + <span class="n">90</span> + (index % <span class="n">3</span>) * <span class="n">8</span>, rockTones[(index % #rockTones) + <span class="n">1</span>])
+	<span class="k">end</span>
+	<span class="k">local</span> outerPeaks = <span class="n">18</span>
+	<span class="k">for</span> index = <span class="n">1</span>, outerPeaks <span class="k">do</span>
+		<span class="k">local</span> angle = (index - <span class="n">1</span>) / outerPeaks * math.pi * <span class="n">2</span> + <span class="n">0.31</span>
+		<span class="k">local</span> radius = innerRadius + <span class="n">88</span> + ((index % <span class="n">3</span>) * <span class="n">14</span>)
+		<span class="k">local</span> w = <span class="n">40</span> + ((index * <span class="n">13</span>) % <span class="n">22</span>)
+		<span class="k">local</span> d = <span class="n">28</span> + ((index * <span class="n">5</span>) % <span class="n">14</span>)
+		<span class="k">local</span> h = <span class="n">34</span> + ((index * <span class="n">19</span>) % <span class="n">20</span>)
+		<span class="f">addMountain</span>(<span class="n">100</span> + index, angle, radius, w, d, h, math.<span class="f">deg</span>(angle) + <span class="n">90</span> + (index % <span class="n">3</span>) * <span class="n">10</span>, rockTones[((index + <span class="n">1</span>) % #rockTones) + <span class="n">1</span>])
+	<span class="k">end</span>
+<span class="k">end</span>
+
 <span class="k">local</span> <span class="k">function</span> <span class="f">buildGeneratedMap</span>()
 	<span class="k">local</span> okBuild, err = <span class="f">pcall</span>(<span class="k">function</span>()
 		<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
@@ -1563,6 +1744,10 @@ footer a:hover{color:var(--sky)}
 		<span class="k">end</span>
 		<span class="k">if</span> dangerZone <span class="k">then</span>
 			<span class="f">buildDangerStructures</span>(mapFolder, dangerZone, safeZone)
+		<span class="k">end</span>
+		<span class="k">if</span> safeZone <span class="k">or</span> dangerZone <span class="k">then</span>
+			<span class="f">ensureSafeSpawnLocation</span>(safeZone)
+			<span class="f">buildOuterScenery</span>(mapFolder, safeZone, dangerZone)
 		<span class="k">end</span>
 	<span class="k">end</span>)
 	<span class="k">if</span> <span class="k">not</span> okBuild <span class="k">then</span>
@@ -2826,12 +3011,17 @@ footer a:hover{color:var(--sky)}
 	<span class="c">-- 매번 SafeZone 한가운데 위로 리스폰 (기본 SpawnLocation 이 어디에 있든 OK)</span>
 	<span class="k">local</span> root = character:<span class="f">WaitForChild</span>(<span class="s">"HumanoidRootPart"</span>, <span class="n">5</span>)
 	<span class="k">if</span> root <span class="k">then</span>
-		task.<span class="f">wait</span>(<span class="n">0.15</span>)
-		<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
-		<span class="k">if</span> safeZone <span class="k">and</span> character.Parent <span class="k">then</span>
-			<span class="k">local</span> spawnCFrame = safeZone.CFrame * <span class="t">CFrame.new</span>(<span class="n">0</span>, safeZone.<span class="t">Size.Y</span> * <span class="n">0.5</span> + <span class="n">4</span>, <span class="n">0</span>)
-			character:<span class="f">PivotTo</span>(<span class="t">CFrame.new</span>(spawnCFrame.Position))
+		<span class="k">local</span> <span class="k">function</span> <span class="f">snapToSafeZone</span>()
+			<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
+			<span class="k">if</span> safeZone <span class="k">and</span> character.Parent <span class="k">then</span>
+				<span class="k">local</span> spawnCFrame = safeZone.CFrame * <span class="t">CFrame.new</span>(<span class="n">0</span>, safeZone.<span class="t">Size.Y</span> * <span class="n">0.5</span> + <span class="n">4</span>, <span class="n">0</span>)
+				character:<span class="f">PivotTo</span>(<span class="t">CFrame.new</span>(spawnCFrame.Position))
+			<span class="k">end</span>
 		<span class="k">end</span>
+		<span class="c">-- SpawnLocation 이 멀리 있어도 구역 밖에 떨어지지 않게 즉시 한 번, 물리 적용 뒤 한 번 더 이동</span>
+		<span class="f">snapToSafeZone</span>()
+		task.<span class="f">wait</span>(<span class="n">0.15</span>)
+		<span class="f">snapToSafeZone</span>()
 	<span class="k">end</span>
 <span class="k">end</span>
 
@@ -3143,7 +3333,7 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 
 <span class="f">print</span>(<span class="s">"[위험구역] 서버 스크립트(2단계+3단계) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요."</span>)
 </code></pre>
-  <div class="code-foot">서버 스크립트 · 2720줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">서버 스크립트 · 2908줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
       <div class="callout tip"><span class="ico">💡</span><div>이 코드 맨 위 <b>설정값</b> 블록에 상점 가격·업그레이드 효과·보급 상자·보스·미션 수치가 전부 모여 있어요. <b>게임패스 ID 4개</b>(<code>GAMEPASS_IDS</code>)도 맨 위에 있어요!</div></div>
     </div>
@@ -4437,9 +4627,24 @@ player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"Cash"</
 <span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
 <span class="c">-- 🌐 7. 3D 안내 문구 · 랭킹판 · 전리품 이름표 · 머리 위 칭호를 내 언어로!</span>
 <span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
-<span class="k">local</span> WORLD_OFFSETS = { gate = <span class="n">0</span>, shop = <span class="n">0</span>, heal = <span class="n">3.6</span>, supplyzone = <span class="n">4.2</span>, supplydrop = <span class="n">4.0</span>, boss = <span class="n">5.6</span>, loot = <span class="n">2.2</span> }
-<span class="k">local</span> WORLD_WIDTHS  = { gate = <span class="n">300</span>, shop = <span class="n">280</span>, heal = <span class="n">360</span>, supplyzone = <span class="n">260</span>, supplydrop = <span class="n">330</span>, boss = <span class="n">320</span>, loot = <span class="n">150</span> }
-<span class="k">local</span> WORLD_HEIGHTS = { gate = <span class="n">62</span>, shop = <span class="n">58</span>, heal = <span class="n">50</span>, supplyzone = <span class="n">54</span>, supplydrop = <span class="n">84</span>, boss = <span class="n">82</span>, loot = <span class="n">42</span> }
+<span class="k">local</span> WORLD_OFFSETS = { gate = <span class="n">0</span>, shop = <span class="n">0</span>, heal = <span class="n">3.0</span>, supplyzone = <span class="n">3.4</span>, supplydrop = <span class="n">4.0</span>, boss = <span class="n">5.6</span>, loot = <span class="n">1.6</span> }
+<span class="c">-- 3D 글자 크기는 픽셀(Offset)이 아니라 '스터드(Scale)' 단위! 멀리서는 자연스럽게 작아지고 가까이 가야 읽힘</span>
+<span class="k">local</span> WORLD_SIZES = {
+	gate = { <span class="n">4.2</span>, <span class="n">1.1</span> },
+	shop = { <span class="n">3.4</span>, <span class="n">0.9</span> },
+	heal = { <span class="n">3.0</span>, <span class="n">0.75</span> },
+	supplyzone = { <span class="n">3.0</span>, <span class="n">0.75</span> },
+	supplydrop = { <span class="n">3.8</span>, <span class="n">1.5</span> },
+	boss = { <span class="n">4.0</span>, <span class="n">1.4</span> },
+	loot = { <span class="n">1.9</span>, <span class="n">0.55</span> },
+}
+<span class="c">-- 이 거리(스터드)를 벗어나면 3D 글자를 아예 표시하지 않아 멀리서 글자가 겹쳐 보이지 않음</span>
+<span class="k">local</span> WORLD_MAX_DISTANCE = { gate = <span class="n">32</span>, shop = <span class="n">22</span>, heal = <span class="n">20</span>, supplyzone = <span class="n">24</span>, supplydrop = <span class="n">32</span>, boss = <span class="n">35</span>, loot = <span class="n">18</span> }
+<span class="c">-- 아주 가까이 붙어도 글자가 너무 커지지 않게 최대 폰트 크기(px) 제한</span>
+<span class="k">local</span> WORLD_TEXT_MAX_SIZE = { gate = <span class="n">26</span>, shop = <span class="n">24</span>, heal = <span class="n">22</span>, supplyzone = <span class="n">22</span>, supplydrop = <span class="n">24</span>, boss = <span class="n">24</span>, loot = <span class="n">18</span> }
+<span class="k">local</span> TITLE_SIZE_STUDS = { <span class="n">2.4</span>, <span class="n">0.6</span> }
+<span class="k">local</span> TITLE_MAX_DISTANCE = <span class="n">24</span>
+<span class="k">local</span> TITLE_TEXT_MAX_SIZE = <span class="n">20</span>
 <span class="k">local</span> WORLD_COLORS  = {
 	gate = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">220</span>, <span class="n">120</span>),
 	shop = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">225</span>, <span class="n">120</span>),
@@ -4457,17 +4662,19 @@ player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"Cash"</
 	<span class="k">if</span> entry <span class="k">and</span> entry.label <span class="k">and</span> entry.gui <span class="k">and</span> entry.gui.Parent <span class="k">then</span>
 		<span class="k">return</span> entry
 	<span class="k">end</span>
+	<span class="k">local</span> studSize = WORLD_SIZES[kind] <span class="k">or</span> { <span class="n">3.0</span>, <span class="n">0.8</span> }
 	<span class="k">local</span> billboard = <span class="t">Instance.new</span>(<span class="s">"BillboardGui"</span>)
 	billboard.Name = <span class="s">"DZ_LocalSign"</span>
-	billboard.Size = <span class="t">UDim2.fromOffset</span>(WORLD_WIDTHS[kind] <span class="k">or</span> <span class="n">260</span>, WORLD_HEIGHTS[kind] <span class="k">or</span> <span class="n">60</span>)
-	billboard.StudsOffset = <span class="t">Vector3.new</span>(<span class="n">0</span>, WORLD_OFFSETS[kind] <span class="k">or</span> <span class="n">3</span>, <span class="n">0</span>)
-	billboard.AlwaysOnTop = <span class="k">true</span>
+	billboard.Size = <span class="t">UDim2.new</span>(studSize[<span class="n">1</span>], <span class="n">0</span>, studSize[<span class="n">2</span>], <span class="n">0</span>)   <span class="c">-- 스터드(Scale) 단위</span>
+	billboard.StudsOffset = <span class="t">Vector3.new</span>(<span class="n">0</span>, WORLD_OFFSETS[kind] <span class="k">or</span> <span class="n">2.6</span>, <span class="n">0</span>)
+	billboard.MaxDistance = WORLD_MAX_DISTANCE[kind] <span class="k">or</span> <span class="n">22</span>       <span class="c">-- 가까이 가야 보이게</span>
+	billboard.AlwaysOnTop = <span class="k">false</span>                               <span class="c">-- 멀리서 벽·구조물에 가려지면 표시 안 함</span>
 	billboard.Adornee = part
 	billboard.Parent = part
 
 	<span class="k">local</span> label = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
 	label.Name = <span class="s">"LocalizedText"</span>
-	label.Size = <span class="t">UDim2.fromScale</span>(<span class="n">1</span>, <span class="n">1</span>)
+	label.Size = <span class="t">UDim2.fromScale</span>(<span class="n">0.96</span>, <span class="n">0.94</span>)
 	label.BackgroundTransparency = <span class="n">1</span>
 	label.Font = <span class="t">Enum.Font.GothamBold</span>
 	label.TextScaled = <span class="k">true</span>
@@ -4475,6 +4682,11 @@ player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"Cash"</
 	label.TextColor3 = WORLD_COLORS[kind] <span class="k">or</span> <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>)
 	label.TextStrokeTransparency = <span class="n">0.25</span>
 	label.Text = <span class="s">""</span>
+	<span class="k">local</span> sizeLimit = <span class="t">Instance.new</span>(<span class="s">"UITextSizeConstraint"</span>)
+	sizeLimit.Name = <span class="s">"TextSizeLimit"</span>
+	sizeLimit.MaxTextSize = WORLD_TEXT_MAX_SIZE[kind] <span class="k">or</span> <span class="n">22</span>
+	sizeLimit.MinTextSize = <span class="n">4</span>
+	sizeLimit.Parent = label
 	label.Parent = billboard
 
 	entry = { gui = billboard, label = label, kind = kind }
@@ -4632,21 +4844,27 @@ player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"Cash"</
 			<span class="k">if</span> <span class="k">not</span> entry <span class="k">or</span> <span class="k">not</span> entry.gui.Parent <span class="k">then</span>
 				<span class="k">local</span> guiLabel = <span class="t">Instance.new</span>(<span class="s">"BillboardGui"</span>)
 				guiLabel.Name = <span class="s">"DZ_TitleGui"</span>
-				guiLabel.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">190</span>, <span class="n">34</span>)
+				guiLabel.Size = <span class="t">UDim2.new</span>(TITLE_SIZE_STUDS[<span class="n">1</span>], <span class="n">0</span>, TITLE_SIZE_STUDS[<span class="n">2</span>], <span class="n">0</span>)   <span class="c">-- 스터드(Scale) 단위</span>
 				guiLabel.StudsOffset = <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">2.6</span>, <span class="n">0</span>)
-				guiLabel.AlwaysOnTop = <span class="k">true</span>
+				guiLabel.MaxDistance = TITLE_MAX_DISTANCE
+				guiLabel.AlwaysOnTop = <span class="k">false</span>
 				guiLabel.Adornee = holder
 				guiLabel.Parent = holder
 
 				<span class="k">local</span> label = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
 				label.Name = <span class="s">"DZ_TitleLabel"</span>
-				label.Size = <span class="t">UDim2.fromScale</span>(<span class="n">1</span>, <span class="n">1</span>)
+				label.Size = <span class="t">UDim2.fromScale</span>(<span class="n">0.96</span>, <span class="n">0.94</span>)
 				label.BackgroundTransparency = <span class="n">1</span>
 				label.Font = <span class="t">Enum.Font.GothamBold</span>
 				label.TextScaled = <span class="k">true</span>
 				label.TextColor3 = COLOR_GOLD
 				label.TextStrokeTransparency = <span class="n">0.25</span>
 				label.Text = <span class="s">""</span>
+				<span class="k">local</span> titleSizeLimit = <span class="t">Instance.new</span>(<span class="s">"UITextSizeConstraint"</span>)
+				titleSizeLimit.Name = <span class="s">"TextSizeLimit"</span>
+				titleSizeLimit.MaxTextSize = TITLE_TEXT_MAX_SIZE
+				titleSizeLimit.MinTextSize = <span class="n">4</span>
+				titleSizeLimit.Parent = label
 				label.Parent = guiLabel
 
 				entry = { gui = guiLabel, label = label }
@@ -4730,7 +4948,7 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 <span class="f">scanRankTitles</span>()
 <span class="f">showToast</span>(<span class="f">T</span>(<span class="s">"welcomeToast"</span>), <span class="s">"info"</span>)
 </code></pre>
-  <div class="code-foot">클라이언트 스크립트 · 1560줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">클라이언트 스크립트 · 1588줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
       <div class="callout warn"><span class="ico">⚠️</span><div><b>서버 스크립트(5단계)와 클라이언트 스크립트(6단계)는 꼭 짝을 맞춰 새 버전으로!</b> 하나만 새로 바꾸면 상점이 안 열려요.</div></div>
     </div>

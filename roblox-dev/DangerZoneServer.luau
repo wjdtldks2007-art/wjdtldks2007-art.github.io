@@ -10,7 +10,9 @@
 --       안전기지: 펜스·네온 아치 게이트·상점 부스/상인 NPC·3D 실시간 랭킹판·가로등·벤치·
 --                 나무·힐링 패드·출입구 안내 화살표
 --       위험구역: 컨테이너·폐허 기둥·바위·나무 상자 더미·네온 비컨·경계 말뚝·중앙 보급 플랫폼
---       조명: 재질 변경 + Lighting 분위기(Atmosphere·Bloom·색감 보정)
+--       외곽 배경: 맵 둘레 110~230스터드에 산맥·소나무 숲·성벽/감시탑 + Baseplate 색 정리
+--       조명: 재질 변경 + Lighting 분위기(Atmosphere·Bloom·색감 보정·안개)
+--       스폰: SafeZone 밖 SpawnLocation 자동 이동 + 캐릭터 즉시 SafeZone 중앙 리스폰
 --   · 전리품(코인·보석·황금 유물) 자동 스폰 → 가까이 가면 가방에 자동으로 담김
 --   · 위험구역에서만 PvP — 레벨별 검(약탈용 검 → 강철 검 → 사이버 블레이드 → 황금 대검)
 --   · 상점 & 업그레이드 4종 (가방·검·이동속도·최대 체력) — 안전구역에서만, 서버 검증
@@ -727,7 +729,9 @@ local function applyLightingAtmosphere()
 		Lighting.Brightness = 2.4
 		Lighting.ClockTime = 18.6
 		Lighting.GlobalShadows = true
-		Lighting.FogEnd = 800
+		-- 먼 산맥이 은은하게 안개에 어우러지도록 안개 시작·끝 거리 조절
+		Lighting.FogStart = 70
+		Lighting.FogEnd = 520
 		Lighting.EnvironmentDiffuseScale = 0.35
 		Lighting.EnvironmentSpecularScale = 0.6
 	end)
@@ -744,8 +748,8 @@ local function applyLightingAtmosphere()
 		effect.Parent = Lighting
 	end
 	ensureEffect("Atmosphere", "DZ_Atmosphere", {
-		Density = 0.32, Offset = 0.2, Color = Color3.fromRGB(150, 160, 190),
-		Decay = Color3.fromRGB(70, 78, 110), Glare = 0.15, Haze = 1.6,
+		Density = 0.27, Offset = 0.22, Color = Color3.fromRGB(150, 162, 190),
+		Decay = Color3.fromRGB(66, 76, 108), Glare = 0.12, Haze = 1.4,
 	})
 	ensureEffect("BloomEffect", "DZ_Bloom", { Intensity = 0.55, Size = 22, Threshold = 0.9 })
 	ensureEffect("ColorCorrectionEffect", "DZ_ColorCorrection", {
@@ -1114,6 +1118,181 @@ local function buildDangerStructures(mapFolder, dangerZone, safeZone)
 	end
 end
 
+-- ── 스폰 위치 보정: SafeZone 밖에 있는 SpawnLocation 은 SafeZone 한가운데로 옮김 ──
+local function ensureSafeSpawnLocation(safeZone)
+	if not safeZone then return end
+	local spawnPosition = safeZone.Position + Vector3.new(0, math.max(1.5, safeZone.Size.Y * 0.5 + 1.0), 0)
+	local halfSize = safeZone.Size * 0.5
+	for _, child in ipairs(Workspace:GetChildren()) do
+		if child:IsA("SpawnLocation") then
+			local localPoint = safeZone.CFrame:PointToObjectSpace(child.Position)
+			local inside = math.abs(localPoint.X) <= halfSize.X - 2 and math.abs(localPoint.Z) <= halfSize.Z - 2
+			if not inside then
+				child.Anchored = true
+				child.Position = spawnPosition
+			end
+		end
+	end
+end
+
+-- ── 맵 바깥 배경 환경: 외곽 산맥 · 소나무 숲 · 경계 성벽/감시탑 · 바닥 정리 ──
+--   (맵 반경 110~230스터드 둘레를 여러 겹의 바위 산·숲·성벽으로 채워 휑한 벌판을 없앤다)
+local function buildOuterScenery(mapFolder, safeZone, dangerZone)
+	local scenery = Instance.new("Folder")
+	scenery.Name = "OuterScenery"
+	scenery.Parent = mapFolder
+
+	-- 맵(안전기지 + 위험구역)을 모두 감싸는 중심·크기 계산
+	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+	local baseY = math.huge
+	for _, zone in ipairs({ safeZone, dangerZone }) do
+		if zone then
+			local halfX = zone.Size.X * 0.5
+			local halfZ = zone.Size.Z * 0.5
+			minX = math.min(minX, zone.Position.X - halfX)
+			maxX = math.max(maxX, zone.Position.X + halfX)
+			minZ = math.min(minZ, zone.Position.Z - halfZ)
+			maxZ = math.max(maxZ, zone.Position.Z + halfZ)
+			baseY = math.min(baseY, zone.Position.Y - zone.Size.Y * 0.5)
+		end
+	end
+	if minX == math.huge then
+		minX, maxX, minZ, maxZ = -60, 60, -60, 60
+	end
+	if baseY == math.huge then baseY = 0 end
+	local centerX = (minX + maxX) * 0.5
+	local centerZ = (minZ + maxZ) * 0.5
+	local halfX = (maxX - minX) * 0.5
+	local halfZ = (maxZ - minZ) * 0.5
+	-- 외곽 배경이 맵과 절대 겹치지 않도록 하는 최소 반지름 (최소 110스터드)
+	local innerRadius = math.max(110, math.sqrt(halfX * halfX + halfZ * halfZ) + 18)
+
+	-- 1) 밋밋한 회색 Baseplate → 어두운 잔디/흙 바닥으로 정리 (없으면 외곽 바닥 자동 생성)
+	local baseplate = Workspace:FindFirstChild("Baseplate")
+	if baseplate and baseplate:IsA("BasePart") then
+		baseplate.Material = Enum.Material.Grass
+		baseplate.Color = Color3.fromRGB(54, 72, 52)
+		baseplate.TopSurface = Enum.SurfaceType.Smooth
+		if baseplate.Size.X < 600 or baseplate.Size.Z < 600 then
+			baseplate.Anchored = true
+			baseplate.Size = Vector3.new(math.max(baseplate.Size.X, 1200), baseplate.Size.Y, math.max(baseplate.Size.Z, 1200))
+		end
+	else
+		local ground = newMapPart(scenery, "OuterGround", Vector3.new(1200, 2, 1200), CFrame.new(centerX, baseY - 1.04, centerZ), Color3.fromRGB(54, 72, 52), Enum.Material.Grass, { castShadow = false })
+		ground.TopSurface = Enum.SurfaceType.Smooth
+	end
+
+	-- 2) 바닥 색 변화용 흙·이끼 패치 (맵 바깥 둘레에 넓게 깔아 단조로움 제거)
+	local patchColors = {
+		Color3.fromRGB(66, 58, 42),
+		Color3.fromRGB(48, 66, 46),
+		Color3.fromRGB(72, 78, 56),
+	}
+	for index = 1, 12 do
+		local angle = (index - 1) / 12 * math.pi * 2 + 0.2
+		local radius = innerRadius + 20 + ((index % 3) * 16)
+		local px = centerX + math.cos(angle) * radius
+		local pz = centerZ + math.sin(angle) * radius
+		local patchSize = Vector3.new(34 + (index % 4) * 8, 0.08, 24 + (index % 3) * 7)
+		newMapPart(scenery, "GroundPatch_" .. index, patchSize, CFrame.new(px, baseY + 0.02, pz), patchColors[(index % 3) + 1], Enum.Material.Grass, { canCollide = false, canQuery = false, castShadow = false, rotation = (index * 41) % 90 })
+	end
+
+	-- 3) 외곽 경계 성벽 + 감시탑 실루엣 (맵 둘레를 한 바퀴 감싸는 폐허 성벽)
+	local wallFolder = Instance.new("Folder")
+	wallFolder.Name = "OuterWalls"
+	wallFolder.Parent = scenery
+	local wallColor = Color3.fromRGB(58, 60, 74)
+	local wallTrim = Color3.fromRGB(82, 86, 104)
+	local wallRadius = innerRadius + 2
+	local wallSegments = 20
+	for index = 1, wallSegments do
+		if index % 5 ~= 0 then   -- 5칸마다 성벽이 무너진 틈
+			local angle = (index - 1) / wallSegments * math.pi * 2
+			local wx = centerX + math.cos(angle) * wallRadius
+			local wz = centerZ + math.sin(angle) * wallRadius
+			local length = 2 * math.pi * wallRadius / wallSegments - 6
+			local height = 7 + ((index * 3) % 4)
+			newMapPart(wallFolder, "OuterWall_" .. index, Vector3.new(length, height, 2.4), CFrame.new(wx, baseY + height * 0.5, wz), wallColor, Enum.Material.Slate, { rotation = math.deg(angle) + 90, castShadow = false })
+			if index % 2 == 0 then
+				newMapPart(wallFolder, "OuterWallTop_" .. index, Vector3.new(length * 0.6, 0.7, 2.8), CFrame.new(wx, baseY + height + 0.3, wz), wallTrim, Enum.Material.Slate, { rotation = math.deg(angle) + 90, canCollide = false, castShadow = false })
+			end
+		end
+	end
+	-- 감시탑 4곳 (따뜻한 네온 불빛으로 실루엣이 은은하게 보이게)
+	local towerAngles = { 0.6, 2.17, 3.74, 5.31 }
+	for index, angle in ipairs(towerAngles) do
+		local tx = centerX + math.cos(angle) * wallRadius
+		local tz = centerZ + math.sin(angle) * wallRadius
+		local towerYaw = math.deg(angle)
+		newMapPart(wallFolder, "WatchTowerBase_" .. index, Vector3.new(7.5, 16, 7.5), CFrame.new(tx, baseY + 8, tz), wallColor, Enum.Material.Slate, { rotation = towerYaw, castShadow = false })
+		newMapPart(wallFolder, "WatchTowerTop_" .. index, Vector3.new(9.5, 1.2, 9.5), CFrame.new(tx, baseY + 16.6, tz), wallTrim, Enum.Material.Slate, { rotation = towerYaw, castShadow = false })
+		newMapPart(wallFolder, "WatchTowerRoof_" .. index, Vector3.new(6, 3.2, 6), CFrame.new(tx, baseY + 20.6, tz), Color3.fromRGB(44, 46, 60), Enum.Material.Slate, { rotation = towerYaw + 45, canCollide = false, castShadow = false })
+		local towerLightColor = Color3.fromRGB(255, 178, 84)
+		local beacon = newMapPart(wallFolder, "WatchTowerLight_" .. index, Vector3.new(1.6, 1.6, 1.6), CFrame.new(tx, baseY + 18.2, tz), towerLightColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+		addPointLight(beacon, towerLightColor, 1.6, 36)
+	end
+
+	-- 4) 소나무 숲 (성벽 바깥 둘레에 빽빽하게 — 멀리서 보면 짙은 숲 실루엣)
+	local forestFolder = Instance.new("Folder")
+	forestFolder.Name = "OuterForest"
+	forestFolder.Parent = scenery
+	local pineDark = Color3.fromRGB(30, 72, 52)
+	local pineMid = Color3.fromRGB(38, 90, 62)
+	local pineTop = Color3.fromRGB(52, 112, 76)
+	local pineCount = 44
+	for index = 1, pineCount do
+		local angle = (index - 1) / pineCount * math.pi * 2 + ((index % 3) * 0.045)
+		local radius = innerRadius + 14 + ((index * 13) % 22)
+		local px = centerX + math.cos(angle) * radius
+		local pz = centerZ + math.sin(angle) * radius
+		local scale = 0.8 + ((index * 7) % 5) * 0.14
+		local yaw = (index * 37) % 90
+		newMapPart(forestFolder, "PineTrunk_" .. index, Vector3.new(5.2 * scale, 1.2 * scale, 1.2 * scale), CFrame.new(px, baseY + 2.2 * scale, pz), Color3.fromRGB(92, 62, 40), Enum.Material.Wood, { shape = Enum.PartType.Cylinder, tiltZ = 90, castShadow = false })
+		newMapPart(forestFolder, "PineLeaves1_" .. index, Vector3.new(5.4 * scale, 3.6 * scale, 5.4 * scale), CFrame.new(px, baseY + 4.4 * scale, pz), pineDark, Enum.Material.Grass, { rotation = yaw, castShadow = false })
+		newMapPart(forestFolder, "PineLeaves2_" .. index, Vector3.new(4.2 * scale, 3.2 * scale, 4.2 * scale), CFrame.new(px, baseY + 7.0 * scale, pz), pineMid, Enum.Material.Grass, { rotation = yaw + 22, castShadow = false })
+		newMapPart(forestFolder, "PineLeaves3_" .. index, Vector3.new(2.6 * scale, 2.6 * scale, 2.6 * scale), CFrame.new(px, baseY + 9.4 * scale, pz), pineTop, Enum.Material.Grass, { rotation = yaw + 45, castShadow = false })
+	end
+
+	-- 5) 여러 겹의 톤이 다른 바위 산맥 (안쪽 낮은 언덕 → 바깥 높은 산)
+	local mountainsFolder = Instance.new("Folder")
+	mountainsFolder.Name = "OuterMountains"
+	mountainsFolder.Parent = scenery
+	local rockTones = {
+		Color3.fromRGB(54, 60, 78),
+		Color3.fromRGB(64, 70, 90),
+		Color3.fromRGB(46, 52, 68),
+		Color3.fromRGB(72, 78, 98),
+	}
+	local peakTone = Color3.fromRGB(128, 138, 162)
+	local function addMountain(index, angle, radius, baseWidth, baseDepth, baseHeight, yaw, tone)
+		local mx = centerX + math.cos(angle) * radius
+		local mz = centerZ + math.sin(angle) * radius
+		newMapPart(mountainsFolder, "MountainBase_" .. index, Vector3.new(baseWidth, baseHeight, baseDepth), CFrame.new(mx, baseY + baseHeight * 0.5, mz), tone, Enum.Material.Slate, { rotation = yaw, castShadow = false })
+		local midH = baseHeight * 0.66
+		newMapPart(mountainsFolder, "MountainMid_" .. index, Vector3.new(baseWidth * 0.66, midH, baseDepth * 0.7), CFrame.new(mx + math.sin(angle) * 2, baseY + baseHeight + midH * 0.5 - 2.5, mz - math.cos(angle) * 2), rockTones[(index % #rockTones) + 1], Enum.Material.Slate, { rotation = yaw + 14, castShadow = false })
+		local capH = baseHeight * 0.34
+		newMapPart(mountainsFolder, "MountainPeak_" .. index, Vector3.new(baseWidth * 0.34, capH, baseDepth * 0.38), CFrame.new(mx, baseY + baseHeight + midH - 4 + capH * 0.5, mz), peakTone, Enum.Material.Slate, { rotation = yaw - 10, castShadow = false })
+	end
+	local innerHills = 24
+	for index = 1, innerHills do
+		local angle = (index - 1) / innerHills * math.pi * 2 + 0.16
+		local radius = innerRadius + 48 + ((index % 4) * 11)
+		local w = 28 + ((index * 11) % 16)
+		local d = 20 + ((index * 7) % 12)
+		local h = 18 + ((index * 17) % 17)
+		addMountain(index, angle, radius, w, d, h, math.deg(angle) + 90 + (index % 3) * 8, rockTones[(index % #rockTones) + 1])
+	end
+	local outerPeaks = 18
+	for index = 1, outerPeaks do
+		local angle = (index - 1) / outerPeaks * math.pi * 2 + 0.31
+		local radius = innerRadius + 88 + ((index % 3) * 14)
+		local w = 40 + ((index * 13) % 22)
+		local d = 28 + ((index * 5) % 14)
+		local h = 34 + ((index * 19) % 20)
+		addMountain(100 + index, angle, radius, w, d, h, math.deg(angle) + 90 + (index % 3) * 10, rockTones[((index + 1) % #rockTones) + 1])
+	end
+end
+
 local function buildGeneratedMap()
 	local okBuild, err = pcall(function()
 		local safeZone = getZonePart("SafeZone")
@@ -1139,6 +1318,10 @@ local function buildGeneratedMap()
 		end
 		if dangerZone then
 			buildDangerStructures(mapFolder, dangerZone, safeZone)
+		end
+		if safeZone or dangerZone then
+			ensureSafeSpawnLocation(safeZone)
+			buildOuterScenery(mapFolder, safeZone, dangerZone)
 		end
 	end)
 	if not okBuild then
@@ -2402,12 +2585,17 @@ local function onCharacterSpawned(player, character)
 	-- 매번 SafeZone 한가운데 위로 리스폰 (기본 SpawnLocation 이 어디에 있든 OK)
 	local root = character:WaitForChild("HumanoidRootPart", 5)
 	if root then
-		task.wait(0.15)
-		local safeZone = getZonePart("SafeZone")
-		if safeZone and character.Parent then
-			local spawnCFrame = safeZone.CFrame * CFrame.new(0, safeZone.Size.Y * 0.5 + 4, 0)
-			character:PivotTo(CFrame.new(spawnCFrame.Position))
+		local function snapToSafeZone()
+			local safeZone = getZonePart("SafeZone")
+			if safeZone and character.Parent then
+				local spawnCFrame = safeZone.CFrame * CFrame.new(0, safeZone.Size.Y * 0.5 + 4, 0)
+				character:PivotTo(CFrame.new(spawnCFrame.Position))
+			end
 		end
+		-- SpawnLocation 이 멀리 있어도 구역 밖에 떨어지지 않게 즉시 한 번, 물리 적용 뒤 한 번 더 이동
+		snapToSafeZone()
+		task.wait(0.15)
+		snapToSafeZone()
 	end
 end
 

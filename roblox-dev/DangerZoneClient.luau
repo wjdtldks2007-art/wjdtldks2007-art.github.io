@@ -1266,9 +1266,24 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 🌐 7. 3D 안내 문구 · 랭킹판 · 전리품 이름표 · 머리 위 칭호를 내 언어로!
 -- ══════════════════════════════════════════════════════════════════════
-local WORLD_OFFSETS = { gate = 0, shop = 0, heal = 3.6, supplyzone = 4.2, supplydrop = 4.0, boss = 5.6, loot = 2.2 }
-local WORLD_WIDTHS  = { gate = 300, shop = 280, heal = 360, supplyzone = 260, supplydrop = 330, boss = 320, loot = 150 }
-local WORLD_HEIGHTS = { gate = 62, shop = 58, heal = 50, supplyzone = 54, supplydrop = 84, boss = 82, loot = 42 }
+local WORLD_OFFSETS = { gate = 0, shop = 0, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6 }
+-- 3D 글자 크기는 픽셀(Offset)이 아니라 '스터드(Scale)' 단위! 멀리서는 자연스럽게 작아지고 가까이 가야 읽힘
+local WORLD_SIZES = {
+	gate = { 4.2, 1.1 },
+	shop = { 3.4, 0.9 },
+	heal = { 3.0, 0.75 },
+	supplyzone = { 3.0, 0.75 },
+	supplydrop = { 3.8, 1.5 },
+	boss = { 4.0, 1.4 },
+	loot = { 1.9, 0.55 },
+}
+-- 이 거리(스터드)를 벗어나면 3D 글자를 아예 표시하지 않아 멀리서 글자가 겹쳐 보이지 않음
+local WORLD_MAX_DISTANCE = { gate = 32, shop = 22, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18 }
+-- 아주 가까이 붙어도 글자가 너무 커지지 않게 최대 폰트 크기(px) 제한
+local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 24, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18 }
+local TITLE_SIZE_STUDS = { 2.4, 0.6 }
+local TITLE_MAX_DISTANCE = 24
+local TITLE_TEXT_MAX_SIZE = 20
 local WORLD_COLORS  = {
 	gate = Color3.fromRGB(255, 220, 120),
 	shop = Color3.fromRGB(255, 225, 120),
@@ -1286,17 +1301,19 @@ local function ensureBillboardLabel(part, kind)
 	if entry and entry.label and entry.gui and entry.gui.Parent then
 		return entry
 	end
+	local studSize = WORLD_SIZES[kind] or { 3.0, 0.8 }
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "DZ_LocalSign"
-	billboard.Size = UDim2.fromOffset(WORLD_WIDTHS[kind] or 260, WORLD_HEIGHTS[kind] or 60)
-	billboard.StudsOffset = Vector3.new(0, WORLD_OFFSETS[kind] or 3, 0)
-	billboard.AlwaysOnTop = true
+	billboard.Size = UDim2.new(studSize[1], 0, studSize[2], 0)   -- 스터드(Scale) 단위
+	billboard.StudsOffset = Vector3.new(0, WORLD_OFFSETS[kind] or 2.6, 0)
+	billboard.MaxDistance = WORLD_MAX_DISTANCE[kind] or 22       -- 가까이 가야 보이게
+	billboard.AlwaysOnTop = false                               -- 멀리서 벽·구조물에 가려지면 표시 안 함
 	billboard.Adornee = part
 	billboard.Parent = part
 
 	local label = Instance.new("TextLabel")
 	label.Name = "LocalizedText"
-	label.Size = UDim2.fromScale(1, 1)
+	label.Size = UDim2.fromScale(0.96, 0.94)
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
@@ -1304,6 +1321,11 @@ local function ensureBillboardLabel(part, kind)
 	label.TextColor3 = WORLD_COLORS[kind] or Color3.fromRGB(255, 255, 255)
 	label.TextStrokeTransparency = 0.25
 	label.Text = ""
+	local sizeLimit = Instance.new("UITextSizeConstraint")
+	sizeLimit.Name = "TextSizeLimit"
+	sizeLimit.MaxTextSize = WORLD_TEXT_MAX_SIZE[kind] or 22
+	sizeLimit.MinTextSize = 4
+	sizeLimit.Parent = label
 	label.Parent = billboard
 
 	entry = { gui = billboard, label = label, kind = kind }
@@ -1461,21 +1483,27 @@ local function scanRankTitles()
 			if not entry or not entry.gui.Parent then
 				local guiLabel = Instance.new("BillboardGui")
 				guiLabel.Name = "DZ_TitleGui"
-				guiLabel.Size = UDim2.fromOffset(190, 34)
+				guiLabel.Size = UDim2.new(TITLE_SIZE_STUDS[1], 0, TITLE_SIZE_STUDS[2], 0)   -- 스터드(Scale) 단위
 				guiLabel.StudsOffset = Vector3.new(0, 2.6, 0)
-				guiLabel.AlwaysOnTop = true
+				guiLabel.MaxDistance = TITLE_MAX_DISTANCE
+				guiLabel.AlwaysOnTop = false
 				guiLabel.Adornee = holder
 				guiLabel.Parent = holder
 
 				local label = Instance.new("TextLabel")
 				label.Name = "DZ_TitleLabel"
-				label.Size = UDim2.fromScale(1, 1)
+				label.Size = UDim2.fromScale(0.96, 0.94)
 				label.BackgroundTransparency = 1
 				label.Font = Enum.Font.GothamBold
 				label.TextScaled = true
 				label.TextColor3 = COLOR_GOLD
 				label.TextStrokeTransparency = 0.25
 				label.Text = ""
+				local titleSizeLimit = Instance.new("UITextSizeConstraint")
+				titleSizeLimit.Name = "TextSizeLimit"
+				titleSizeLimit.MaxTextSize = TITLE_TEXT_MAX_SIZE
+				titleSizeLimit.MinTextSize = 4
+				titleSizeLimit.Parent = label
 				label.Parent = guiLabel
 
 				entry = { gui = guiLabel, label = label }
