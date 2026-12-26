@@ -1,14 +1,20 @@
 --[[
-	⚔️ COLOSSEUM ARENA — 콜로세움 검투사 아레나 (서버 스크립트)
+	⚔️ COLOSSEUM ARENA v2 — 콜로세움 검투사 아레나 (서버 스크립트)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → ServerScriptService 에 Script(스크립트) 1개 만들어서
 	      이 코드를 통째로 붙여넣고, 이름을 "ColosseumServer" 로 하면 끝.
 
 	■ 사용자가 직접 만든 콜로세움 맵 / 스카이박스 / SpawnLocation 은 절대 건드리지 않는다.
 	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 연습 봇 · 킬/골드 저장 · HUD 신호만 담당)
-	■ 조작: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
-	■ 궁극기: 황금 일섬 / 검투사의 분노 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지
-	■ 연습 봇(GladiatorBot) 2기 자동 스폰: 예비 동작(빨강/주황 글로우) 후 공격 → 패링 연습용
+	■ [v1 유지] 조작: 좌클릭 3연타 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
+	■ [v1 유지] 궁극기: 황금 일섬 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지, 연습 봇 2기
+	■ [v2 추가]
+	   ① 1v1 / 2v2 / 3v3 경기 신청·자동 매칭·3초 카운트다운·팀 배정·투기장 텔레포트·전멸/시간초과 판정
+	      (HUD 버튼 대기열, 로비 포탈 ProximityPrompt 자동 감지, 1v1 봇 결투, 투기장 자동 탐색)
+	   ② 승리/패배 기록 + 연승 보상(점수·골드·3연승 서버 축하)
+	   ③ 시즌 결투 랭킹 (시즌 = os.date 연월, 시즌 바뀌면 포인트 자동 리셋, TOP 10)
+	      + OrderedDataStore 폴백 + 3D RankingBoard SurfaceGui 자동 렌더링 + DZ_ColosseumRanking 동기화
+	   ④ 검투사 칭호 6단계 자동 해금/승급 + 머리 위 3D BillboardGui (이름·칭호·연승 배지, 한/영 실시간)
 	■ DataStore 는 전부 pcall 로 감싸 미게시(로컬) 스튜디오 플레이에서도 에러 0개
 --]]
 
@@ -106,6 +112,21 @@ local CONFIG = {
 	REGEN_DELAY = 5.0,
 	REGEN_RATE = 7,
 	STATE_INTERVAL = 0.1,
+
+	-- ── v2: 매칭 (1v1 / 2v2 / 3v3) ──
+	MATCH_COUNTDOWN = 3,          -- 인원 충족 → 3초 카운트다운
+	MATCH_MAX_TIME = 120,         -- 경기 최대 120초
+	MATCH_RETURN_DELAY = 3,       -- 결과 팝업 후 3초 뒤 로비 복귀
+
+	-- ── v2: 승패 · 연승 보상 ──
+	WIN_POINTS_BASE = 25,         -- 승리 시 시즌 포인트 = 25 + 연승 × 5
+	WIN_POINTS_PER_STREAK = 5,
+	WIN_GOLD_BASE = 50,           -- 승리 골드 = 50 + 연승 × 15
+	WIN_GOLD_PER_STREAK = 15,
+	LOSS_GOLD = 15,               -- 패배 위로 골드 +15
+	STREAK_CELEBRATE = 3,         -- 3연승 이상이면 서버 전체 축하 토스트
+	MAX_RANKING = 10,             -- 랭킹 TOP 10
+	SEASON_CHECK_INTERVAL = 1.0,  -- 시즌(연월) 변경 확인 주기
 }
 
 local GOLD = Color3.fromRGB(212, 175, 55)
@@ -120,6 +141,51 @@ local GLOW_RED = Color3.fromRGB(255, 70, 40)
 
 local SYSTEM_NAME = "ColosseumArenaSystem"
 local BOT_PREFIX = "검투사 봇"
+
+--==========================================================================
+-- 2-B. v2: 경기 모드 · 시즌 · 검투사 칭호 정의
+--==========================================================================
+local MODE_ORDER = { "1v1", "2v2", "3v3" }
+local MODE_TEAM_SIZE = { ["1v1"] = 1, ["2v2"] = 2, ["3v3"] = 3 }
+local MAX_TEAM_SIZE = 3
+
+-- 검투사 칭호 6단계: 승리(Wins) 또는 시즌 포인트(SeasonPoints) 중 하나를 넘기면 해금·승급
+-- (시즌이 바뀌어 시즌 포인트가 0으로 초기화돼도 쌓아 둔 승리 수로 칭호는 유지된다)
+local TITLES = {
+	{ minWins = 0,   minPoints = 0,    ko = "초보 검투사",     en = "Novice Gladiator" },
+	{ minWins = 3,   minPoints = 75,   ko = "투기장의 도전자", en = "Arena Challenger" },
+	{ minWins = 10,  minPoints = 250,  ko = "피의 검투사",     en = "Blood Gladiator" },
+	{ minWins = 25,  minPoints = 600,  ko = "백전노장",         en = "Iron Veteran" },
+	{ minWins = 50,  minPoints = 1200, ko = "콜로세움의 패왕", en = "Colosseum Overlord" },
+	{ minWins = 100, minPoints = 2500, ko = "전설의 챔피언",   en = "Legendary Champion" },
+}
+
+local function titleFor(wins, seasonPoints)
+	local w = tonumber(wins) or 0
+	local p = tonumber(seasonPoints) or 0
+	local tier = 1
+	for i, t in ipairs(TITLES) do
+		if w >= t.minWins or p >= t.minPoints then
+			tier = i
+		end
+	end
+	return tier
+end
+
+-- 현재 시즌 = os.date("!*t") 연월 (예: "2026-12") — 시즌이 바뀌면 시즌 포인트 자동 리셋
+local function currentSeasonId()
+	local ok, d = pcall(function() return os.date("!*t") end)
+	if ok and type(d) == "table" and d.year and d.month then
+		return string.format("%04d-%02d", d.year, d.month)
+	end
+	return "S1"
+end
+local seasonId = currentSeasonId()
+
+local function seasonName(langCode)
+	if langCode == "en" then return "Season " .. seasonId end
+	return "시즌 " .. seasonId
+end
 
 local function now()
 	return os.clock()
@@ -154,9 +220,10 @@ local function makeRemote(name)
 	r.Parent = remotesFolder
 	return r
 end
-local ActionRemote = makeRemote("Action") -- 클라이언트 → 서버 (조작 입력)
+local ActionRemote = makeRemote("Action") -- 클라이언트 → 서버 (조작 입력 + v2 대기열/언어/랭킹 요청)
 local StateRemote = makeRemote("State")   -- 서버 → 클라이언트 (내 HUD 상태 스냅샷)
-local FxRemote = makeRemote("Fx")         -- 서버 → 클라이언트 (이펙트/팝업/카메라 쉐이크)
+local FxRemote = makeRemote("Fx")         -- 서버 → 클라이언트 (이펙트/팝업/카메라 쉐이크/매칭 알림)
+local RankingRemote = makeRemote("DZ_ColosseumRanking") -- 서버 → 클라이언트 (시즌 결투 랭킹 TOP 10)
 
 local function broadcast(payload)
 	FxRemote:FireAllClients(payload)
@@ -382,6 +449,320 @@ if not okArena then
 end
 
 --==========================================================================
+-- 4-B. v2: 투기장 자동 탐색(1개든 3개든) + 팀 스폰 계산 + 로비 포탈 + 랭킹 간판
+--      (모두 읽기 전용 — 사용자 맵 파트의 위치·크기·고정은 건드리지 않는다)
+--==========================================================================
+local ARENA_V2_KEYWORDS = { "1v1", "2v2", "3v3", "arena", "colosseum", "coluseum", "coliseum", "amphithe", "콜로세움", "경기장", "원형", "검투", "글라디" }
+
+local function isArenaNameV2(name)
+	local lower = string.lower(tostring(name))
+	for _, kw in ipairs(ARENA_V2_KEYWORDS) do
+		if string.find(lower, kw, 1, true) then return true end
+	end
+	return false
+end
+
+local function hasHumanoidDescendant(inst)
+	if inst:FindFirstChildOfClass("Humanoid") then return true end
+	for _, d in ipairs(inst:GetDescendants()) do
+		if d:IsA("Humanoid") then return true end
+	end
+	return false
+end
+
+local function boundingOf(inst)
+	if inst:IsA("Model") then
+		local ok, cf, size = pcall(function() return inst:GetBoundingBox() end)
+		if ok and cf and size then return cf, size end
+		return nil, nil
+	end
+	if inst:IsA("BasePart") then
+		return inst.CFrame, inst.Size
+	end
+	return nil, nil
+end
+
+local function medianFloor(cx, cz, topY, half)
+	local ys = {}
+	local pts = { { 0, 0 }, { half, 0 }, { -half, 0 }, { 0, half }, { 0, -half } }
+	for _, pt in ipairs(pts) do
+		local y = rayFloor(cx + pt[1], cz + pt[2], topY)
+		if y then ys[#ys + 1] = y end
+	end
+	if #ys == 0 then return nil end
+	table.sort(ys)
+	return ys[math.ceil(#ys / 2)]
+end
+
+-- 투기장 바운딩 박스 바닥 위 팀 A / 팀 B 스폰 지점 계산 (겹침·벽 끼임 방지)
+local function buildArenaSpawns(center, size, floorY)
+	local alongX = size.X >= size.Z
+	local longLen = alongX and size.X or size.Z
+	local shortLen = alongX and size.Z or size.X
+	local dir = alongX and Vector3.new(1, 0, 0) or Vector3.new(0, 0, 1)
+	local perp = alongX and Vector3.new(0, 0, 1) or Vector3.new(1, 0, 0)
+	local dist = math.clamp(math.min(longLen * 0.26, shortLen * 0.30), 4, 16)
+	if longLen < dist * 2.2 then dist = math.max(2, longLen * 0.3) end
+	local spacing = math.clamp(shortLen * 0.16, 2.4, 4.5)
+	local out = { A = {}, B = {} }
+	local function makeSlot(x, z)
+		local fy = rayFloor(x, z, floorY + 30)
+		if not fy or math.abs(fy - floorY) > 8 then fy = floorY end
+		local pos = Vector3.new(x, fy + 3.5, z)
+		local look = Vector3.new(center.X, pos.Y, center.Z)
+		if flat(look - pos).Magnitude < 0.5 then look = pos + dir end
+		return CFrame.lookAt(pos, look)
+	end
+	for tIdx, key in ipairs({ "A", "B" }) do
+		local sign = (key == "A") and -1 or 1
+		for i = 1, MAX_TEAM_SIZE do
+			local off = (i - (MAX_TEAM_SIZE + 1) / 2) * spacing
+			local p = Vector3.new(center.X, floorY, center.Z) + dir * (dist * sign) + perp * off
+			out[key][i] = makeSlot(p.X, p.Z)
+		end
+	end
+	return out
+end
+
+local function discoverArenas()
+	local list = {}
+	local ok, all = pcall(function() return workspace:GetDescendants() end)
+	if not ok or not all then return list end
+	local function addCandidate(inst)
+		if isInsideSystem(inst) then return end
+		if inst:IsA("Model") then
+			if not isArenaNameV2(inst.Name) then return end
+			if hasHumanoidDescendant(inst) then return end
+			local cf, size = boundingOf(inst)
+			if not cf or not size then return end
+			local diag = math.max(size.X, size.Z)
+			if diag < 8 or diag > 1500 then return end
+			list[#list + 1] = { name = inst.Name, pos = cf.Position, size = size }
+		elseif inst:IsA("BasePart") then
+			if not isArenaNameV2(inst.Name) then return end
+			local diag = math.max(inst.Size.X, inst.Size.Z)
+			if diag < 8 or diag > 1500 then return end
+			-- 이미 후보 모델 안에 들어있는 파트는 모델 하나로 충분하다
+			local p = inst.Parent
+			while p and p ~= workspace do
+				if p:IsA("Model") and isArenaNameV2(p.Name) then return end
+				p = p.Parent
+			end
+			list[#list + 1] = { name = inst.Name, pos = inst.Position, size = inst.Size }
+		end
+	end
+	for _, d in ipairs(all) do
+		pcall(addCandidate, d)
+	end
+	-- 큰 투기장이 1번(메인) — 크기 내림차순, 같으면 이름 오름차순
+	table.sort(list, function(a, b)
+		local da = math.max(a.size.X, a.size.Z)
+		local db = math.max(b.size.X, b.size.Z)
+		if math.abs(da - db) > 0.01 then return da > db end
+		return tostring(a.name) < tostring(b.name)
+	end)
+	-- 같은 자리의 중복 후보(바닥 파트 + 모델)는 하나만 남긴다
+	local filtered = {}
+	for _, c in ipairs(list) do
+		local dup = false
+		for _, f in ipairs(filtered) do
+			if flat(c.pos - f.pos).Magnitude < 3 then dup = true break end
+		end
+		if not dup then filtered[#filtered + 1] = c end
+	end
+	local out = {}
+	for _, c in ipairs(filtered) do
+		local topY = c.pos.Y + c.size.Y / 2 + 60
+		local half = math.min(c.size.X, c.size.Z) * 0.3
+		local floorY = medianFloor(c.pos.X, c.pos.Z, topY, half)
+		if not floorY then floorY = c.pos.Y - c.size.Y / 2 end
+		local center = Vector3.new(c.pos.X, floorY, c.pos.Z)
+		out[#out + 1] = {
+			name = tostring(c.name),
+			center = center,
+			floorY = floorY,
+			size = c.size,
+			spawns = buildArenaSpawns(center, c.size, floorY),
+		}
+	end
+	return out
+end
+
+local arenas = {}
+do
+	local ok, res = pcall(discoverArenas)
+	if ok and type(res) == "table" then arenas = res end
+	if #arenas == 0 then
+		-- 못 찾으면 안전한 오프셋 좌표 폴백 (v1 이 찾은 경기장 중심 기준)
+		local fallbackSize = Vector3.new(40, 10, 40)
+		arenas = { {
+			name = "Fallback",
+			center = arenaCenter,
+			floorY = arenaCenter.Y,
+			size = fallbackSize,
+			spawns = buildArenaSpawns(arenaCenter, fallbackSize, arenaCenter.Y),
+		} }
+	end
+end
+
+-- ── 로비 포탈 자동 감지: Workspace["Teleportation Portals"] 자식 3개 또는 Portal_1v1 / 1대1 / 1v1 이름 ──
+local PORTAL_MODE_KEYS = {
+	["1v1"] = { "1v1", "1대1", "1x1" },
+	["2v2"] = { "2v2", "2대2", "2x2" },
+	["3v3"] = { "3v3", "3대3", "3x3" },
+}
+local portalList = {}
+local portalToggleQueue = nil -- v2 블록에서 연결
+
+local function modeFromPortalName(name)
+	local lower = string.lower(tostring(name))
+	for _, mode in ipairs(MODE_ORDER) do
+		for _, kw in ipairs(PORTAL_MODE_KEYS[mode]) do
+			if string.find(lower, kw, 1, true) then return mode end
+		end
+	end
+	return nil
+end
+
+local function portalPartOf(inst)
+	if inst:IsA("BasePart") then return inst end
+	if inst:IsA("Model") then
+		if inst.PrimaryPart then return inst.PrimaryPart end
+		for _, d in ipairs(inst:GetDescendants()) do
+			if d:IsA("BasePart") then return d end
+		end
+	end
+	return nil
+end
+
+local function portalPromptText(mode, langCode)
+	if langCode == "en" then return "Join " .. tostring(mode) .. " Match" end
+	return tostring(mode) .. " 경기 신청"
+end
+
+local function discoverPortals()
+	local found = {}
+	local usedInst, usedPart = {}, {}
+	local function addPortal(inst, mode)
+		if not inst or not mode then return end
+		if usedInst[inst] then return end
+		local part = portalPartOf(inst)
+		if not part or usedPart[part] then return end
+		usedInst[inst] = true
+		usedPart[part] = true
+		found[#found + 1] = { inst = inst, part = part, mode = mode }
+	end
+	-- ① Workspace["Teleportation Portals"] 안의 자식 3개를 이름/순서대로
+	for _, n in ipairs({ "Teleportation Portals", "TeleportationPortals", "Teleportation_Portals", "텔레포트 포탈", "텔레포트 포털" }) do
+		local tp = workspace:FindFirstChild(n)
+		if tp then
+			local idx = 0
+			for _, ch in ipairs(tp:GetChildren()) do
+				if ch:IsA("Model") or ch:IsA("BasePart") then
+					idx = idx + 1
+					local mode = modeFromPortalName(ch.Name)
+					if not mode and idx <= #MODE_ORDER then mode = MODE_ORDER[idx] end
+					addPortal(ch, mode)
+				end
+			end
+			break
+		end
+	end
+	-- ② 이름에 1v1/2v2/3v3(한글 포함) + portal/포탈 이 들어간 모델·파트
+	local ok, all = pcall(function() return workspace:GetDescendants() end)
+	if ok and all then
+		for _, d in ipairs(all) do
+			if not isInsideSystem(d) and not usedInst[d] and (d:IsA("Model") or d:IsA("BasePart")) then
+				local lower = string.lower(tostring(d.Name))
+				if string.find(lower, "portal", 1, true) or string.find(lower, "포탈", 1, true) or string.find(lower, "포털", 1, true) then
+					local mode = modeFromPortalName(d.Name)
+					if mode then addPortal(d, mode) end
+				end
+			end
+		end
+	end
+	return found
+end
+
+local function setupPortals()
+	local ok, found = pcall(discoverPortals)
+	if not ok or type(found) ~= "table" then return end
+	portalList = found
+	for _, e in ipairs(portalList) do
+		pcall(function()
+			local old = e.part:FindFirstChild("ColosseumQueuePrompt")
+			if old then old:Destroy() end
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "ColosseumQueuePrompt"
+			prompt.ActionText = portalPromptText(e.mode, "ko")
+			prompt.ObjectText = "콜로세움 아레나"
+			prompt.KeyboardKeyCode = Enum.KeyCode.E
+			prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+			prompt.HoldDuration = 0
+			prompt.MaxActivationDistance = 14
+			prompt.RequiresLineOfSight = false
+			prompt.Parent = e.part
+			e.prompt = prompt
+			prompt.Triggered:Connect(function(plr)
+				if portalToggleQueue then
+					local ok2, err = pcall(portalToggleQueue, plr, e.mode)
+					if not ok2 then warn("[Colosseum] 포탈 처리 오류: " .. tostring(err)) end
+				end
+			end)
+		end)
+	end
+end
+pcall(setupPortals)
+
+-- ── 3D RankingBoard 간판 찾기 (RankingBoard / RankBoard / Leaderboard 이름 포함 모델·파트) ──
+local RANK_BOARD_KEYS = { "rankingboard", "rankboard", "leaderboard", "랭킹보드", "랭킹판", "순위판" }
+local function findRankingBoard()
+	local ok, all = pcall(function() return workspace:GetDescendants() end)
+	if not ok or not all then return nil end
+	local best, bestArea = nil, 0
+	for _, d in ipairs(all) do
+		if not isInsideSystem(d) and (d:IsA("BasePart") or d:IsA("Model")) then
+			local lower = string.lower(tostring(d.Name))
+			local match = false
+			for _, kw in ipairs(RANK_BOARD_KEYS) do
+				if string.find(lower, kw, 1, true) then match = true break end
+			end
+			if match then
+				local part = nil
+				if d:IsA("BasePart") then
+					part = d
+				else
+					local bestP, bestPA = nil, 0
+					for _, c in ipairs(d:GetDescendants()) do
+						if c:IsA("BasePart") then
+							local s = c.Size
+							local a = math.max(s.X * s.Y, s.Z * s.Y, s.X * s.Z)
+							if a > bestPA then bestPA = a; bestP = c end
+						end
+					end
+					part = bestP
+				end
+				if part then
+					local s = part.Size
+					local area = math.max(s.X * s.Y, s.Z * s.Y)
+					if area > bestArea then bestArea = area; best = part end
+				end
+			end
+		end
+	end
+	return best
+end
+local rankingBoardPart = findRankingBoard()
+
+local function boardFaceOf(part)
+	local s = part.Size
+	if s.X * s.Y >= s.Z * s.Y then
+		return Enum.NormalId.Front
+	end
+	return Enum.NormalId.Left
+end
+
+--==========================================================================
 -- 5. 무기(글라디우스 검 + 로마 방패) 부착 — R6 / R15 모두 호환
 --==========================================================================
 local function gearPart(name, size, cframe, color, material, parent, transparency)
@@ -485,6 +866,25 @@ local allList = {}
 local playerCombatants = {}
 local botCombatants = {}
 
+-- v2: 매칭·시즌 상태 (아래 v2 섹션에서 채워진다)
+local queues = { ["1v1"] = {}, ["2v2"] = {}, ["3v3"] = {} }
+local playerQueueMode = {}       -- [player] = 대기 중인 모드
+local playerLang = {}            -- [player] = "ko" | "en"
+local matchPhase = "idle"         -- "idle" | "countdown" | "fighting" | "result"
+local matchMode = nil
+local matchTeams = { A = {}, B = {} }
+local matchReserved = {}
+local matchCountdownEndsAt = 0
+local matchStartAt = 0
+local matchEndsAt = 0
+local matchResultEndsAt = 0
+local matchArenaIndex = 0
+local matchEliminated = {}
+local matchDuelBot = nil
+local matchBotDuelPending = false
+local matchResultInfo = nil
+local onMatchDeath = nil -- v2 블록에서 연결
+
 local function addToAll(c)
 	allList[#allList + 1] = c
 end
@@ -497,18 +897,63 @@ local function removeFromAll(c)
 	end
 end
 
+local function isReserved(c)
+	for _, o in ipairs(matchReserved) do
+		if o == c then return true end
+	end
+	return false
+end
+
+-- 대기열/카운트다운 중인 플레이어는 연습 봇이 공격하지 않는다 (로비에서 안전하게 대기)
+local function isQueuedOrReserved(o)
+	if o.kind ~= "player" or not o.player then return false end
+	if playerQueueMode[o.player] ~= nil then return true end
+	return isReserved(o)
+end
+
 local function getEnemies(c)
 	local out = {}
+	local fighting = (matchPhase == "fighting")
 	for _, o in ipairs(allList) do
-		if o ~= c and o.alive and o.character and o.root and o.hp > 0 then
+		if o ~= c and o.alive and o.character and o.root and o.hp > 0 and not o.spectating then
+			local ok = false
 			if c.kind == "bot" then
-				if o.kind == "player" then out[#out + 1] = o end
+				if o.kind == "player" then
+					if c.duel then
+						-- 결투 봇: 진행 중인 경기의 상대 팀 플레이어만
+						ok = fighting and o.inMatch == true and o.team ~= c.team
+					else
+						-- 연습 봇: 로비에 있는 플레이어 중 경기/대기열에 없는 사람만
+						ok = (not o.inMatch) and (not isQueuedOrReserved(o))
+					end
+				end
 			else
-				out[#out + 1] = o -- 플레이어는 봇 + 다른 플레이어 모두 타격 가능 (PvP 아레나)
+				if c.inMatch and fighting then
+					-- 매칭 경기 중: 상대 팀만 — 같은 팀끼리는 팀킬 불가
+					if o.kind == "player" and o.inMatch and o.team ~= c.team then ok = true end
+					if o.kind == "bot" and o.duel and o.team ~= c.team then ok = true end
+				elseif not c.inMatch then
+					-- 로비: v1 그대로 자유 난투 (봇 + 경기 중이 아닌 플레이어)
+					if o.kind == "bot" then
+						ok = not o.duel
+					else
+						ok = not (o.inMatch and fighting)
+					end
+				end
 			end
+			if ok then out[#out + 1] = o end
 		end
 	end
 	return out
+end
+
+local function queueCount(mode)
+	local q = queues[mode]
+	return q and #q or 0
+end
+
+local function queueCountsPayload()
+	return { ["1v1"] = queueCount("1v1"), ["2v2"] = queueCount("2v2"), ["3v3"] = queueCount("3v3") }
 end
 
 local function refreshSpeed(c)
@@ -541,6 +986,16 @@ local function buildSnapshot(c)
 	if invuln < 0 then invuln = 0 end
 	local dashing = c.dashUntil - t
 	if dashing < 0 then dashing = 0 end
+	local cd = 0
+	if matchPhase == "countdown" and isReserved(c) then
+		cd = matchCountdownEndsAt - t
+		if cd < 0 then cd = 0 end
+	end
+	local remain = 0
+	if matchPhase == "fighting" and c.inMatch then
+		remain = matchEndsAt - t
+		if remain < 0 then remain = 0 end
+	end
 	return {
 		hp = c.hp,
 		maxHp = c.maxHp,
@@ -558,6 +1013,26 @@ local function buildSnapshot(c)
 		ultActive = c.ultActive == true,
 		alive = c.alive == true,
 		comboStage = c.comboStage or 0,
+		-- v2
+		wins = c.wins or 0,
+		losses = c.losses or 0,
+		winStreak = c.winStreak or 0,
+		bestWinStreak = c.bestWinStreak or 0,
+		seasonPoints = c.seasonPoints or 0,
+		seasonId = seasonId,
+		seasonPlayed = c.seasonPlayed == true,
+		titleTier = titleFor(c.wins or 0, c.seasonPoints or 0),
+		inMatch = c.inMatch == true,
+		team = c.team or "",
+		queueMode = (c.player and playerQueueMode[c.player]) or "",
+		queueCounts = queueCountsPayload(),
+		queueNeeds = { ["1v1"] = MODE_TEAM_SIZE["1v1"] * 2, ["2v2"] = MODE_TEAM_SIZE["2v2"] * 2, ["3v3"] = MODE_TEAM_SIZE["3v3"] * 2 },
+		reservedMode = (isReserved(c) and matchMode) or "",
+		matchPhase = matchPhase,
+		matchMode = matchMode or "",
+		matchCountdown = cd,
+		matchRemain = remain,
+		lang = (c.player and playerLang[c.player]) or "ko",
 	}
 end
 
@@ -576,11 +1051,21 @@ end
 -- 7. DataStore (전부 pcall — 미게시 스튜디오에서도 에러 0개)
 --==========================================================================
 local profileStore = nil
+local orderedStore = nil
+local metaStore = nil
 do
 	local ok, store = pcall(function()
 		return DataStoreService:GetDataStore("ColosseumArena_v1")
 	end)
 	if ok and store then profileStore = store end
+	local ok2, ostore = pcall(function()
+		return DataStoreService:GetOrderedDataStore("ColosseumArenaSeasonRanking_v1")
+	end)
+	if ok2 and ostore then orderedStore = ostore end
+	local ok3, mstore = pcall(function()
+		return DataStoreService:GetDataStore("ColosseumArenaRankingMeta_v1")
+	end)
+	if ok3 and mstore then metaStore = mstore end
 end
 
 local saveDebounce = {}
@@ -590,29 +1075,79 @@ local function loadProfile(player)
 	local data = nil
 	if profileStore then
 		local ok, res = pcall(function()
-			return profileStore:GetAsync("p_" .. tostring(player.UserId))
+			return profileStore:GetAsync("save_" .. tostring(player.UserId))
 		end)
-		if ok and type(res) == "table" then
-			data = res
+		if ok and type(res) == "table" then data = res end
+		if not data then
+			-- v1 저장 키(p_<userId>) 호환
+			local ok2, res2 = pcall(function()
+				return profileStore:GetAsync("p_" .. tostring(player.UserId))
+			end)
+			if ok2 and type(res2) == "table" then data = res2 end
 		end
 	end
 	data = data or {}
-	return {
+	local prof = {
 		kills = tonumber(data.kills) or 0,
 		gold = tonumber(data.gold) or 0,
 		bestStreak = tonumber(data.bestStreak) or 0,
+		wins = tonumber(data.Wins or data.wins) or 0,
+		losses = tonumber(data.Losses or data.losses) or 0,
+		winStreak = tonumber(data.WinStreak or data.winStreak) or 0,
+		bestWinStreak = tonumber(data.BestStreak) or tonumber(data.bestWinStreak) or 0,
+		seasonPoints = tonumber(data.SeasonPoints) or 0,
+		seasonId = (data.SeasonId ~= nil) and tostring(data.SeasonId) or "",
 	}
+	-- 시즌(연월)이 바뀌었으면 시즌 포인트 자동 리셋
+	if prof.seasonId ~= seasonId then
+		prof.seasonPoints = 0
+		prof.seasonId = seasonId
+	end
+	if prof.winStreak > prof.bestWinStreak then prof.bestWinStreak = prof.winStreak end
+	return prof
 end
 
 local function saveProfile(player)
 	local c = playerCombatants[player]
 	if not c or not profileStore then return end
-	local payload = { kills = c.kills or 0, gold = c.gold or 0, bestStreak = c.bestStreak or 0 }
+	local payload = {
+		kills = c.kills or 0,
+		gold = c.gold or 0,
+		bestStreak = c.bestStreak or 0,
+		Wins = c.wins or 0,
+		Losses = c.losses or 0,
+		WinStreak = c.winStreak or 0,
+		BestStreak = c.bestWinStreak or 0,
+		SeasonPoints = c.seasonPoints or 0,
+		SeasonId = seasonId,
+	}
 	local ok, err = pcall(function()
-		profileStore:SetAsync("p_" .. tostring(player.UserId), payload)
+		profileStore:SetAsync("save_" .. tostring(player.UserId), payload)
 	end)
 	if not ok then
 		lastSaveError = tostring(err)
+	end
+	-- v1 호환 키(p_<userId>)도 함께 기록
+	pcall(function()
+		profileStore:SetAsync("p_" .. tostring(player.UserId), { kills = payload.kills, gold = payload.gold, bestStreak = payload.bestStreak })
+	end)
+	-- 시즌 랭킹 저장: OrderedDataStore(점수) + 이름·전적 메타
+	if orderedStore then
+		pcall(function()
+			orderedStore:SetAsync(seasonId .. "_" .. tostring(player.UserId), math.floor(c.seasonPoints or 0))
+		end)
+	end
+	if metaStore then
+		pcall(function()
+			metaStore:SetAsync("meta_" .. seasonId .. "_" .. tostring(player.UserId), {
+				name = c.displayName or c.name or player.Name,
+				titleTier = titleFor(c.wins or 0, c.seasonPoints or 0),
+				wins = c.wins or 0,
+				losses = c.losses or 0,
+				winStreak = c.winStreak or 0,
+				points = c.seasonPoints or 0,
+			})
+		end)
 	end
 end
 
@@ -746,6 +1281,12 @@ handleDeath = function(victim, killer)
 		if victim.statusLabel then victim.statusLabel.Visible = false end
 		broadcast({ type = "botDeath", caster = victim.character, index = victim.index })
 	end
+
+	-- v2: 매칭 경기 중 탈락/결투 봇 처치 통지
+	if onMatchDeath then
+		local okHook, hookErr = pcall(onMatchDeath, victim, killer)
+		if not okHook then warn("[Colosseum] 경기 사망 처리 오류: " .. tostring(hookErr)) end
+	end
 end
 
 local function onHumanoidDied(c)
@@ -763,6 +1304,11 @@ end
 --==========================================================================
 local function applyHit(attacker, target, hit)
 	local t = now()
+	-- v2: 같은 팀 팀킬 방지 (이중 안전장치)
+	if attacker.kind == "player" and target.kind == "player" and matchPhase == "fighting"
+		and attacker.inMatch and target.inMatch and attacker.team == target.team then
+		return "team"
+	end
 	local dir = flatUnit(hit.dir or (target.root.Position - attacker.root.Position), Vector3.new(0, 0, -1))
 	local pos = target.root.Position + Vector3.new(0, 1.5, 0)
 
@@ -1422,11 +1968,21 @@ local function findNearestPlayerTarget(bot)
 	if not bp then return nil, math.huge end
 	local best, bestDist = nil, math.huge
 	for _, o in ipairs(allList) do
-		if o.kind == "player" and o.alive and o.root and o.root.Parent ~= nil then
-			local d = flat(o.root.Position - bp).Magnitude
-			if d < bestDist then
-				bestDist = d
-				best = o
+		if o.kind == "player" and o.alive and o.root and o.root.Parent ~= nil and not o.spectating then
+			local eligible
+			if bot.duel then
+				-- 결투 봇(v2): 진행 중인 매칭 경기의 상대 팀 플레이어만 노린다
+				eligible = (matchPhase == "fighting") and o.inMatch == true and o.team ~= bot.team
+			else
+				-- 연습 봇: 경기 중·대기열 중인 플레이어는 방해하지 않는다
+				eligible = (not o.inMatch) and (not isQueuedOrReserved(o))
+			end
+			if eligible then
+				local d = flat(o.root.Position - bp).Magnitude
+				if d < bestDist then
+					bestDist = d
+					best = o
+				end
 			end
 		end
 	end
@@ -1619,6 +2175,940 @@ local function spawnAllBots()
 end
 
 --==========================================================================
+-- 11-B. v2: 매칭(1v1·2v2·3v3) · 승패/연승 보상 · 시즌 랭킹 · 칭호 · 포탈 · 랭킹 간판
+--==========================================================================
+local titleBillboards = {}   -- [player] = 머리 위 칭호 BillboardGui
+local rankingState = { seasonId = seasonId, entries = {}, total = 0, full = {}, updatedAt = 0 }
+local rankingExternal = {}   -- OrderedDataStore 폴백 항목
+local rankingLastExternalAt = -999
+local boardRefs = nil
+local tryStartMatch, abortCountdown, startCountdown, refreshQueueUI
+local joinQueue, leaveQueue, startBotDuel
+local refreshRanking, refreshTitleBillboard, refreshAllTitleBillboards
+
+local function playerLangOf(player)
+	local l = player and playerLang[player]
+	if l == "en" then return "en" end
+	return "ko"
+end
+
+local function titleName(tier, langCode)
+	local t = TITLES[tier] or TITLES[1]
+	if langCode == "en" then return t.en end
+	return t.ko
+end
+
+-- 플레이어 Attribute 에 v2 기록 동기화 (Wins / Losses / WinStreak / BestStreak / SeasonPoints / SeasonId / Title)
+local function syncAttributes(c)
+	local p = c and c.player
+	if not p then return end
+	pcall(function()
+		local tier = titleFor(c.wins or 0, c.seasonPoints or 0)
+		p:SetAttribute("Wins", c.wins or 0)
+		p:SetAttribute("Losses", c.losses or 0)
+		p:SetAttribute("WinStreak", c.winStreak or 0)
+		p:SetAttribute("BestStreak", c.bestWinStreak or 0)
+		p:SetAttribute("SeasonPoints", c.seasonPoints or 0)
+		p:SetAttribute("SeasonId", seasonId)
+		p:SetAttribute("TitleTier", tier)
+		p:SetAttribute("Title", titleName(tier, "ko"))
+	end)
+end
+
+-- ── 머리 위 3D 칭호 BillboardGui (이름 + 칭호 + 연승 배지, 한국어/영어 실시간 전환) ──
+refreshTitleBillboard = function(c)
+	local bb = c and c.titleGui
+	if not bb then return end
+	local langCode = playerLangOf(c.player)
+	local tier = titleFor(c.wins or 0, c.seasonPoints or 0)
+	local badge = bb:FindFirstChild("StreakBadge")
+	local titleLbl = bb:FindFirstChild("TitleLabel")
+	local nameLbl = bb:FindFirstChild("NameLabel")
+	local streak = c.winStreak or 0
+	if badge then
+		if streak >= 1 then
+			badge.Text = string.format((langCode == "en") and "🔥 %d WIN STREAK" or "🔥 %d연승", streak)
+		else
+			badge.Text = ""
+		end
+	end
+	if titleLbl then
+		titleLbl.Text = "🎖 " .. titleName(tier, langCode)
+	end
+	if nameLbl then
+		nameLbl.Text = string.format("%s  ·  %d승 %d패", tostring(c.displayName or c.name or ""), c.wins or 0, c.losses or 0)
+	end
+end
+
+refreshAllTitleBillboards = function()
+	for _, c in ipairs(allList) do
+		if c.kind == "player" then
+			pcall(refreshTitleBillboard, c)
+		end
+	end
+end
+
+local function attachTitleBillboard(c, character)
+	local ok, err = pcall(function()
+		local old = titleBillboards[c.player]
+		if old then pcall(function() old:Destroy() end) end
+		titleBillboards[c.player] = nil
+		c.titleGui = nil
+		if not character then return end
+		local head = character:FindFirstChild("Head")
+		if not head then return end
+		local existing = head:FindFirstChild("GladiatorTitle")
+		if existing then pcall(function() existing:Destroy() end) end
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "GladiatorTitle"
+		bb.Size = UDim2.new(0, 230, 0, 56)
+		bb.StudsOffset = Vector3.new(0, 3.2, 0)
+		bb.AlwaysOnTop = true
+		bb.MaxDistance = 140
+		bb.Parent = head
+		local badge = Instance.new("TextLabel")
+		badge.Name = "StreakBadge"
+		badge.Size = UDim2.new(1, 0, 0, 18)
+		badge.BackgroundTransparency = 1
+		badge.Font = Enum.Font.Garamond
+		badge.TextSize = 15
+		badge.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+		badge.TextStrokeTransparency = 0.2
+		badge.TextColor3 = GLOW_ORANGE
+		badge.Text = ""
+		badge.Parent = bb
+		local titleLbl = Instance.new("TextLabel")
+		titleLbl.Name = "TitleLabel"
+		titleLbl.Size = UDim2.new(1, 0, 0, 22)
+		titleLbl.Position = UDim2.new(0, 0, 0, 16)
+		titleLbl.BackgroundTransparency = 1
+		titleLbl.Font = Enum.Font.Garamond
+		titleLbl.TextSize = 19
+		titleLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+		titleLbl.TextStrokeTransparency = 0.15
+		titleLbl.TextColor3 = GLOW_GOLD
+		titleLbl.Text = ""
+		titleLbl.Parent = bb
+		local nameLbl = Instance.new("TextLabel")
+		nameLbl.Name = "NameLabel"
+		nameLbl.Size = UDim2.new(1, 0, 0, 18)
+		nameLbl.Position = UDim2.new(0, 0, 0, 36)
+		nameLbl.BackgroundTransparency = 1
+		nameLbl.Font = Enum.Font.Garamond
+		nameLbl.TextSize = 15
+		nameLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+		nameLbl.TextStrokeTransparency = 0.25
+		nameLbl.TextColor3 = Color3.fromRGB(245, 232, 205)
+		nameLbl.Text = ""
+		nameLbl.Parent = bb
+		titleBillboards[c.player] = bb
+		c.titleGui = bb
+		refreshTitleBillboard(c)
+	end)
+	if not ok then
+		warn("[Colosseum] 칭호 표시 오류: " .. tostring(err))
+	end
+end
+
+-- ── 시즌 랭킹 (서버 실시간 + OrderedDataStore 폴백) ──
+local function entrySort(a, b)
+	if (a.points or 0) ~= (b.points or 0) then return (a.points or 0) > (b.points or 0) end
+	if (a.wins or 0) ~= (b.wins or 0) then return (a.wins or 0) > (b.wins or 0) end
+	if (a.winStreak or 0) ~= (b.winStreak or 0) then return (a.winStreak or 0) > (b.winStreak or 0) end
+	return tostring(a.name or "") < tostring(b.name or "")
+end
+
+local function fetchExternalRanking()
+	local out = {}
+	if not orderedStore then return out end
+	local ok, pages = pcall(function() return orderedStore:GetSortedAsync(false, CONFIG.MAX_RANKING) end)
+	if not ok or not pages then return out end
+	local ok2, page = pcall(function() return pages:GetCurrentPage() end)
+	if not ok2 or type(page) ~= "table" then return out end
+	local prefix = seasonId .. "_"
+	for _, item in ipairs(page) do
+		if type(item) == "table" and type(item.key) == "string" and string.sub(item.key, 1, #prefix) == prefix then
+			local userId = string.sub(item.key, #prefix + 1)
+			local meta = nil
+			if metaStore then
+				local ok3, m = pcall(function() return metaStore:GetAsync("meta_" .. item.key) end)
+				if ok3 and type(m) == "table" then meta = m end
+			end
+			out[#out + 1] = {
+				userId = tonumber(userId) or userId,
+				name = (meta and meta.name) or ("Gladiator_" .. tostring(userId)),
+				titleTier = (meta and tonumber(meta.titleTier)) or titleFor((meta and meta.wins) or 0, item.value or 0),
+				wins = (meta and tonumber(meta.wins)) or 0,
+				losses = (meta and tonumber(meta.losses)) or 0,
+				winStreak = (meta and tonumber(meta.winStreak)) or 0,
+				points = tonumber(item.value) or 0,
+				offline = true,
+				seasonId = seasonId,
+			}
+		end
+	end
+	return out
+end
+
+local function computeRanking()
+	local byId = {}
+	for _, e in ipairs(rankingExternal) do
+		if e.seasonId == nil or e.seasonId == seasonId then
+			byId[tostring(e.userId)] = e
+		end
+	end
+	for _, c in ipairs(allList) do
+		if c.kind == "player" and c.player and playerCombatants[c.player] == c then
+			-- 이번 시즌에 경기를 뛰었거나 시즌 포인트가 있는 플레이어만 랭킹에 올린다
+			local played = (c.seasonPlayed == true) or ((c.seasonPoints or 0) > 0)
+			if played then
+				local uid = c.userId or c.player.UserId
+				byId[tostring(uid)] = {
+					userId = uid,
+					name = c.displayName or c.name or c.player.Name,
+					titleTier = titleFor(c.wins or 0, c.seasonPoints or 0),
+					wins = c.wins or 0,
+					losses = c.losses or 0,
+					winStreak = c.winStreak or 0,
+					points = c.seasonPoints or 0,
+					offline = false,
+					seasonId = seasonId,
+				}
+			end
+		end
+	end
+	local merged = {}
+	for _, e in pairs(byId) do merged[#merged + 1] = e end
+	table.sort(merged, entrySort)
+	for i, e in ipairs(merged) do e.rank = i end
+	local top = {}
+	for i = 1, math.min(CONFIG.MAX_RANKING, #merged) do top[i] = merged[i] end
+	return top, #merged, merged
+end
+
+-- 3D RankingBoard SurfaceGui — 가장 넓은 앞면에 TOP 10 렌더링
+local function ensureBoardGui()
+	if not rankingBoardPart then return nil end
+	local existing = rankingBoardPart:FindFirstChild("ColosseumRankingGui")
+	if existing and boardRefs then return existing end
+	local ok, gui = pcall(function()
+		if existing then existing:Destroy() end
+		local g = Instance.new("SurfaceGui")
+		g.Name = "ColosseumRankingGui"
+		g.Face = boardFaceOf(rankingBoardPart)
+		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		g.PixelsPerStud = 40
+		g.LightInfluence = 0
+		g.AlwaysOnTop = false
+		g.Parent = rankingBoardPart
+		local bg = Instance.new("Frame")
+		bg.Name = "BoardBg"
+		bg.Size = UDim2.new(1, 0, 1, 0)
+		bg.BackgroundColor3 = Color3.fromRGB(22, 15, 10)
+		bg.BackgroundTransparency = 0.05
+		bg.BorderSizePixel = 0
+		bg.Parent = g
+		local title = Instance.new("TextLabel")
+		title.Name = "BoardTitle"
+		title.Size = UDim2.new(1, 0, 0.09, 0)
+		title.Position = UDim2.new(0, 0, 0.01, 0)
+		title.BackgroundTransparency = 1
+		title.Font = Enum.Font.Garamond
+		title.TextScaled = true
+		title.TextColor3 = GLOW_GOLD
+		title.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+		title.Text = "🏆 시즌 결투 랭킹"
+		title.Parent = bg
+		local subtitle = Instance.new("TextLabel")
+		subtitle.Name = "BoardSubtitle"
+		subtitle.Size = UDim2.new(1, 0, 0.06, 0)
+		subtitle.Position = UDim2.new(0, 0, 0.10, 0)
+		subtitle.BackgroundTransparency = 1
+		subtitle.Font = Enum.Font.Garamond
+		subtitle.TextScaled = true
+		subtitle.TextColor3 = Color3.fromRGB(245, 232, 205)
+		subtitle.Text = ""
+		subtitle.Parent = bg
+		local header = Instance.new("TextLabel")
+		header.Name = "BoardHeader"
+		header.Size = UDim2.new(1, 0, 0.05, 0)
+		header.Position = UDim2.new(0, 0, 0.17, 0)
+		header.BackgroundTransparency = 1
+		header.Font = Enum.Font.Garamond
+		header.TextScaled = true
+		header.TextColor3 = GOLD
+		header.Text = "순위 · 검투사 · 칭호 · 승/패 · 연승 · 점수"
+		header.Parent = bg
+		local rows = {}
+		for i = 1, CONFIG.MAX_RANKING do
+			local row = Instance.new("TextLabel")
+			row.Name = "RankRow" .. tostring(i)
+			row.Size = UDim2.new(1, 0, 0.066, 0)
+			row.Position = UDim2.new(0, 0, 0.225 + (i - 1) * 0.07, 0)
+			row.BackgroundTransparency = (i % 2 == 0) and 0.75 or 1
+			row.BackgroundColor3 = Color3.fromRGB(60, 42, 24)
+			row.Font = Enum.Font.Garamond
+			row.TextScaled = true
+			row.TextXAlignment = Enum.TextXAlignment.Left
+			row.TextColor3 = (i <= 3) and GLOW_GOLD or Color3.fromRGB(245, 238, 220)
+			row.Text = ""
+			row.Parent = bg
+			rows[i] = row
+		end
+		local footer = Instance.new("TextLabel")
+		footer.Name = "BoardFooter"
+		footer.Size = UDim2.new(1, 0, 0.04, 0)
+		footer.Position = UDim2.new(0, 0, 0.955, 0)
+		footer.BackgroundTransparency = 1
+		footer.Font = Enum.Font.Garamond
+		footer.TextScaled = true
+		footer.TextColor3 = Color3.fromRGB(190, 170, 130)
+		footer.Text = "시즌이 바뀌면 포인트가 초기화됩니다 · 매 경기 종료마다 자동 갱신"
+		footer.Parent = bg
+		boardRefs = { gui = g, title = title, subtitle = subtitle, header = header, rows = rows, footer = footer }
+		return g
+	end)
+	if ok then return gui end
+	return nil
+end
+
+local function renderRankingBoard()
+	if not rankingBoardPart then return end
+	local gui = ensureBoardGui()
+	if not gui or not boardRefs then return end
+	local ok = pcall(function()
+		boardRefs.subtitle.Text = "" .. seasonName("ko") .. " SEASON GLADIATOR RANKING · TOP " .. tostring(CONFIG.MAX_RANKING)
+		local entries = rankingState.entries or {}
+		for i = 1, CONFIG.MAX_RANKING do
+			local lbl = boardRefs.rows[i]
+			local e = entries[i]
+			if lbl then
+				if e then
+					lbl.Text = string.format("%d.  %s  —  %s   ·   %d승 %d패   ·   🔥%d   ·   %d점", e.rank or i, tostring(e.name or "?"), titleName(e.titleTier or 1, "ko"), e.wins or 0, e.losses or 0, e.winStreak or 0, e.points or 0)
+					lbl.Visible = true
+				else
+					lbl.Text = (i == 1) and "아직 기록이 없습니다 — 첫 번째 검투사가 되어 보세요!" or ""
+					lbl.Visible = (i == 1)
+				end
+			end
+		end
+	end)
+end
+
+local function buildRankingPayload(myPlayer)
+	local payload = {
+		seasonId = seasonId,
+		seasonNameKo = seasonName("ko"),
+		seasonNameEn = seasonName("en"),
+		entries = rankingState.entries,
+		total = rankingState.total,
+		updatedAt = rankingState.updatedAt,
+		maxRanking = CONFIG.MAX_RANKING,
+	}
+	if myPlayer then
+		local myRank, myEntry = 0, nil
+		for _, e in ipairs(rankingState.full or {}) do
+			if tostring(e.userId) == tostring(myPlayer.UserId) then
+				myRank = e.rank or 0
+				myEntry = e
+				break
+			end
+		end
+		payload.myRank = myRank
+		payload.myEntry = myEntry
+	end
+	return payload
+end
+
+refreshRanking = function(broadcastIt, forceExternal)
+	local t = now()
+	if orderedStore and (forceExternal or (t - rankingLastExternalAt) >= 5) then
+		rankingLastExternalAt = t
+		local ok, ext = pcall(fetchExternalRanking)
+		if ok and type(ext) == "table" then rankingExternal = ext end
+	end
+	local ok2, top, total, full = pcall(computeRanking)
+	if not ok2 then return end
+	local nowSec = 0
+	pcall(function() nowSec = os.time() end)
+	rankingState = { seasonId = seasonId, entries = top, total = total, full = full, updatedAt = nowSec }
+	pcall(renderRankingBoard)
+	if broadcastIt then
+		for _, p in ipairs(Players:GetPlayers()) do
+			pcall(function() RankingRemote:FireClient(p, buildRankingPayload(p)) end)
+		end
+	end
+end
+
+-- ── 대기열 & 매칭 루프 ──
+refreshQueueUI = function(note)
+	local counts = queueCountsPayload()
+	for _, c in ipairs(allList) do
+		if c.kind == "player" and c.player then
+			sendTo(c, { type = "queue", note = note, mode = playerQueueMode[c.player], counts = counts })
+			fireState(c)
+		end
+	end
+end
+
+local function removeFromQueue(c, mode)
+	local q = queues[mode]
+	if not q then return false end
+	for i, o in ipairs(q) do
+		if o == c then
+			table.remove(q, i)
+			if c.player and playerQueueMode[c.player] == mode then playerQueueMode[c.player] = nil end
+			return true
+		end
+	end
+	return false
+end
+
+local function resetCombatantForMatch(c, spawnCF)
+	c.hp = CONFIG.MAX_HP
+	c.maxHp = CONFIG.MAX_HP
+	c.ult = 0
+	c.attack = nil
+	c.blocking = false
+	c.parryUntil = 0
+	c.stunnedUntil = 0
+	c.invincibleUntil = 0
+	c.dashUntil = 0
+	c.dashCdUntil = 0
+	c.ultActive = false
+	c.comboStage = 0
+	c.comboExpireAt = 0
+	c.nextLightAt = 0
+	c.nextHeavyAt = 0
+	c.lastDamagedAt = 0
+	c.lastAttacker = nil
+	c.lastAttackAt = 0
+	c.deathHandled = false
+	c.eliminated = false
+	c.spectating = false
+	if c.humanoid then
+		c.humanoid.MaxHealth = CONFIG.MAX_HP
+		c.humanoid.Health = CONFIG.MAX_HP
+	end
+	refreshSpeed(c)
+	if c.character and spawnCF then
+		pcall(function() c.character:PivotTo(spawnCF) end)
+	end
+	if c.root then
+		pcall(function() c.root.AssemblyLinearVelocity = Vector3.new(0, 0, 0) end)
+	end
+end
+
+local function spawnDuelBot(spawnCF)
+	local bot = {
+		kind = "bot", duel = true, team = "B", index = "Duel",
+		id = "duel_bot",
+		name = "결투 봇", displayName = "결투 봇 · DuelBot",
+		hp = CONFIG.BOT_HP, maxHp = CONFIG.BOT_HP, alive = false, deathHandled = true,
+		blocking = false, parryUntil = 0, stunnedUntil = 0, invincibleUntil = 0,
+		dashUntil = 0, dashCdUntil = 0, attack = nil, comboStage = 0, comboExpireAt = 0,
+		nextLightAt = 0, nextHeavyAt = 0, ult = 0, ultActive = false,
+		lastDamagedAt = 0, lastAttacker = nil, lastAttackAt = 0,
+	}
+	buildBotModel(bot, "Duel", spawnCF)
+	local nameLbl = bot.tagGui and bot.tagGui:FindFirstChild("NameLabel")
+	if nameLbl then nameLbl.Text = "⚔ 결투 봇 · 1v1" end
+	bot.alive = true
+	bot.deathHandled = false
+	bot.ai = newBotAI(now() + 0.5)
+	if bot.humanoid then
+		bot.humanoid.Died:Connect(function() onHumanoidDied(bot) end)
+	end
+	addToAll(bot)
+	return bot
+end
+
+local function currentArena()
+	local count = math.max(#arenas, 1)
+	return arenas[((matchArenaIndex - 1) % count) + 1] or arenas[1]
+end
+
+local function pickArenaSpawn(team, slot)
+	local arena = currentArena()
+	local cf = arena and arena.spawns and arena.spawns[team] and arena.spawns[team][slot]
+	if cf then return arena, cf end
+	local floorY = (arena and arena.floorY) or arenaCenter.Y
+	local cx = (arena and arena.center.X) or arenaCenter.X
+	local cz = (arena and arena.center.Z) or arenaCenter.Z
+	local sign = (team == "A") and -1 or 1
+	return arena, CFrame.lookAt(Vector3.new(cx + 10 * sign, floorY + 3.5, cz), Vector3.new(cx, floorY + 3.5, cz))
+end
+
+local beginMatch -- forward
+beginMatch = function()
+	local mode = matchMode or "1v1"
+	local teamSize = MODE_TEAM_SIZE[mode] or 1
+	local reserved = matchReserved
+	local isBotDuel = (matchBotDuelPending == true and #reserved == 1)
+	matchBotDuelPending = false
+	matchReserved = {}
+	-- 팀 배정: 무작위 셔플 후 앞 절반 = 팀 A, 뒤 절반 = 팀 B
+	local pool = {}
+	for i, c in ipairs(reserved) do pool[i] = c end
+	if not isBotDuel then
+		for i = #pool, 2, -1 do
+			local j = math.random(1, i)
+			pool[i], pool[j] = pool[j], pool[i]
+		end
+	end
+	matchArenaIndex = matchArenaIndex + 1
+	local arena = currentArena()
+	matchTeams = { A = {}, B = {} }
+	matchEliminated = {}
+	matchDuelBot = nil
+	for i, c in ipairs(pool) do
+		local team = (i <= teamSize) and "A" or "B"
+		local slot = (i <= teamSize) and i or (i - teamSize)
+		local _, spawnCF = pickArenaSpawn(team, slot)
+		c.inMatch = true
+		c.team = team
+		c.matchSpawnCF = spawnCF
+		c.eliminated = false
+		if c.player then playerQueueMode[c.player] = nil end
+		table.insert(matchTeams[team], c)
+		resetCombatantForMatch(c, spawnCF)
+	end
+	if isBotDuel then
+		local _, botCF = pickArenaSpawn("B", 1)
+		matchDuelBot = spawnDuelBot(botCF)
+	end
+	matchPhase = "fighting"
+	matchStartAt = now()
+	matchEndsAt = now() + CONFIG.MATCH_MAX_TIME
+	matchCountdownEndsAt = 0
+	matchResultInfo = nil
+	for _, teamKey in ipairs({ "A", "B" }) do
+		for _, c in ipairs(matchTeams[teamKey]) do
+			sendTo(c, { type = "matchStart", mode = mode, team = teamKey, arena = (arena and arena.name) or "Arena", duration = CONFIG.MATCH_MAX_TIME })
+			fireState(c)
+		end
+	end
+	broadcast({ type = "matchBegin", mode = mode, arena = (arena and arena.name) or "Arena", botDuel = isBotDuel })
+end
+
+startCountdown = function(mode)
+	local need = (MODE_TEAM_SIZE[mode] or 1) * 2
+	local q = queues[mode]
+	if not q or #q < need then return end
+	matchReserved = {}
+	for i = 1, need do
+		matchReserved[i] = table.remove(q, 1)
+	end
+	matchMode = mode
+	matchBotDuelPending = false
+	matchPhase = "countdown"
+	matchCountdownEndsAt = now() + CONFIG.MATCH_COUNTDOWN
+	local names = {}
+	for _, c in ipairs(matchReserved) do names[#names + 1] = c.displayName or c.name end
+	broadcast({ type = "matchCountdown", mode = mode, seconds = CONFIG.MATCH_COUNTDOWN, players = names })
+	refreshQueueUI("countdown")
+end
+
+abortCountdown = function(reason)
+	if matchPhase ~= "countdown" then return end
+	local modeUsed = matchMode
+	local wasBotDuel = matchBotDuelPending == true
+	matchBotDuelPending = false
+	local reserved = matchReserved
+	matchReserved = {}
+	if not wasBotDuel then
+		local q = queues[modeUsed]
+		if q then
+			-- 남은 예약자들을 원래 대기열 맨 앞으로 되돌린다
+			for i = #reserved, 1, -1 do
+				table.insert(q, 1, reserved[i])
+			end
+		end
+	end
+	matchPhase = "idle"
+	matchMode = nil
+	matchCountdownEndsAt = 0
+	broadcast({ type = "matchCancelled", mode = modeUsed, reason = reason })
+	refreshQueueUI("cancelled")
+end
+
+tryStartMatch = function()
+	if matchPhase ~= "idle" then return end
+	for _, mode in ipairs(MODE_ORDER) do
+		local need = (MODE_TEAM_SIZE[mode] or 1) * 2
+		if #queues[mode] >= need then
+			startCountdown(mode)
+			return
+		end
+	end
+end
+
+joinQueue = function(c, mode)
+	if not c or c.kind ~= "player" then return false, "bad" end
+	if not queues[mode] then return false, "bad_mode" end
+	if c.inMatch or matchPhase == "countdown" or matchPhase == "fighting" or matchPhase == "result" then
+		sendTo(c, { type = "queue", note = "busy", mode = nil, counts = queueCountsPayload() })
+		return false, "busy"
+	end
+	for _, m in ipairs(MODE_ORDER) do
+		if m ~= mode then removeFromQueue(c, m) end
+	end
+	local q = queues[mode]
+	for _, o in ipairs(q) do
+		if o == c then
+			playerQueueMode[c.player] = mode
+			refreshQueueUI("joined")
+			return true, "already"
+		end
+	end
+	q[#q + 1] = c
+	playerQueueMode[c.player] = mode
+	refreshQueueUI("joined")
+	tryStartMatch()
+	return true
+end
+
+leaveQueue = function(c, mode)
+	if not c or c.kind ~= "player" then return end
+	mode = (type(mode) == "string" and mode) or playerQueueMode[c.player]
+	if not mode then return end
+	if matchPhase == "countdown" then
+		for i, o in ipairs(matchReserved) do
+			if o == c then
+				table.remove(matchReserved, i)
+				playerQueueMode[c.player] = nil
+				sendTo(c, { type = "queue", note = "left", mode = nil, counts = queueCountsPayload() })
+				local need = (MODE_TEAM_SIZE[matchMode] or 1) * 2
+				if matchBotDuelPending or #matchReserved < need then
+					abortCountdown("player_left")
+				else
+					matchCountdownEndsAt = now() + CONFIG.MATCH_COUNTDOWN
+					broadcast({ type = "matchCountdown", mode = matchMode, seconds = CONFIG.MATCH_COUNTDOWN, restarted = true })
+				end
+				return
+			end
+		end
+	end
+	if removeFromQueue(c, mode) then
+		sendTo(c, { type = "queue", note = "left", mode = nil, counts = queueCountsPayload() })
+		refreshQueueUI("left")
+	end
+end
+
+startBotDuel = function(c)
+	if not c or c.kind ~= "player" then return false, "bad" end
+	if c.inMatch or matchPhase ~= "idle" then
+		sendTo(c, { type = "queue", note = "busy", mode = nil, counts = queueCountsPayload() })
+		return false, "busy"
+	end
+	for _, m in ipairs(MODE_ORDER) do removeFromQueue(c, m) end
+	matchMode = "1v1"
+	matchReserved = { c }
+	matchBotDuelPending = true
+	matchPhase = "countdown"
+	matchCountdownEndsAt = now() + CONFIG.MATCH_COUNTDOWN
+	playerQueueMode[c.player] = "1v1"
+	broadcast({ type = "matchCountdown", mode = "1v1", seconds = CONFIG.MATCH_COUNTDOWN, players = { c.displayName or c.name }, botDuel = true })
+	refreshQueueUI("countdown")
+	return true
+end
+
+-- ── 승패 보상 ──
+local function applyMatchWin(c)
+	local oldTier = titleFor(c.wins or 0, c.seasonPoints or 0)
+	c.seasonPlayed = true
+	c.wins = (c.wins or 0) + 1
+	c.winStreak = (c.winStreak or 0) + 1
+	if c.winStreak > (c.bestWinStreak or 0) then c.bestWinStreak = c.winStreak end
+	local points = CONFIG.WIN_POINTS_BASE + c.winStreak * CONFIG.WIN_POINTS_PER_STREAK
+	local gold = CONFIG.WIN_GOLD_BASE + c.winStreak * CONFIG.WIN_GOLD_PER_STREAK
+	c.seasonPoints = (c.seasonPoints or 0) + points
+	c.gold = (c.gold or 0) + gold
+	local newTier = titleFor(c.wins, c.seasonPoints)
+	syncAttributes(c)
+	refreshTitleBillboard(c)
+	sendTo(c, {
+		type = "matchResult", result = "win", mode = matchMode,
+		points = points, gold = gold, streak = c.winStreak, wins = c.wins, losses = c.losses,
+		titleTier = newTier, promoted = newTier > oldTier, titleName = titleName(newTier, playerLangOf(c.player)),
+	})
+	if newTier > oldTier then
+		sendTo(c, { type = "titleUp", tier = newTier, name = titleName(newTier, playerLangOf(c.player)), prevTier = oldTier, nameKo = titleName(newTier, "ko"), nameEn = titleName(newTier, "en") })
+		broadcast({ type = "titleUpOther", caster = c.character, name = c.displayName or c.name, tier = newTier, tierKo = titleName(newTier, "ko"), tierEn = titleName(newTier, "en") })
+	end
+	if c.winStreak >= CONFIG.STREAK_CELEBRATE then
+		broadcast({ type = "streakCelebrate", caster = c.character, name = c.displayName or c.name, streak = c.winStreak, mode = matchMode })
+	end
+	scheduleSave(c.player)
+	fireState(c)
+end
+
+local function applyMatchLoss(c)
+	c.seasonPlayed = true
+	c.losses = (c.losses or 0) + 1
+	c.winStreak = 0
+	c.gold = (c.gold or 0) + CONFIG.LOSS_GOLD
+	syncAttributes(c)
+	refreshTitleBillboard(c)
+	sendTo(c, {
+		type = "matchResult", result = "lose", mode = matchMode,
+		points = 0, gold = CONFIG.LOSS_GOLD, streak = 0, wins = c.wins or 0, losses = c.losses,
+		titleTier = titleFor(c.wins or 0, c.seasonPoints or 0), promoted = false,
+	})
+	scheduleSave(c.player)
+	fireState(c)
+end
+
+local function applyMatchDraw(c)
+	c.seasonPlayed = true
+	c.gold = (c.gold or 0) + CONFIG.LOSS_GOLD
+	syncAttributes(c)
+	sendTo(c, {
+		type = "matchResult", result = "draw", mode = matchMode,
+		points = 0, gold = CONFIG.LOSS_GOLD, streak = c.winStreak or 0, wins = c.wins or 0, losses = c.losses or 0,
+		titleTier = titleFor(c.wins or 0, c.seasonPoints or 0), promoted = false,
+	})
+	scheduleSave(c.player)
+	fireState(c)
+end
+
+local function endMatch(winner, reason)
+	if matchPhase ~= "fighting" then return end
+	matchPhase = "result"
+	matchResultEndsAt = now() + CONFIG.MATCH_RETURN_DELAY
+	matchResultInfo = { winner = winner, reason = reason, mode = matchMode }
+	for _, teamKey in ipairs({ "A", "B" }) do
+		for _, c in ipairs(matchTeams[teamKey]) do
+			local stillHere = (c.kind == "player") and (playerCombatants[c.player] == c)
+			if stillHere then
+				if winner == "draw" then
+					applyMatchDraw(c)
+				elseif teamKey == winner then
+					applyMatchWin(c)
+				else
+					applyMatchLoss(c)
+				end
+			end
+			fireState(c)
+		end
+	end
+	broadcast({ type = "matchEnd", winner = winner, reason = reason, mode = matchMode })
+	refreshRanking(true, true)
+end
+
+local function finishMatchReturn()
+	local participants = {}
+	for _, key in ipairs({ "A", "B" }) do
+		for _, c in ipairs(matchTeams[key]) do participants[#participants + 1] = c end
+	end
+	if matchDuelBot then
+		local bot = matchDuelBot
+		matchDuelBot = nil
+		removeFromAll(bot)
+		if bot.model then pcall(function() bot.model:Destroy() end) end
+	end
+	local lobbyPos = arenaSpawnRootPos
+	for _, c in ipairs(participants) do
+		c.inMatch = false
+		c.team = nil
+		c.matchSpawnCF = nil
+		c.eliminated = false
+		c.spectating = false
+		c.deathHandled = false
+		c.attack = nil
+		c.blocking = false
+		c.parryUntil = 0
+		c.stunnedUntil = 0
+		c.invincibleUntil = 0
+		c.dashUntil = 0
+		c.dashCdUntil = 0
+		c.ultActive = false
+		c.comboStage = 0
+		c.ult = 0
+		c.hp = CONFIG.MAX_HP
+		c.maxHp = CONFIG.MAX_HP
+		c.alive = true
+		if c.humanoid then
+			c.humanoid.Health = CONFIG.MAX_HP
+			c.humanoid.MaxHealth = CONFIG.MAX_HP
+		end
+		refreshSpeed(c)
+		if c.character and c.character.Parent then
+			pcall(function() c.character:PivotTo(CFrame.new(lobbyPos)) end)
+		end
+		if c.root then
+			pcall(function() c.root.AssemblyLinearVelocity = Vector3.new(0, 0, 0) end)
+		end
+		if c.player then
+			sendTo(c, { type = "matchReturn", mode = matchMode or (matchResultInfo and matchResultInfo.mode) })
+			fireState(c)
+		end
+	end
+	matchTeams = { A = {}, B = {} }
+	matchReserved = {}
+	matchEliminated = {}
+	matchMode = nil
+	matchPhase = "idle"
+	matchEndsAt = 0
+	matchResultEndsAt = 0
+	matchCountdownEndsAt = 0
+	broadcast({ type = "matchReturnAll" })
+	tryStartMatch()
+end
+
+local function matchTick(t)
+	if matchPhase == "countdown" then
+		if t >= matchCountdownEndsAt then
+			beginMatch()
+		end
+	elseif matchPhase == "fighting" then
+		local winner, reason = nil, nil
+		if matchDuelBot then
+			if not matchDuelBot.alive then
+				winner, reason = "A", "kill"
+			else
+				local anyAlive = false
+				for _, c in ipairs(matchTeams.A) do
+					if not matchEliminated[c.player] and c.alive then anyAlive = true end
+				end
+				if not anyAlive then winner, reason = "B", "kill" end
+			end
+		else
+			local aliveA, aliveB = false, false
+			for _, c in ipairs(matchTeams.A) do
+				if not matchEliminated[c.player] and c.alive then aliveA = true end
+			end
+			for _, c in ipairs(matchTeams.B) do
+				if not matchEliminated[c.player] and c.alive then aliveB = true end
+			end
+			if not aliveA and not aliveB then
+				winner, reason = "draw", "wipe"
+			elseif not aliveA then
+				winner, reason = "B", "kill"
+			elseif not aliveB then
+				winner, reason = "A", "kill"
+			end
+		end
+		if not winner and t >= matchEndsAt then
+			-- 120초 시간 초과: 남은 팀 체력 합계로 판정
+			local hpA, hpB = 0, 0
+			for _, c in ipairs(matchTeams.A) do
+				if not matchEliminated[c.player] and c.alive then hpA = hpA + math.max(c.hp or 0, 0) end
+			end
+			for _, c in ipairs(matchTeams.B) do
+				if not matchEliminated[c.player] and c.alive then hpB = hpB + math.max(c.hp or 0, 0) end
+			end
+			if matchDuelBot and matchDuelBot.alive then hpB = hpB + math.max(matchDuelBot.hp or 0, 0) end
+			if math.abs(hpA - hpB) < 0.01 then
+				winner, reason = "draw", "time"
+			elseif hpA > hpB then
+				winner, reason = "A", "time"
+			else
+				winner, reason = "B", "time"
+			end
+		end
+		if winner then endMatch(winner, reason) end
+	elseif matchPhase == "result" then
+		if t >= matchResultEndsAt then
+			finishMatchReturn()
+		end
+	end
+end
+
+onMatchDeath = function(victim, killer)
+	if matchPhase ~= "fighting" then return end
+	if victim.kind == "player" and victim.inMatch then
+		matchEliminated[victim.player] = true
+		victim.eliminated = true
+	elseif victim.kind == "bot" and victim.duel then
+		if victim.pendingRespawnAt then victim.pendingRespawnAt = nil end
+	end
+end
+
+-- 로비 포탈 ProximityPrompt → 대기열 참가/취소 연결
+portalToggleQueue = function(player, mode)
+	local c = playerCombatants[player]
+	if not c or not queues[mode] then return end
+	if c.inMatch then
+		sendTo(c, { type = "queue", note = "busy", mode = nil, counts = queueCountsPayload() })
+		return
+	end
+	if playerQueueMode[player] == mode then
+		leaveQueue(c, mode)
+	else
+		joinQueue(c, mode)
+	end
+end
+
+local function updatePortalTexts()
+	for _, e in ipairs(portalList) do
+		if e.prompt then
+			local hasEn, hasKo = false, false
+			for _, p in ipairs(Players:GetPlayers()) do
+				if playerLang[p] == "en" then hasEn = true else hasKo = true end
+			end
+			local code = (hasEn and not hasKo) and "en" or "ko"
+			pcall(function() e.prompt.ActionText = portalPromptText(e.mode, code) end)
+		end
+	end
+end
+
+-- 플레이어 퇴장 시 v2 정리 (대기열 제거 · 카운트다운 취소 · 경기 중 기권 처리)
+local function handlePlayerLeaveMatch(c)
+	if not c or c.kind ~= "player" then return end
+	local player = c.player
+	for _, m in ipairs(MODE_ORDER) do removeFromQueue(c, m) end
+	playerQueueMode[player] = nil
+	playerLang[player] = nil
+	titleBillboards[player] = nil
+	if matchPhase == "countdown" and isReserved(c) then
+		for i, o in ipairs(matchReserved) do
+			if o == c then
+				table.remove(matchReserved, i)
+				break
+			end
+		end
+		local need = (MODE_TEAM_SIZE[matchMode] or 1) * 2
+		if matchBotDuelPending or #matchReserved < need then
+			abortCountdown("player_left")
+		else
+			matchCountdownEndsAt = now() + CONFIG.MATCH_COUNTDOWN
+			broadcast({ type = "matchCountdown", mode = matchMode, seconds = CONFIG.MATCH_COUNTDOWN, restarted = true })
+		end
+	elseif matchPhase == "fighting" and c.inMatch then
+		matchEliminated[player] = true
+		c.eliminated = true
+	end
+	refreshQueueUI("left")
+end
+
+-- 시즌(연월) 변경 감지 → 시즌 포인트 자동 리셋 + 랭킹/간판 갱신
+local lastSeasonCheckAt = 0
+local function checkSeasonRollover(t)
+	if t - lastSeasonCheckAt < CONFIG.SEASON_CHECK_INTERVAL then return end
+	lastSeasonCheckAt = t
+	local newSeason = currentSeasonId()
+	if newSeason == seasonId then return end
+	seasonId = newSeason
+	for _, c in ipairs(allList) do
+		if c.kind == "player" then
+			c.seasonPoints = 0
+			c.seasonPlayed = false
+			c.seasonId = seasonId
+			syncAttributes(c)
+			refreshTitleBillboard(c)
+			scheduleSave(c.player)
+			sendTo(c, { type = "seasonChange", seasonId = seasonId })
+			fireState(c)
+		end
+	end
+	refreshRanking(true, true)
+end
+
+-- 서버 시작 시 저장된 랭킹을 한 번 불러와 3D 간판에 표시
+pcall(function() refreshRanking(false, true) end)
+
+--==========================================================================
 -- 12. 플레이어 연결 / 캐릭터 바인딩
 --==========================================================================
 local function bindPlayerCharacter(c, character)
@@ -1630,6 +3120,7 @@ local function bindPlayerCharacter(c, character)
 	c.humanoid = humanoid
 	c.root = root
 	c.alive = true
+	c.spectating = false
 	c.hp = CONFIG.MAX_HP
 	c.maxHp = CONFIG.MAX_HP
 	c.deathHandled = false
@@ -1653,6 +3144,8 @@ local function bindPlayerCharacter(c, character)
 	humanoid.MaxHealth = CONFIG.MAX_HP
 	humanoid.Health = CONFIG.MAX_HP
 	humanoid.WalkSpeed = CONFIG.BASE_WALK_SPEED
+	-- 머리 위 기본 이름표 대신 우리 칭호 BillboardGui 를 깔끔하게 보여준다
+	pcall(function() humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None end)
 
 	-- 우리가 스폰 위치를 만들었을 때만: 캐릭터가 너무 멀리 스폰되면 안전한 경기장 자리로 보정
 	if createdArenaSpawn and c.root then
@@ -1665,6 +3158,24 @@ local function bindPlayerCharacter(c, character)
 	end
 
 	attachGear(character, humanoid)
+
+	-- v2: 머리 위 칭호 BillboardGui (이름 + 칭호 + 연승 배지)
+	attachTitleBillboard(c, character)
+
+	-- v2: 경기 중 부활 처리 — 탈락자는 관전자, 살아있는 참가자는 자기 팀 스폰으로
+	if c.inMatch and matchPhase == "fighting" then
+		if matchEliminated[c.player] or c.eliminated then
+			c.spectating = true
+			c.alive = false
+			c.hp = 0
+			pcall(function() character:PivotTo(CFrame.new(arenaSpawnRootPos)) end)
+			if humanoid then humanoid.WalkSpeed = CONFIG.BASE_WALK_SPEED end
+		elseif c.matchSpawnCF then
+			c.hp = CONFIG.MAX_HP
+			humanoid.Health = CONFIG.MAX_HP
+			pcall(function() character:PivotTo(c.matchSpawnCF) end)
+		end
+	end
 
 	humanoid.Died:Connect(function()
 		onHumanoidDied(c)
@@ -1716,9 +3227,26 @@ local function onPlayerAdded(player)
 		lastDamagedAt = 0,
 		lastAttacker = nil,
 		lastAttackAt = 0,
+		-- v2
+		userId = player.UserId,
+		wins = profile.wins or 0,
+		losses = profile.losses or 0,
+		winStreak = profile.winStreak or 0,
+		bestWinStreak = profile.bestWinStreak or 0,
+		seasonPoints = profile.seasonPoints or 0,
+		seasonId = profile.seasonId or seasonId,
+		inMatch = false,
+		team = nil,
+		spectating = false,
+		seasonPlayed = false,
+		eliminated = false,
+		matchSpawnCF = nil,
+		titleGui = nil,
 	}
 	playerCombatants[player] = c
+	playerLang[player] = "ko"
 	addToAll(c)
+	syncAttributes(c)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(c, character)
@@ -1736,16 +3264,22 @@ local function onPlayerAdded(player)
 			onCharacterAdded(c, player.Character)
 		end)
 	end
-	-- 첫 스폰 전에도 HUD 가 기본값으로 뜨도록 한 번 보내둔다
+	-- 첫 스폰 전에도 HUD 가 기본값으로 뜨도록 한 번 보내둔다 (+ v2 랭킹 첫 전송)
 	task.spawn(function()
 		task.wait(0.5)
 		fireState(c)
+		pcall(function()
+			if player.Parent ~= nil or playerCombatants[player] == c then
+				RankingRemote:FireClient(player, buildRankingPayload(player))
+			end
+		end)
 	end)
 end
 
 local function onPlayerRemoving(player)
 	local c = playerCombatants[player]
 	if not c then return end
+	pcall(handlePlayerLeaveMatch, c)
 	saveProfile(player)
 	playerCombatants[player] = nil
 	removeFromAll(c)
@@ -1766,6 +3300,37 @@ local ACTION_HANDLERS = {
 	ult = function(c) tryUlt(c) end,
 	hello = function(c) fireState(c) end,
 	ping = function(c) fireState(c) end,
+	-- v2: 매칭 / 랭킹 / 언어
+	queue_join = function(c, a)
+		if type(a) == "string" and queues[a] then joinQueue(c, a) end
+	end,
+	queue_leave = function(c, a)
+		leaveQueue(c, (type(a) == "string" and a) or nil)
+	end,
+	queue_toggle = function(c, a)
+		if type(a) == "string" and queues[a] then
+			if c.player and playerQueueMode[c.player] == a then
+				leaveQueue(c, a)
+			else
+				joinQueue(c, a)
+			end
+		end
+	end,
+	bot_duel = function(c) startBotDuel(c) end,
+	set_lang = function(c, a)
+		if c.player and (a == "en" or a == "ko") then
+			playerLang[c.player] = a
+			refreshAllTitleBillboards()
+			updatePortalTexts()
+			fireState(c)
+		end
+	end,
+	get_ranking = function(c)
+		pcall(refreshRanking, false, false)
+		if c.player then
+			pcall(function() RankingRemote:FireClient(c.player, buildRankingPayload(c.player)) end)
+		end
+	end,
 }
 
 ActionRemote.OnServerEvent:Connect(function(player, action, a)
@@ -1850,6 +3415,15 @@ local function serverTick(dt)
 		end
 	end
 
+	-- ⑤-b v2: 1v1 봇 결투 봇 AI
+	if matchDuelBot and matchDuelBot.alive then
+		if matchDuelBot.glow and matchDuelBot.glowOffAt and t >= matchDuelBot.glowOffAt then
+			matchDuelBot.glow.Transparency = 1
+			matchDuelBot.glowOffAt = nil
+		end
+		botAI(matchDuelBot, t)
+	end
+
 	-- ⑥ 상태 스냅샷 10Hz 전송 (플레이어)
 	if t - (lastBroadcastAt or 0) >= CONFIG.STATE_INTERVAL then
 		lastBroadcastAt = t
@@ -1868,7 +3442,21 @@ local function serverTick(dt)
 				animateBot(bot, t)
 			end
 		end
+		if matchDuelBot and matchDuelBot.alive then
+			animateBot(matchDuelBot, t)
+		end
 	end
+
+	-- ⑧ v2: 매칭 진행 루프 (카운트다운 → 경기 → 결과 → 로비 복귀)
+	if matchPhase ~= "idle" then
+		local okMatch, errMatch = pcall(matchTick, t)
+		if not okMatch then
+			warn("[Colosseum] 매칭 틱 오류: " .. tostring(errMatch))
+		end
+	end
+
+	-- ⑨ v2: 시즌(연월) 변경 감지 → 시즌 포인트 자동 리셋
+	checkSeasonRollover(t)
 end
 
 --==========================================================================

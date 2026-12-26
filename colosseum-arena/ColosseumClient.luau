@@ -1,13 +1,17 @@
 --[[
-	⚔️ COLOSSEUM ARENA — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v2 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 "ColosseumClient" 로 하면 끝.
 
 	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
-	■ 담당: 고대 로마풍 HUD (체력·대시 쿨·궁극기 게이지·킬/연승/골드·한/영 전환),
+	■ 담당: 고대 로마풍 HUD (체력·대시 쿨·궁극기 게이지·킬/승/패/연승/골드·칭호·한/영 전환),
 	        검 휘두르기·방패 들기·기절 포즈(실시간), 3D 검기 호·패링 황금 충격파·피격 스파크·데미지 숫자,
 	        대시 잔상·궁극기 황금 일섬 연출·카메라 쉐이크·효과음
+	■ [v2 추가]
+	   ① 상단 ⚔ 경기 신청 버튼 → 1v1 / 2v2 / 3v3 대기열 참가·취소 모달 + 🤖 1v1 봇 결투 바로 시작
+	   ② 상단 🏆 랭킹 버튼 → 고대 로마풍 시즌 결투 랭킹 TOP 10 모달 (내 순위 표시, DZ_ColosseumRanking 수신)
+	   ③ 카운트다운 · 경기 배너(팀·남은 시간) · 승리/패배 결과 팝업 · 3연승 축하 · 칭호 승급 팝업
 --]]
 
 local Players = game:GetService("Players")
@@ -25,6 +29,7 @@ local ActionRemote = remotes:WaitForChild("Action", 15)
 local StateRemote = remotes:WaitForChild("State", 15)
 local FxRemote = remotes:WaitForChild("Fx", 15)
 if not ActionRemote or not StateRemote or not FxRemote then return end
+local RankingRemote = remotes:FindFirstChild("DZ_ColosseumRanking") or remotes:WaitForChild("DZ_ColosseumRanking", 10)
 
 local playerGui = player:WaitForChild("PlayerGui", 15)
 if not playerGui then return end
@@ -103,6 +108,66 @@ local STR = {
 		cant_act = "지금은 행동할 수 없습니다",
 		welcome = "⚔ 콜로세움 아레나에 입장!",
 		stunned = "💫 기절!",
+		-- v2: 매칭
+		wins = "🏆 승",
+		losses = "💀 패",
+		queue_btn = "⚔ 경기 신청",
+		queue_in_match = "⚔ 경기 중",
+		queue_cancel_fmt = "✖ 대기 취소 · %s",
+		queue_modal_title = "⚔ 경기 신청",
+		queue_modal_sub = "방식을 고르면 자동으로 상대를 찾아 3초 카운트다운 뒤 투기장으로 이동합니다 (최대 120초)",
+		queue_mode_1v1 = "1v1 · 1:1 결투",
+		queue_mode_2v2 = "2v2 · 2:2 팀전",
+		queue_mode_3v3 = "3v3 · 3:3 팀전",
+		queue_wait_fmt = "대기 %d / %d명",
+		queue_join = "참가",
+		queue_cancel = "취소",
+		queue_bot_duel = "🤖 1v1 봇 결투 바로 시작",
+		queue_bot_duel_sub = "혼자 스튜디오에서 바로 테스트 — 3초 뒤 결투가 시작됩니다 (승리도 기록에 반영)",
+		queue_hint = "로비의 1v1 / 2v2 / 3v3 포탈에 다가가 E 를 눌러도 대기열에 들어갈 수 있어요!",
+		queue_joined_fmt = "⚔ %s 대기열 참가! (%d/%d명)",
+		queue_left = "대기열에서 나왔습니다",
+		queue_busy = "지금은 경기 중이라 신청할 수 없습니다",
+		queue_cancelled = "인원이 부족해 매칭이 취소되었습니다",
+		close = "✕ 닫기",
+		countdown_fmt = "⚔ %s 시작까지 %d",
+		countdown_sub = "팀이 배정되었습니다 — 잠시 후 투기장으로 이동합니다",
+		match_start_fmt = "⚔ %s 경기 시작!",
+		match_start_sub = "상대 팀을 모두 쓰러뜨려라! ⏱ 최대 %d초",
+		match_banner_fmt = "⚔ %s · %s · ⏱ %d초",
+		match_result_banner = "🏁 경기 종료 — 3초 뒤 로비로 복귀합니다",
+		team_a = "🔵 팀 A",
+		team_b = "🔴 팀 B",
+		match_win = "🏆 승리!",
+		match_win_sub_fmt = "시즌 점수 +%d · 골드 +%d 🪙 · 🔥%d연승",
+		match_lose = "💀 패배...",
+		match_lose_sub = "위로 골드 +15 🪙 · 다음엔 이겨요!",
+		match_draw = "🤝 무승부",
+		match_draw_sub = "참여 골드 +15 🪙",
+		match_return = "🏛 로비로 복귀했습니다",
+		death_sub_match = "경기가 끝나면 로비로 돌아갑니다 (관전 중)",
+		title_up = "🎖 칭호 승급!",
+		title_up_sub_fmt = "'%s' 해금!",
+		title_up_other_fmt = "🎖 %s 님이 '%s' 칭호를 획득!",
+		title_fmt = "🎖 %s",
+		streak_celebrate_fmt = "🎉 %s 님이 %d연승 달성! 🔥",
+		season_fmt = "시즌 %s",
+		season_change_fmt = "🏆 새 시즌 시작! (%s) — 시즌 포인트가 초기화되었습니다",
+		-- v2: 랭킹
+		rank_btn = "🏆 랭킹",
+		rank_modal_title = "🏆 시즌 결투 랭킹",
+		rank_modal_sub_fmt = "%s · TOP %d",
+		rank_col_rank = "순위",
+		rank_col_name = "검투사",
+		rank_col_title = "칭호",
+		rank_col_wl = "승 / 패",
+		rank_col_streak = "연승",
+		rank_col_points = "점수",
+		rank_empty = "아직 기록이 없습니다.\n첫 경기를 치르고 랭킹 1위에 올라 보세요!",
+		rank_loading = "랭킹을 불러오는 중...",
+		rank_my_fmt = "내 순위: %d위 · %d점 (승 %d / 패 %d · 🔥%d연승)",
+		rank_my_unranked = "내 순위: 아직 순위 밖 — 경기에 참가해서 점수를 쌓아 보세요!",
+		rank_updated_fmt = "시즌 %s 기준 · 실시간 서버 랭킹 + OrderedDataStore",
 	},
 	en = {
 		title = "⚔ COLOSSEUM GLADIATOR",
@@ -144,6 +209,66 @@ local STR = {
 		cant_act = "You cannot act right now",
 		welcome = "⚔ Welcome to the Colosseum Arena!",
 		stunned = "💫 STUNNED!",
+		-- v2
+		wins = "🏆 WINS",
+		losses = "💀 LOSSES",
+		queue_btn = "⚔ FIND MATCH",
+		queue_in_match = "⚔ IN MATCH",
+		queue_cancel_fmt = "✖ CANCEL · %s",
+		queue_modal_title = "⚔ FIND MATCH",
+		queue_modal_sub = "Pick a mode — automatic matching, 3s countdown, then teleport to the arena (max 120s)",
+		queue_mode_1v1 = "1v1 · Duel",
+		queue_mode_2v2 = "2v2 · Team Battle",
+		queue_mode_3v3 = "3v3 · Team Battle",
+		queue_wait_fmt = "Waiting %d / %d",
+		queue_join = "Join",
+		queue_cancel = "Cancel",
+		queue_bot_duel = "🤖 Start 1v1 Bot Duel Now",
+		queue_bot_duel_sub = "Solo Studio test — duel starts in 3s (win counts in your record)",
+		queue_hint = "Walk to a 1v1 / 2v2 / 3v3 portal in the lobby and press E to queue too!",
+		queue_joined_fmt = "⚔ Joined %s queue! (%d/%d)",
+		queue_left = "Left the queue",
+		queue_busy = "You cannot queue right now (in a match)",
+		queue_cancelled = "Not enough players — matchmaking cancelled",
+		close = "✕ Close",
+		countdown_fmt = "⚔ %s starts in %d",
+		countdown_sub = "Teams assigned — teleporting to the arena soon",
+		match_start_fmt = "⚔ %s MATCH START!",
+		match_start_sub = "Defeat the enemy team! ⏱ Max %d seconds",
+		match_banner_fmt = "⚔ %s · %s · ⏱ %ds",
+		match_result_banner = "🏁 Match over — returning to lobby in 3s",
+		team_a = "🔵 TEAM A",
+		team_b = "🔴 TEAM B",
+		match_win = "🏆 VICTORY!",
+		match_win_sub_fmt = "Season points +%d · Gold +%d 🪙 · 🔥%d win streak",
+		match_lose = "💀 DEFEAT...",
+		match_lose_sub = "Consolation gold +15 🪙 — get them next time!",
+		match_draw = "🤝 DRAW",
+		match_draw_sub = "Participation gold +15 🪙",
+		match_return = "🏛 Returned to the lobby",
+		death_sub_match = "You return to the lobby when the match ends (spectating)",
+		title_up = "🎖 TITLE PROMOTED!",
+		title_up_sub_fmt = "'%s' unlocked!",
+		title_up_other_fmt = "🎖 %s earned the '%s' title!",
+		title_fmt = "🎖 %s",
+		streak_celebrate_fmt = "🎉 %s hit a %d win streak! 🔥",
+		season_fmt = "Season %s",
+		season_change_fmt = "🏆 New season started! (%s) — season points reset",
+		-- v2: ranking
+		rank_btn = "🏆 RANKING",
+		rank_modal_title = "🏆 SEASON DUEL RANKING",
+		rank_modal_sub_fmt = "%s · TOP %d",
+		rank_col_rank = "Rank",
+		rank_col_name = "Gladiator",
+		rank_col_title = "Title",
+		rank_col_wl = "W / L",
+		rank_col_streak = "Streak",
+		rank_col_points = "Points",
+		rank_empty = "No records yet.\nPlay your first match and claim rank #1!",
+		rank_loading = "Loading ranking...",
+		rank_my_fmt = "My rank: #%d · %d pts (Wins %d / Losses %d · 🔥%d streak)",
+		rank_my_unranked = "My rank: unranked — join a match and earn points!",
+		rank_updated_fmt = "Season %s · live server ranking + OrderedDataStore",
 	},
 }
 
@@ -157,6 +282,24 @@ local function L(key)
 	local k = STR.ko
 	return (k and k[key]) or tostring(key)
 end
+
+-- v2: 검투사 칭호 6단계 (서버 TITLES 와 같은 순서)
+local TITLE_NAMES = {
+	{ ko = "초보 검투사", en = "Novice Gladiator" },
+	{ ko = "투기장의 도전자", en = "Arena Challenger" },
+	{ ko = "피의 검투사", en = "Blood Gladiator" },
+	{ ko = "백전노장", en = "Iron Veteran" },
+	{ ko = "콜로세움의 패왕", en = "Colosseum Overlord" },
+	{ ko = "전설의 챔피언", en = "Legendary Champion" },
+}
+local function titleName(tier)
+	local t = TITLE_NAMES[tier] or TITLE_NAMES[1]
+	if lang == "en" then return t.en end
+	return t.ko
+end
+local MODE_ORDER = { "1v1", "2v2", "3v3" }
+local MODE_NEED = { ["1v1"] = 2, ["2v2"] = 4, ["3v3"] = 6 }
+local MODE_LABEL_KEY = { ["1v1"] = "queue_mode_1v1", ["2v2"] = "queue_mode_2v2", ["3v3"] = "queue_mode_3v3" }
 
 local BIG_KEYS = {
 	parry = true, parried = true, guardbreak = true, guardbreak_self = true,
@@ -214,12 +357,12 @@ local function addCorner(inst, radius)
 	return c
 end
 
--- ── 상단 바: 킬 / 연승 / 골드 + 언어 버튼 ────────────────────────────────
+-- ── 상단 바: 킬 / 승 / 패 / 연승 / 골드 + 칭호 + 경기 신청 / 랭킹 / 언어 버튼 ──
 local topBar = new("Frame", {
 	Name = "TopBar",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 10),
-	Size = UDim2.new(0, 600, 0, 72),
+	Position = UDim2.new(0.5, 0, 0, 8),
+	Size = UDim2.new(0, 640, 0, 108),
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.12,
 	BorderSizePixel = 0,
@@ -228,61 +371,111 @@ local topBar = new("Frame", {
 addStroke(topBar, GOLD, 2.5, 0.12)
 addCorner(topBar, 12)
 
-local function makeStat(idx, captionKey, accent)
+local STAT_X = { 12, 108, 204, 300, 396 }
+local function makeStat(name, x, captionKey, accent)
 	local stat = new("Frame", {
-		Name = "Stat" .. idx,
-		Position = UDim2.new(0, 16 + (idx - 1) * 168, 0, 6),
-		Size = UDim2.new(0, 160, 0, 60),
+		Name = name,
+		Position = UDim2.new(0, x, 0, 4),
+		Size = UDim2.new(0, 94, 0, 54),
 		BackgroundTransparency = 1,
 	}, topBar)
 	local cap = new("TextLabel", {
 		Name = "Caption",
-		Size = UDim2.new(1, 0, 0, 20),
+		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundTransparency = 1,
 		Font = Enum.Font.Garamond,
-		TextSize = 16,
+		TextSize = 14,
 		TextColor3 = accent or GOLD,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Text = L(captionKey),
 	}, stat)
 	local val = new("TextLabel", {
 		Name = "Value",
-		Position = UDim2.new(0, 0, 0, 18),
-		Size = UDim2.new(1, 0, 0, 38),
+		Position = UDim2.new(0, 0, 0, 16),
+		Size = UDim2.new(1, 0, 0, 32),
 		BackgroundTransparency = 1,
 		Font = Enum.Font.Garamond,
-		TextSize = 32,
+		TextSize = 27,
 		TextColor3 = PARCHMENT,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "0",
 	}, stat)
 	return stat, cap, val
 end
-local _, killsCap, killsValue = makeStat(1, "kills", Color3.fromRGB(255, 150, 130))
-local _, streakCap, streakValue = makeStat(2, "streak", Color3.fromRGB(255, 190, 90))
-local _, goldCap, goldValue = makeStat(3, "gold", GOLD_BRIGHT)
+local _, killsCap, killsValue = makeStat("Stat1", STAT_X[1], "kills", Color3.fromRGB(255, 150, 130))
+local _, winsCap, winsValue = makeStat("StatWins", STAT_X[2], "wins", GOLD_BRIGHT)
+local _, lossesCap, lossesValue = makeStat("StatLosses", STAT_X[3], "losses", Color3.fromRGB(190, 194, 208))
+local _, streakCap, streakValue = makeStat("Stat2", STAT_X[4], "streak", Color3.fromRGB(255, 190, 90))
+local _, goldCap, goldValue = makeStat("Stat3", STAT_X[5], "gold", GOLD_BRIGHT)
 
 -- 세로 구분선
-for i = 1, 2 do
+for i = 1, 4 do
 	new("Frame", {
 		Name = "Divider" .. i,
-		Position = UDim2.new(0, 14 + i * 168, 0, 12),
-		Size = UDim2.new(0, 1, 0, 48),
+		Position = UDim2.new(0, 104 + (i - 1) * 96, 0, 10),
+		Size = UDim2.new(0, 1, 0, 42),
 		BackgroundColor3 = GOLD,
 		BackgroundTransparency = 0.65,
 		BorderSizePixel = 0,
 	}, topBar)
 end
 
+local function makeTopButton(name, x, w, text)
+	local b = new("TextButton", {
+		Name = name,
+		Position = UDim2.new(0, x, 0, 64),
+		Size = UDim2.new(0, w, 0, 34),
+		BackgroundColor3 = PANEL_BG2,
+		BorderSizePixel = 0,
+		Font = Enum.Font.Garamond,
+		TextSize = 17,
+		TextColor3 = GOLD_BRIGHT,
+		Text = text,
+		AutoButtonColor = true,
+		ZIndex = 11,
+	}, topBar)
+	addStroke(b, GOLD, 2, 0.15)
+	addCorner(b, 8)
+	return b
+end
+
+-- v2: 칭호 · 시즌 · 경기 신청 · 랭킹 버튼 (상단 바 2번째 줄)
+local titleLabel = new("TextLabel", {
+	Name = "TitleLabel",
+	Position = UDim2.new(0, 12, 0, 66),
+	Size = UDim2.new(0, 224, 0, 30),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 17,
+	TextColor3 = GOLD_BRIGHT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = string.format(L("title_fmt"), titleName(1)),
+	ZIndex = 11,
+}, topBar)
+local queueButton = makeTopButton("QueueButton", 238, 146, L("queue_btn"))
+local rankButton = makeTopButton("RankButton", 390, 108, L("rank_btn"))
+local seasonLabel = new("TextLabel", {
+	Name = "SeasonLabel",
+	Position = UDim2.new(0, 502, 0, 68),
+	Size = UDim2.new(0, 130, 0, 26),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(200, 180, 140),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	Text = "",
+	ZIndex = 11,
+}, topBar)
+
 local langButton = new("TextButton", {
 	Name = "LangButton",
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -12, 0.5, 0),
-	Size = UDim2.new(0, 80, 0, 40),
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -8, 0, 5),
+	Size = UDim2.new(0, 72, 0, 30),
 	BackgroundColor3 = PANEL_BG2,
 	BorderSizePixel = 0,
 	Font = Enum.Font.Garamond,
-	TextSize = 18,
+	TextSize = 17,
 	TextColor3 = GOLD_BRIGHT,
 	Text = L("lang_btn"),
 	AutoButtonColor = true,
@@ -566,6 +759,490 @@ local deathSub = new("TextLabel", {
 	Text = "",
 	ZIndex = 56,
 }, deathOverlay)
+
+--==========================================================================
+-- 3-B. v2: 매칭 카운트다운 · 경기 배너 · 경기 신청 모달 · 시즌 랭킹 모달
+--==========================================================================
+-- 클라이언트 상태 (서버 스냅샷으로 갱신) — 모달/버튼 핸들러보다 먼저 선언
+local state = {
+	hp = 100, maxHp = 100, ult = 0, ultMax = 100, kills = 0, streak = 0, gold = 0,
+	dashCd = 0, dashCdMax = T.DASH_CD, stunned = 0, blocking = false, invuln = 0,
+	dashing = 0, ultActive = false, alive = true, comboStage = 0,
+	-- v2
+	wins = 0, losses = 0, winStreak = 0, bestWinStreak = 0, seasonPoints = 0,
+	seasonId = "", titleTier = 1,
+	inMatch = false, team = nil, queueMode = nil, queueCounts = nil, queueNeeds = nil,
+	reservedMode = nil, matchPhase = "idle", matchMode = nil, matchCountdown = 0, matchRemain = 0,
+	lang = "ko",
+}
+local showToastV2 = function() end -- 아래 showToast 정의 후 연결
+
+local countdownLabel = new("TextLabel", {
+	Name = "CountdownLabel",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.31, 0),
+	Size = UDim2.new(0, 760, 0, 84),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 58,
+	TextScaled = true,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.15,
+	Text = "",
+	Visible = false,
+	ZIndex = 58,
+}, gui)
+local countdownSub = new("TextLabel", {
+	Name = "CountdownSub",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.31, 58),
+	Size = UDim2.new(0, 680, 0, 30),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 21,
+	TextColor3 = PARCHMENT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.2,
+	Text = "",
+	Visible = false,
+	ZIndex = 58,
+}, gui)
+local matchBanner = new("TextLabel", {
+	Name = "MatchBanner",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 122),
+	Size = UDim2.new(0, 640, 0, 28),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 20,
+	TextColor3 = PARCHMENT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.2,
+	Text = "",
+	Visible = false,
+	ZIndex = 40,
+}, gui)
+
+local function makeModal(name, w, h)
+	local modal = new("Frame", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Size = UDim2.new(0, w, 0, h),
+		BackgroundColor3 = PANEL_BG,
+		BackgroundTransparency = 0.04,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 80,
+	}, gui)
+	addStroke(modal, GOLD, 3, 0.08)
+	addCorner(modal, 16)
+	-- 내부 상단 장식 띠
+	local band = new("Frame", {
+		Name = "TopBand",
+		Size = UDim2.new(1, 0, 0, 6),
+		BackgroundColor3 = GOLD,
+		BackgroundTransparency = 0.15,
+		BorderSizePixel = 0,
+		ZIndex = 81,
+	}, modal)
+	new("UICorner", { CornerRadius = UDim.new(0, 16) }, band)
+	return modal
+end
+
+local function makeModalClose(name, parent, yFromBottom)
+	local btn = new("TextButton", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -(yFromBottom or 14)),
+		Size = UDim2.new(0, 130, 0, 34),
+		BackgroundColor3 = PANEL_BG2,
+		BorderSizePixel = 0,
+		Font = Enum.Font.Garamond,
+		TextSize = 16,
+		TextColor3 = GOLD_BRIGHT,
+		Text = L("close"),
+		AutoButtonColor = true,
+		ZIndex = 86,
+	}, parent)
+	addStroke(btn, GOLD, 2, 0.2)
+	addCorner(btn, 8)
+	return btn
+end
+
+-- ── ⚔ 경기 신청 모달 ──
+local queueModal = makeModal("MatchmakingModal", 440, 486)
+local queueModalTitle = new("TextLabel", {
+	Name = "ModalTitle",
+	Size = UDim2.new(1, 0, 0, 34),
+	Position = UDim2.new(0, 0, 0, 16),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 27,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L("queue_modal_title"),
+	ZIndex = 82,
+}, queueModal)
+local queueModalSub = new("TextLabel", {
+	Name = "ModalSub",
+	Position = UDim2.new(0, 16, 0, 52),
+	Size = UDim2.new(1, -32, 0, 40),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(210, 190, 150),
+	TextWrapped = true,
+	Text = L("queue_modal_sub"),
+	ZIndex = 82,
+}, queueModal)
+
+local queueRows = {}
+for i, mode in ipairs(MODE_ORDER) do
+	local row = new("Frame", {
+		Name = "ModeRow_" .. mode,
+		Position = UDim2.new(0, 16, 0, 98 + (i - 1) * 68),
+		Size = UDim2.new(1, -32, 0, 58),
+		BackgroundColor3 = PANEL_BG2,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 82,
+	}, queueModal)
+	addStroke(row, GOLD, 1.5, 0.4)
+	addCorner(row, 10)
+	local modeLbl = new("TextLabel", {
+		Name = "ModeName",
+		Position = UDim2.new(0, 12, 0, 5),
+		Size = UDim2.new(0, 230, 0, 24),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 19,
+		TextColor3 = PARCHMENT,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = L(MODE_LABEL_KEY[mode]),
+		ZIndex = 83,
+	}, row)
+	local statusLbl = new("TextLabel", {
+		Name = "ModeStatus",
+		Position = UDim2.new(0, 12, 0, 30),
+		Size = UDim2.new(0, 230, 0, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 14,
+		TextColor3 = Color3.fromRGB(200, 180, 140),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = string.format(L("queue_wait_fmt"), 0, MODE_NEED[mode]),
+		ZIndex = 83,
+	}, row)
+	local joinBtn = new("TextButton", {
+		Name = "JoinButton",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -10, 0.5, 0),
+		Size = UDim2.new(0, 84, 0, 36),
+		BackgroundColor3 = Color3.fromRGB(58, 40, 18),
+		BorderSizePixel = 0,
+		Font = Enum.Font.Garamond,
+		TextSize = 17,
+		TextColor3 = GOLD_BRIGHT,
+		Text = L("queue_join"),
+		AutoButtonColor = true,
+		ZIndex = 84,
+	}, row)
+	addStroke(joinBtn, GOLD, 2, 0.2)
+	addCorner(joinBtn, 8)
+	queueRows[mode] = { row = row, name = modeLbl, status = statusLbl, button = joinBtn }
+end
+
+local botDuelButton = new("TextButton", {
+	Name = "BotDuelButton",
+	Position = UDim2.new(0, 16, 0, 98 + 3 * 68 + 4),
+	Size = UDim2.new(1, -32, 0, 44),
+	BackgroundColor3 = Color3.fromRGB(60, 22, 18),
+	BorderSizePixel = 0,
+	Font = Enum.Font.Garamond,
+	TextSize = 19,
+	TextColor3 = Color3.fromRGB(255, 226, 190),
+	Text = L("queue_bot_duel"),
+	AutoButtonColor = true,
+	ZIndex = 84,
+}, queueModal)
+addStroke(botDuelButton, Color3.fromRGB(255, 150, 100), 2, 0.2)
+addCorner(botDuelButton, 10)
+local botDuelSub = new("TextLabel", {
+	Name = "BotDuelSub",
+	Position = UDim2.new(0, 20, 0, 98 + 3 * 68 + 52),
+	Size = UDim2.new(1, -40, 0, 32),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(200, 180, 140),
+	TextWrapped = true,
+	Text = L("queue_bot_duel_sub"),
+	ZIndex = 83,
+}, queueModal)
+local queueHint = new("TextLabel", {
+	Name = "QueueHint",
+	Position = UDim2.new(0, 20, 0, 98 + 3 * 68 + 90),
+	Size = UDim2.new(1, -40, 0, 34),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(170, 155, 125),
+	TextWrapped = true,
+	Text = L("queue_hint"),
+	ZIndex = 83,
+}, queueModal)
+local queueClose = makeModalClose("CloseButton", queueModal, 12)
+
+-- ── 🏆 시즌 랭킹 모달 ──
+local rankingModal = makeModal("RankingModal", 560, 640)
+local rankModalTitle = new("TextLabel", {
+	Name = "ModalTitle",
+	Size = UDim2.new(1, 0, 0, 34),
+	Position = UDim2.new(0, 0, 0, 14),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 27,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L("rank_modal_title"),
+	ZIndex = 82,
+}, rankingModal)
+local rankModalSub = new("TextLabel", {
+	Name = "ModalSub",
+	Position = UDim2.new(0, 0, 0, 48),
+	Size = UDim2.new(1, 0, 0, 22),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 15,
+	TextColor3 = Color3.fromRGB(210, 190, 150),
+	Text = "",
+	ZIndex = 82,
+}, rankingModal)
+local RANK_COLS = {
+	{ key = "rank_col_rank", name = "Rank", x = 10, w = 46 },
+	{ key = "rank_col_name", name = "Name", x = 58, w = 118 },
+	{ key = "rank_col_title", name = "Title", x = 180, w = 126 },
+	{ key = "rank_col_wl", name = "WL", x = 308, w = 72 },
+	{ key = "rank_col_streak", name = "Streak", x = 382, w = 48 },
+	{ key = "rank_col_points", name = "Points", x = 432, w = 116 },
+}
+local rankHeaders = {}
+local rankHeaderRow = new("Frame", {
+	Name = "HeaderRow",
+	Position = UDim2.new(0, 12, 0, 78),
+	Size = UDim2.new(1, -24, 0, 24),
+	BackgroundColor3 = Color3.fromRGB(50, 36, 20),
+	BackgroundTransparency = 0.2,
+	BorderSizePixel = 0,
+	ZIndex = 82,
+}, rankingModal)
+for _, col in ipairs(RANK_COLS) do
+	local h = new("TextLabel", {
+		Name = "ColHeader_" .. col.name,
+		Position = UDim2.new(0, col.x, 0, 0),
+		Size = UDim2.new(0, col.w, 1, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 13,
+		TextColor3 = GOLD,
+		TextXAlignment = (col.name == "Rank" or col.name == "Streak" or col.name == "Points") and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left,
+		Text = L(col.key),
+		ZIndex = 83,
+	}, rankHeaderRow)
+	rankHeaders[col.name] = h
+end
+
+local rankRows = {}
+for i = 1, 10 do
+	local row = new("Frame", {
+		Name = "RankRow" .. i,
+		Position = UDim2.new(0, 12, 0, 104 + (i - 1) * 38),
+		Size = UDim2.new(1, -24, 0, 36),
+		BackgroundColor3 = (i % 2 == 0) and Color3.fromRGB(42, 31, 21) or Color3.fromRGB(30, 22, 16),
+		BackgroundTransparency = 0.15,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 82,
+	}, rankingModal)
+	addCorner(row, 6)
+	local function cell(suffix, col, centered, color)
+		return new("TextLabel", {
+			Name = suffix,
+			Position = UDim2.new(0, col.x, 0, 0),
+			Size = UDim2.new(0, col.w, 1, 0),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.Garamond,
+			TextSize = 15,
+			TextColor3 = color or PARCHMENT,
+			TextXAlignment = centered and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left,
+			Text = "",
+			ZIndex = 83,
+		}, row)
+	end
+	rankRows[i] = {
+		row = row,
+		rank = cell("RankText", RANK_COLS[1], true, GOLD_BRIGHT),
+		name = cell("NameText", RANK_COLS[2], false, PARCHMENT),
+		title = cell("TitleText", RANK_COLS[3], false, GOLD_BRIGHT),
+		wl = cell("WLText", RANK_COLS[4], false, PARCHMENT),
+		streak = cell("StreakText", RANK_COLS[5], true, Color3.fromRGB(255, 180, 90)),
+		points = cell("PointsText", RANK_COLS[6], true, GOLD_BRIGHT),
+	}
+end
+local rankEmpty = new("TextLabel", {
+	Name = "RankEmpty",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0, 300),
+	Size = UDim2.new(0, 420, 0, 80),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 19,
+	TextColor3 = Color3.fromRGB(200, 180, 140),
+	TextWrapped = true,
+	Text = L("rank_empty"),
+	Visible = false,
+	ZIndex = 83,
+}, rankingModal)
+local myRankLabel = new("TextLabel", {
+	Name = "MyRankLabel",
+	Position = UDim2.new(0, 16, 0, 104 + 10 * 38 + 8),
+	Size = UDim2.new(1, -32, 0, 26),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 16,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L("rank_my_unranked"),
+	ZIndex = 83,
+}, rankingModal)
+local rankUpdatedLabel = new("TextLabel", {
+	Name = "RankUpdatedLabel",
+	Position = UDim2.new(0, 16, 0, 104 + 10 * 38 + 36),
+	Size = UDim2.new(1, -32, 0, 20),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 12,
+	TextColor3 = Color3.fromRGB(160, 145, 115),
+	Text = "",
+	ZIndex = 83,
+}, rankingModal)
+local rankClose = makeModalClose("CloseButton", rankingModal, 12)
+
+local rankingData = nil
+local function seasonText()
+	local sid = (rankingData and rankingData.seasonId) or (state and state.seasonId) or ""
+	if lang == "en" then return "Season " .. tostring(sid) end
+	return "시즌 " .. tostring(sid)
+end
+local function renderRankingModal()
+	if not rankingModal then return end
+	local entries = (rankingData and rankingData.entries) or {}
+	local maxRank = (rankingData and rankingData.maxRanking) or 10
+	rankModalSub.Text = string.format(L("rank_modal_sub_fmt"), seasonText(), maxRank)
+	for i = 1, 10 do
+		local cells = rankRows[i]
+		local e = entries[i]
+		if cells then
+			if e then
+				cells.row.Visible = true
+				cells.rank.Text = "#" .. tostring(e.rank or i)
+				cells.name.Text = tostring(e.name or "?")
+				cells.title.Text = titleName(e.titleTier or 1)
+				cells.wl.Text = string.format("%d / %d", e.wins or 0, e.losses or 0)
+				cells.streak.Text = string.format("🔥%d", e.winStreak or 0)
+				cells.points.Text = tostring(e.points or 0)
+			else
+				cells.row.Visible = false
+			end
+		end
+	end
+	rankEmpty.Visible = (#entries == 0)
+	if rankingData == nil then
+		rankEmpty.Text = L("rank_loading")
+		rankEmpty.Visible = true
+	else
+		rankEmpty.Text = L("rank_empty")
+		rankEmpty.Visible = (#entries == 0)
+	end
+	local myRank = rankingData and rankingData.myRank or 0
+	local myEntry = rankingData and rankingData.myEntry
+	if myRank <= 0 then
+		-- 페이로드에 myRank 가 없으면 목록에서 내 UserId 로 찾는다
+		for _, e in ipairs(entries) do
+			if tostring(e.userId) == tostring(player.UserId) then
+				myRank = e.rank or 0
+				myEntry = e
+				break
+			end
+		end
+	end
+	if myRank > 0 and myEntry then
+		myRankLabel.Text = string.format(L("rank_my_fmt"), myRank, myEntry.points or 0, myEntry.wins or 0, myEntry.losses or 0, myEntry.winStreak or 0)
+	else
+		myRankLabel.Text = L("rank_my_unranked")
+	end
+	rankUpdatedLabel.Text = string.format(L("rank_updated_fmt"), tostring((rankingData and rankingData.seasonId) or (state and state.seasonId) or ""))
+end
+
+local function updateQueueModal()
+	local counts = (state and state.queueCounts) or {}
+	local needs = (state and state.queueNeeds) or MODE_NEED
+	for _, mode in ipairs(MODE_ORDER) do
+		local row = queueRows[mode]
+		if row then
+			local c = counts[mode] or 0
+			local need = needs[mode] or MODE_NEED[mode]
+			row.status.Text = string.format(L("queue_wait_fmt"), c, need)
+			local queued = (state.queueMode == mode)
+			row.button.Text = queued and L("queue_cancel") or L("queue_join")
+			row.button.BackgroundColor3 = queued and Color3.fromRGB(92, 28, 24) or Color3.fromRGB(58, 40, 18)
+		end
+	end
+end
+
+local function openModal(which)
+	if which == "queue" then
+		rankingModal.Visible = false
+		queueModal.Visible = not queueModal.Visible
+		if queueModal.Visible then
+			updateQueueModal()
+			pcall(function() ActionRemote:FireServer("hello") end)
+		end
+	elseif which == "ranking" then
+		queueModal.Visible = false
+		rankingModal.Visible = not rankingModal.Visible
+		if rankingModal.Visible then
+			renderRankingModal()
+			pcall(function() ActionRemote:FireServer("get_ranking") end)
+		end
+	elseif which == "close" then
+		queueModal.Visible = false
+		rankingModal.Visible = false
+	end
+end
+
+queueButton.Activated:Connect(function() openModal("queue") end)
+rankButton.Activated:Connect(function() openModal("ranking") end)
+queueClose.Activated:Connect(function() openModal("close") end)
+rankClose.Activated:Connect(function() openModal("close") end)
+for _, mode in ipairs(MODE_ORDER) do
+	local row = queueRows[mode]
+	row.button.Activated:Connect(function()
+		if state.queueMode == mode then
+			pcall(function() ActionRemote:FireServer("queue_leave", mode) end)
+		elseif state.inMatch or state.matchPhase == "countdown" then
+			showToastV2(L("queue_busy"), Color3.fromRGB(255, 160, 120))
+		else
+			pcall(function() ActionRemote:FireServer("queue_join", mode) end)
+		end
+	end)
+end
+botDuelButton.Activated:Connect(function()
+	if state.inMatch or state.matchPhase == "countdown" then
+		showToastV2(L("queue_busy"), Color3.fromRGB(255, 160, 120))
+	else
+		pcall(function() ActionRemote:FireServer("bot_duel") end)
+	end
+end)
 
 --==========================================================================
 -- 4. 효과음 (Roblox 기본 내장 사운드 + pcall 폴백)
@@ -980,6 +1657,9 @@ local function showToast(text, color)
 	toastLabel.Visible = true
 	toastUntil = os.clock() + 1.5
 end
+showToastV2 = function(text, color)
+	showToast(text, color)
+end
 
 local function handlePopup(fx)
 	local key = fx.key
@@ -1032,11 +1712,6 @@ end
 --==========================================================================
 -- 7. 클라이언트 상태 & HUD 갱신
 --==========================================================================
-local state = {
-	hp = 100, maxHp = 100, ult = 0, ultMax = 100, kills = 0, streak = 0, gold = 0,
-	dashCd = 0, dashCdMax = T.DASH_CD, stunned = 0, blocking = false, invuln = 0,
-	dashing = 0, ultActive = false, alive = true, comboStage = 0,
-}
 local dashReadyAt = 0
 local stunUntilLocal = 0
 local invulnUntilLocal = 0
@@ -1083,10 +1758,52 @@ local function updateHUD(now)
 		ultStroke.Thickness = 1.5
 	end
 
-	-- 킬 / 연승 / 골드
+	-- 킬 / 승 / 패 / 연승 / 골드 (v2: 연승은 매칭 승리 연속 기록)
 	killsValue.Text = tostring(state.kills or 0)
-	streakValue.Text = tostring(state.streak or 0)
+	winsValue.Text = tostring(state.wins or 0)
+	lossesValue.Text = tostring(state.losses or 0)
+	streakValue.Text = tostring(state.winStreak or 0)
 	goldValue.Text = tostring(state.gold or 0)
+
+	-- v2: 칭호 · 시즌 · 경기 신청 버튼
+	titleLabel.Text = string.format(L("title_fmt"), titleName(state.titleTier or 1))
+	local sid = tostring(state.seasonId or "")
+	local wantSeason = (sid ~= "") and string.format(L("season_fmt"), sid) or L("season_fmt")
+	if seasonLabel.Text ~= wantSeason then seasonLabel.Text = wantSeason end
+	if state.inMatch then
+		queueButton.Text = L("queue_in_match")
+	elseif state.queueMode then
+		queueButton.Text = string.format(L("queue_cancel_fmt"), tostring(state.queueMode))
+	elseif state.matchPhase == "countdown" and state.reservedMode then
+		queueButton.Text = string.format(L("queue_cancel_fmt"), tostring(state.reservedMode))
+	else
+		queueButton.Text = L("queue_btn")
+	end
+	if queueModal.Visible then updateQueueModal() end
+
+	-- v2: 카운트다운 (참가 예약자에게만 표시)
+	local inCd = (state.matchPhase == "countdown") and (state.reservedMode ~= nil) and ((state.matchCountdown or 0) > 0)
+	if inCd then
+		countdownLabel.Visible = true
+		countdownLabel.Text = string.format(L("countdown_fmt"), tostring(state.matchMode or state.reservedMode or ""), math.max(1, math.ceil(state.matchCountdown or 0)))
+		countdownSub.Visible = true
+		countdownSub.Text = L("countdown_sub")
+	else
+		countdownLabel.Visible = false
+		countdownSub.Visible = false
+	end
+
+	-- v2: 경기 배너 (진행 중: 모드 · 팀 · 남은 시간 / 결과 대기)
+	if state.inMatch and state.matchPhase == "fighting" then
+		matchBanner.Visible = true
+		local teamTxt = (state.team == "A") and L("team_a") or L("team_b")
+		matchBanner.Text = string.format(L("match_banner_fmt"), tostring(state.matchMode or "1v1"), teamTxt, math.max(0, math.ceil(state.matchRemain or 0)))
+	elseif state.inMatch and state.matchPhase == "result" then
+		matchBanner.Visible = true
+		matchBanner.Text = L("match_result_banner")
+	else
+		matchBanner.Visible = false
+	end
 
 	-- 연타
 	if (state.comboStage or 0) >= 2 and now < (comboExpireLocal or 0) then
@@ -1118,6 +1835,10 @@ local function updateHUD(now)
 			deathSub.Text = L("death_sub")
 		end
 	end
+	if dead then
+		local wantSub = state.inMatch and L("death_sub_match") or L("death_sub")
+		if deathSub.Text ~= wantSub then deathSub.Text = wantSub end
+	end
 
 	-- 팝업 페이드
 	if bigPopup.Visible and now > bigPopupUntil then
@@ -1133,18 +1854,44 @@ end
 
 local function applyLanguage()
 	killsCap.Text = L("kills")
+	winsCap.Text = L("wins")
+	lossesCap.Text = L("losses")
 	streakCap.Text = L("streak")
 	goldCap.Text = L("gold")
 	keyGuide.Text = L("guide")
 	langButton.Text = L("lang_btn")
 	deathTitle.Text = L("death_title")
 	deathSub.Text = L("death_sub")
+	-- v2 모달/버튼 문자열
+	queueButton.Text = L("queue_btn")
+	rankButton.Text = L("rank_btn")
+	queueModalTitle.Text = L("queue_modal_title")
+	queueModalSub.Text = L("queue_modal_sub")
+	botDuelButton.Text = L("queue_bot_duel")
+	botDuelSub.Text = L("queue_bot_duel_sub")
+	queueHint.Text = L("queue_hint")
+	queueClose.Text = L("close")
+	for _, mode in ipairs(MODE_ORDER) do
+		local row = queueRows[mode]
+		if row then
+			row.name.Text = L(MODE_LABEL_KEY[mode])
+		end
+	end
+	rankModalTitle.Text = L("rank_modal_title")
+	rankClose.Text = L("close")
+	for _, col in ipairs(RANK_COLS) do
+		local h = rankHeaders[col.name]
+		if h then h.Text = L(col.key) end
+	end
+	renderRankingModal()
 	updateHUD(os.clock())
 end
 
 langButton.Activated:Connect(function()
 	lang = (lang == "ko") and "en" or "ko"
 	applyLanguage()
+	-- 머리 위 칭호 BillboardGui 도 서버에서 즉시 한/영 전환
+	pcall(function() ActionRemote:FireServer("set_lang", lang) end)
 end)
 langButton.MouseButton1Click:Connect(function()
 	-- Activated 가 없는 환경(터치 등)을 위한 보조 연결
@@ -1435,6 +2182,11 @@ StateRemote.OnClientEvent:Connect(function(snap)
 	for k, v in pairs(snap) do
 		state[k] = v
 	end
+	-- 서버는 없는 값을 "" 로 보낸다 (nil 은 전송되지 않아 이전 값이 남기 때문)
+	if snap.team == "" then state.team = nil end
+	if snap.queueMode == "" then state.queueMode = nil end
+	if snap.matchMode == "" then state.matchMode = nil end
+	if snap.reservedMode == "" then state.reservedMode = nil end
 	dashReadyAt = now + (snap.dashCd or 0)
 	if (snap.dashCd or 0) <= 0 then dashReadyAt = now end
 	if (snap.stunned or 0) > 0 then
@@ -1573,12 +2325,66 @@ FxRemote.OnClientEvent:Connect(function(fx)
 			if fx.victim == character then triggerShake(0.5, 0.3) end
 		elseif kind == "welcome" then
 			showToast(L("welcome"), GOLD_BRIGHT)
+		elseif kind == "queue" then
+			-- v2: 대기열 상태 변화 안내
+			if fx.note == "joined" and fx.mode then
+				local counts = fx.counts or {}
+				local need = MODE_NEED[fx.mode] or 2
+				showToast(string.format(L("queue_joined_fmt"), tostring(fx.mode), (counts[fx.mode] or 1), need), GOLD_BRIGHT)
+			elseif fx.note == "left" then
+				showToast(L("queue_left"), PARCHMENT)
+			elseif fx.note == "busy" then
+				showToast(L("queue_busy"), Color3.fromRGB(255, 160, 120))
+			elseif fx.note == "cancelled" then
+				showToast(L("queue_cancelled"), Color3.fromRGB(255, 160, 120))
+			end
+		elseif kind == "matchCountdown" then
+			showToast(string.format(L("countdown_fmt"), tostring(fx.mode or ""), math.max(1, math.ceil(fx.seconds or 3))), GOLD_BRIGHT)
+		elseif kind == "matchCancelled" then
+			showToast(L("queue_cancelled"), Color3.fromRGB(255, 160, 120))
+		elseif kind == "matchStart" then
+			showBigPopup(string.format(L("match_start_fmt"), tostring(fx.mode or "")), string.format(L("match_start_sub"), fx.duration or 120), GOLD_BRIGHT, 1.5)
+			flashScreen(GOLD_BRIGHT, 0.5, 0.45)
+			triggerShake(0.5, 0.3)
+		elseif kind == "matchResult" then
+			local res = fx.result
+			if res == "win" then
+				showBigPopup(L("match_win"), string.format(L("match_win_sub_fmt"), fx.points or 0, fx.gold or 0, fx.streak or 0), GOLD_BRIGHT, 2.4)
+				flashScreen(GOLD_BRIGHT, 0.45, 0.5)
+				triggerShake(0.4, 0.25)
+			elseif res == "lose" then
+				showBigPopup(L("match_lose"), L("match_lose_sub"), Color3.fromRGB(255, 130, 110), 2.4)
+			else
+				showBigPopup(L("match_draw"), L("match_draw_sub"), PARCHMENT, 2.4)
+			end
+		elseif kind == "titleUp" then
+			showBigPopup(L("title_up"), string.format(L("title_up_sub_fmt"), tostring(fx.name or titleName(fx.tier or 1))), GOLD_BRIGHT, 2.2)
+			flashScreen(GOLD_BRIGHT, 0.4, 0.5)
+		elseif kind == "titleUpOther" then
+			local tn = (lang == "en") and (fx.tierEn or fx.tierKo or "") or (fx.tierKo or fx.tierEn or "")
+			showToast(string.format(L("title_up_other_fmt"), tostring(fx.name or "?"), tostring(tn)), GOLD_BRIGHT)
+		elseif kind == "streakCelebrate" then
+			showToast(string.format(L("streak_celebrate_fmt"), tostring(fx.name or "?"), fx.streak or 3), GOLD_BRIGHT)
+		elseif kind == "matchReturn" then
+			showToast(L("match_return"), PARCHMENT)
+		elseif kind == "seasonChange" then
+			showToast(string.format(L("season_change_fmt"), tostring(fx.seasonId or "")), GOLD_BRIGHT)
 		end
 	end)
 	if not ok then
 		warn("[ColosseumClient] FX 오류 (" .. tostring(kind) .. "): " .. tostring(err))
 	end
 end)
+
+-- v2: 시즌 랭킹 수신 (DZ_ColosseumRanking) → 랭킹 모달 갱신
+if RankingRemote then
+	RankingRemote.OnClientEvent:Connect(function(payload)
+		if type(payload) ~= "table" then return end
+		rankingData = payload
+		local ok, err = pcall(renderRankingModal)
+		if not ok then warn("[ColosseumClient] 랭킹 표시 오류: " .. tostring(err)) end
+	end)
+end
 
 --==========================================================================
 -- 12. 캐릭터 변경 감지
