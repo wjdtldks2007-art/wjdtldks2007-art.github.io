@@ -93,7 +93,13 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 💾 4. DataStore (보유 코인 저장) — Studio 에서 저장 기능이 꺼져 있어도 게임은 정상 동작!
 -- ══════════════════════════════════════════════════════════════════════
-local cashStore = DataStoreService:GetDataStore("DangerZoneCash_v1")
+local okStore, cashStoreOrErr = pcall(function()
+	return DataStoreService:GetDataStore("DangerZoneCash_v1")
+end)
+local cashStore = okStore and cashStoreOrErr or nil
+if not okStore then
+	warn("[위험구역] 아직 게시(Publish) 전이라 저장 기능(DataStore) 없이 테스트 모드로 실행해요:", cashStoreOrErr)
+end
 
 local Bags = {}             -- [player] = { { Key = "coin", Value = 10 }, ... } 가방 속 미정산 전리품
 local Cash = {}             -- [player] = 보유 코인 숫자
@@ -128,7 +134,7 @@ local function pushCash(player)
 end
 
 local function saveCash(player)
-	if not DataLoaded[player] or not DataOk[player] then
+	if not cashStore or not DataLoaded[player] or not DataOk[player] then
 		return
 	end
 	local amount = Cash[player] or 0
@@ -747,6 +753,9 @@ local function onPlayerAdded(player)
 	-- DataStore 에서 보유 코인 불러오기 (실패해도 게임은 그대로 진행)
 	task.spawn(function()
 		local ok, result = pcall(function()
+			if not cashStore then
+				error("DataStore unavailable before publish")
+			end
 			return cashStore:GetAsync("cash_" .. tostring(player.UserId))
 		end)
 		DataLoaded[player] = true

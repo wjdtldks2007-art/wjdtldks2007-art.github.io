@@ -467,7 +467,13 @@ footer a:hover{color:var(--sky)}
 <span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
 <span class="c">-- 💾 4. DataStore (보유 코인 저장) — Studio 에서 저장 기능이 꺼져 있어도 게임은 정상 동작!</span>
 <span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
-<span class="k">local</span> cashStore = DataStoreService:<span class="f">GetDataStore</span>(<span class="s">"DangerZoneCash_v1"</span>)
+<span class="k">local</span> okStore, cashStoreOrErr = <span class="f">pcall</span>(<span class="k">function</span>()
+	<span class="k">return</span> DataStoreService:<span class="f">GetDataStore</span>(<span class="s">"DangerZoneCash_v1"</span>)
+<span class="k">end</span>)
+<span class="k">local</span> cashStore = okStore <span class="k">and</span> cashStoreOrErr <span class="k">or</span> <span class="k">nil</span>
+<span class="k">if</span> <span class="k">not</span> okStore <span class="k">then</span>
+	<span class="f">warn</span>(<span class="s">"[위험구역] 아직 게시(Publish) 전이라 저장 기능(DataStore) 없이 테스트 모드로 실행해요:"</span>, cashStoreOrErr)
+<span class="k">end</span>
 
 <span class="k">local</span> Bags = {}             <span class="c">-- [player] = { { Key = "coin", Value = 10 }, ... } 가방 속 미정산 전리품</span>
 <span class="k">local</span> Cash = {}             <span class="c">-- [player] = 보유 코인 숫자</span>
@@ -502,7 +508,7 @@ footer a:hover{color:var(--sky)}
 <span class="k">end</span>
 
 <span class="k">local</span> <span class="k">function</span> <span class="f">saveCash</span>(player)
-	<span class="k">if</span> <span class="k">not</span> DataLoaded[player] <span class="k">or</span> <span class="k">not</span> DataOk[player] <span class="k">then</span>
+	<span class="k">if</span> <span class="k">not</span> cashStore <span class="k">or</span> <span class="k">not</span> DataLoaded[player] <span class="k">or</span> <span class="k">not</span> DataOk[player] <span class="k">then</span>
 		<span class="k">return</span>
 	<span class="k">end</span>
 	<span class="k">local</span> amount = Cash[player] <span class="k">or</span> <span class="n">0</span>
@@ -1121,6 +1127,9 @@ footer a:hover{color:var(--sky)}
 	<span class="c">-- DataStore 에서 보유 코인 불러오기 (실패해도 게임은 그대로 진행)</span>
 	task.<span class="f">spawn</span>(<span class="k">function</span>()
 		<span class="k">local</span> ok, result = <span class="f">pcall</span>(<span class="k">function</span>()
+			<span class="k">if</span> <span class="k">not</span> cashStore <span class="k">then</span>
+				<span class="f">error</span>(<span class="s">"DataStore unavailable before publish"</span>)
+			<span class="k">end</span>
 			<span class="k">return</span> cashStore:<span class="f">GetAsync</span>(<span class="s">"cash_"</span> .. <span class="f">tostring</span>(player.UserId))
 		<span class="k">end</span>)
 		DataLoaded[player] = <span class="k">true</span>
@@ -1246,7 +1255,7 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 
 <span class="f">print</span>(<span class="s">"[위험구역] 서버 스크립트 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요."</span>)
 </code></pre>
-  <div class="code-foot">서버 스크립트 · 873줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">서버 스크립트 · 882줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
     </div>
   </article>
