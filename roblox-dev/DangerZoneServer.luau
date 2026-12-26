@@ -27,7 +27,9 @@
 --   · 💎 [1차] 보석(Gem) 화폐 — 보스·보급 상자·미션·무료 상자·현상금에서 획득, 로벅스 충전(GEM_PRODUCT_IDS)
 --   · 🔫 [1차] 무기 상점 — 권총·돌격소총·수류탄 (+ 보석 전용 전설 무기) · 서버 레이캐스트 판정 · 총알 궤적·폭발 이펙트
 --   · 🚨 [1차] 수배(Wanted)·현상금(Bounty) — 범죄를 저지를수록 ★1~★5 상승, 수배자 처치 시 현상금 코인+보석 획득
---   · 🏰 [2차] 개인 약탈 기지 — 빈 슬롯 6곳 자동 배정, 바닥·외벽·출입문·금고·관리 단말기 자동 건축 (퇴장 시 반납)
+--   · 🏰 [2차] 개인 약탈 기지 — 빈 슬롯 12곳([v11] 2열×3행 × 양쪽) 자동 배정, 바닥·외벽·출입문·금고·관리 단말기 자동 건축 (퇴장 시 반납)
+--   · 🔨 [v11] 플레이어 직접 건축 — 내 기지 안에서 H 키(🔨 건축) → 팔레트에서 벽·창문·경사로·바닥·포탑·레이저를 골라 마우스/터치로 직접 배치·R 회전·❌ 철거(50% 환급) · DataStore 저장
+--   · 🌐 [v11] 100% 한/영 — 홀로그램(SurfaceGui)까지 한국어/영어 · HUD 🌐 한/영 버튼(수동 전환) · 설정 저장
 --   · 🏰✨ [v8] 기지 6배 확대(64×64) · 광장에서 멀리(x ±190) · 하늘 비컨+닉네임 표지판 · 내 기지로 이동 버튼 · 나무 제거
 --   · 🌀 [v8] 붉은 소용돌이 포털(안전구역 반대편 → 위험구역 입구 워프) · 🎰 행운 뽑기(코인/보석 룰렛)
 --   · ✨ [v8] 중앙 대형 메인 거래소 · 고퀄 홀로그램 거래소 · 고퀄 SF 상점 부스 · 메탈 타일 광장 바닥
@@ -345,14 +347,14 @@ DZ.FreeChest = {
 
 -- ══════════════════════════════════════════════════════════════════════
 -- 🏰 [2차] 개인 약탈 기지 · 금고 · 방어 시스템 설정
---   · 광장(안전구역)·위험구역 양옆 바깥에 개인 기지 슬롯 6개
+--   · 광장(안전구역)·위험구역 양옆 바깥에 개인 기지 슬롯 12개 ([v11] 양옆 3개씩 추가)
 --     (접속하면 빈 슬롯 자동 배정 · 퇴장하면 철거하고 슬롯 반납)
 --   · 기지 관리 단말기(E) → 기지 업그레이드(Lv1~3) · 금고 예치/출금/이자
 --   · 방어 시설 : 자동 포탑 ×2 · 레이저 함정 ×2 · 경비 로봇 ×1 · 강화 금고 방어막 ×1
 --   · 남의 기지에 침입해 금고 앞에서 E 홀드(2.5초) → 금고 털기 (수배 ★+1 · 현상금↑ · 45초 보호막)
 -- ══════════════════════════════════════════════════════════════════════
 DZ.BaseConfig = {
-	SlotCount = 6,               -- 개인 기지 슬롯 개수 (최대 6)
+	SlotCount = 12,              -- [v11] 개인 기지 슬롯 개수 (2열×3행 × 양옆 = 총 12곳!)
 	HalfSize = 32,               -- 기지 바닥 반폭 (64 × 64 스터드 = 면적 4,096 = 기존 26×26 대비 6.06배!)
 	WallHeight = 13,             -- 64×64 스케일 외벽 높이 (기존 7)
 	WallThick = 2.0,             -- 외벽 두께 (기존 1.2)
@@ -385,7 +387,9 @@ DZ.BaseConfig = {
 	TeleportCooldown = 2,        -- [v8] 내 기지로 이동 버튼 재사용 대기(초)
 }
 
--- [v8] 기지 슬롯 6곳 — 광장·위험구역에서 한참 멀리 떨어진 독립 구역 (x = ±190 · z = -10 / 90 / 190 · 간격 100스터드)
+-- [v8] 기지 슬롯 6곳 + [v11] 양옆으로 3개씩 더 = 총 12곳!
+--   안쪽 열 x = ±190 (Slot 1~6 · 기존 위치 그대로) · 바깥 열 x = ±275 (Slot 7~12 · 양옆에 3개씩 추가)
+--   z = -10 / 90 / 190 (행 간격 100스터드) · 열 간격 85스터드 (64×64 기지 사이 21스터드 통로)
 DZ.BaseSlotPositions = {
 	{ x = -190, z = -10 },
 	{ x = -190, z = 90 },
@@ -393,6 +397,12 @@ DZ.BaseSlotPositions = {
 	{ x = 190,  z = -10 },
 	{ x = 190,  z = 90 },
 	{ x = 190,  z = 190 },
+	{ x = -275, z = -10 },
+	{ x = -275, z = 90 },
+	{ x = -275, z = 190 },
+	{ x = 275,  z = -10 },
+	{ x = 275,  z = 90 },
+	{ x = 275,  z = 190 },
 }
 
 -- 기지 레벨 1~3 (금고 체력 · 보유 한도 · 이자율 · 출입문 체력 · 업그레이드 가격)
@@ -450,6 +460,53 @@ DZ.BaseDefenses = {
 		Desc_ko = "출입문 체력 2.5배 + 금고 둘레 에너지 보호막 + 약탈 비율 -5%p",
 		Desc_en = "Door HP ×2.5 + energy shield around the vault + steal rate -5%p",
 		DoorMult = 2.5,
+	},
+}
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🔨 [v11] 플레이어 직접 건축(마우스/터치 그리드 배치) — 블록·포탑·레이저 정의
+--   · 내 기지(64×64) 안에서 H 키(또는 HUD 🔨 건축 버튼) → 팔레트에서 고르고
+--     원하는 위치에 클릭해 직접 배치 · R 회전 · ❌ 철거(50% 환급)
+--   · 4스터드 그리드 스냅 · 서버 검증(내 기지 범위 · 코인 · 최대 개수 · 겹침 · 금고실/문 금지 구역)
+--   · DataStore save_<UserId>.CustomBlocks 에 저장 → 다시 들어와도 그대로 복원!
+-- ══════════════════════════════════════════════════════════════════════
+DZ.BuildOrder = { "wall", "window", "ramp", "floor", "turret", "laser" }
+DZ.BuildGrid = 4             -- 4스터드 그리드 스냅
+DZ.BuildLevelHeight = 10     -- 2층 바닥 높이 (지상 topY + 10)
+DZ.BuildMaxBlocks = 40       -- 일반 블록(벽·창문·경사로·바닥) 최대 40개
+DZ.BuildMaxTurrets = 3       -- 직접 배치 자동 포탑 최대 3대
+DZ.BuildMaxLasers = 3        -- 직접 배치 레이저 함정 최대 3개
+DZ.BuildRefundRate = 0.5     -- 철거 시 50% 코인 환급
+DZ.BuildDefs = {
+	wall = {
+		Key = "wall", Icon = "🧱", Cost = 100, Kind = "block",
+		Name_ko = "방어 벽", Name_en = "Defense Wall",
+		Desc_ko = "8×10×2 강철 벽 (체력 150)", Desc_en = "8×10×2 steel wall (150 HP)",
+	},
+	window = {
+		Key = "window", Icon = "🪟", Cost = 140, Kind = "block",
+		Name_ko = "강화 창문벽", Name_en = "Reinforced Window Wall",
+		Desc_ko = "8×10×2 창문 벽 — 반투명 유리창 포함", Desc_en = "8×10×2 window wall — translucent glass pane",
+	},
+	ramp = {
+		Key = "ramp", Icon = "🪜", Cost = 120, Kind = "block",
+		Name_ko = "경사로 / 계단", Name_en = "Ramp / Stairs",
+		Desc_ko = "8×14 경사로 — 2층 바닥으로 올라가기", Desc_en = "8×14 ramp — walk up to the 2nd floor",
+	},
+	floor = {
+		Key = "floor", Icon = "🟩", Cost = 80, Kind = "block",
+		Name_ko = "바닥 / 옥상 타일", Name_en = "Floor / Roof Tile",
+		Desc_ko = "8×1×8 타일 — 2층 바닥·옥상 짓기", Desc_en = "8×1×8 tile — build a 2nd floor or roof",
+	},
+	turret = {
+		Key = "turret", Icon = "🔫", Cost = 600, Kind = "turret",
+		Name_ko = "자동 포탑 (직접 배치)", Name_en = "Custom Auto Turret",
+		Desc_ko = "600 코인 · 최대 3대 · 원하는 자리에 직접 배치 (사거리 48 · 9뎀)", Desc_en = "600 coins · max 3 · place anywhere (range 48 · 9 dmg)",
+	},
+	laser = {
+		Key = "laser", Icon = "⚡", Cost = 450, Kind = "laser",
+		Name_ko = "레이저 함정 (직접 배치)", Name_en = "Custom Laser Trap",
+		Desc_ko = "450 코인 · 최대 3개 · 원하는 자리에 직접 배치 (14뎀 + 2초 둔화)", Desc_en = "450 coins · max 3 · place anywhere (14 dmg + 2s slow)",
 	},
 }
 
@@ -609,6 +666,20 @@ local LocaleText = {
 	gachaNotEnoughCoin = { ko = "🪙 코인이 부족해요! 뽑기 → %s 코인 필요 (보유 %s)", en = "Not enough coins! Gacha → %s coins needed (you have %s)" },
 	gachaNotEnoughGem  = { ko = "💎 보석이 부족해요! 뽑기 → %d💎 필요 (보유 %d💎)", en = "Not enough gems! Gacha → %d💎 needed (you have %d💎)" },
 	gachaResult        = { ko = "🎰 %s! [%s] %s", en = "🎰 %s! [%s] %s" },
+	-- 🔨 [v11] 플레이어 직접 건축(마우스/터치 배치 · 회전 · 철거)
+	buildLocked        = { ko = "🔨 내 기지 안에서만 건축할 수 있어요!", en = "🔨 You can only build inside your own base!" },
+	buildPlaced        = { ko = "🔨 %s 설치 완료! (-%s 코인 · %d/%d)", en = "🔨 %s placed! (-%s coins · %d/%d)" },
+	buildRemoved       = { ko = "❌ 철거 완료! +%s 코인 환급 (50%%)", en = "❌ Removed! +%s coins refunded (50%%)" },
+	buildNothing       = { ko = "❌ 철거할 블록이 없어요 — 내가 지은 블록을 클릭해 주세요.", en = "❌ No block to remove — click a block you built." },
+	buildNoCoins       = { ko = "🪙 코인이 부족해요! %s → %s 코인 필요 (보유 %s)", en = "Not enough coins! %s → %s coins needed (you have %s)" },
+	buildMaxBlocks     = { ko = "🧱 일반 블록은 최대 %d개까지 지을 수 있어요!", en = "🧱 You can place up to %d blocks!" },
+	buildMaxTurrets    = { ko = "🔫 직접 배치 포탑은 최대 %d대까지예요!", en = "🔫 You can place up to %d custom turrets!" },
+	buildMaxLasers     = { ko = "⚡ 직접 배치 레이저는 최대 %d개까지예요!", en = "⚡ You can place up to %d custom lasers!" },
+	buildOutOfBounds   = { ko = "🚧 내 기지 밖에는 지을 수 없어요!", en = "🚧 You can't build outside your base!" },
+	buildOverlap       = { ko = "🚧 다른 블록과 겹쳐요! 빈 칸을 골라 주세요.", en = "🚧 That spot overlaps another block! Pick an empty cell." },
+	buildBlockedZone   = { ko = "🚧 금고실 · 문 · 단말기 · 감시탑 자리에는 지을 수 없어요!", en = "🚧 Can't build on the vault room, door, terminal or watchtower!" },
+	buildFloorLevel    = { ko = "🟩 바닥 타일은 2층(위쪽 레벨)에만 설치할 수 있어요 — 경사로·벽 위를 클릭해 주세요!", en = "🟩 Floor tiles can only be placed on the 2nd level — click on top of a ramp or wall!" },
+	buildSaved         = { ko = "💾 내가 지은 블록 %d개를 불러왔어요!", en = "💾 Restored %d of your custom blocks!" },
 }
 
 
@@ -616,6 +687,10 @@ local LocaleText = {
 -- 🌐 언어 판정 도우미 — ko 로 시작하면 한국어, 그 외는 English
 -- ══════════════════════════════════════════════════════════════════════
 local function getLocale(player)
+	-- 🌐 [v11] 수동 한/영 전환(DZ_Lang) · 저장된 언어 설정이 있으면 LocaleId 보다 우선!
+	if player and S.LangPref and S.LangPref[player] then
+		return S.LangPref[player]
+	end
 	local raw = ""
 	if player then
 		local ok, value = pcall(function()
@@ -675,6 +750,8 @@ local WeaponRemote = getOrCreateRemote("DZ_Weapon")   -- [1차] 클라이언트 
 local FxRemote     = getOrCreateRemote("DZ_Fx")       -- [1차] 서버 → 전체 (총알 궤적 / 수류탄 폭발 이펙트)
 local UiRemote     = getOrCreateRemote("DZ_Ui")       -- [1차 수정] 서버 → 클라이언트 (E 키/터치 프롬프트로 상점·거래소 열기)
 local BaseRemote   = getOrCreateRemote("DZ_Base")     -- [2차] 클라이언트 → 서버 (기지 업그레이드 · 금고 예치/출금 · 방어 시설 구매)
+local BuildRemote  = getOrCreateRemote("DZ_Build")    -- 🔨 [v11] 클라이언트 → 서버 (직접 건축: place / remove)
+local LangRemote   = getOrCreateRemote("DZ_Lang")     -- 🌐 [v11] 클라이언트 → 서버 (수동 한/영 전환 "ko"/"en")
 
 -- ══════════════════════════════════════════════════════════════════════
 -- 🧰 3. 작은 도우미 함수들
@@ -755,7 +832,7 @@ S.FreeChestNextAt = {}  -- [player] = 다음 무료 보상 수령 가능 시각
 S.ActiveGrenades = {}   -- [1차] 날아가는 수류탄 목록
 
 -- 🏰 [2차] 개인 약탈 기지 · 금고 · 방어 상태
-S.BaseSlot = {}         -- [player] = 배정된 기지 슬롯 번호 (1~6 · 0 = 없음)
+S.BaseSlot = {}         -- [player] = 배정된 기지 슬롯 번호 (1~12 · 0 = 없음)
 S.BaseLevel = {}        -- [player] = 기지 레벨 (1~3)
 S.Vault = {}            -- [player] = 금고에 예치한 코인
 S.VaultYield = {}       -- [player] = 금고에 쌓인 이자 (출금 대기)
@@ -770,6 +847,8 @@ S.VaultInterestAt = {}  -- [player] = 다음 금고 이자가 붙는 시각
 S.BaseTeleportAt = {}   -- [v8] [player] = 내 기지로 이동 버튼을 마지막으로 쓴 시각
 S.PortalCooldown = {}   -- [v8] [player] = 붉은 포털로 워프한 뒤 쿨다운이 끝나는 시각 (1.5초)
 S.GachaCount = {}       -- [v8] [player] = 뽑기 횟수 기록
+S.CustomBlocks = {}     -- 🔨 [v11] [player] = { { Id, Type, GX, GZ, Level, Rot, Cost }, ... } 내가 직접 지은 블록 목록
+S.LangPref = {}         -- 🌐 [v11] [player] = "ko" | "en" 수동 언어 전환(없으면 LocaleId 자동)
 DZ.BaseSlots = {}      -- [slotIndex] = { Index, X, Z, TopY, DirX, Owner, Folder, Door, Vault, TurretModels, ... }
 
 local function setupLeaderstats(player)
@@ -918,10 +997,8 @@ local function getLocalizedUpgradeName(player, key)
 end
 
 -- 보유 코인 + 업그레이드 레벨 + 누적 정산을 한 번에 저장 (2·3단계 + 1차: 보석·무기·스킨·부스트·수배)
-local function savePlayerData(player)
-	if not saveStore or not DataLoaded[player] or not DataOk[player] then
-		return
-	end
+-- 💾 [v11] DataStore 저장용 데이터 조립 (보유 코인 + 업그레이드 + 보석·무기·스킨·부스트·수배 + 기지 + 직접 지은 블록 CustomBlocks)
+DZ.buildPlayerSaveData = function(player)
 	local levels = UpgradeLevels[player] or defaultUpgradeLevels()
 	local owned = S.OwnedWeapons[player] or {}
 	local weapons = {}
@@ -929,7 +1006,17 @@ local function savePlayerData(player)
 		weapons[key] = owned[key] == true
 	end
 	local skins = S.OwnedSkins[player] or {}
-	local data = {
+	local customBlocks = {}
+	for _, entry in ipairs(S.CustomBlocks[player] or {}) do
+		table.insert(customBlocks, {
+			Type = entry.Type,
+			GX = entry.GX,
+			GZ = entry.GZ,
+			Level = entry.Level,
+			Rot = entry.Rot,
+		})
+	end
+	return {
 		Cash = Cash[player] or 0,
 		TotalEarned = TotalEarned[player] or 0,
 		Upgrades = {
@@ -949,6 +1036,7 @@ local function savePlayerData(player)
 		Bounty = S.Bounty[player] or 0,
 		Kills = S.Kills[player] or 0,
 		BountyKills = S.BountyKills[player] or 0,
+		Language = S.LangPref[player],   -- 🌐 [v11] 수동 한/영 설정 저장
 		-- 🏰 [2차] 기지 레벨 · 금고 · 방어 시설 저장
 		Base = {
 			Level = S.BaseLevel[player] or 1,
@@ -963,12 +1051,62 @@ local function savePlayerData(player)
 			Raided = S.BaseRaided[player] or 0,
 			RaidedBy = S.BasesRaidedBy[player] or 0,
 		},
+		-- 🔨 [v11] 플레이어가 직접 지은 블록 — save_<UserId>.CustomBlocks 에 저장/복원!
+		CustomBlocks = customBlocks,
 	}
+end
+
+-- 💾 [v11] DataStore 저장 디바운스 — 6초 안의 중복 저장 요청은 큐에 묶어 한 번만 SetAsync!
+--   ("DataStore request queue fills" 경고 방지 · 퇴장/서버 종료(force)는 즉시 저장)
+DZ.SAVE_COOLDOWN = 6
+DZ.SaveGate = { LastAt = {}, Pending = {}, Timer = {}, WriteCount = 0 }
+
+DZ.writePlayerDataNow = function(player)
+	if not saveStore or not DataLoaded[player] or not DataOk[player] then
+		return false
+	end
+	local data = DZ.buildPlayerSaveData(player)
+	DZ.SaveGate.WriteCount = DZ.SaveGate.WriteCount + 1
 	local ok, err = pcall(function()
 		saveStore:SetAsync("save_" .. tostring(player.UserId), data)
 	end)
 	if not ok then
 		warn("[위험구역] 저장 실패:", err)
+		return false
+	end
+	return true
+end
+
+-- 보유 코인 + 업그레이드 레벨 + 누적 정산을 한 번에 저장 (2·3단계 + 1차 + [v11] 디바운스)
+local function savePlayerData(player, force)
+	if not saveStore or not DataLoaded[player] or not DataOk[player] or not player then
+		return
+	end
+	local gate = DZ.SaveGate
+	local cooldown = DZ.SAVE_COOLDOWN
+	local now = os.clock()
+	local lastAt = gate.LastAt[player] or -999
+	if force or (now - lastAt) >= cooldown then
+		gate.Pending[player] = nil
+		gate.LastAt[player] = now
+		DZ.writePlayerDataNow(player)
+		return
+	end
+	-- 쿨다운 중: 여러 번 불려도 타이머는 하나만 — 쿨다운이 끝나는 순간 '마지막 상태'를 한 번만 저장!
+	gate.Pending[player] = true
+	if not gate.Timer[player] then
+		local delay = math.max(0.05, cooldown - (now - lastAt))
+		gate.Timer[player] = true
+		task.delay(delay, function()
+			gate.Timer[player] = nil
+			if gate.Pending[player] then
+				gate.Pending[player] = nil
+				if player.Parent then
+					gate.LastAt[player] = os.clock()
+					DZ.writePlayerDataNow(player)
+				end
+			end
+		end)
 	end
 end
 
@@ -1361,7 +1499,15 @@ local function v8NeonRing(parent, namePrefix, centerX, centerZ, y, radius, count
 	end
 end
 
-local function v8HoloSurface(part, name, lines, accent, canvasW, canvasH)
+local function v8HoloSurface(part, name, lines, accent, canvasW, canvasH, linesKo)
+	-- 🌐 [v11] 100% 한/영 번역: lines = English(기본), linesKo = 한국어(없으면 lines 그대로).
+	--   SurfaceGui 는 월드에 딱 하나뿐이라 서버가 못 바꾸므로, 파트에 DZ_HoloText = "holo" +
+	--   DZ_HoloText_en / DZ_HoloText_ko 속성을 붙이고 → 클라이언트가 자기 언어(LANG, 수동 전환 포함)로
+	--   각 TextLabel(HoloLine_i)을 다시 그려요! (한국어 계정이면 100% 한국어!)
+	local koLines = linesKo or lines
+	part:SetAttribute("DZ_HoloText", "holo")
+	part:SetAttribute("DZ_HoloText_en", table.concat(lines, "\n"))
+	part:SetAttribute("DZ_HoloText_ko", table.concat(koLines, "\n"))
 	local surface = Instance.new("SurfaceGui")
 	surface.Name = name
 	surface.Face = Enum.NormalId.Back
@@ -1384,18 +1530,20 @@ local function v8HoloSurface(part, name, lines, accent, canvasW, canvasH)
 	return surface
 end
 
--- ── 🪙💎 [v8] 고퀄 SF 상점 부스 — 2단 네온 계단 단상 + 경사 캐노피 + 홀로그램 간판 + 듀얼 모니터 + 진열 프레임 ──
+-- ── 🪙💎 [v11] 고퀄 SF 상점 부스 — 다층 쇼윈도 부스! (2단 단상 + 유리 진열 케이스 + 측면 유리 쇼윈도 + 경사 캐노피 + 홀로그램 간판 + 듀얼 모니터) ──
 function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	local folder = Instance.new("Folder")
 	folder.Name = prefix .. "BoothFolder"
 	folder.Parent = base
 	local steel = Color3.fromRGB(48, 54, 64)
 	local darkSteel = Color3.fromRGB(34, 40, 48)
+	local lightSteel = Color3.fromRGB(76, 86, 102)
 	local trim = palette.Trim
 	local holo = Color3.fromRGB(120, 225, 255)
+	local glass = Color3.fromRGB(160, 222, 238)
 	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 
-	-- ① 2단 네온 계단 단상
+	-- ① 2단 계단 단상
 	newMapPart(folder, prefix .. "DaisLower", Vector3.new(14.4, 0.5, 10.6), CFrame.new(x, topY + 0.25, z + 1.6), darkSteel, Enum.Material.Metal)
 	newMapPart(folder, prefix .. "DaisLowerTrimF", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 6.7), trim, Enum.Material.SmoothPlastic, opts)
 	newMapPart(folder, prefix .. "DaisLowerTrimL", Vector3.new(0.4, 0.12, 10.6), CFrame.new(x - 7.0, topY + 0.52, z + 1.6), trim, Enum.Material.SmoothPlastic, opts)
@@ -1405,11 +1553,21 @@ function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	newMapPart(folder, prefix .. "DaisUpperTrimB", Vector3.new(11.6, 0.12, 0.34), CFrame.new(x, topY + 1.02, z - 2.75), trim, Enum.Material.SmoothPlastic, opts)
 	local floorY = topY + 1.0
 
-	-- ② 카운터 (상호작용 파트 — 이름은 기존과 동일하게 prefix.."Booth")
+	-- ② 카운터 + 🆕 카운터 위 유리 진열 케이스 (다층 쇼윈도!)
 	local booth = newMapPart(folder, prefix .. "Booth", Vector3.new(11.6, 1.5, 2.2), CFrame.new(x, floorY + 0.75, z + 3.5), palette.Body, Enum.Material.SmoothPlastic)
 	newMapPart(folder, prefix .. "CounterTop", Vector3.new(12.2, 0.24, 2.6), CFrame.new(x, floorY + 1.58, z + 3.5), steel, Enum.Material.Metal)
 	newMapPart(folder, prefix .. "CounterTrim", Vector3.new(12.2, 0.15, 2.66), CFrame.new(x, floorY + 1.4, z + 3.5), trim, Enum.Material.SmoothPlastic, opts)
 	newMapPart(folder, prefix .. "CounterFrontGlow", Vector3.new(9.6, 0.36, 0.1), CFrame.new(x, floorY + 0.62, z + 4.62), trim, Enum.Material.SmoothPlastic, opts).Transparency = 0.25
+	newMapPart(folder, prefix .. "CounterGlass", Vector3.new(9.8, 1.3, 1.5), CFrame.new(x, floorY + 2.35, z + 3.5), glass, Enum.Material.Glass, { transparency = 0.58, canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	newMapPart(folder, prefix .. "CounterGlassTop", Vector3.new(10.2, 0.18, 1.8), CFrame.new(x, floorY + 3.02, z + 3.5), lightSteel, Enum.Material.Metal)
+	for _, side in ipairs({ -1, 1 }) do
+		newMapPart(folder, prefix .. "CounterGlassPost" .. ((side < 0) and "L" or "R"), Vector3.new(0.22, 1.42, 1.64), CFrame.new(x + side * 5.02, floorY + 2.35, z + 3.5), lightSteel, Enum.Material.Metal)
+	end
+	for index = 1, 4 do
+		local ix = x - 3.6 + (index - 1) * 2.4
+		newMapPart(folder, prefix .. "CaseItem_" .. index, Vector3.new(0.95, 0.78, 0.72), CFrame.new(ix, floorY + 2.16, z + 3.5), (index % 2 == 1) and Color3.fromRGB(190, 200, 220) or trim, Enum.Material.SmoothPlastic, { castShadow = false })
+		newMapPart(folder, prefix .. "CaseItemBase_" .. index, Vector3.new(1.15, 0.14, 0.9), CFrame.new(ix, floorY + 1.77, z + 3.5), darkSteel, Enum.Material.Metal, opts)
+	end
 
 	-- ③ 메탈 아치 기둥 + 경사진 SF 캐노피 지붕
 	newMapPart(folder, prefix .. "PostL", Vector3.new(0.7, 7.6, 0.7), CFrame.new(x - 5.6, floorY + 3.8, z - 1.6), steel, Enum.Material.Metal)
@@ -1420,13 +1578,12 @@ function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	v8Tilt(roof, -10, 0, 0)
 	local roofTrim = newMapPart(folder, prefix .. "RoofTrim", Vector3.new(14.8, 0.16, 0.5), CFrame.new(x, floorY + 7.35, z + 5.5), trim, Enum.Material.SmoothPlastic, opts)
 	v8Tilt(roofTrim, -10, 0, 0)
-	-- 캐노피 앞쪽 장식 슬랫 3개
 	for index = -1, 1 do
 		local slat = newMapPart(folder, prefix .. "RoofSlat_" .. (index + 2), Vector3.new(0.4, 0.3, 8.2), CFrame.new(x + index * 4.4, floorY + 8.35, z + 1.2), darkSteel, Enum.Material.Metal, { canCollide = false, castShadow = false })
 		v8Tilt(slat, -10, 0, 0)
 	end
 
-	-- ④ 홀로그램 간판 (반투명 홀로그램 패널 + 3D 글자가 붙는 간판 파트)
+	-- ④ 홀로그램 간판 (반투명 홀로그램 패널 + 3D 글자 간판 파트 + 한/영 홀로그램 SurfaceGui)
 	local holoPanel = newMapPart(folder, prefix .. "SignHolo", Vector3.new(11.8, 3.6, 0.22), CFrame.new(x, floorY + 9.6, z + 0.9), holo, Enum.Material.ForceField, opts)
 	holoPanel.Transparency = 0.45
 	local sign = newMapPart(folder, prefix .. "Sign", Vector3.new(10.6, 2.6, 0.4), CFrame.new(x, floorY + 9.6, z + 0.55), palette.SignBg, Enum.Material.SmoothPlastic, opts)
@@ -1434,25 +1591,34 @@ function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	addPointLight(sign, trim, 2.2, 24)
 	local signFrame = newMapPart(folder, prefix .. "SignFrame", Vector3.new(11.9, 3.0, 0.26), CFrame.new(x, floorY + 9.6, z + 0.3), trim, Enum.Material.SmoothPlastic, opts)
 	signFrame.Transparency = 0.35
-	v8HoloSurface(holoPanel, prefix .. "SignHoloSurface", { "◈ " .. string.upper(prefix) .. " TERMINAL ◈", "▁▃▅▇▅▃▁  OPEN 24H  ▁▃▅▇▅▃▁" }, Color3.fromRGB(210, 250, 255), 600, 200)
+	local signKoTitle = (worldText == "gemshop") and "◈ 보석 상점 ◈" or "◈ 코인 · 무기 상점 ◈"
+	v8HoloSurface(holoPanel, prefix .. "SignHoloSurface", { "◈ " .. string.upper(prefix) .. " TERMINAL ◈", "▁▃▅▇▅▃▁  OPEN 24H  ▁▃▅▇▅▃▁" }, Color3.fromRGB(210, 250, 255), 600, 200, { signKoTitle, "▁▃▅▇▅▃▁  연중무휴 24시간  ▁▃▅▇▅▃▁" })
 
-	-- ⑤ 카운터 위 듀얼 홀로그램 모니터 (기울어진 반투명 스크린)
+	-- ⑤ 카운터 위 듀얼 홀로그램 모니터 (메탈 프레임 + 기울어진 반투명 스크린)
 	for index, offsetX in ipairs({ -2.9, 2.9 }) do
 		newMapPart(folder, prefix .. "MonitorStand" .. index, Vector3.new(0.24, 1.4, 0.24), CFrame.new(x + offsetX, floorY + 2.3, z + 3.3), steel, Enum.Material.Metal, { canCollide = false, castShadow = false })
 		local monitor = newMapPart(folder, prefix .. "Monitor" .. index, Vector3.new(3.2, 1.7, 0.14), CFrame.new(x + offsetX, floorY + 3.35, z + 3.25), holo, Enum.Material.SmoothPlastic, opts)
 		monitor.Transparency = 0.35
 		v8Tilt(monitor, -18, 0, 0)
-		v8HoloSurface(monitor, prefix .. "MonitorSurface" .. index, { "▇▅▃▅▇  ▃▅▇", "◆  ◆  ◆" }, Color3.fromRGB(230, 250, 255), 400, 220)
+		local monitorFrame = newMapPart(folder, prefix .. "MonitorFrame" .. index, Vector3.new(3.44, 1.94, 0.1), CFrame.new(x + offsetX, floorY + 3.35, z + 3.16), lightSteel, Enum.Material.Metal, opts)
+		v8Tilt(monitorFrame, -18, 0, 0)
+		v8HoloSurface(monitor, prefix .. "MonitorSurface" .. index, { "▇▅▃▅▇  ▃▅▇", "◆  ◆  ◆" }, Color3.fromRGB(230, 250, 255), 400, 220, { "◆  오늘의 특가  ◆", "◆  ◆  ◆" })
 	end
 
-	-- ⑥ 측면 장식 프레임 (무기/아머 진열대 실루엣)
+	-- ⑥ 측면 유리 쇼윈도 (메탈 프레임 + 유리 + 선반 + 진열 아이템)
 	for index, side in ipairs({ -1, 1 }) do
+		local label = (side < 0) and "L" or "R"
 		local sideX = x + side * 7.0
-		newMapPart(folder, prefix .. "RackFrame" .. ((side < 0) and "L" or "R"), Vector3.new(1.2, 5.6, 1.6), CFrame.new(sideX, floorY + 2.8, z + 0.2), darkSteel, Enum.Material.Metal)
-		newMapPart(folder, prefix .. "RackGlow" .. ((side < 0) and "L" or "R"), Vector3.new(0.24, 4.6, 1.2), CFrame.new(sideX - side * 0.62, floorY + 2.9, z + 0.2), trim, Enum.Material.SmoothPlastic, opts)
-		newMapPart(folder, prefix .. "RackItemA" .. ((side < 0) and "L" or "R"), Vector3.new(0.3, 3.2, 0.5), CFrame.new(sideX, floorY + 3.1, z + 0.2), Color3.fromRGB(190, 200, 220), Enum.Material.Metal, { canCollide = false, castShadow = false })
-		v8Tilt(newMapPart(folder, prefix .. "RackItemB" .. ((side < 0) and "L" or "R"), Vector3.new(0.3, 2.4, 0.4), CFrame.new(sideX, floorY + 2.7, z + 0.2), Color3.fromRGB(120, 200, 230), Enum.Material.Metal, { canCollide = false, castShadow = false }), 0, 0, side * 28)
-		addPointLight(newMapPart(folder, prefix .. "RackLamp" .. ((side < 0) and "L" or "R"), Vector3.new(0.5, 0.5, 0.5), CFrame.new(sideX, floorY + 5.75, z + 0.2), trim, Enum.Material.SmoothPlastic, opts), trim, 1.2, 12)
+		newMapPart(folder, prefix .. "RackFrame" .. label, Vector3.new(1.2, 5.6, 1.6), CFrame.new(sideX, floorY + 2.8, z + 0.2), darkSteel, Enum.Material.Metal)
+		newMapPart(folder, prefix .. "RackGlass" .. label, Vector3.new(0.18, 4.6, 1.34), CFrame.new(sideX - side * 0.62, floorY + 2.92, z + 0.2), glass, Enum.Material.Glass, { transparency = 0.56, canCollide = false, canQuery = false, castShadow = false })
+		newMapPart(folder, prefix .. "RackGlow" .. label, Vector3.new(0.24, 4.6, 1.2), CFrame.new(sideX - side * 0.5, floorY + 2.9, z + 0.2), trim, Enum.Material.SmoothPlastic, opts)
+		for shelfIndex = 1, 2 do
+			newMapPart(folder, prefix .. "RackShelf" .. label .. "_" .. shelfIndex, Vector3.new(0.7, 0.12, 1.3), CFrame.new(sideX - side * 0.64, floorY + 1.7 + shelfIndex * 1.4, z + 0.2), lightSteel, Enum.Material.Metal, opts)
+		end
+		newMapPart(folder, prefix .. "RackItemA" .. label, Vector3.new(0.3, 1.4, 0.5), CFrame.new(sideX - side * 0.62, floorY + 3.9, z + 0.2), Color3.fromRGB(190, 200, 220), Enum.Material.Metal, { canCollide = false, castShadow = false })
+		v8Tilt(newMapPart(folder, prefix .. "RackItemB" .. label, Vector3.new(0.3, 1.2, 0.4), CFrame.new(sideX - side * 0.62, floorY + 2.5, z + 0.2), Color3.fromRGB(120, 200, 230), Enum.Material.Metal, { canCollide = false, castShadow = false }), 0, 0, side * 24)
+		newMapPart(folder, prefix .. "RackItemC" .. label, Vector3.new(0.34, 0.34, 0.34), CFrame.new(sideX - side * 0.62, floorY + 5.0, z + 0.2), trim, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+		newMapPart(folder, prefix .. "RackLamp" .. label, Vector3.new(0.5, 0.5, 0.5), CFrame.new(sideX, floorY + 5.75, z + 0.2), trim, Enum.Material.SmoothPlastic, opts)
 	end
 
 	-- ⑦ 상인 NPC (파트 조합 로봇 상인 — 이름 유지: prefix.."NPC_*")
@@ -1551,16 +1717,16 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	-- ④ 거대 3분할 홀로그램 패널 (가운데 대형 + 좌우 각도 틀어진 사이드)
 	local holoMain = newMapPart(hall, "ExchangeHoloMain", Vector3.new(12.6, 7.2, 0.25), CFrame.new(cx, topY + 13.8, hallCz - 6.6), Color3.fromRGB(0, 200, 220), Enum.Material.SmoothPlastic, opts)
 	holoMain.Transparency = 0.42
-	v8HoloSurface(holoMain, "ExchangeHoloMainSurface", { "◈ EXCHANGE ◈", "▲ LIVE MARKET  ▇▇▇▅▆▇▄", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◈ TRADE NODE 01 ◈" }, Color3.fromRGB(210, 252, 255), 600, 400)
+	v8HoloSurface(holoMain, "ExchangeHoloMainSurface", { "◈ EXCHANGE ◈", "▲ LIVE MARKET  ▇▇▇▅▆▇▄", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◈ TRADE NODE 01 ◈" }, Color3.fromRGB(210, 252, 255), 600, 400, { "◈ 중앙 거래소 ◈", "▲ 실시간 시세  ▇▇▇▅▆▇▄", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◈ 거래 노드 01 ◈" })
 	v8Tilt(newMapPart(hall, "ExchangeHoloDiamond", Vector3.new(5.4, 5.4, 0.16), CFrame.new(cx, topY + 13.8, hallCz - 6.85), violet, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.55
 	local holoLeft = newMapPart(hall, "ExchangeHoloLeft", Vector3.new(7.6, 5.0, 0.25), CFrame.new(cx - 11.4, topY + 13.4, hallCz - 5.2), Color3.fromRGB(60, 150, 235), Enum.Material.SmoothPlastic, opts)
 	holoLeft.Transparency = 0.45
 	v8Tilt(holoLeft, 0, 24, 0)
-	v8HoloSurface(holoLeft, "ExchangeHoloLeftSurface", { "◆ BUY", "▁▃▅▇▅▃", "◆ SELL", "▇▅▃▁▃▅" }, Color3.fromRGB(190, 236, 255), 320, 300)
+	v8HoloSurface(holoLeft, "ExchangeHoloLeftSurface", { "◆ BUY", "▁▃▅▇▅▃", "◆ SELL", "▇▅▃▁▃▅" }, Color3.fromRGB(190, 236, 255), 320, 300, { "◆ 구매", "▁▃▅▇▅▃", "◆ 판매", "▇▅▃▁▃▅" })
 	local holoRight = newMapPart(hall, "ExchangeHoloRight", Vector3.new(7.6, 5.0, 0.25), CFrame.new(cx + 11.4, topY + 13.4, hallCz - 5.2), Color3.fromRGB(60, 150, 235), Enum.Material.SmoothPlastic, opts)
 	holoRight.Transparency = 0.45
 	v8Tilt(holoRight, 0, -24, 0)
-	v8HoloSurface(holoRight, "ExchangeHoloRightSurface", { "◆ GEMS", "▁▃▅▇▇▇", "◆ COINS", "▇▇▇▅▃▁" }, Color3.fromRGB(190, 236, 255), 320, 300)
+	v8HoloSurface(holoRight, "ExchangeHoloRightSurface", { "◆ GEMS", "▁▃▅▇▇▇", "◆ COINS", "▇▇▇▅▃▁" }, Color3.fromRGB(190, 236, 255), 320, 300, { "◆ 보석", "▁▃▅▇▇▇", "◆ 코인", "▇▇▇▅▃▁" })
 
 	-- ⑤ 양옆 붉은 배너 커튼 + 금색 트림
 	for side, label in ipairs({ "Left", "Right" }) do
@@ -1664,16 +1830,16 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	-- ④ 거대 3분할 홀로그램 스크린 (가운데 대형 + 좌우 각도 틀어진 초대형 패널)
 	local holoMain = newMapPart(plaza, "MainTradeHoloMain", Vector3.new(16, 9, 0.3), CFrame.new(cx, topY + 18.4, mainZ - 7.4), Color3.fromRGB(0, 200, 220), Enum.Material.SmoothPlastic, opts)
 	holoMain.Transparency = 0.42
-	v8HoloSurface(holoMain, "MainTradeHoloMainSurface", { "◈ GRAND TRADE HALL ◈", "▲ LIVE MARKET  ▇▇▇▅▆▇▄▇▆", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◆ 8.1%    ▇▅▃▅▇   +980", "◈ PLAYER TRADING NODE 01 ◈" }, Color3.fromRGB(215, 252, 255), 700, 400)
+	v8HoloSurface(holoMain, "MainTradeHoloMainSurface", { "◈ GRAND TRADE HALL ◈", "▲ LIVE MARKET  ▇▇▇▅▆▇▄▇▆", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◆ 8.1%    ▇▅▃▅▇   +980", "◈ PLAYER TRADING NODE 01 ◈" }, Color3.fromRGB(215, 252, 255), 700, 400, { "◈ 중앙 대형 거래소 ◈", "▲ 실시간 시세  ▇▇▇▅▆▇▄▇▆", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◆ 8.1%    ▇▅▃▅▇   +980", "◈ 플레이어 거래 노드 01 ◈" })
 	v8Tilt(newMapPart(plaza, "MainTradeHoloDiamond", Vector3.new(7.0, 7.0, 0.18), CFrame.new(cx, topY + 18.4, mainZ - 7.65), violet, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.55
 	local holoLeft = newMapPart(plaza, "MainTradeHoloLeft", Vector3.new(9.6, 6.4, 0.3), CFrame.new(cx - 14.6, topY + 17.0, mainZ - 6.0), Color3.fromRGB(60, 150, 235), Enum.Material.SmoothPlastic, opts)
 	holoLeft.Transparency = 0.45
 	v8Tilt(holoLeft, 0, 28, 0)
-	v8HoloSurface(holoLeft, "MainTradeHoloLeftSurface", { "◆ BUY ORDERS", "▁▃▅▇▅▃▁", "◆ 0.00%", "▇▅▃▁▃▅▇" }, Color3.fromRGB(190, 236, 255), 420, 300)
+	v8HoloSurface(holoLeft, "MainTradeHoloLeftSurface", { "◆ BUY ORDERS", "▁▃▅▇▅▃▁", "◆ 0.00%", "▇▅▃▁▃▅▇" }, Color3.fromRGB(190, 236, 255), 420, 300, { "◆ 구매 주문", "▁▃▅▇▅▃▁", "◆ 0.00%", "▇▅▃▁▃▅▇" })
 	local holoRight = newMapPart(plaza, "MainTradeHoloRight", Vector3.new(9.6, 6.4, 0.3), CFrame.new(cx + 14.6, topY + 17.0, mainZ - 6.0), Color3.fromRGB(60, 150, 235), Enum.Material.SmoothPlastic, opts)
 	holoRight.Transparency = 0.45
 	v8Tilt(holoRight, 0, -28, 0)
-	v8HoloSurface(holoRight, "MainTradeHoloRightSurface", { "◆ SELL ORDERS", "▁▃▅▇▇▇▇", "◆ 24H VOLUME", "▇▇▇▅▃▁▁" }, Color3.fromRGB(190, 236, 255), 420, 300)
+	v8HoloSurface(holoRight, "MainTradeHoloRightSurface", { "◆ SELL ORDERS", "▁▃▅▇▇▇▇", "◆ 24H VOLUME", "▇▇▇▅▃▁▁" }, Color3.fromRGB(190, 236, 255), 420, 300, { "◆ 판매 주문", "▁▃▅▇▇▇▇", "◆ 24시간 거래량", "▇▇▇▅▃▁▁" })
 
 	-- ⑤ 양옆 붉은 배너 커튼 + 금색 트림
 	for side, label in ipairs({ "Left", "Right" }) do
@@ -1712,13 +1878,13 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 		local monitor = newMapPart(plaza, "MainTradeMonitor" .. index, Vector3.new(3.4, 1.8, 0.16), CFrame.new(cx + offsetX, daisTopY + 2.9, mainZ + 4.1), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		monitor.Transparency = 0.35
 		v8Tilt(monitor, -17, 0, 0)
-		v8HoloSurface(monitor, "MainTradeMonitorSurface" .. index, { "▇▅▃▅▇  ▃▅▇", "◆  ◆  ◆" }, Color3.fromRGB(230, 250, 255), 420, 220)
+		v8HoloSurface(monitor, "MainTradeMonitorSurface" .. index, { "▇▅▃▅▇  ▃▅▇", "◆  ◆  ◆" }, Color3.fromRGB(230, 250, 255), 420, 220, { "◆  실시간 주문  ◆", "◆  ◆  ◆" })
 	end
 	for index, side in ipairs({ -1, 1 }) do
 		local air = newMapPart(plaza, "MainTradeAirMonitor" .. index, Vector3.new(4.4, 2.6, 0.18), CFrame.new(cx + side * 11.2, topY + 6.4, mainZ - 6.2), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		air.Transparency = 0.42
 		v8Tilt(air, 0, side * -22, 0)
-		v8HoloSurface(air, "MainTradeAirMonitorSurface" .. index, { "◆ LIVE TRADE", "▁▃▅▇▅▃▁", "▲ +12.4%" }, Color3.fromRGB(220, 250, 255), 420, 260)
+		v8HoloSurface(air, "MainTradeAirMonitorSurface" .. index, { "◆ LIVE TRADE", "▁▃▅▇▅▃▁", "▲ +12.4%" }, Color3.fromRGB(220, 250, 255), 420, 260, { "◆ 실시간 거래", "▁▃▅▇▅▃▁", "▲ +12.4%" })
 	end
 	newMapPart(plaza, "MainTradeNPC_Body", Vector3.new(2.2, 3.2, 1.3), CFrame.new(cx, daisTopY + 1.6, mainZ + 1.7), Color3.fromRGB(54, 68, 96), Enum.Material.Metal)
 	newMapPart(plaza, "MainTradeNPC_Head", Vector3.new(1.5, 1.5, 1.5), CFrame.new(cx, daisTopY + 3.8, mainZ + 1.7), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
@@ -1835,52 +2001,116 @@ function DZ.onRedPortalTouched(hit)
 	notify(player, T(player, "portalDangerEnter"), "warn")
 end
 
--- ── 🎰 [v8] 행운 뽑기 부스 (GachaBooth) — 🪙 골드 캡슐 머신 + 💎 보석 캡슐 머신 · E 로 뽑기 탭 열기 ──
+-- ── 🎰✨ [v11] 행운 뽑기 부스 (GachaBooth) — 대형 아케이드 8색 스핀 휠 조형물 + 유리 쇼케이스 + 토출구 + 메탈 프레임 ──
+--   · 장난감 같은 주황/파랑 네모+공 조형물 → 없앴어요! (노란 조명 블락·Neon 0개, 전부 SmoothPlastic/Metal/Glass)
+--   · 8색 분할 원형 휠 패널(45° 간격) + 허브·십자 스포크·포인터 + 유리 진열 쇼케이스 + 캡슐 토출구
 function DZ.buildGachaBooth(base, x, topY, z)
 	local folder = Instance.new("Folder")
 	folder.Name = "GachaBooth"
 	folder.Parent = base
 	local steel = Color3.fromRGB(48, 54, 64)
-	local darkSteel = Color3.fromRGB(34, 40, 48)
+	local steelLight = Color3.fromRGB(78, 88, 104)
+	local darkSteel = Color3.fromRGB(30, 36, 46)
+	local mint = Color3.fromRGB(36, 176, 164)
 	local gold = Color3.fromRGB(236, 196, 90)
 	local cyan = Color3.fromRGB(64, 196, 190)
-	local pink = Color3.fromRGB(36, 176, 164)
+	local glass = Color3.fromRGB(160, 222, 238)
 	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 
-	-- ① 단상 + 캐노피
-	newMapPart(folder, "GachaDais", Vector3.new(14.4, 0.5, 9.6), CFrame.new(x, topY + 0.25, z + 0.6), darkSteel, Enum.Material.Metal)
-	newMapPart(folder, "GachaDaisTrim", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 5.3), gold, Enum.Material.SmoothPlastic, opts)
-	newMapPart(folder, "GachaDaisTrim2", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z - 4.1), pink, Enum.Material.SmoothPlastic, opts)
-	newMapPart(folder, "GachaPostL", Vector3.new(0.7, 9.6, 0.7), CFrame.new(x - 6.2, topY + 4.8, z - 2.2), steel, Enum.Material.Metal)
-	newMapPart(folder, "GachaPostR", Vector3.new(0.7, 9.6, 0.7), CFrame.new(x + 6.2, topY + 4.8, z - 2.2), steel, Enum.Material.Metal)
-	newMapPart(folder, "GachaRoof", Vector3.new(14.8, 0.6, 8.4), CFrame.new(x, topY + 10.0, z + 0.2), Color3.fromRGB(38, 44, 54), Enum.Material.Metal)
-	newMapPart(folder, "GachaRoofTrim", Vector3.new(15.0, 0.16, 0.5), CFrame.new(x, topY + 9.6, z + 4.35), pink, Enum.Material.SmoothPlastic, opts)
+	-- ① 단상 + 메탈 아치 프레임
+	newMapPart(folder, "GachaDais", Vector3.new(14.4, 0.5, 10.0), CFrame.new(x, topY + 0.25, z + 0.4), darkSteel, Enum.Material.Metal)
+	newMapPart(folder, "GachaDaisTrim", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 5.2), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaDaisTrim2", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z - 4.4), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaDaisTrimL", Vector3.new(0.4, 0.12, 10.0), CFrame.new(x - 7.0, topY + 0.52, z + 0.4), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaDaisTrimR", Vector3.new(0.4, 0.12, 10.0), CFrame.new(x + 7.0, topY + 0.52, z + 0.4), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaPostL", Vector3.new(0.8, 11.2, 0.8), CFrame.new(x - 6.4, topY + 5.6, z - 2.6), steel, Enum.Material.Metal)
+	newMapPart(folder, "GachaPostR", Vector3.new(0.8, 11.2, 0.8), CFrame.new(x + 6.4, topY + 5.6, z - 2.6), steel, Enum.Material.Metal)
+	newMapPart(folder, "GachaPostCapL", Vector3.new(1.1, 0.45, 1.1), CFrame.new(x - 6.4, topY + 11.4, z - 2.6), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaPostCapR", Vector3.new(1.1, 0.45, 1.1), CFrame.new(x + 6.4, topY + 11.4, z - 2.6), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaTopBeam", Vector3.new(13.6, 0.8, 0.9), CFrame.new(x, topY + 11.6, z - 2.6), steel, Enum.Material.Metal)
+	newMapPart(folder, "GachaRoofTrim", Vector3.new(12.8, 0.22, 0.45), CFrame.new(x, topY + 11.1, z - 2.15), mint, Enum.Material.SmoothPlastic, opts)
+	-- 내부 뒷벽 패널 (휠 뒤 어두운 배경)
+	newMapPart(folder, "GachaBackPanel", Vector3.new(12.4, 9.4, 0.35), CFrame.new(x, topY + 5.7, z - 3.05), darkSteel, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 
-	-- ② 🪙 골드 캡슐 머신 (왼쪽)
-	newMapPart(folder, "GachaGoldBase", Vector3.new(4.4, 1.2, 4.0), CFrame.new(x - 3.3, topY + 1.1, z), steel, Enum.Material.Metal)
-	local goldBody = newMapPart(folder, "GachaGoldMachine", Vector3.new(3.8, 5.4, 3.6), CFrame.new(x - 3.3, topY + 4.4, z), Color3.fromRGB(88, 64, 22), Enum.Material.Metal)
-	addPointLight(goldBody, gold, 1.5, 16)
-	local goldDome = newMapPart(folder, "GachaGoldDome", Vector3.new(3.8, 3.8, 3.8), CFrame.new(x - 3.3, topY + 8.6, z), gold, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
-	goldDome.Transparency = 0.3
-	newMapPart(folder, "GachaGoldWindow", Vector3.new(2.4, 1.8, 0.2), CFrame.new(x - 3.3, topY + 4.9, z + 1.86), gold, Enum.Material.SmoothPlastic, opts)
-	newMapPart(folder, "GachaGoldKnob", Vector3.new(0.9, 0.9, 0.5), CFrame.new(x - 3.3, topY + 3.0, z + 1.95), Color3.fromRGB(255, 80, 80), Enum.Material.SmoothPlastic, opts)
+	-- ② 🎡 대형 8색 분할 원형 스핀 휠 (전면 +Z 를 향하는 세로 원판)
+	local wheelY = topY + 6.2
+	local wheelZ = z - 2.3
+	local wheelColors = {
+		Color3.fromRGB(255, 205, 70), Color3.fromRGB(224, 72, 84), Color3.fromRGB(60, 200, 180), Color3.fromRGB(70, 150, 240),
+		Color3.fromRGB(150, 110, 240), Color3.fromRGB(250, 150, 60), Color3.fromRGB(140, 220, 90), Color3.fromRGB(240, 110, 180),
+	}
+	newMapPart(folder, "GachaWheelRim", Vector3.new(0.26, 9.0, 9.0), CFrame.new(x, wheelY, wheelZ - 0.12), steelLight, Enum.Material.Metal, { shape = Enum.PartType.Cylinder, rotation = 90 })
+	newMapPart(folder, "GachaWheelBack", Vector3.new(0.5, 8.5, 8.5), CFrame.new(x, wheelY, wheelZ), darkSteel, Enum.Material.Metal, { shape = Enum.PartType.Cylinder, rotation = 90 })
+	for index = 1, 8 do
+		local midAngle = math.rad((index - 1) * 45 + 22.5)
+		local px = x + math.cos(midAngle) * 2.55
+		local py = wheelY + math.sin(midAngle) * 2.55
+		newMapPart(folder, "GachaWheelSegment_" .. index, Vector3.new(4.55, 2.05, 0.2), CFrame.new(px, py, wheelZ + 0.3), wheelColors[index], Enum.Material.SmoothPlastic, { tiltZ = math.deg(midAngle) + 90 })
+	end
+	-- 십자 스포크 + 허브 + 포인터
+	newMapPart(folder, "GachaWheelSpokeV", Vector3.new(0.22, 8.0, 0.16), CFrame.new(x, wheelY, wheelZ + 0.44), steelLight, Enum.Material.Metal)
+	newMapPart(folder, "GachaWheelSpokeH", Vector3.new(8.0, 0.22, 0.16), CFrame.new(x, wheelY, wheelZ + 0.44), steelLight, Enum.Material.Metal)
+	newMapPart(folder, "GachaWheelHub", Vector3.new(0.7, 2.3, 2.3), CFrame.new(x, wheelY, wheelZ + 0.42), gold, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, rotation = 90 })
+	newMapPart(folder, "GachaWheelHubCap", Vector3.new(0.35, 1.1, 1.1), CFrame.new(x, wheelY, wheelZ + 0.72), steel, Enum.Material.Metal, { shape = Enum.PartType.Cylinder, rotation = 90 })
+	newMapPart(folder, "GachaWheelPointer", Vector3.new(1.5, 1.5, 0.4), CFrame.new(x, wheelY + 4.95, wheelZ + 0.58), gold, Enum.Material.SmoothPlastic, { tiltZ = 45 })
+	-- 휠 바깥 장식 볼트 8개 (금속 링 위)
+	for index = 1, 8 do
+		local a = math.rad((index - 1) * 45)
+		newMapPart(folder, "GachaWheelBolt_" .. index, Vector3.new(0.5, 0.5, 0.5), CFrame.new(x + math.cos(a) * 4.15, wheelY + math.sin(a) * 4.15, wheelZ + 0.22), steelLight, Enum.Material.Metal, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+	end
 
-	-- ③ 💎 보석 캡슐 머신 (오른쪽)
-	newMapPart(folder, "GachaGemBase", Vector3.new(4.4, 1.2, 4.0), CFrame.new(x + 3.3, topY + 1.1, z), steel, Enum.Material.Metal)
-	local gemBody = newMapPart(folder, "GachaGemMachine", Vector3.new(3.8, 5.4, 3.6), CFrame.new(x + 3.3, topY + 4.4, z), Color3.fromRGB(20, 70, 100), Enum.Material.Metal)
-	addPointLight(gemBody, cyan, 1.5, 16)
-	local gemDome = newMapPart(folder, "GachaGemDome", Vector3.new(3.8, 3.8, 3.8), CFrame.new(x + 3.3, topY + 8.6, z), cyan, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
-	gemDome.Transparency = 0.3
-	newMapPart(folder, "GachaGemWindow", Vector3.new(2.4, 1.8, 0.2), CFrame.new(x + 3.3, topY + 4.9, z + 1.86), cyan, Enum.Material.SmoothPlastic, opts)
-	newMapPart(folder, "GachaGemKnob", Vector3.new(0.9, 0.9, 0.5), CFrame.new(x + 3.3, topY + 3.0, z + 1.95), Color3.fromRGB(255, 80, 80), Enum.Material.SmoothPlastic, opts)
+	-- ③ 🪟 유리 진열 쇼케이스 (왼쪽) — 메탈 프레임 + 유리 + 선반 + 캡슐
+	local showX = x - 4.4
+	local showZ = z + 1.9
+	newMapPart(folder, "GachaShowcaseBase", Vector3.new(3.6, 0.8, 2.4), CFrame.new(showX, topY + 0.9, showZ), steel, Enum.Material.Metal)
+	for _, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+		newMapPart(folder, "GachaShowcaseFrame_" .. tostring(corner[1]) .. tostring(corner[2]), Vector3.new(0.26, 3.6, 0.26), CFrame.new(showX + corner[1] * 1.62, topY + 3.1, showZ + corner[2] * 1.05), steelLight, Enum.Material.Metal)
+	end
+	newMapPart(folder, "GachaShowcaseTopFrame", Vector3.new(3.6, 0.24, 2.4), CFrame.new(showX, topY + 4.95, showZ), steel, Enum.Material.Metal)
+	newMapPart(folder, "GachaShowcaseGlass", Vector3.new(3.2, 3.3, 2.06), CFrame.new(showX, topY + 3.1, showZ), glass, Enum.Material.Glass, { transparency = 0.58, canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	newMapPart(folder, "GachaShowcaseShelf", Vector3.new(3.1, 0.14, 1.95), CFrame.new(showX, topY + 3.05, showZ), steelLight, Enum.Material.Metal, opts)
+	local capsuleColors = { gold, cyan, Color3.fromRGB(240, 110, 180), Color3.fromRGB(140, 220, 90), Color3.fromRGB(255, 150, 80), Color3.fromRGB(150, 110, 240) }
+	for index = 1, 6 do
+		local row = (index <= 3) and 0 or 1
+		local cx2 = showX - 0.9 + ((index - 1) % 3) * 0.9
+		local cy2 = (row == 0) and (topY + 2.0) or (topY + 3.65)
+		newMapPart(folder, "GachaCapsule_" .. index, Vector3.new(0.62, 0.62, 0.62), CFrame.new(cx2, cy2, showZ + 0.1), capsuleColors[index], Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+	end
+	-- 토출구 (앞쪽 아래 · 경사 트레이)
+	newMapPart(folder, "GachaChute", Vector3.new(2.4, 0.18, 1.5), CFrame.new(showX, topY + 1.35, showZ + 1.65), steelLight, Enum.Material.Metal, { tiltZ = 0 })
+	newMapPart(folder, "GachaChuteMouth", Vector3.new(1.5, 0.72, 0.24), CFrame.new(showX, topY + 1.05, showZ + 1.24), darkSteel, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GachaChuteTrim", Vector3.new(1.7, 0.1, 0.3), CFrame.new(showX, topY + 1.44, showZ + 1.24), mint, Enum.Material.SmoothPlastic, opts)
 
-	-- ④ 간판 (DZ_WorldText = gacha) + 상호작용 파트 (E → 뽑기 탭)
-	local sign = newMapPart(folder, "GachaSign", Vector3.new(11.6, 2.6, 0.4), CFrame.new(x, topY + 12.0, z + 2.6), Color3.fromRGB(26, 16, 36), Enum.Material.SmoothPlastic, opts)
+	-- ④ 🪙 골드 캡슐 머신 · 💎 보석 캡슐 머신 (정교한 메탈 아케이드 머신 — 유리 돔 + 캡슐 + 손잡이 + 토출구)
+	local function buildCapsuleMachine(prefix, mx, mz, bodyColor, domeColor, accentColor, capsuleColor)
+		newMapPart(folder, prefix .. "Base", Vector3.new(2.7, 1.0, 2.1), CFrame.new(mx, topY + 1.0, mz), steel, Enum.Material.Metal)
+		newMapPart(folder, prefix .. "Machine", Vector3.new(2.3, 3.5, 1.8), CFrame.new(mx, topY + 3.25, mz), bodyColor, Enum.Material.Metal)
+		newMapPart(folder, prefix .. "MachineTrim", Vector3.new(2.4, 0.22, 1.9), CFrame.new(mx, topY + 4.95, mz), accentColor, Enum.Material.SmoothPlastic, opts)
+		newMapPart(folder, prefix .. "Dome", Vector3.new(2.0, 2.0, 2.0), CFrame.new(mx, topY + 5.95, mz), domeColor, Enum.Material.Glass, { shape = Enum.PartType.Ball, transparency = 0.5, canCollide = false, castShadow = false })
+		for ci = 1, 3 do
+			local ca = math.rad(ci * 120 + 20)
+			newMapPart(folder, prefix .. "Capsule_" .. ci, Vector3.new(0.5, 0.5, 0.5), CFrame.new(mx + math.cos(ca) * 0.42, topY + 5.72 + (ci % 2) * 0.16, mz + math.sin(ca) * 0.42), capsuleColor, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+		end
+		newMapPart(folder, prefix .. "Window", Vector3.new(1.7, 1.15, 0.14), CFrame.new(mx, topY + 3.75, mz + 0.94), glass, Enum.Material.Glass, { transparency = 0.5, canCollide = false, castShadow = false })
+		newMapPart(folder, prefix .. "Label", Vector3.new(1.8, 0.5, 0.12), CFrame.new(mx, topY + 4.62, mz + 0.94), accentColor, Enum.Material.SmoothPlastic, opts)
+		newMapPart(folder, prefix .. "Knob", Vector3.new(0.22, 0.85, 0.85), CFrame.new(mx, topY + 2.9, mz + 1.0), gold, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder })
+		newMapPart(folder, prefix .. "KnobArm", Vector3.new(0.18, 0.22, 0.95), CFrame.new(mx, topY + 2.9, mz + 1.02), gold, Enum.Material.SmoothPlastic, opts)
+		newMapPart(folder, prefix .. "Slot", Vector3.new(1.1, 0.42, 0.28), CFrame.new(mx, topY + 2.05, mz + 0.95), darkSteel, Enum.Material.SmoothPlastic)
+		newMapPart(folder, prefix .. "SlotTrim", Vector3.new(1.3, 0.1, 0.32), CFrame.new(mx, topY + 2.3, mz + 0.95), accentColor, Enum.Material.SmoothPlastic, opts)
+		newMapPart(folder, prefix .. "CoinSlot", Vector3.new(0.36, 0.12, 0.1), CFrame.new(mx + 0.62, topY + 3.1, mz + 0.95), darkSteel, Enum.Material.SmoothPlastic, opts)
+		newMapPart(folder, prefix .. "FootTrim", Vector3.new(2.6, 0.16, 2.0), CFrame.new(mx, topY + 0.62, mz), steelLight, Enum.Material.Metal, opts)
+	end
+	buildCapsuleMachine("GachaGold", x - 0.6, z + 2.5, Color3.fromRGB(84, 66, 30), gold, gold, Color3.fromRGB(255, 232, 150))
+	buildCapsuleMachine("GachaGem", x + 3.4, z + 2.5, Color3.fromRGB(26, 68, 92), cyan, cyan, Color3.fromRGB(150, 240, 255))
+
+	-- ⑤ 간판 (DZ_WorldText = gacha) + 상호작용 카운터 (E → 뽑기 탭)
+	local sign = newMapPart(folder, "GachaSign", Vector3.new(11.6, 2.6, 0.4), CFrame.new(x, topY + 13.6, z + 0.4), Color3.fromRGB(24, 28, 42), Enum.Material.SmoothPlastic, opts)
 	sign:SetAttribute("DZ_WorldText", "gacha")
 	addPointLight(sign, gold, 2.0, 24)
-	newMapPart(folder, "GachaSignFrame", Vector3.new(12.4, 3.2, 0.3), CFrame.new(x, topY + 12.0, z + 2.35), pink, Enum.Material.SmoothPlastic, opts).Transparency = 0.3
-	local booth = newMapPart(folder, "GachaBoothFront", Vector3.new(9.0, 1.4, 1.6), CFrame.new(x, topY + 1.2, z + 4.0), Color3.fromRGB(48, 54, 64), Enum.Material.Metal)
-	newMapPart(folder, "GachaBoothFrontTrim", Vector3.new(9.2, 0.16, 1.8), CFrame.new(x, topY + 1.94, z + 4.0), gold, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaSignFrame", Vector3.new(12.4, 3.2, 0.3), CFrame.new(x, topY + 13.6, z + 0.15), mint, Enum.Material.SmoothPlastic, opts).Transparency = 0.3
+	local booth = newMapPart(folder, "GachaBoothFront", Vector3.new(9.0, 1.3, 1.4), CFrame.new(x, topY + 1.15, z + 4.55), steel, Enum.Material.Metal)
+	newMapPart(folder, "GachaBoothFrontTrim", Vector3.new(9.2, 0.16, 1.6), CFrame.new(x, topY + 1.86, z + 4.55), mint, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaBoothFrontPanel", Vector3.new(6.4, 0.5, 0.12), CFrame.new(x, topY + 1.32, z + 5.28), darkSteel, Enum.Material.SmoothPlastic, opts)
 	DZ.addPrompt(booth, "openShop", "gacha", "뽑기 열기", "Open Gacha", "🎰 행운 뽑기", "🎰 Lucky Gacha", 8)
 	return booth
 end
@@ -2504,11 +2734,12 @@ local function buildOuterScenery(mapFolder, safeZone, dangerZone)
 	local halfZ = (maxZ - minZ) * 0.5
 	-- 외곽 배경이 맵과 절대 겹치지 않도록 하는 최소 반지름 (최소 110스터드)
 	local innerRadius = math.max(110, math.sqrt(halfX * halfX + halfZ * halfZ) + 18)
-	-- 🏰 [2차] 개인 기지 슬롯(6곳)까지 외곽 성벽·숲·산맥이 절대 겹치지 않도록 반지름을 넓힘
+	-- 🏰 [v11] 개인 기지 슬롯(12곳)까지 외곽 성벽·산맥이 절대 겹치지 않도록 반지름을 넓힘
+	--   (성벽 조각 반길이·감시탑까지 감안해 여유 48스터드)
 	for _, basePos in ipairs(DZ.BaseSlotPositions) do
 		local bdx = basePos.x - centerX
 		local bdz = basePos.z - centerZ
-		local baseReach = math.sqrt(bdx * bdx + bdz * bdz) + DZ.BaseConfig.HalfSize * 2.0 + 30
+		local baseReach = math.sqrt(bdx * bdx + bdz * bdz) + DZ.BaseConfig.HalfSize * 2.0 + 48
 		if baseReach > innerRadius then
 			innerRadius = baseReach
 		end
@@ -3705,7 +3936,7 @@ end
 -- 🔄 14. 구역 판정 + 전환 처리 (0.12초마다 호출)
 --     ★ SafeZone 이 DangerZone 보다 항상 우선!
 -- ══════════════════════════════════════════════════════════════════════
-local function updateZones()
+function DZ.updateZones()
 	local safeZone = getZonePart("SafeZone")
 	local dangerZone = getZonePart("DangerZone")
 	local healPos = HealPad and HealPad.Position
@@ -4468,7 +4699,7 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 🛒 18. 상점 & 게임패스 처리 (서버가 모든 구매를 검증!)
 -- ══════════════════════════════════════════════════════════════════════
-local function publishShopConfig()
+function DZ.publishShopConfig()
 	local old = ReplicatedStorage:FindFirstChild("DZ_ShopConfig")
 	if old then old:Destroy() end
 	local folder = Instance.new("Folder")
@@ -5179,6 +5410,7 @@ function DZ.buildPlayerBases(mapFolder)
 			VaultShieldRing = nil,
 			Terminal = nil, TerminalPrompt = nil,
 			TurretModels = {}, LaserModels = {}, GuardModel = nil, Guard = nil,
+			CustomBlocks = {}, CustomTurrets = {}, CustomLasers = {},   -- 🔨 [v11] 직접 지은 블록/포탑/레이저
 		}
 		DZ.BaseSlots[index] = slot
 		local slotFolder = Instance.new("Folder")
@@ -5434,7 +5666,432 @@ function DZ.clearDynamicBase(slot)
 	slot.LaserModels = {}
 	slot.GuardModel = nil
 	slot.Guard = nil
+	slot.CustomBlocks = {}
+	slot.CustomTurrets = {}
+	slot.CustomLasers = {}
 	DZ.updateBaseSign(slot)
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🔨 [v11] 플레이어 직접 건축 — 그리드 스냅 · 충돌/금지 구역 검증 · 모델 생성 · 저장/복원
+-- ══════════════════════════════════════════════════════════════════════
+-- 회전(yaw)된 로컬 (dx, dz) 오프셋 → 월드 XZ 오프셋
+DZ.buildRotOffset = function(dx, dz, rot)
+	local r = math.rad(rot or 0)
+	local c, s = math.cos(r), math.sin(r)
+	return dx * c + dz * s, -dx * s + dz * c
+end
+
+-- 블록 종류·회전별 XZ 반폭 (8×10×2 벽 → 4×1 / 1×4 · 8×8 타일 → 4×4 · 경사로 8×10 → 4×5 · 포탑 1.5 · 레이저 4×1)
+function DZ.getBuildFootprint(blockType, rot)
+	local quarter = (math.floor((tonumber(rot) or 0) / 90) % 2) == 0
+	if blockType == "wall" or blockType == "window" then
+		return quarter and 4 or 1, quarter and 1 or 4
+	elseif blockType == "ramp" then
+		return quarter and 4 or 5, quarter and 5 or 4
+	elseif blockType == "floor" then
+		return 4, 4
+	elseif blockType == "laser" then
+		return quarter and 4 or 1, quarter and 1 or 4
+	end
+	return 1.5, 1.5
+end
+
+-- 이 자리에 지으면 안 되는 곳 (금고실 12×12 · 관리 단말기 · 출입문 통로 · 모서리 감시탑 4개)
+function DZ.isBuildBlockedZone(slot, worldX, worldZ)
+	if not slot then return true end
+	local cfg = DZ.BaseConfig
+	local half = cfg.HalfSize
+	local dx = worldX - slot.X
+	local dz = worldZ - slot.Z
+	local vaultX = -slot.DirX * (half - 6)
+	if math.abs(dx - vaultX) <= 6.6 and math.abs(dz) <= 6.6 then return true end
+	local termX = slot.DirX * (half - 8)
+	if math.abs(dx - termX) <= 2.6 and math.abs(dz + 12) <= 2.6 then return true end
+	if math.abs(dz) <= cfg.DoorHalfWidth + 1.5 and (dx * slot.DirX) >= half - 5.0 then return true end
+	local towerOff = half - 5.5
+	for _, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+		if math.abs(dx - corner[1] * towerOff) <= 4.8 and math.abs(dz - corner[2] * towerOff) <= 4.8 then
+			return true
+		end
+	end
+	return false
+end
+
+DZ.buildOverlaps = function(list, blockType, rot, gx, gz, level, ignoreId)
+	local w, d = DZ.getBuildFootprint(blockType, rot)
+	for _, e in ipairs(list or {}) do
+		if e.Level == level and e.Id ~= ignoreId then
+			local ew, ed = DZ.getBuildFootprint(e.Type, e.Rot or 0)
+			if math.abs(e.GX - gx) < (ew + w) - 0.2 and math.abs(e.GZ - gz) < (ed + d) - 0.2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- 직접 지은 블록 개수 (일반 블록, 포탑, 레이저)
+function DZ.countCustomBlocks(player)
+	local blocks, turrets, lasers = 0, 0, 0
+	for _, e in ipairs((player and S.CustomBlocks[player]) or {}) do
+		if e.Type == "turret" then
+			turrets = turrets + 1
+		elseif e.Type == "laser" then
+			lasers = lasers + 1
+		else
+			blocks = blocks + 1
+		end
+	end
+	return blocks, turrets, lasers
+end
+
+-- HUD·테스트가 읽는 Attribute (CustomBlockCount / CustomTurretCount / CustomLaserCount)
+function DZ.pushCustomBuildAttributes(player)
+	if not player or not player.Parent then return end
+	local blocks, turrets, lasers = DZ.countCustomBlocks(player)
+	player:SetAttribute("CustomBlockCount", blocks)
+	player:SetAttribute("CustomTurretCount", turrets)
+	player:SetAttribute("CustomLaserCount", lasers)
+end
+
+-- DataStore 에서 불러온 CustomBlocks 정리 (잘못된 값 버리기 · 4스터드 스냅 · 최대 개수 제한)
+function DZ.sanitizeCustomBlocks(entries)
+	local out = {}
+	if type(entries) ~= "table" then return out end
+	local grid = DZ.BuildGrid or 4
+	local half = DZ.BaseConfig.HalfSize
+	local blocks, turrets, lasers = 0, 0, 0
+	for _, raw in ipairs(entries) do
+		if type(raw) == "table" then
+			local t = tostring(raw.Type or "")
+			local def = DZ.BuildDefs[t]
+			local gx = tonumber(raw.GX)
+			local gz = tonumber(raw.GZ)
+			if def and gx and gz then
+				local sx = math.floor(gx / grid + 0.5) * grid
+				local sz = math.floor(gz / grid + 0.5) * grid
+				local lvl = math.clamp(math.floor(tonumber(raw.Level) or 0), 0, 1)
+				local angle = math.floor(((tonumber(raw.Rot) or 0) % 360) / 90) * 90
+				if angle < 0 then angle = angle + 360 end
+				local w, d = DZ.getBuildFootprint(t, angle)
+				local okBound = math.abs(sx) + w <= half - 1 and math.abs(sz) + d <= half - 1
+				local okLevel = not (t == "floor" and lvl < 1)
+				local okCount = true
+				if t == "turret" then
+					okCount = turrets < DZ.BuildMaxTurrets
+				elseif t == "laser" then
+					okCount = lasers < DZ.BuildMaxLasers
+				else
+					okCount = blocks < DZ.BuildMaxBlocks
+				end
+				if okBound and okLevel and okCount and not DZ.buildOverlaps(out, t, angle, sx, sz, lvl, nil) then
+					table.insert(out, { Id = #out + 1, Type = t, GX = sx, GZ = sz, Level = lvl, Rot = angle, Cost = def.Cost })
+					if t == "turret" then
+						turrets = turrets + 1
+					elseif t == "laser" then
+						lasers = lasers + 1
+					else
+						blocks = blocks + 1
+					end
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- 블록 하나의 실제 파트 모델을 기지의 CustomBlocks 폴더에 생성
+function DZ.spawnCustomBlockModel(slot, entry)
+	if not slot or not slot.Folder or not entry then return nil end
+	local def = DZ.BuildDefs[entry.Type]
+	if not def then return nil end
+	local folder = slot.Folder:FindFirstChild("CustomBlocks")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "CustomBlocks"
+		folder.Parent = slot.Folder
+	end
+	local old = folder:FindFirstChild("Block_" .. tostring(entry.Id))
+	if old then old:Destroy() end
+	local model = Instance.new("Model")
+	model.Name = "Block_" .. tostring(entry.Id)
+	model:SetAttribute("DZ_BuildType", entry.Type)
+	model:SetAttribute("BlockId", entry.Id)
+	model:SetAttribute("GX", entry.GX)
+	model:SetAttribute("GZ", entry.GZ)
+	model:SetAttribute("Level", entry.Level)
+	model:SetAttribute("Rot", entry.Rot)
+	model:SetAttribute("Cost", entry.Cost or def.Cost)
+	model:SetAttribute("Display_ko", def.Name_ko)
+	model:SetAttribute("Display_en", def.Name_en)
+	model.Parent = folder
+
+	local wx = slot.X + entry.GX
+	local wz = slot.Z + entry.GZ
+	local baseY = slot.TopY + (entry.Level or 0) * DZ.BuildLevelHeight
+	local rot = entry.Rot or 0
+	local yaw = math.rad(rot)
+	local steel = Color3.fromRGB(48, 54, 64)
+	local steelLight = Color3.fromRGB(72, 82, 98)
+	local mint = Color3.fromRGB(36, 176, 164)
+	local glass = Color3.fromRGB(135, 215, 235)
+	local dark = Color3.fromRGB(34, 40, 50)
+	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
+	local main = nil
+
+	if entry.Type == "wall" then
+		main = newMapPart(model, "Block_Main", Vector3.new(8, 10, 2), CFrame.new(wx, baseY + 5, wz), steel, Enum.Material.Metal, { rotation = rot })
+		newMapPart(model, "Block_TopTrim", Vector3.new(8.2, 0.45, 2.2), CFrame.new(wx, baseY + 10.2, wz), mint, Enum.Material.SmoothPlastic, { rotation = rot })
+		newMapPart(model, "Block_BaseTrim", Vector3.new(8.2, 0.4, 2.4), CFrame.new(wx, baseY + 0.2, wz), steelLight, Enum.Material.Metal, { rotation = rot })
+		for _, side in ipairs({ -1, 1 }) do
+			local ox, oz = DZ.buildRotOffset(side * 3.7, 0, rot)
+			newMapPart(model, "Block_Rib_" .. ((side < 0) and "L" or "R"), Vector3.new(0.5, 9.0, 2.25), CFrame.new(wx + ox, baseY + 5.1, wz + oz), steelLight, Enum.Material.Metal, { rotation = rot })
+		end
+	elseif entry.Type == "window" then
+		main = newMapPart(model, "Block_Main", Vector3.new(8, 3.6, 2), CFrame.new(wx, baseY + 1.8, wz), steel, Enum.Material.Metal, { rotation = rot })
+		newMapPart(model, "Block_Sill", Vector3.new(8.2, 0.3, 2.3), CFrame.new(wx, baseY + 3.65, wz), steelLight, Enum.Material.Metal, { rotation = rot })
+		newMapPart(model, "Block_Glass", Vector3.new(7.3, 5.8, 0.5), CFrame.new(wx, baseY + 6.3, wz), glass, Enum.Material.Glass, { rotation = rot, transparency = 0.45 })
+		newMapPart(model, "Block_MidBar", Vector3.new(7.4, 0.3, 0.7), CFrame.new(wx, baseY + 6.3, wz), steel, Enum.Material.Metal, { rotation = rot })
+		newMapPart(model, "Block_TopTrim", Vector3.new(8, 0.6, 2.2), CFrame.new(wx, baseY + 9.7, wz), mint, Enum.Material.SmoothPlastic, { rotation = rot })
+		for _, side in ipairs({ -1, 1 }) do
+			local ox, oz = DZ.buildRotOffset(side * 3.75, 0, rot)
+			newMapPart(model, "Block_Post_" .. ((side < 0) and "L" or "R"), Vector3.new(0.5, 6.0, 2.2), CFrame.new(wx + ox, baseY + 6.9, wz + oz), steelLight, Enum.Material.Metal, { rotation = rot })
+		end
+	elseif entry.Type == "ramp" then
+		local rampCF = CFrame.new(wx, baseY + 5, wz) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(-math.rad(45), 0, 0)
+		main = newMapPart(model, "Block_Main", Vector3.new(8, 1, 14), rampCF, steelLight, Enum.Material.Metal)
+		for _, side in ipairs({ -1, 1 }) do
+			newMapPart(model, "Block_Rail_" .. ((side < 0) and "L" or "R"), Vector3.new(0.4, 0.7, 14), rampCF * CFrame.new(side * 3.8, 0.6, 0), mint, Enum.Material.SmoothPlastic)
+		end
+		local hx, hz = DZ.buildRotOffset(0, 6.0, rot)
+		newMapPart(model, "Block_Support", Vector3.new(0.9, 9.4, 0.9), CFrame.new(wx + hx, baseY + 4.7, wz + hz), steel, Enum.Material.Metal, { rotation = rot })
+	elseif entry.Type == "floor" then
+		main = newMapPart(model, "Block_Main", Vector3.new(8, 1, 8), CFrame.new(wx, baseY - 0.5, wz), steelLight, Enum.Material.Metal, { rotation = rot })
+		newMapPart(model, "Block_Seam", Vector3.new(7.8, 0.08, 0.3), CFrame.new(wx, baseY + 0.04, wz), dark, Enum.Material.Metal, { rotation = rot })
+		for _, side in ipairs({ -1, 1 }) do
+			local ox, oz = DZ.buildRotOffset(0, side * 3.85, rot)
+			newMapPart(model, "Block_TrimZ_" .. ((side < 0) and "A" or "B"), Vector3.new(8.2, 0.16, 0.45), CFrame.new(wx + ox, baseY + 0.02, wz + oz), mint, Enum.Material.SmoothPlastic, { rotation = rot, canCollide = false, castShadow = false })
+			local ox2, oz2 = DZ.buildRotOffset(side * 3.85, 0, rot)
+			newMapPart(model, "Block_TrimX_" .. ((side < 0) and "A" or "B"), Vector3.new(0.45, 0.16, 8.2), CFrame.new(wx + ox2, baseY + 0.02, wz + oz2), mint, Enum.Material.SmoothPlastic, { rotation = rot, canCollide = false, castShadow = false })
+		end
+	elseif entry.Type == "turret" then
+		main = newMapPart(model, "Block_Main", Vector3.new(2.8, 0.9, 2.8), CFrame.new(wx, baseY + 0.45, wz), steel, Enum.Material.Metal, { rotation = rot })
+		newMapPart(model, "Turret_Pedestal", Vector3.new(1.8, 1.4, 1.4), CFrame.new(wx, baseY + 1.1, wz), steelLight, Enum.Material.Metal, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+		newMapPart(model, "Turret_Head", Vector3.new(2.4, 1.5, 2.4), CFrame.new(wx, baseY + 3.0, wz), steelLight, Enum.Material.Metal, { rotation = rot })
+		local bx, bz = DZ.buildRotOffset(0, 1.5, rot)
+		newMapPart(model, "Turret_Barrel", Vector3.new(0.5, 0.5, 1.8), CFrame.new(wx + bx, baseY + 3.0, wz + bz), Color3.fromRGB(255, 120, 110), Enum.Material.SmoothPlastic, { rotation = rot })
+		local ex, ez = DZ.buildRotOffset(0, 1.15, rot)
+		local eye = newMapPart(model, "Turret_Eye", Vector3.new(0.6, 0.6, 0.6), CFrame.new(wx + ex, baseY + 3.35, wz + ez), Color3.fromRGB(255, 90, 90), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+		addPointLight(eye, Color3.fromRGB(255, 90, 90), 1.1, 10)
+	elseif entry.Type == "laser" then
+		local axisX = ((rot % 180) == 0)
+		main = newMapPart(model, "Block_Main", axisX and Vector3.new(8, 0.22, 0.22) or Vector3.new(0.22, 0.22, 8), CFrame.new(wx, baseY + 1.4, wz), Color3.fromRGB(255, 70, 70), Enum.Material.SmoothPlastic, { rotation = rot, transparency = 0.35, canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+		for _, side in ipairs({ -1, 1 }) do
+			local ox, oz = DZ.buildRotOffset(side * 3.9, 0, rot)
+			newMapPart(model, "Laser_Emitter_" .. ((side < 0) and "L" or "R"), Vector3.new(1.1, 2.4, 1.1), CFrame.new(wx + ox, baseY + 1.2, wz + oz), steel, Enum.Material.Metal, { rotation = rot })
+			newMapPart(model, "Laser_Cap_" .. ((side < 0) and "L" or "R"), Vector3.new(1.25, 0.35, 1.25), CFrame.new(wx + ox, baseY + 2.5, wz + oz), mint, Enum.Material.SmoothPlastic, { rotation = rot, canCollide = false, castShadow = false })
+		end
+	end
+	if main then
+		model.PrimaryPart = main
+	end
+	return model
+end
+
+-- 지은 블록 목록으로 직접 배치 포탑·레이저 판정 목록 갱신 (updateBases 가 읽음)
+function DZ.refreshCustomDefenseLists(slot, player)
+	if not slot or not player then return end
+	slot.CustomTurrets = {}
+	slot.CustomLasers = {}
+	for _, e in ipairs(S.CustomBlocks[player] or {}) do
+		local wx = slot.X + e.GX
+		local wz = slot.Z + e.GZ
+		local baseY = slot.TopY + (e.Level or 0) * DZ.BuildLevelHeight
+		if e.Type == "turret" then
+			table.insert(slot.CustomTurrets, { Id = e.Id, Pos = Vector3.new(wx, baseY + 3.4, wz), LastShot = 0 })
+		elseif e.Type == "laser" then
+			table.insert(slot.CustomLasers, { Id = e.Id, Pos = Vector3.new(wx, baseY + 1.4, wz), HalfSpan = 4, AxisX = ((e.Rot or 0) % 180 == 0), LastZap = 0 })
+		end
+	end
+end
+
+-- 기지 건축 직후 — 저장해 둔 CustomBlocks 를 그대로 복원 (처음 배정 · 업그레이드 · 불러오기 뒤)
+function DZ.restoreCustomBlocks(slot, player)
+	if not slot or not player then return end
+	slot.CustomBlocks = {}
+	slot.CustomTurrets = {}
+	slot.CustomLasers = {}
+	if slot.Folder then
+		local oldFolder = slot.Folder:FindFirstChild("CustomBlocks")
+		if oldFolder then oldFolder:Destroy() end
+	end
+	local list = S.CustomBlocks[player]
+	if not list or #list == 0 then
+		DZ.pushCustomBuildAttributes(player)
+		return
+	end
+	local half = DZ.BaseConfig.HalfSize
+	local kept = {}
+	for _, e in ipairs(list) do
+		local def = DZ.BuildDefs[e.Type]
+		local w, d = DZ.getBuildFootprint(e.Type, e.Rot or 0)
+		local valid = def ~= nil
+			and math.abs(e.GX) + w <= half - 1
+			and math.abs(e.GZ) + d <= half - 1
+			and not (e.Type == "floor" and (e.Level or 0) < 1)
+			and not DZ.isBuildBlockedZone(slot, slot.X + e.GX, slot.Z + e.GZ)
+		if valid then
+			e.Id = #kept + 1
+			table.insert(kept, e)
+			DZ.spawnCustomBlockModel(slot, e)
+		end
+	end
+	S.CustomBlocks[player] = kept
+	slot.CustomBlocks = kept
+	DZ.refreshCustomDefenseLists(slot, player)
+	DZ.pushCustomBuildAttributes(player)
+end
+
+-- 🔨 [v11] 직접 건축 요청 — action = "place" | "remove"
+--   blockType: wall/window/ramp/floor/turret/laser · x,z: 마우스가 가리킨 월드 좌표
+--   level: 0 = 지상(층) / 1 = 2층 · rot: 0/90/180/270
+function DZ.onBuildRequest(player, action, blockType, x, z, level, rot)
+	if not player or not player.Parent then return false end
+	if type(action) ~= "string" then return false end
+	local px, pz = tonumber(x), tonumber(z)
+	if not px or not pz or px ~= px or pz ~= pz then return false end
+	local slot = DZ.requireOwnBase(player)
+	if not slot or not slot.Folder then
+		notify(player, T(player, "buildLocked"), "warn")
+		return false
+	end
+	local list = S.CustomBlocks[player]
+	if not list then
+		list = {}
+		S.CustomBlocks[player] = list
+	end
+	local grid = DZ.BuildGrid
+	local gx = math.floor((px - slot.X) / grid + 0.5) * grid
+	local gz = math.floor((pz - slot.Z) / grid + 0.5) * grid
+	local lvl = math.clamp(math.floor(tonumber(level) or 0), 0, 1)
+	local angle = math.floor(((tonumber(rot) or 0) % 360) / 90) * 90
+	if angle < 0 then angle = angle + 360 end
+	local lang = getLocale(player)
+
+	if action == "remove" then
+		local target = nil
+		for _, e in ipairs(list) do
+			if e.Level == lvl and e.GX == gx and e.GZ == gz then target = e break end
+		end
+		if not target then
+			for _, e in ipairs(list) do
+				if e.Level == lvl and math.abs(e.GX - gx) <= 2 and math.abs(e.GZ - gz) <= 2 then target = e break end
+			end
+		end
+		if not target then
+			notify(player, T(player, "buildNothing"), "info")
+			return false
+		end
+		local def = DZ.BuildDefs[target.Type]
+		local refund = math.floor((tonumber(target.Cost) or (def and def.Cost) or 0) * DZ.BuildRefundRate)
+		local folder = slot.Folder:FindFirstChild("CustomBlocks")
+		if folder then
+			local model = folder:FindFirstChild("Block_" .. tostring(target.Id))
+			if model then model:Destroy() end
+		end
+		for i = #list, 1, -1 do
+			if list[i] == target then table.remove(list, i) break end
+		end
+		Cash[player] = (Cash[player] or 0) + refund
+		pushCash(player)
+		DZ.refreshCustomDefenseLists(slot, player)
+		DZ.pushCustomBuildAttributes(player)
+		notify(player, T(player, "buildRemoved", formatNumber(refund)), "good")
+		savePlayerData(player)
+		return true
+	end
+
+	if action ~= "place" then return false end
+	local def = DZ.BuildDefs[blockType]
+	if not def then return false end
+	local displayName = (lang == "ko") and def.Name_ko or def.Name_en
+	local w, d = DZ.getBuildFootprint(blockType, angle)
+	local half = DZ.BaseConfig.HalfSize
+	-- ① 내 기지 범위
+	if math.abs(gx) + w > half - 1 or math.abs(gz) + d > half - 1 then
+		notify(player, T(player, "buildOutOfBounds"), "warn")
+		return false
+	end
+	-- ② 금고실 · 단말기 · 출입문 · 감시탑 자리
+	if DZ.isBuildBlockedZone(slot, slot.X + gx, slot.Z + gz) then
+		notify(player, T(player, "buildBlockedZone"), "warn")
+		return false
+	end
+	-- ③ 바닥 타일은 2층(level 1)만
+	if blockType == "floor" and lvl < 1 then
+		notify(player, T(player, "buildFloorLevel"), "warn")
+		return false
+	end
+	-- ④ 최대 개수 (일반 블록 40 · 포탑 3 · 레이저 3)
+	local blockCount, turretCount, laserCount = DZ.countCustomBlocks(player)
+	if blockType == "turret" then
+		if turretCount >= DZ.BuildMaxTurrets then
+			notify(player, T(player, "buildMaxTurrets", DZ.BuildMaxTurrets), "warn")
+			return false
+		end
+	elseif blockType == "laser" then
+		if laserCount >= DZ.BuildMaxLasers then
+			notify(player, T(player, "buildMaxLasers", DZ.BuildMaxLasers), "warn")
+			return false
+		end
+	elseif blockCount >= DZ.BuildMaxBlocks then
+		notify(player, T(player, "buildMaxBlocks", DZ.BuildMaxBlocks), "warn")
+		return false
+	end
+	-- ⑤ 다른 블록과 겹침
+	if DZ.buildOverlaps(list, blockType, angle, gx, gz, lvl, nil) then
+		notify(player, T(player, "buildOverlap"), "warn")
+		return false
+	end
+	-- ⑥ 코인 검증 · 차감
+	local cost = def.Cost
+	if (Cash[player] or 0) < cost then
+		notify(player, T(player, "buildNoCoins", displayName, formatNumber(cost), formatNumber(Cash[player] or 0)), "bad")
+		return false
+	end
+	Cash[player] = (Cash[player] or 0) - cost
+	pushCash(player)
+	-- ⑦ 실제 블록 생성 + 저장
+	local nextId = 1
+	for _, e in ipairs(list) do
+		if (e.Id or 0) >= nextId then nextId = e.Id + 1 end
+	end
+	local entry = { Id = nextId, Type = blockType, GX = gx, GZ = gz, Level = lvl, Rot = angle, Cost = cost }
+	table.insert(list, entry)
+	DZ.spawnCustomBlockModel(slot, entry)
+	DZ.refreshCustomDefenseLists(slot, player)
+	DZ.pushCustomBuildAttributes(player)
+	local total, maxShown
+	if blockType == "turret" then
+		total, maxShown = turretCount + 1, DZ.BuildMaxTurrets
+	elseif blockType == "laser" then
+		total, maxShown = laserCount + 1, DZ.BuildMaxLasers
+	else
+		total, maxShown = blockCount + 1, DZ.BuildMaxBlocks
+	end
+	notify(player, T(player, "buildPlaced", displayName, formatNumber(cost), total, maxShown), "good")
+	savePlayerData(player)
+	return true
+end
+
+-- 🌐 [v11] 수동 한/영 전환 — 서버 메시지도 즉시 전환하고 DataStore 에 저장 (다음에 들어와도 유지)
+function DZ.onLanguageRequest(player, lang)
+	if not player or not player.Parent then return end
+	if lang ~= "ko" and lang ~= "en" then return end
+	S.LangPref[player] = lang
+	player:SetAttribute("PrefLang", lang)
+	savePlayerData(player)
 end
 
 -- 슬롯 위에 64×64 기지 건물을 세움 (처음 배정·업그레이드·불러오기 뒤에 호출)
@@ -5467,6 +6124,28 @@ function DZ.buildBaseOnSlot(slot, player)
 	newMapPart(folder, "FloorTrimFrontB", Vector3.new(0.4, 0.08, half - cfg.DoorHalfWidth - 1.6), CFrame.new(x + dirX * (half - 1.2), lineY, z + (cfg.DoorHalfWidth + (half - cfg.DoorHalfWidth - 1.6) * 0.5)), line, Enum.Material.SmoothPlastic, neonOpts)
 	newMapPart(folder, "FloorCrossLineZ", Vector3.new(0.3, 0.07, half * 2 - 6), CFrame.new(x, lineY, z), line, Enum.Material.SmoothPlastic, neonOpts).Transparency = 0.35
 	newMapPart(folder, "FloorCrossLineX", Vector3.new(half * 2 - 6, 0.07, 0.3), CFrame.new(x, lineY, z), line, Enum.Material.SmoothPlastic, neonOpts).Transparency = 0.35
+
+	-- 🔨 [v11] 정교한 디테일 ①: 깔끔한 보행로 타일 (정문 → 단말기·마당) + 마당 소형 헬리패드(H) 마킹
+	local walkTileColor = Color3.fromRGB(58, 64, 76)
+	local walkTrimColor = Color3.fromRGB(44, 50, 62)
+	for i = 0, 7 do
+		local wx = x + dirX * (half - 4.0 - i * 4.2)
+		newMapPart(folder, "WalkTile_" .. (i + 1), Vector3.new(3.4, 0.08, 5.6), CFrame.new(wx, topY + 0.05, z), walkTileColor, Enum.Material.DiamondPlate, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+		newMapPart(folder, "WalkEdge_" .. (i + 1), Vector3.new(3.4, 0.09, 0.3), CFrame.new(wx, topY + 0.055, z - 2.85), walkTrimColor, Enum.Material.Metal, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	end
+	-- 헬리패드 (마당 앞쪽 · 지름 10스터드 원형 링 + H 마킹)
+	local padCX = x - dirX * 2
+	local padCZ = z + 15
+	local padMark = Color3.fromRGB(232, 222, 150)
+	for index = 1, 16 do
+		local a = (index - 1) / 16 * math.pi * 2
+		local rx = padCX + math.cos(a) * 5.0
+		local rz = padCZ + math.sin(a) * 5.0
+		newMapPart(folder, "HelipadRing_" .. index, Vector3.new(2.0, 0.07, 0.36), CFrame.new(rx, topY + 0.055, rz), padMark, Enum.Material.SmoothPlastic, { rotation = math.deg(a) + 90, canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	end
+	newMapPart(folder, "HelipadH_Left", Vector3.new(0.55, 0.07, 3.2), CFrame.new(padCX - 0.9, topY + 0.06, padCZ), padMark, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	newMapPart(folder, "HelipadH_Right", Vector3.new(0.55, 0.07, 3.2), CFrame.new(padCX + 0.9, topY + 0.06, padCZ), padMark, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	newMapPart(folder, "HelipadH_Bar", Vector3.new(1.4, 0.07, 0.55), CFrame.new(padCX, topY + 0.06, padCZ), padMark, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
 
 	-- ② 외벽 3면 + 입구 쪽 벽 2조각 (가운데는 문 폭 12스터드 비움)
 	newMapPart(folder, "WallBack", Vector3.new(wallT, wallH, half * 2), CFrame.new(x - dirX * (half - wallT * 0.5), wallY, z), lv.WallColor, lv.WallMaterial)
@@ -5526,6 +6205,35 @@ function DZ.buildBaseOnSlot(slot, player)
 	newMapPart(folder, "GateArchTrim", Vector3.new(3.9, 0.7, doorHalf * 2 + 3.6), CFrame.new(gateX, topY + 16.05, z), gateAccent, Enum.Material.SmoothPlastic)
 	newMapPart(folder, "GateArchKeystone", Vector3.new(4.1, 1.6, 2.2), CFrame.new(gateX, topY + 14.8, z), gateAccent, Enum.Material.SmoothPlastic)
 
+	-- 🔨 [v11] 정교한 디테일 ②: 외벽 수직 보강 기둥(버트레스) + 상단 흉벽(요철 메를론) + 벽 상단 캡
+	local buttressColor = Color3.fromRGB(56, 62, 74)
+	local merlonColor = Color3.fromRGB(54, 60, 72)
+	local capColor = Color3.fromRGB(60, 66, 80)
+	for index = -2, 2 do
+		if index ~= 0 then
+			newMapPart(folder, "ButtressBack_" .. (index + 3), Vector3.new(1.5, wallH + 1.0, 1.5), CFrame.new(x - dirX * (half + 0.35), topY + (wallH + 1.0) * 0.5, z + index * 9.0), buttressColor, Enum.Material.Metal)
+		end
+		newMapPart(folder, "ButtressNorth_" .. (index + 3), Vector3.new(1.5, wallH + 1.0, 1.5), CFrame.new(x + dirX * index * 9.0, topY + (wallH + 1.0) * 0.5, z - (half + 0.35)), buttressColor, Enum.Material.Metal)
+		newMapPart(folder, "ButtressSouth_" .. (index + 3), Vector3.new(1.5, wallH + 1.0, 1.5), CFrame.new(x + dirX * index * 9.0, topY + (wallH + 1.0) * 0.5, z + (half + 0.35)), buttressColor, Enum.Material.Metal)
+	end
+	-- 벽 상단 캡 (네 모서리 사이를 잇는 얇은 메탈 캡)
+	newMapPart(folder, "WallCapBack", Vector3.new(wallT + 0.5, 0.35, half * 2 - 1.2), CFrame.new(x - dirX * (half - wallT * 0.5), topY + wallH + 0.34, z), capColor, Enum.Material.Metal, neonOpts)
+	newMapPart(folder, "WallCapNorth", Vector3.new(half * 2 - 1.2, 0.35, wallT + 0.5), CFrame.new(x, topY + wallH + 0.34, z - (half - wallT * 0.5)), capColor, Enum.Material.Metal, neonOpts)
+	newMapPart(folder, "WallCapSouth", Vector3.new(half * 2 - 1.2, 0.35, wallT + 0.5), CFrame.new(x, topY + wallH + 0.34, z + (half - wallT * 0.5)), capColor, Enum.Material.Metal, neonOpts)
+	-- 흉벽 요철 (메를론) — 뒤·좌·우 벽 + 문 양옆 앞벽
+	local merlonY = topY + wallH + 1.15
+	for index = 1, 8 do
+		local off = -24.5 + (index - 1) * 7.0
+		newMapPart(folder, "MerlonBack_" .. index, Vector3.new(3.2, 1.3, wallT + 0.5), CFrame.new(x - dirX * (half - wallT * 0.5), merlonY, z + off), merlonColor, Enum.Material.Metal)
+		newMapPart(folder, "MerlonNorth_" .. index, Vector3.new(wallT + 0.5, 1.3, 3.2), CFrame.new(x + off, merlonY, z - (half - wallT * 0.5)), merlonColor, Enum.Material.Metal)
+		newMapPart(folder, "MerlonSouth_" .. index, Vector3.new(wallT + 0.5, 1.3, 3.2), CFrame.new(x + off, merlonY, z + (half - wallT * 0.5)), merlonColor, Enum.Material.Metal)
+	end
+	for index = 1, 2 do
+		local segZ = doorHalf + 2.6 + (index - 1) * 5.4
+		newMapPart(folder, "MerlonFrontA_" .. index, Vector3.new(wallT + 0.5, 1.3, 3.0), CFrame.new(x + dirX * (half - wallT * 0.5), merlonY, z - segZ), merlonColor, Enum.Material.Metal)
+		newMapPart(folder, "MerlonFrontB_" .. index, Vector3.new(wallT + 0.5, 1.3, 3.0), CFrame.new(x + dirX * (half - wallT * 0.5), merlonY, z + segZ), merlonColor, Enum.Material.Metal)
+	end
+
 	-- ③ 벽 위 네온 테두리 (레벨 색)
 	local trimY = topY + wallH + 0.14
 	local trimOpts = { canCollide = false, canQuery = false, castShadow = false }
@@ -5564,9 +6272,54 @@ function DZ.buildBaseOnSlot(slot, player)
 	slot.VaultMaxHP = lv.VaultMaxHP
 	slot.VaultHP = lv.VaultMaxHP
 	slot.VaultBroken = false
-	local core = newMapPart(folder, "VaultCore", Vector3.new(0.6, 4.0, 4.4), CFrame.new(vaultX + dirX * 3.1, topY + 3.2, z), lv.Accent, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	-- 🔨 [v11] 은행·요새 대형 강철 금고 정교화 — 경사진 테두리 몰딩 + 코너 리벳 기둥 4개 + 원형 잠금 휠(십자 스포크) + 경첩 2개 + 전자 키패드 + 옆면 환기 슬릿 (과한 PointLight 제거)
+	local vaultFrontX = vaultX + dirX * 3.0
+	local vaultSteel = Color3.fromRGB(86, 96, 112)
+	local vaultDark = Color3.fromRGB(26, 32, 42)
+	local vaultArmor = Color3.fromRGB(66, 74, 88)
+	newMapPart(folder, "VaultPlinth", Vector3.new(7.2, 0.5, 7.2), CFrame.new(vaultX, topY + 0.25, z), Color3.fromRGB(30, 36, 46), Enum.Material.Metal)
+	-- 앞면 테두리 몰딩 4면
+	newMapPart(folder, "VaultFrameTop", Vector3.new(0.42, 0.55, 6.3), CFrame.new(vaultFrontX + dirX * 0.16, topY + 5.92, z), vaultSteel, Enum.Material.Metal)
+	newMapPart(folder, "VaultFrameBottom", Vector3.new(0.42, 0.55, 6.3), CFrame.new(vaultFrontX + dirX * 0.16, topY + 0.48, z), vaultSteel, Enum.Material.Metal)
+	newMapPart(folder, "VaultFrameL", Vector3.new(0.42, 6.0, 0.55), CFrame.new(vaultFrontX + dirX * 0.16, topY + 3.2, z - 2.88), vaultSteel, Enum.Material.Metal)
+	newMapPart(folder, "VaultFrameR", Vector3.new(0.42, 6.0, 0.55), CFrame.new(vaultFrontX + dirX * 0.16, topY + 3.2, z + 2.88), vaultSteel, Enum.Material.Metal)
+	-- 코너 리벳 기둥 4개 (앞쪽 모서리 2 + 뒤쪽 모서리 2)
+	local rivetSpots = {
+		{ x = vaultFrontX + dirX * 0.1, z = z - 2.78 },
+		{ x = vaultFrontX + dirX * 0.1, z = z + 2.78 },
+		{ x = vaultX - dirX * 2.9, z = z - 2.78 },
+		{ x = vaultX - dirX * 2.9, z = z + 2.78 },
+	}
+	for ri, spot in ipairs(rivetSpots) do
+		newMapPart(folder, "VaultRivet_" .. ri, Vector3.new(0.52, 6.2, 0.52), CFrame.new(spot.x, topY + 3.2, spot.z), vaultArmor, Enum.Material.Metal)
+		newMapPart(folder, "VaultRivetCapTop_" .. ri, Vector3.new(0.62, 0.28, 0.62), CFrame.new(spot.x, topY + 6.3, spot.z), vaultSteel, Enum.Material.Metal, neonOpts)
+		newMapPart(folder, "VaultRivetCapBottom_" .. ri, Vector3.new(0.62, 0.28, 0.62), CFrame.new(spot.x, topY + 0.3, spot.z), vaultSteel, Enum.Material.Metal, neonOpts)
+	end
+	-- 원형 잠금 휠 핸들 (Cylinder 링 + 허브 + 십자 스포크)
+	local wheelCX = vaultFrontX + dirX * 0.42
+	newMapPart(folder, "VaultWheelRing", Vector3.new(0.3, 2.6, 2.6), CFrame.new(wheelCX, topY + 3.5, z), vaultSteel, Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
+	newMapPart(folder, "VaultWheelSpokeV", Vector3.new(0.24, 2.3, 0.36), CFrame.new(wheelCX + dirX * 0.08, topY + 3.5, z), vaultArmor, Enum.Material.Metal)
+	newMapPart(folder, "VaultWheelSpokeH", Vector3.new(0.24, 0.36, 2.3), CFrame.new(wheelCX + dirX * 0.08, topY + 3.5, z), vaultArmor, Enum.Material.Metal)
+	newMapPart(folder, "VaultWheelHub", Vector3.new(0.5, 0.9, 0.9), CFrame.new(wheelCX + dirX * 0.16, topY + 3.5, z), Color3.fromRGB(214, 182, 98), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder })
+	-- 경첩 2개 (왼쪽 모서리)
+	newMapPart(folder, "VaultHinge_1", Vector3.new(0.55, 1.4, 0.5), CFrame.new(vaultFrontX + dirX * 0.12, topY + 1.5, z - 2.55), vaultSteel, Enum.Material.Metal)
+	newMapPart(folder, "VaultHinge_2", Vector3.new(0.55, 1.4, 0.5), CFrame.new(vaultFrontX + dirX * 0.12, topY + 4.9, z - 2.55), vaultSteel, Enum.Material.Metal)
+	-- 전자 키패드 패널 (오른쪽) + 작은 표시등
+	newMapPart(folder, "VaultKeypad", Vector3.new(0.24, 1.3, 1.0), CFrame.new(vaultFrontX + dirX * 0.2, topY + 4.35, z + 1.85), vaultDark, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "VaultKeypadScreen", Vector3.new(0.1, 0.3, 0.74), CFrame.new(vaultFrontX + dirX * 0.34, topY + 4.68, z + 1.85), lv.Accent, Enum.Material.SmoothPlastic, neonOpts)
+	for kr = 1, 3 do
+		for kc = 1, 3 do
+			newMapPart(folder, "VaultKey_" .. kr .. "_" .. kc, Vector3.new(0.08, 0.14, 0.16), CFrame.new(vaultFrontX + dirX * 0.34, topY + 4.35 - (kr - 1) * 0.22, z + 1.85 - 0.27 + (kc - 1) * 0.27), vaultSteel, Enum.Material.Metal, neonOpts)
+		end
+	end
+	-- 옆면 환기구 슬릿 4개 (+Z 옆면)
+	for vi = 1, 4 do
+		newMapPart(folder, "VaultVent_" .. vi, Vector3.new(2.9, 0.24, 0.16), CFrame.new(vaultX + dirX * 0.25, topY + 1.83 + (vi - 1) * 0.55, z + 3.03), vaultDark, Enum.Material.SmoothPlastic, neonOpts)
+	end
+	-- 도어 틈새 라인 (VaultCore — 약탈로 손상되면 색이 바뀌는 표시등)
+	local core = newMapPart(folder, "VaultCore", Vector3.new(0.32, 4.4, 0.3), CFrame.new(vaultFrontX + dirX * 0.22, topY + 3.5, z - 2.38), lv.Accent, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	slot.VaultCore = core
-	addPointLight(core, lv.Accent, 1.5, 18)
+	addPointLight(core, lv.Accent, 0.9, 12)
 	slot.VaultPrompt = DZ.addPrompt(vault, "raidVault", tostring(slot.Index), "금고 털기", "Raid Vault", "🏦 금고", "🏦 Vault", cfg.VaultRadius + 2, cfg.RaidHoldTime)
 	if slot.VaultPrompt then
 		slot.VaultPrompt.Enabled = false
@@ -5576,25 +6329,54 @@ function DZ.buildBaseOnSlot(slot, player)
 	local termX = x + dirX * (half - 8)
 	local termZ = z - 12
 	local terminal = newMapPart(folder, "BaseTerminal", Vector3.new(2.8, 3.0, 2.0), CFrame.new(termX, topY + 1.5, termZ), Color3.fromRGB(48, 54, 64), Enum.Material.Metal)
-	local screen = newMapPart(folder, "BaseTerminalScreen", Vector3.new(0.28, 1.4, 1.5), CFrame.new(termX + dirX * 1.48, topY + 1.9, termZ), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	-- 🔨 [v11] 정교한 다중 모니터 단말기 — 단상 받침 + 메탈 상판 + 화면 프레임 + 경사 키보드 + 보조 모니터 + 안테나
+	local termSteel = Color3.fromRGB(76, 86, 102)
+	newMapPart(folder, "BaseTerminalPlinth", Vector3.new(3.3, 0.3, 2.4), CFrame.new(termX, topY + 0.15, termZ), Color3.fromRGB(30, 36, 46), Enum.Material.Metal)
+	newMapPart(folder, "BaseTerminalTop", Vector3.new(3.05, 0.24, 2.2), CFrame.new(termX, topY + 3.06, termZ), termSteel, Enum.Material.Metal)
+	newMapPart(folder, "BaseTerminalScreenFrame", Vector3.new(0.18, 1.64, 1.76), CFrame.new(termX + dirX * 1.38, topY + 2.02, termZ), termSteel, Enum.Material.Metal)
+	local screen = newMapPart(folder, "BaseTerminalScreen", Vector3.new(0.28, 1.4, 1.5), CFrame.new(termX + dirX * 1.52, topY + 2.02, termZ), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	screen:SetAttribute("DZ_WorldText", "baseterminal")
-	addPointLight(screen, Color3.fromRGB(36, 176, 164), 1.2, 14)
+	addPointLight(screen, Color3.fromRGB(36, 176, 164), 1.0, 12)
+	newMapPart(folder, "BaseTerminalKeyboard", Vector3.new(1.0, 0.14, 1.75), CFrame.new(termX + dirX * 1.62, topY + 1.22, termZ), Color3.fromRGB(30, 36, 46), Enum.Material.SmoothPlastic)
+	for krow = 1, 2 do
+		newMapPart(folder, "BaseTerminalKey_" .. krow, Vector3.new(0.62, 0.06, 0.14), CFrame.new(termX + dirX * (1.5 + krow * 0.14), topY + 1.3, termZ - 0.35 + (krow - 1) * 0.34), Color3.fromRGB(70, 150, 150), Enum.Material.SmoothPlastic, neonOpts)
+		newMapPart(folder, "BaseTerminalKeyB_" .. krow, Vector3.new(0.62, 0.06, 0.14), CFrame.new(termX + dirX * (1.5 + krow * 0.14), topY + 1.3, termZ + 0.05 + (krow - 1) * 0.34), Color3.fromRGB(70, 150, 150), Enum.Material.SmoothPlastic, neonOpts)
+	end
+	newMapPart(folder, "BaseTerminalLed", Vector3.new(0.06, 0.12, 1.3), CFrame.new(termX + dirX * 1.02, topY + 0.62, termZ), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, neonOpts)
+	-- 보조 모니터 (기둥 위 작은 화면) + 안테나
+	newMapPart(folder, "BaseTerminalPole", Vector3.new(0.2, 1.5, 0.2), CFrame.new(termX - dirX * 0.55, topY + 3.9, termZ + 0.62), termSteel, Enum.Material.Metal)
+	newMapPart(folder, "BaseTerminalMonitor2", Vector3.new(1.5, 0.95, 0.14), CFrame.new(termX - dirX * 0.55, topY + 4.9, termZ + 0.62), Color3.fromRGB(40, 62, 70), Enum.Material.SmoothPlastic, { rotation = 20 })
+	newMapPart(folder, "BaseTerminalMonitor2Screen", Vector3.new(1.28, 0.74, 0.06), CFrame.new(termX - dirX * 0.55 + dirX * 0.07, topY + 4.9, termZ + 0.62 + dirX * 0.03), Color3.fromRGB(90, 210, 200), Enum.Material.SmoothPlastic, { rotation = 20, canCollide = false, castShadow = false })
+	newMapPart(folder, "BaseTerminalAntenna", Vector3.new(0.1, 1.7, 0.1), CFrame.new(termX - dirX * 0.95, topY + 3.9, termZ - 0.8), termSteel, Enum.Material.Metal, neonOpts)
+	newMapPart(folder, "BaseTerminalAntennaTip", Vector3.new(0.26, 0.26, 0.26), CFrame.new(termX - dirX * 0.95, topY + 4.82, termZ - 0.8), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
 	slot.Terminal = terminal
 	slot.TerminalPrompt = DZ.addPrompt(terminal, "baseTerminal", tostring(slot.Index), "기지 관리", "Manage Base", "🏰 내 기지 단말기", "🏰 My Base Terminal", cfg.TerminalPromptRange)
 
 	-- ⑦ 하늘로 솟는 청록/금색 비컨 빛 기둥 (내 기지 표시 — 64×64 기지 위로 40스터드)
 	local beaconH = cfg.BeaconHeight
 	local beaconX = x - dirX * 2
-	local beacon = newMapPart(folder, "BaseBeacon", Vector3.new(2.6, beaconH, 2.6), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
-	beacon.Transparency = 0.6
-	local beaconCore = newMapPart(folder, "BaseBeaconCore", Vector3.new(1.0, beaconH, 1.0), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(255, 205, 90), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
-	beaconCore.Transparency = 0.35
-	addPointLight(beacon, Color3.fromRGB(36, 176, 164), 2.0, 30)
+	-- 🔨 [v11] 굵은 형광 막대 → 가늘고 세련된 안테나 송신탑! (기단 + 가는 마스트 + 신호 링 3개 + 소형 접시 + 금색 상단 표식)
+	local beacon = newMapPart(folder, "BaseBeacon", Vector3.new(0.42, beaconH, 0.42), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	beacon.Transparency = 0.25
+	newMapPart(folder, "BaseBeaconBase", Vector3.new(2.2, 1.2, 2.2), CFrame.new(beaconX, topY + 0.6, z), Color3.fromRGB(40, 46, 58), Enum.Material.Metal)
+	newMapPart(folder, "BaseBeaconBase2", Vector3.new(1.3, 1.0, 1.3), CFrame.new(beaconX, topY + 1.7, z), Color3.fromRGB(72, 82, 98), Enum.Material.Metal)
+	newMapPart(folder, "BaseBeaconBaseTrim", Vector3.new(2.4, 0.18, 2.4), CFrame.new(beaconX, topY + 1.22, z), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, neonOpts)
+	for ri = 1, 3 do
+		local ringY = topY + 12 + (ri - 1) * 9
+		newMapPart(folder, "BaseBeaconRing_" .. ri, Vector3.new(0.14, 1.5 - ri * 0.25, 1.5 - ri * 0.25), CFrame.new(beaconX, ringY, z), Color3.fromRGB(120, 220, 210), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90, canCollide = false, castShadow = false })
+	end
+	newMapPart(folder, "BaseBeaconTransceiver", Vector3.new(0.9, 0.5, 0.5), CFrame.new(beaconX + 0.35, topY + 33.5, z), Color3.fromRGB(72, 82, 98), Enum.Material.Metal, neonOpts)
+	newMapPart(folder, "BaseBeaconDish", Vector3.new(0.24, 2.2, 2.2), CFrame.new(beaconX + 0.15, topY + 36.2, z), Color3.fromRGB(88, 98, 114), Enum.Material.Metal, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+	local beaconCore = newMapPart(folder, "BaseBeaconCore", Vector3.new(0.9, 0.9, 0.9), CFrame.new(beaconX, topY + beaconH + 0.15, z), Color3.fromRGB(255, 205, 90), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+	beaconCore.Transparency = 0.1
+	addPointLight(beaconCore, Color3.fromRGB(255, 205, 90), 1.6, 26)
 
 	-- ⑧ 방어 시설 + 안내판/금고 속성
 	DZ.rebuildBaseDefenses(slot)
 	DZ.updateBaseSign(slot)
 	DZ.updateVaultVisuals(slot)
+	-- 🔨 [v11] 저장해 둔 내가 지은 블록(CustomBlocks) 복원 + 개수 Attribute
+	DZ.restoreCustomBlocks(slot, player)
 end
 
 -- 기지 상태를 HUD·기지 관리 창이 읽는 Attribute 로 올림
@@ -5617,6 +6399,7 @@ function DZ.pushBaseAttributes(player)
 	player:SetAttribute("Def_shield", math.floor(tonumber(def.shield) or 0))
 	player:SetAttribute("BaseRaided", math.max(0, math.floor(S.BaseRaided[player] or 0)))
 	player:SetAttribute("BaseRaidsDone", math.max(0, math.floor(S.BasesRaidedBy[player] or 0)))
+	DZ.pushCustomBuildAttributes(player)   -- 🔨 [v11] CustomBlockCount / CustomTurretCount / CustomLaserCount
 end
 
 -- 빈 기지 슬롯을 찾아 배정 + 기지 건축
@@ -6289,6 +7072,56 @@ function DZ.updateBases(dt)
 				end
 			end
 
+			-- ⑦-2) 🔨 [v11] 직접 배치 자동 포탑 — 원하는 자리에서 침입자 자동 사격 (레이저 궤적 · 9뎀 · 0.7초)
+			for _, cturret in ipairs(slot.CustomTurrets or {}) do
+				local best, bestDist = nil, turretDef.Range
+				for _, intruder in ipairs(intruders) do
+					local off = intruder.Root.Position - cturret.Pos
+					local dist = Vector3.new(off.X, 0, off.Z).Magnitude
+					if dist <= bestDist then
+						bestDist = dist
+						best = intruder
+					end
+				end
+				if best and now - (cturret.LastShot or 0) >= turretDef.Cooldown then
+					cturret.LastShot = now
+					FxRemote:FireAllClients("tracer", cturret.Pos, best.Root.Position, Color3.fromRGB(255, 120, 90))
+					DZ.applyPlayerDamage(nil, best.Player, turretDef.Damage, "turret")
+				end
+			end
+
+			-- ⑧-2) 🔨 [v11] 직접 배치 레이저 함정 — 8스터드 빔을 지나가는 침입자 감전(14뎀 + 2초 둔화 · 주인 무시)
+			for _, claser in ipairs(slot.CustomLasers or {}) do
+				if now - (claser.LastZap or 0) >= cfg.LaserRecharge then
+					local hit = nil
+					for _, intruder in ipairs(intruders) do
+						local pos = intruder.Root.Position
+						local dx, dz = pos.X - claser.Pos.X, pos.Z - claser.Pos.Z
+						local along, across
+						if claser.AxisX then
+							along = math.abs(dx)
+							across = math.abs(dz)
+						else
+							along = math.abs(dz)
+							across = math.abs(dx)
+						end
+						if along <= claser.HalfSpan + 0.6 and across <= laserDef.BeamRange and math.abs(pos.Y - claser.Pos.Y) <= 5 then
+							hit = intruder
+							break
+						end
+					end
+					if hit then
+						claser.LastZap = now
+						DZ.applyPlayerDamage(nil, hit.Player, laserDef.Damage, "laser")
+						if hit.Humanoid.Health > 0 then
+							hit.Humanoid.WalkSpeed = getWalkSpeed(hit.Player) * laserDef.SlowFactor
+							S.LaserSlowUntil[hit.Player] = now + laserDef.SlowTime
+						end
+						FxRemote:FireAllClients("shock", hit.Root.Position, Color3.fromRGB(255, 120, 90))
+					end
+				end
+			end
+
 			-- ⑨ 경비 로봇 — 기지 안 순찰 · 침입자 추격 · 공격
 			local guard = slot.Guard
 			local guardDef = DZ.BaseDefenses.guard
@@ -6413,6 +7246,42 @@ function DZ.publishBaseConfig()
 	folder:SetAttribute("DefenseOrder", table.concat(DZ.BaseDefenseOrder, ","))
 	folder:SetAttribute("MaxLevel", DZ.BaseMaxLevel)
 	folder:SetAttribute("SlotCount", DZ.BaseConfig.SlotCount)
+	-- 🔨 [v11] 직접 건축용 기지 기하 정보 (클라이언트 고스트 미리보기·그리드 스냅용)
+	folder:SetAttribute("HalfSize", DZ.BaseConfig.HalfSize)
+	folder:SetAttribute("FloorTopY", DZ.BaseConfig.FloorTopY)
+	folder:SetAttribute("DoorHalfWidth", DZ.BaseConfig.DoorHalfWidth)
+	folder:SetAttribute("BuildLevelHeight", DZ.BuildLevelHeight)
+	local slotPosParts = {}
+	for _, pos in ipairs(DZ.BaseSlotPositions) do
+		table.insert(slotPosParts, tostring(pos.x) .. ":" .. tostring(pos.z))
+	end
+	folder:SetAttribute("SlotPositions", table.concat(slotPosParts, ","))
+	-- 🔨 [v11] 직접 건축 설정 (클라이언트 하단 건축 팔레트가 읽음)
+	folder:SetAttribute("BuildOrder", table.concat(DZ.BuildOrder, ","))
+	folder:SetAttribute("BuildGrid", DZ.BuildGrid)
+	folder:SetAttribute("BuildMaxBlocks", DZ.BuildMaxBlocks)
+	folder:SetAttribute("BuildMaxTurrets", DZ.BuildMaxTurrets)
+	folder:SetAttribute("BuildMaxLasers", DZ.BuildMaxLasers)
+	folder:SetAttribute("BuildRefund", DZ.BuildRefundRate)
+	for _, key in ipairs(DZ.BuildOrder) do
+		local bdef = DZ.BuildDefs[key]
+		local bconfig = Instance.new("Configuration")
+		bconfig.Name = "build_" .. key
+		bconfig:SetAttribute("Key", key)
+		bconfig:SetAttribute("Icon", bdef.Icon)
+		bconfig:SetAttribute("Cost", bdef.Cost)
+		bconfig:SetAttribute("Kind", bdef.Kind)
+		local bmax = bdef.Max or 0
+		if bdef.Kind == "block" then bmax = DZ.BuildMaxBlocks
+		elseif bdef.Kind == "turret" then bmax = DZ.BuildMaxTurrets
+		elseif bdef.Kind == "laser" then bmax = DZ.BuildMaxLasers end
+		bconfig:SetAttribute("Max", bmax)
+		bconfig:SetAttribute("Name_ko", bdef.Name_ko)
+		bconfig:SetAttribute("Name_en", bdef.Name_en)
+		bconfig:SetAttribute("Desc_ko", bdef.Desc_ko)
+		bconfig:SetAttribute("Desc_en", bdef.Desc_en)
+		bconfig.Parent = folder
+	end
 	for _, key in ipairs(DZ.BaseDefenseOrder) do
 		local def = DZ.BaseDefenses[key]
 		local config = Instance.new("Configuration")
@@ -6448,7 +7317,7 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 👤 19. 플레이어 입장 / 캐릭터 생성 / 퇴장
 -- ══════════════════════════════════════════════════════════════════════
-local function onCharacterSpawned(player, character)
+function DZ.onCharacterSpawned(player, character)
 	local humanoid = character:WaitForChild("Humanoid", 5)
 	if humanoid then
 		-- 업그레이드 체력·이동속도 적용 (2단계)
@@ -6504,7 +7373,7 @@ local function onCharacterSpawned(player, character)
 	end
 end
 
-local function onPlayerAdded(player)
+function DZ.onPlayerAdded(player)
 	Bags[player] = {}
 	Cash[player] = 0
 	S.Gems[player] = 0
@@ -6519,6 +7388,12 @@ local function onPlayerAdded(player)
 	DataLoaded[player] = false
 	DataOk[player] = false
 	ZoneStates[player] = nil
+	S.CustomBlocks[player] = {}   -- 🔨 [v11] 직접 지은 블록 목록
+	S.LangPref[player] = nil      -- 🌐 [v11] 수동 언어 설정 (DataStore 에서 불러오기)
+	player:SetAttribute("PrefLang", "")
+	player:SetAttribute("CustomBlockCount", 0)
+	player:SetAttribute("CustomTurretCount", 0)
+	player:SetAttribute("CustomLaserCount", 0)
 	-- [1차] 무기 · 스킨 · 부스터 · 수배/현상금 기본값
 	S.OwnedWeapons[player] = {}
 	S.EquippedWeapon[player] = DZ.DefaultWeapon
@@ -6579,7 +7454,7 @@ local function onPlayerAdded(player)
 	end
 
 	player.CharacterAdded:Connect(function(character)
-		onCharacterSpawned(player, character)
+		DZ.onCharacterSpawned(player, character)
 	end)
 
 	-- 게임패스 보유 여부 확인 (ID 가 0이면 아무것도 안 하고 기본값 유지)
@@ -6678,6 +7553,15 @@ local function onPlayerAdded(player)
 					S.BaseRaided[player] = math.max(0, math.floor(tonumber(result.Base.Raided) or 0))
 					S.BasesRaidedBy[player] = math.max(0, math.floor(tonumber(result.Base.RaidedBy) or 0))
 				end
+				-- 🌐 [v11] 저장된 수동 언어 설정 불러오기
+				if result.Language == "ko" or result.Language == "en" then
+					S.LangPref[player] = result.Language
+					player:SetAttribute("PrefLang", result.Language)
+				end
+				-- 🔨 [v11] 직접 지은 블록(CustomBlocks) 불러오기 — 다음 buildBaseOnSlot 에서 그대로 복원!
+				if type(result.CustomBlocks) == "table" and DZ.sanitizeCustomBlocks then
+					S.CustomBlocks[player] = DZ.sanitizeCustomBlocks(result.CustomBlocks)
+				end
 			end
 			-- 🏰 [2차] 불러온 기지 설정을 배정된 슬롯에 다시 건축
 			local loadedBaseIndex = S.BaseSlot[player] or 0
@@ -6727,8 +7611,11 @@ local function onPlayerAdded(player)
 	refreshRankingBoard()
 end
 
-local function onPlayerRemoving(player)
-	savePlayerData(player)
+function DZ.onPlayerRemoving(player)
+	savePlayerData(player, true)   -- 💾 [v11] 퇴장할 때는 쿨다운 무시하고 즉시 저장!
+	DZ.SaveGate.LastAt[player] = nil
+	DZ.SaveGate.Pending[player] = nil
+	DZ.SaveGate.Timer[player] = nil
 	DZ.releaseBaseSlot(player)   -- 🏰 [2차] 기지 철거 · 슬롯 반납
 	Bags[player] = nil
 	Cash[player] = nil
@@ -6768,17 +7655,19 @@ local function onPlayerRemoving(player)
 	S.BaseTeleportAt[player] = nil
 	S.PortalCooldown[player] = nil
 	S.GachaCount[player] = nil
+	S.CustomBlocks[player] = nil
+	S.LangPref[player] = nil
 	refreshRankingBoard()
 	refreshBountyBoard()
 end
 
-Players.PlayerAdded:Connect(onPlayerAdded)
-Players.PlayerRemoving:Connect(onPlayerRemoving)
+Players.PlayerAdded:Connect(DZ.onPlayerAdded)
+Players.PlayerRemoving:Connect(DZ.onPlayerRemoving)
 Players.RespawnTime = RESPAWN_TIME
 
 -- 이미 들어와 있는 플레이어가 있으면 처리
 for _, player in ipairs(Players:GetPlayers()) do
-	onPlayerAdded(player)
+	DZ.onPlayerAdded(player)
 end
 
 -- 공격 요청 연결
@@ -6802,6 +7691,22 @@ BaseRemote.OnServerEvent:Connect(function(player, action, key)
 	local ok, err = pcall(DZ.onBaseRequest, player, action, key)
 	if not ok then
 		warn("[위험구역] 기지 관리 처리 중 오류:", err)
+	end
+end)
+
+-- 🔨 [v11] 직접 건축 요청 연결 (배치 · 철거 · R 회전 값 포함)
+BuildRemote.OnServerEvent:Connect(function(player, action, blockType, x, z, level, rot)
+	local ok, err = pcall(DZ.onBuildRequest, player, action, blockType, x, z, level, rot)
+	if not ok then
+		warn("[위험구역] 직접 건축 처리 중 오류:", err)
+	end
+end)
+
+-- 🌐 [v11] 수동 한/영 전환 요청 연결 ("ko" / "en" → 서버 메시지·프롬프트도 즉시 전환 · DataStore 저장)
+LangRemote.OnServerEvent:Connect(function(player, lang)
+	local ok, err = pcall(DZ.onLanguageRequest, player, lang)
+	if not ok then
+		warn("[위험구역] 언어 전환 처리 중 오류:", err)
 	end
 end)
 
@@ -6897,7 +7802,7 @@ end
 -- 서버가 꺼질 때도 저장
 game:BindToClose(function()
 	for _, player in ipairs(Players:GetPlayers()) do
-		savePlayerData(player)
+		savePlayerData(player, true)   -- 💾 [v11] 서버 종료 시 즉시 저장
 	end
 end)
 
@@ -6908,7 +7813,7 @@ applyLightingAtmosphere()
 DZ.ensureCustomBuildingsFolder()   -- 🛠 [v9] 도구 상자 건물 폴더 (없으면 빈 폴더 자동 생성)
 prepareZones()
 buildGeneratedMap()
-publishShopConfig()
+DZ.publishShopConfig()
 DZ.publishExchangeConfig()
 DZ.publishBaseConfig()
 refreshRankingBoard()
@@ -6928,7 +7833,7 @@ end
 -- ① 구역 판정 (0.12초마다)
 task.spawn(function()
 	while true do
-		local ok, err = pcall(updateZones)
+		local ok, err = pcall(DZ.updateZones)
 		if not ok then warn("[위험구역] 구역 판정 중 오류:", err) end
 		task.wait(0.12)
 	end

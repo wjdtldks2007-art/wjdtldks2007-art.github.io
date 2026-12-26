@@ -46,6 +46,10 @@ local ShopRemote   = ReplicatedStorage:WaitForChild("DZ_Shop", 20)
 local WeaponRemote = ReplicatedStorage:WaitForChild("DZ_Weapon", 20)
 local FxRemote     = ReplicatedStorage:WaitForChild("DZ_Fx", 20)
 local UiRemote     = ReplicatedStorage:WaitForChild("DZ_Ui", 20)
+-- 🔨🌐 [v11] 직접 건축 · 수동 한/영 전환 RemoteEvent (서버가 자동 생성)
+local BuildRemote  = ReplicatedStorage:WaitForChild("DZ_Build", 20)
+local LangRemote   = ReplicatedStorage:FindFirstChild("DZ_Lang")
+local buildUI = {}   -- 🔨 [v11] 직접 건축 모드 핸들 (아래에서 채워요 — performPrimaryAction 이 먼저 참조하므로 미리 선언!)
 if not (AttackRemote and NotifyRemote and SwingRemote and ShopRemote and WeaponRemote and FxRemote and UiRemote and baseUI.Remote) then
 	warn("[위험구역] 서버 스크립트(DangerZoneServer)를 먼저 넣어 주세요. RemoteEvent 를 찾지 못했어요.")
 	return
@@ -287,6 +291,25 @@ local TEXT = {
 	world_portalSub = { ko = "닿으면 위험구역 입구로 워프!", en = "Touch to warp to the Danger Zone!" },
 	world_gacha = { ko = "🎰 행운 뽑기", en = "🎰 LUCKY GACHA" },
 	world_gachaSub = { ko = "🪙 코인 룰렛 · 💎 보석 룰렛 (E · 터치)", en = "🪙 Coin Wheel · 💎 Gem Wheel (E · tap)" },
+	-- 🔨 [v11] 직접 건축 모드 · 🌐 수동 한/영 전환
+	langButton = { ko = "🌐 English", en = "🌐 한국어" },
+	langSwitched = { ko = "🌐 언어: 한국어로 전환했어요!", en = "🌐 Language switched to English!" },
+	buildButton = { ko = "🔨 건축  (H)", en = "🔨 Build  (H)" },
+	buildPaletteTitle = { ko = "🔨 건축 모드 — 클릭해 설치 · R 회전 · H 닫기 · ❌ 철거(50% 환급)", en = "🔨 Build Mode — Click to place · R rotate · H close · ❌ Remove (50% refund)" },
+	buildRemove = { ko = "❌ 철거", en = "❌ Remove" },
+	buildRemoveDesc = { ko = "50% 환급", en = "50% refund" },
+	buildModeOn = { ko = "🔨 건축 모드 ON — 고스트를 보고 클릭해 설치! (R 회전 · H 닫기)", en = "🔨 Build Mode ON — click to place! (R rotate · H close)" },
+	buildRotated = { ko = "🔄 회전 %d°", en = "🔄 Rotated %d°" },
+	buildLocked = { ko = "🔨 내 기지 안에서만 건축할 수 있어요!", en = "🔨 You can only build inside your own base!" },
+	buildOutOfBounds = { ko = "🚧 내 기지 밖에는 지을 수 없어요!", en = "🚧 You can't build outside your base!" },
+	buildBlockedZone = { ko = "🚧 금고실 · 문 · 단말기 · 감시탑 자리에는 지을 수 없어요!", en = "🚧 Can't build on the vault room, door, terminal or watchtower!" },
+	buildFloorLevel = { ko = "🟩 바닥 타일은 2층(위쪽 레벨)에만 설치할 수 있어요 — 경사로·벽 위를 클릭!", en = "🟩 Floor tiles only on the 2nd level — click on top of a ramp or wall!" },
+	buildMaxBlocks = { ko = "🧱 일반 블록은 최대 %d개까지 지을 수 있어요!", en = "🧱 You can place up to %d blocks!" },
+	buildMaxTurrets = { ko = "🔫 직접 배치 포탑은 최대 %d대까지예요!", en = "🔫 You can place up to %d turrets!" },
+	buildMaxLasers = { ko = "⚡ 직접 배치 레이저는 최대 %d개까지예요!", en = "⚡ You can place up to %d lasers!" },
+	buildOverlap = { ko = "🚧 다른 블록과 겹쳐요! 빈 칸을 골라 주세요.", en = "🚧 That spot overlaps another block! Pick an empty cell." },
+	buildNoCoinsSimple = { ko = "🪙 코인이 부족해요!", en = "Not enough coins!" },
+	buildNothing = { ko = "❌ 철거할 블록이 없어요 — 내가 지은 블록을 클릭해 주세요.", en = "❌ No block to remove — click a block you built." },
 }
 
 local function T(key, ...)
@@ -1062,6 +1085,7 @@ for index, key in ipairs(upgradeOrder) do
 		end
 		row.NameLabel.Text = tostring(displayName or key)
 		upgradeRefs[key] = {
+			Config = config,   -- 🌐 [v11] 언어 전환 때 다시 읽기
 			Row = row,
 			BuyButton = row.BuyButton,
 			LevelLabel = row.LevelLabel,
@@ -1104,6 +1128,7 @@ local function buildWeaponRow(container, config, order, namePrefix)
 		row.EffectLabel.Text = T("weaponStats", damage, formatCooldownText(cooldown), range)
 	end
 	local refs = {
+		Config = config,   -- 🌐 [v11] 언어 전환 때 다시 읽기
 		Key = key,
 		Row = row,
 		BuyButton = row.BuyButton,
@@ -1170,6 +1195,7 @@ for index, key in ipairs(skinOrder) do
 		row.LevelLabel.TextColor3 = Color3.fromRGB(195, 130, 255)
 		row.EffectLabel.Text = cfgText(config, "Desc")
 		skinRefs[key] = {
+			Config = config,   -- 🌐 [v11]
 			Key = key, Row = row, BuyButton = row.BuyButton, LevelLabel = row.LevelLabel,
 			DisplayName = displayName, Price = price,
 		}
@@ -1196,6 +1222,7 @@ for index, key in ipairs(boosterOrder) do
 		row.NameLabel.Text = displayName
 		row.EffectLabel.Text = cfgText(config, "Desc")
 		boosterRefs[key] = {
+			Config = config,   -- 🌐 [v11]
 			Key = key, Row = row, BuyButton = row.BuyButton, LevelLabel = row.LevelLabel,
 			DisplayName = displayName, Price = price,
 			RemainAttribute = (key == "coin2x") and "CoinBoostRemain" or "SpeedBoostRemain",
@@ -1225,6 +1252,7 @@ for index, key in ipairs(productOrder) do
 		row.LevelLabel.TextColor3 = Color3.fromRGB(120, 235, 255)
 		row.EffectLabel.Text = T("productDesc", gems)
 		productRefs[key] = {
+			Config = config,   -- 🌐 [v11]
 			Key = key, Row = row, BuyButton = row.BuyButton, LevelLabel = row.LevelLabel,
 			Gems = gems, ProductId = tonumber(config:GetAttribute("ProductId")) or 0,
 		}
@@ -1253,6 +1281,7 @@ for index, key in ipairs(passOrder) do
 		end
 		row.NameLabel.Text = tostring(displayName or key)
 		passRefs[key] = {
+			Config = config,   -- 🌐 [v11]
 			Row = row,
 			BuyButton = row.BuyButton,
 			LevelLabel = row.LevelLabel,
@@ -1434,6 +1463,11 @@ end
 local exchangePriceCount = 0
 local function buildExchangePriceRows()
 	if not ExchangeConfig then return end
+	-- 🌐 [v11] 언어 전환 때 다시 그리기 위해 기존 카드 정리
+	for _, oldCard in ipairs(exchangePriceGrid:GetChildren()) do
+		if oldCard:IsA("Frame") then oldCard:Destroy() end
+	end
+	exchangePriceCount = 0
 	local rowsText = tostring(ExchangeConfig:GetAttribute("PriceRows") or "")
 	for rawRow in string.gmatch(rowsText, "[^;]+") do
 		local fields = {}
@@ -1564,6 +1598,7 @@ exchangeCloseButton.Activated:Connect(function()
 end)
 	baseUI.exchangeWindow = exchangeWindow
 	baseUI.exchangeCash = exchangeCash
+	baseUI.RebuildExchangePrices = buildExchangePriceRows   -- 🌐 [v11] 언어 전환 때 재빌드
 end
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -2332,8 +2367,10 @@ do
 			buyButton.Parent = card
 			addCorner(buyButton, UDim.new(0, 12))
 			defenseRefs[key] = {
+				Config = config,   -- 🌐 [v11]
 				Key = key,
 				Card = card,
+				NameLabel = nameLabel,
 				LevelLabel = levelLabel,
 				EffectLabel = effectLabel,
 				BuyButton = buyButton,
@@ -3154,6 +3191,7 @@ end
 
 -- F 키 / 공격 버튼 / 툴 클릭 → 지금 장착한 무기에 맞는 동작!
 local function performPrimaryAction()
+	if buildUI.Mode then return end   -- 🔨 [v11] 건축 모드 클릭은 설치/철거에만!
 	local kind = player:GetAttribute("EquippedWeaponKind") or "melee"
 	if kind == "ranged" then
 		requestShoot()
@@ -3824,6 +3862,29 @@ local function updateExchangeBoard(board)
 	end
 end
 
+-- 🌐 [v11] 홀로그램 SurfaceGui 100% 한/영 번역 — 서버가 붙인 DZ_HoloText_en / DZ_HoloText_ko 속성을 읽어
+--        내 언어(LANG)에 맞게 HoloLine_i 글자를 다시 그려요! (거래소·상점·뽑기·모니터 전부 포함)
+local function updateHoloSurface(part)
+	local en = part:GetAttribute("DZ_HoloText_en")
+	local ko = part:GetAttribute("DZ_HoloText_ko")
+	if en == nil and ko == nil then return end
+	local text = (LANG == "ko") and (ko or en) or (en or ko)
+	local lines = {}
+	for line in string.gmatch(tostring(text or ""), "[^\n]+") do
+		table.insert(lines, line)
+	end
+	for _, child in ipairs(part:GetChildren()) do
+		if child:IsA("SurfaceGui") then
+			for index, line in ipairs(lines) do
+				local label = child:FindFirstChild("HoloLine_" .. index)
+				if label and label:IsA("TextLabel") and label.Text ~= line then
+					label.Text = line
+				end
+			end
+		end
+	end
+end
+
 -- 🖐 [1차 수정] ProximityPrompt(E 키/터치) 문구를 내 언어로
 local function localizeProximityPrompts(map)
 	forEachDescendant(map, function(child)
@@ -3846,6 +3907,9 @@ local function scanWorldText()
 	if map then
 		forEachDescendant(map, function(child)
 			if child:IsA("BasePart") then
+				if child:GetAttribute("DZ_HoloText") == "holo" then
+					updateHoloSurface(child)   -- 🌐 [v11] 홀로그램 글씨를 내 언어로!
+				end
 				local kind = child:GetAttribute("DZ_WorldText")
 				if kind == "ranking" then
 					updateRankingBoard(child)
@@ -3980,6 +4044,713 @@ local function scanRankTitles()
 			end
 		end
 	end
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🔨 [v11] 플레이어 직접 건축 모드 — H 키 / HUD 🔨 건축 버튼
+--   · 내 기지(64×64) 안에서 커서가 가리키는 4스터드 그리드 칸에 고스트 미리보기
+--     (초록 = 설치 가능 / 빨강 = 내 기지 밖·겹침·코인 부족·금지 구역)
+--   · 클릭(모바일 터치)으로 설치 · R 키 90° 회전 · ❌ 철거 모드(50% 환급)
+--   · 서버(DZ_Build)가 내 기지 범위·코인·최대 개수·겹침을 다시 검증한 뒤 실제로 지어요!
+-- ══════════════════════════════════════════════════════════════════════
+do
+	buildUI.Mode = false
+	buildUI.Selected = "wall"
+	buildUI.Rot = 0
+	buildUI.LastPlaceAt = -999
+	buildUI.Items = {}
+	buildUI.Ghost = nil
+
+	local buildBtn = Instance.new("TextButton")
+	buildBtn.Name = "BuildButton"
+	buildBtn.Position = UDim2.new(0, 18, 0, 470)
+	buildBtn.Size = UDim2.fromOffset(238, 42)
+	buildBtn.BackgroundColor3 = Color3.fromRGB(24, 70, 56)
+	buildBtn.BackgroundTransparency = 0.06
+	buildBtn.BorderSizePixel = 0
+	buildBtn.AutoButtonColor = true
+	buildBtn.Font = Enum.Font.GothamBold
+	buildBtn.TextSize = 16
+	buildBtn.TextColor3 = Color3.fromRGB(170, 255, 215)
+	buildBtn.Text = T("buildButton")
+	buildBtn.Parent = gui
+	addCorner(buildBtn, UDim.new(0, 14))
+	addStroke(buildBtn, Color3.fromRGB(90, 235, 170), 1.5, 0.35)
+	buildUI.Button = buildBtn
+
+	local palette = Instance.new("Frame")
+	palette.Name = "BuildPalette"
+	palette.AnchorPoint = Vector2.new(0.5, 1)
+	palette.Position = UDim2.new(0.5, 0, 1, -14)
+	palette.Size = UDim2.fromOffset(830, 124)
+	palette.BackgroundColor3 = COLOR_PANEL
+	palette.BackgroundTransparency = 0.05
+	palette.BorderSizePixel = 0
+	palette.Visible = false
+	palette.ZIndex = 12
+	palette.Parent = gui
+	addCorner(palette, UDim.new(0, 18))
+	addStroke(palette, Color3.fromRGB(90, 235, 170), 2, 0.35)
+	buildUI.Palette = palette
+
+	local paletteTitle = makeTextLabel(palette, T("buildPaletteTitle"), 14, Color3.fromRGB(170, 255, 215))
+	paletteTitle.Name = "BuildPaletteTitle"
+	paletteTitle.Position = UDim2.fromOffset(16, 8)
+	paletteTitle.Size = UDim2.new(1, -32, 0, 20)
+	paletteTitle.TextXAlignment = Enum.TextXAlignment.Left
+	buildUI.PaletteTitle = paletteTitle
+
+	local order = splitList((baseUI.Config and baseUI.Config:GetAttribute("BuildOrder")) or "wall,window,ramp,floor,turret,laser")
+	buildUI.Order = order
+
+	local function addPaletteButton(index, key, text, color, borderColor)
+		local button = Instance.new("TextButton")
+		button.Name = "BuildItem_" .. key
+		button.Position = UDim2.fromOffset(14 + (index - 1) * 104, 32)
+		button.Size = UDim2.fromOffset(98, 82)
+		button.BackgroundColor3 = color
+		button.BorderSizePixel = 0
+		button.AutoButtonColor = true
+		button.Font = Enum.Font.GothamBold
+		button.TextSize = 12
+		button.TextColor3 = (key == "remove") and Color3.fromRGB(255, 195, 195) or COLOR_TEXT
+		button.Text = text
+		button.TextWrapped = true
+		button.Parent = palette
+		addCorner(button, UDim.new(0, 12))
+		local stroke = addStroke(button, borderColor, 1.4, 0.5)
+		button.Activated:Connect(function()
+			buildUI.Select(key)
+		end)
+		return button, stroke
+	end
+
+	local function itemText(key)
+		if key == "remove" then
+			return T("buildRemove") .. "\n" .. T("buildRemoveDesc")
+		end
+		local refs = buildUI.Items[key]
+		local config = refs and refs.Config
+		local icon = tostring((config and config:GetAttribute("Icon")) or "🧱")
+		local name = config and cfgText(config, "Name") or key
+		return icon .. " " .. name .. "\n" .. formatNumber((refs and refs.Cost) or 0) .. " 🪙"
+	end
+
+	for index, key in ipairs(order) do
+		local config = baseUI.Config and baseUI.Config:FindFirstChild("build_" .. key)
+		if config then
+			local button, stroke = addPaletteButton(index, key, "", Color3.fromRGB(30, 38, 58), Color3.fromRGB(120, 150, 220))
+			buildUI.Items[key] = {
+				Button = button, Stroke = stroke, Key = key, Config = config,
+				Cost = tonumber(config:GetAttribute("Cost")) or 0,
+				Kind = tostring(config:GetAttribute("Kind") or "block"),
+			}
+		end
+	end
+	local removeButton, removeStroke = addPaletteButton(#order + 1, "remove", "", Color3.fromRGB(64, 30, 36), Color3.fromRGB(255, 120, 130))
+	buildUI.Items.remove = { Button = removeButton, Stroke = removeStroke, Key = "remove", Cost = 0, Kind = "remove" }
+
+	buildUI.RefreshPalette = function()
+		for key, refs in pairs(buildUI.Items) do
+			refs.Button.Text = itemText(key)
+		end
+		buildUI.PaletteTitle.Text = T("buildPaletteTitle")
+		buildUI.Button.Text = T("buildButton")
+	end
+
+	buildUI.PaintSelection = function()
+		for key, refs in pairs(buildUI.Items) do
+			if key == buildUI.Selected then
+				refs.Button.BackgroundColor3 = (key == "remove") and Color3.fromRGB(130, 46, 56) or Color3.fromRGB(36, 110, 86)
+				refs.Stroke.Color = Color3.fromRGB(120, 255, 190)
+				refs.Stroke.Transparency = 0.15
+			else
+				refs.Button.BackgroundColor3 = (key == "remove") and Color3.fromRGB(64, 30, 36) or Color3.fromRGB(30, 38, 58)
+				refs.Stroke.Color = (key == "remove") and Color3.fromRGB(255, 120, 130) or Color3.fromRGB(120, 150, 220)
+				refs.Stroke.Transparency = 0.5
+			end
+		end
+	end
+	buildUI.RefreshPalette()
+	buildUI.PaintSelection()
+
+	buildUI.GetSlotInfo = function()
+		local slotIndex = tonumber(player:GetAttribute("BaseSlot") or 0) or 0
+		if slotIndex <= 0 or not baseUI.Config then return nil end
+		local positionsText = tostring(baseUI.Config:GetAttribute("SlotPositions") or "")
+		local posList = {}
+		for pair in string.gmatch(positionsText, "[^,]+") do
+			local sx, sz = string.match(pair, "([%-%d%.]+):([%-%d%.]+)")
+			if sx then table.insert(posList, { tonumber(sx), tonumber(sz) }) end
+		end
+		local pos = posList[slotIndex]
+		if not pos then return nil end
+		local map = workspace:FindFirstChild("GeneratedMap")
+		local playerBases = map and map:FindFirstChild("PlayerBases")
+		local slotFolder = playerBases and playerBases:FindFirstChild("Slot" .. slotIndex)
+		local baseFolder = slotFolder and slotFolder:FindFirstChild("Base_" .. slotIndex)
+		local blocksFolder = baseFolder and baseFolder:FindFirstChild("CustomBlocks")
+		return {
+			Index = slotIndex,
+			X = pos[1], Z = pos[2],
+			Half = tonumber(baseUI.Config:GetAttribute("HalfSize")) or 32,
+			TopY = tonumber(baseUI.Config:GetAttribute("FloorTopY")) or 1.0,
+			LevelHeight = tonumber(baseUI.Config:GetAttribute("BuildLevelHeight")) or 10,
+			DoorHalf = tonumber(baseUI.Config:GetAttribute("DoorHalfWidth")) or 6,
+			DirX = (pos[1] < 0) and 1 or -1,
+			CustomFolder = blocksFolder,
+		}
+	end
+
+	local function footprint(blockType, rot)
+		local quarter = (math.floor((tonumber(rot) or 0) / 90) % 2) == 0
+		if blockType == "wall" or blockType == "window" then
+			return quarter and 4 or 1, quarter and 1 or 4
+		elseif blockType == "ramp" then
+			return quarter and 4 or 5, quarter and 5 or 4
+		elseif blockType == "floor" then
+			return 4, 4
+		elseif blockType == "laser" then
+			return quarter and 4 or 1, quarter and 1 or 4
+		end
+		return 1.5, 1.5
+	end
+
+	local function isBlockedZone(info, gx, gz)
+		local half = info.Half
+		local vaultX = -info.DirX * (half - 6)
+		if math.abs(gx - vaultX) <= 6.6 and math.abs(gz) <= 6.6 then return true end
+		local termX = info.DirX * (half - 8)
+		if math.abs(gx - termX) <= 2.6 and math.abs(gz + 12) <= 2.6 then return true end
+		if math.abs(gz) <= info.DoorHalf + 1.5 and (gx * info.DirX) >= half - 5.0 then return true end
+		local towerOff = half - 5.5
+		for _, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+			if math.abs(gx - corner[1] * towerOff) <= 4.8 and math.abs(gz - corner[2] * towerOff) <= 4.8 then return true end
+		end
+		return false
+	end
+
+	local function getBlocks(info)
+		local out = {}
+		local folder = info.CustomFolder
+		if folder then
+			for _, child in ipairs(folder:GetChildren()) do
+				if child:GetAttribute("DZ_BuildType") ~= nil then
+					table.insert(out, {
+						Id = child:GetAttribute("BlockId"), Type = child:GetAttribute("DZ_BuildType"),
+						GX = child:GetAttribute("GX"), GZ = child:GetAttribute("GZ"),
+						Level = child:GetAttribute("Level"), Rot = child:GetAttribute("Rot"),
+					})
+				end
+			end
+		end
+		return out
+	end
+
+	local function getCursorRay()
+		local camera = workspace.CurrentCamera
+		if not camera then return nil end
+		local okMouse, mousePos = pcall(function() return UserInputService:GetMouseLocation() end)
+		if okMouse and mousePos and camera.ViewportPointToRay then
+			local okRay, ray = pcall(function() return camera:ViewportPointToRay(mousePos.X, mousePos.Y) end)
+			if okRay and ray and ray.Origin and ray.Direction then return ray.Origin, ray.Direction end
+		end
+		local cf = camera.CFrame
+		if cf then
+			return cf.Position, cf.LookVector
+		end
+		return nil
+	end
+
+	buildUI.ReasonText = function(res)
+		local reason = res.Reason
+		if reason == "buildMaxBlocks" then
+			return T(reason, tonumber(baseUI.Config and baseUI.Config:GetAttribute("BuildMaxBlocks")) or 40)
+		elseif reason == "buildMaxTurrets" then
+			return T(reason, tonumber(baseUI.Config and baseUI.Config:GetAttribute("BuildMaxTurrets")) or 3)
+		elseif reason == "buildMaxLasers" then
+			return T(reason, tonumber(baseUI.Config and baseUI.Config:GetAttribute("BuildMaxLasers")) or 3)
+		elseif reason == "buildNoCoins" then
+			return T("buildNoCoinsSimple")
+		end
+		return T(reason)
+	end
+
+	buildUI.ComputeTarget = function()
+		local info = buildUI.GetSlotInfo()
+		if not info then return nil end
+		local origin, direction = getCursorRay()
+		if not origin or not direction then return nil end
+		local hitPos, hitLevel = nil, 0
+		local okRay, hit = pcall(function()
+			local params = nil
+			if RaycastParams then
+				params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { buildUI.Ghost, player.Character }
+			end
+			return workspace:Raycast(origin, direction * 220, params)
+		end)
+		if okRay and hit and hit.Position then
+			hitPos = hit.Position
+			hitLevel = (hitPos.Y > info.TopY + 4) and 1 or 0
+		end
+		if not hitPos then
+			if direction.Y > -0.02 then return nil end
+			local t = (info.TopY - origin.Y) / direction.Y
+			if t <= 0 or t > 220 then return nil end
+			hitPos = origin + direction * t
+			hitLevel = 0
+		end
+		local grid = 4
+		local gx = math.floor((hitPos.X - info.X) / grid + 0.5) * grid
+		local gz = math.floor((hitPos.Z - info.Z) / grid + 0.5) * grid
+		local level = hitLevel
+		local rot = buildUI.Rot
+		local selected = buildUI.Selected
+		local res = { Info = info, GX = gx, GZ = gz, X = info.X + gx, Z = info.Z + gz, Level = level, Rot = rot, Selected = selected, OK = true }
+		local blocks = getBlocks(info)
+		if selected == "remove" then
+			res.Size = Vector3.new(6, 4, 6)
+			res.Y = info.TopY + level * info.LevelHeight + 2
+			local found = nil
+			for _, b in ipairs(blocks) do
+				if b.Level == level and b.GX == gx and b.GZ == gz then found = b break end
+			end
+			if not found then
+				for _, b in ipairs(blocks) do
+					if b.Level == level and math.abs(b.GX - gx) <= 2 and math.abs(b.GZ - gz) <= 2 then found = b break end
+				end
+			end
+			res.TargetBlock = found
+			res.OK = found ~= nil
+			res.Reason = (not found) and "buildNothing" or nil
+			return res
+		end
+		local w, d = footprint(selected, rot)
+		if selected == "ramp" then
+			res.Size = Vector3.new(8, 1, 14)
+			res.Y = info.TopY + level * info.LevelHeight + 5
+		elseif selected == "floor" then
+			res.Size = Vector3.new(8, 1, 8)
+			res.Y = info.TopY + level * info.LevelHeight - 0.5
+		elseif selected == "wall" or selected == "window" then
+			res.Size = Vector3.new(8, 10, 2)
+			res.Y = info.TopY + level * info.LevelHeight + 5
+		elseif selected == "turret" then
+			res.Size = Vector3.new(2.8, 3.8, 2.8)
+			res.Y = info.TopY + level * info.LevelHeight + 1.9
+		elseif selected == "laser" then
+			local axisX = (rot % 180) == 0
+			res.Size = axisX and Vector3.new(8, 0.4, 1.6) or Vector3.new(1.6, 0.4, 8)
+			res.Y = info.TopY + level * info.LevelHeight + 1.4
+		end
+		if math.abs(gx) + w > info.Half - 1 or math.abs(gz) + d > info.Half - 1 then
+			res.OK, res.Reason = false, "buildOutOfBounds"
+		elseif isBlockedZone(info, gx, gz) then
+			res.OK, res.Reason = false, "buildBlockedZone"
+		elseif selected == "floor" and level < 1 then
+			res.OK, res.Reason = false, "buildFloorLevel"
+		else
+			local blocksCount = tonumber(player:GetAttribute("CustomBlockCount") or 0) or 0
+			local turretCount = tonumber(player:GetAttribute("CustomTurretCount") or 0) or 0
+			local laserCount = tonumber(player:GetAttribute("CustomLaserCount") or 0) or 0
+			local maxBlocks = tonumber(baseUI.Config and baseUI.Config:GetAttribute("BuildMaxBlocks")) or 40
+			local maxTurrets = tonumber(baseUI.Config and baseUI.Config:GetAttribute("BuildMaxTurrets")) or 3
+			local maxLasers = tonumber(baseUI.Config and baseUI.Config:GetAttribute("BuildMaxLasers")) or 3
+			if selected == "turret" and turretCount >= maxTurrets then
+				res.OK, res.Reason = false, "buildMaxTurrets"
+			elseif selected == "laser" and laserCount >= maxLasers then
+				res.OK, res.Reason = false, "buildMaxLasers"
+			elseif selected ~= "turret" and selected ~= "laser" and blocksCount >= maxBlocks then
+				res.OK, res.Reason = false, "buildMaxBlocks"
+			else
+				local overlap = false
+				for _, b in ipairs(blocks) do
+					if b.Level == level then
+						local ew, ed = footprint(b.Type, b.Rot or 0)
+						if math.abs(b.GX - gx) < (ew + w) - 0.2 and math.abs(b.GZ - gz) < (ed + d) - 0.2 then
+							overlap = true
+							break
+						end
+					end
+				end
+				if overlap then
+					res.OK, res.Reason = false, "buildOverlap"
+				else
+					local refs = buildUI.Items[selected]
+					local cost = (refs and refs.Cost) or 0
+					if (tonumber(player:GetAttribute("Cash") or 0) or 0) < cost then
+						res.OK, res.Reason = false, "buildNoCoins"
+					end
+				end
+			end
+		end
+		return res
+	end
+
+	buildUI.ClearGhost = function()
+		if buildUI.Ghost and buildUI.Ghost.Parent then
+			buildUI.Ghost:Destroy()
+		end
+		buildUI.Ghost = nil
+	end
+
+	buildUI.UpdateGhost = function()
+		if not buildUI.Mode then return end
+		local res = buildUI.ComputeTarget()
+		buildUI.LastInfo = res
+		if not buildUI.Ghost or not buildUI.Ghost.Parent then
+			local ghost = Instance.new("Part")
+			ghost.Name = "DZ_BuildGhost"
+			ghost.Anchored = true
+			ghost.CanCollide = false
+			ghost.CanQuery = false
+			ghost.CanTouch = false
+			ghost.CastShadow = false
+			ghost.Material = Enum.Material.SmoothPlastic
+			ghost.Transparency = 0.5
+			ghost.Color = Color3.fromRGB(80, 230, 140)
+			ghost.Size = Vector3.new(8, 10, 2)
+			ghost.Parent = workspace
+			buildUI.Ghost = ghost
+		end
+		local ghost = buildUI.Ghost
+		if not res then
+			ghost.Transparency = 1
+			return
+		end
+		ghost.Transparency = 0.5
+		ghost.Size = res.Size
+		local cf = CFrame.new(res.X, res.Y, res.Z) * CFrame.Angles(0, math.rad(res.Rot or 0), 0)
+		if res.Selected == "ramp" then
+			cf = cf * CFrame.Angles(-math.rad(45), 0, 0)
+		end
+		ghost.CFrame = cf
+		if res.OK then
+			ghost.Color = (res.Selected == "remove") and Color3.fromRGB(255, 190, 80) or Color3.fromRGB(80, 230, 140)
+		else
+			ghost.Color = Color3.fromRGB(240, 80, 80)
+		end
+	end
+
+	buildUI.Select = function(key)
+		if not buildUI.Items[key] then return end
+		buildUI.Selected = key
+		buildUI.PaintSelection()
+	end
+
+	buildUI.Rotate = function()
+		if not buildUI.Mode then return end
+		buildUI.Rot = (buildUI.Rot + 90) % 360
+		showToast(T("buildRotated", buildUI.Rot), "info")
+	end
+
+	buildUI.SetMode = function(on)
+		on = on and true or false
+		if buildUI.Mode == on then return end
+		if on then
+			local slotIndex = tonumber(player:GetAttribute("BaseSlot") or 0) or 0
+			local inSlot = tonumber(player:GetAttribute("BaseInSlot") or 0) or 0
+			if slotIndex <= 0 or inSlot ~= slotIndex then
+				showToast(T("buildLocked"), "warn")
+				return
+			end
+			if isShopOpen then closeShop() end
+			if isBaseOpen then baseUI.Close() end
+			buildUI.Mode = true
+			buildUI.Palette.Visible = true
+			buildUI.RefreshPalette()
+			buildUI.PaintSelection()
+			buildUI.UpdateGhost()
+			showToast(T("buildModeOn"), "info")
+		else
+			buildUI.Mode = false
+			buildUI.Palette.Visible = false
+			buildUI.ClearGhost()
+		end
+		buildUI.Button.BackgroundColor3 = buildUI.Mode and Color3.fromRGB(36, 110, 86) or Color3.fromRGB(24, 70, 56)
+	end
+
+	buildUI.Toggle = function()
+		buildUI.SetMode(not buildUI.Mode)
+	end
+
+	buildUI.Place = function()
+		if not buildUI.Mode then return end
+		local now = os.clock()
+		if now - buildUI.LastPlaceAt < 0.12 then return end
+		local res = buildUI.ComputeTarget()
+		buildUI.LastInfo = res
+		if not res then return end
+		buildUI.LastPlaceAt = now
+		if not res.OK then
+			showToast(buildUI.ReasonText(res), "warn")
+			return
+		end
+		if not BuildRemote then
+			showToast(T("buildLocked"), "warn")
+			return
+		end
+		if res.Selected == "remove" then
+			local target = res.TargetBlock
+			BuildRemote:FireServer("remove", target.Type, res.Info.X + target.GX, res.Info.Z + target.GZ, target.Level, 0)
+		else
+			BuildRemote:FireServer("place", res.Selected, res.X, res.Z, res.Level, res.Rot)
+		end
+	end
+
+	buildBtn.Activated:Connect(function()
+		buildUI.Toggle()
+	end)
+
+	-- ⌨️ H = 건축 모드 토글 · R = 90° 회전 · Escape = 닫기 · 마우스 왼쪽 클릭/터치 = 설치·철거
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed then return end
+		if input.KeyCode == Enum.KeyCode.H then
+			buildUI.Toggle()
+		elseif input.KeyCode == Enum.KeyCode.R then
+			if buildUI.Mode then buildUI.Rotate() end
+		elseif input.KeyCode == Enum.KeyCode.Escape then
+			if buildUI.Mode then buildUI.SetMode(false) end
+		elseif buildUI.Mode and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+			buildUI.Place()
+		end
+	end)
+
+	RunService.RenderStepped:Connect(function()
+		if buildUI.Mode then
+			local okGhost, ghostErr = pcall(buildUI.UpdateGhost)
+			if not okGhost then warn("[위험구역] 건축 고스트 갱신 오류:", ghostErr) end
+		end
+	end)
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🌐 [v11] 수동 한/영 전환 버튼 + 즉시 재번역 (3D 글자·홀로그램·프롬프트·HUD·상점 UI)
+-- ══════════════════════════════════════════════════════════════════════
+do
+	local langButton = Instance.new("TextButton")
+	langButton.Name = "LangButton"
+	langButton.AnchorPoint = Vector2.new(1, 0)
+	langButton.Position = UDim2.new(1, -18, 0, 196)
+	langButton.Size = UDim2.fromOffset(136, 34)
+	langButton.BackgroundColor3 = Color3.fromRGB(30, 46, 74)
+	langButton.BackgroundTransparency = 0.08
+	langButton.BorderSizePixel = 0
+	langButton.AutoButtonColor = true
+	langButton.Font = Enum.Font.GothamBold
+	langButton.TextSize = 14
+	langButton.TextColor3 = Color3.fromRGB(190, 225, 255)
+	langButton.Text = T("langButton")
+	langButton.Parent = gui
+	addCorner(langButton, UDim.new(0, 12))
+	addStroke(langButton, Color3.fromRGB(120, 190, 255), 1.5, 0.4)
+	buildUI.LangButton = langButton
+
+	local function escapePattern(text)
+		return (string.gsub(text, "([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1"))
+	end
+
+	local function splitFormatTemplate(template)
+		local literals, specs, buf = {}, {}, {}
+		local i, n = 1, #template
+		while i <= n do
+			local c = string.sub(template, i, i)
+			if c == "%" then
+				local spec = string.match(template, "^%%[%-%d%.]*[%a%%]", i)
+				if spec then
+					if spec == "%%" then
+						table.insert(buf, "%")
+					else
+						table.insert(literals, table.concat(buf))
+						buf = {}
+						table.insert(specs, spec)
+					end
+					i = i + #spec
+				else
+					table.insert(buf, c)
+					i = i + 1
+				end
+			else
+				table.insert(buf, c)
+				i = i + 1
+			end
+		end
+		table.insert(literals, table.concat(buf))
+		return literals, specs
+	end
+
+	local function formatWithSpecs(template, captures)
+		local literals, specs = splitFormatTemplate(template)
+		local out = { literals[1] }
+		for idx, spec in ipairs(specs) do
+			local value = captures[idx]
+			if value == nil then return nil end
+			if spec == "%s" then
+				table.insert(out, tostring(value))
+			else
+				local num = tonumber(value)
+				if not num then return nil end
+				local ok, formatted = pcall(string.format, spec, num)
+				if not ok then return nil end
+				table.insert(out, formatted)
+			end
+			table.insert(out, literals[idx + 1] or "")
+		end
+		return table.concat(out)
+	end
+
+	local function translateText(text)
+		if text == nil or text == "" then return nil end
+		local exact, formatted = nil, {}
+		for _, entry in pairs(TEXT) do
+			local oldText = entry[LANG]
+			local newText = entry[LANG == "ko" and "en" or "ko"]
+			if oldText and newText and oldText ~= newText then
+				if oldText == text then
+					exact = newText
+					break
+				end
+				if string.find(oldText, "%%") then
+					table.insert(formatted, { oldText, newText })
+				end
+			end
+		end
+		if exact then return exact end
+		for _, pair in ipairs(formatted) do
+			local literals, specs = splitFormatTemplate(pair[1])
+			local pattern = "^" .. escapePattern(literals[1])
+			for idx = 2, #literals do
+				pattern = pattern .. (specs[idx - 1] == "%s" and "(.+)" or "([%-%d%.,]+)") .. escapePattern(literals[idx])
+			end
+			pattern = pattern .. "$"
+			local captures = { string.match(text, pattern) }
+			if #specs > 0 and #captures == #specs then
+				local converted = formatWithSpecs(pair[2], captures)
+				if converted then return converted end
+			end
+		end
+		return nil
+	end
+
+	local function refreshConfigLabels()
+		for key, refs in pairs(upgradeRefs) do
+			local config = refs.Config
+			if config then
+				local displayName = cfgText(config, "DisplayName")
+				refs.DisplayName = displayName ~= "" and displayName or key
+				refs.Row.NameLabel.Text = refs.DisplayName
+				refs.EffectLabels = parseTextList(LANG == "ko" and config:GetAttribute("EffectLabels_ko") or config:GetAttribute("EffectLabels_en"))
+			end
+		end
+		for key, refs in pairs(weaponRefs) do
+			local config = refs.Config
+			if config then
+				refs.DisplayName = cfgText(config, "Name")
+				refs.Desc = cfgText(config, "Desc")
+				refs.Row.NameLabel.Text = refs.DisplayName
+				local rarityLabel = tostring(config:GetAttribute("Rarity_" .. LANG) or refs.Rarity)
+				local kind = tostring(config:GetAttribute("Kind") or "ranged")
+				refs.Row.LevelLabel.Text = rarityLabel .. " · " .. (kind == "thrown" and T("kindThrown") or T("kindRanged"))
+				local damage = tonumber(config:GetAttribute("Damage")) or 0
+				local cooldown = tonumber(config:GetAttribute("Cooldown")) or 0
+				if kind == "thrown" then
+					refs.Row.EffectLabel.Text = T("weaponStatsThrown", damage, tonumber(config:GetAttribute("Radius")) or 0, formatCooldownText(cooldown))
+				else
+					refs.Row.EffectLabel.Text = T("weaponStats", damage, formatCooldownText(cooldown), tonumber(config:GetAttribute("Range")) or 0)
+				end
+			end
+		end
+		for key, refs in pairs(skinRefs) do
+			local config = refs.Config
+			if config then
+				refs.DisplayName = cfgText(config, "Name")
+				refs.Row.NameLabel.Text = refs.DisplayName
+				refs.Row.LevelLabel.Text = T("skinTag") .. " · " .. refs.Price .. "💎"
+				refs.Row.EffectLabel.Text = cfgText(config, "Desc")
+			end
+		end
+		for key, refs in pairs(boosterRefs) do
+			local config = refs.Config
+			if config then
+				refs.DisplayName = cfgText(config, "Name")
+				refs.Row.NameLabel.Text = refs.DisplayName
+				refs.Row.EffectLabel.Text = cfgText(config, "Desc")
+			end
+		end
+		for key, refs in pairs(productRefs) do
+			local config = refs.Config
+			if config then
+				refs.Row.NameLabel.Text = cfgText(config, "DisplayName")
+				refs.Row.LevelLabel.Text = T("productTag")
+				refs.Row.EffectLabel.Text = T("productDesc", refs.Gems)
+			end
+		end
+		for key, refs in pairs(passRefs) do
+			local config = refs.Config
+			if config then
+				refs.Row.NameLabel.Text = cfgText(config, "DisplayName")
+				refs.Desc = cfgText(config, "Desc")
+			end
+		end
+		if baseUI.Config and baseUI.DefenseRefs then
+			for key, refs in pairs(baseUI.DefenseRefs) do
+				local config = refs.Config
+				if config then
+					refs.DisplayName = cfgText(config, "Name")
+					if refs.NameLabel then refs.NameLabel.Text = refs.DisplayName end
+					refs.EffectLabel.Text = cfgText(config, "Desc")
+				end
+			end
+		end
+		if baseUI.RebuildExchangePrices then baseUI.RebuildExchangePrices() end
+		if baseUI.gacha and baseUI.gacha.BuildWheel then baseUI.gacha.BuildWheel(baseUI.gacha.wheelKey or "coin") end
+		if buildUI.RefreshPalette then buildUI.RefreshPalette() end
+	end
+
+	local function migrateGuiTexts()
+		for _, d in ipairs(gui:GetDescendants()) do
+			if (d.ClassName == "TextLabel" or d.ClassName == "TextButton") and type(d.Text) == "string" and d.Text ~= "" then
+				local translated = translateText(d.Text)
+				if translated and translated ~= d.Text then
+					d.Text = translated
+				end
+			end
+		end
+	end
+
+	baseUI.ApplyLanguage = function(newLang)
+		if newLang ~= "ko" and newLang ~= "en" then return end
+		if newLang == LANG then return end
+		-- TEXT 표를 old→new 로 뒤집어 쓰기 위해, 아직 LANG 을 바꾸기 전에 옛 글자를 치환
+		migrateGuiTexts()
+		LANG = newLang
+		if LangRemote then LangRemote:FireServer(LANG) end
+		refreshConfigLabels()
+		updateZoneUI(false)
+		updateBagUI()
+		updateCashUI()
+		updateMissionsUI()
+		setShopTab(openTab)
+		if baseUI.Refresh then baseUI.Refresh() end
+		scanWorldText()
+		scanRankTitles()
+		langButton.Text = T("langButton")
+		showToast(T("langSwitched"), "info")
+	end
+
+	langButton.Activated:Connect(function()
+		baseUI.ApplyLanguage(LANG == "ko" and "en" or "ko")
+	end)
+
+	-- 서버가 DataStore 에서 저장된 수동 언어 설정(PrefLang)을 불러오면 자동 적용
+	player:GetAttributeChangedSignal("PrefLang"):Connect(function()
+		local pref = player:GetAttribute("PrefLang")
+		if pref == "ko" or pref == "en" then
+			baseUI.ApplyLanguage(pref)
+		end
+	end)
 end
 
 -- ※ [1차 수정] 가까이 가면 상점이 자동으로 열리던 기능은 없앴어요!
