@@ -1,5 +1,5 @@
 -- ╔══════════════════════════════════════════════════════════════════════╗
--- ║  위험구역 파밍 & 약탈전 — ② 클라이언트 스크립트 (1차 광장·무기·보석·수배) ║
+-- ║  위험구역 파밍 & 약탈전 — ② 클라이언트 스크립트 (2차 개인 기지·방어) ║
 -- ║  붙여넣는 곳 : Explorer → StarterPlayer → StarterPlayerScripts         ║
 -- ║              → LocalScript 하나 (종류는 꼭 LocalScript!)               ║
 -- ╚══════════════════════════════════════════════════════════════════════╝
@@ -12,6 +12,8 @@
 --   • 🖐 상점·거래소·무료 보급 상자는 가까이 가서 E 키(모바일 터치)로 열기 (자동으로 열리지 않음!) · 상점은 B 키로도 언제든
 --   • 3D 안내 문구(거래소·상점·게이트·힐링 패드·랭킹판 2종·무료 상자·전리품·보급 상자·보스)와 머리 위 칭호+수배 별을 이 플레이어 언어로
 --   • 서버가 보내 주는 메시지(정산 완료, 미션 완료, 수배/현상금, 보급 상자 등)를 화면에 토스트로 표시
+--   • 🏰 [2차] 내 기지 관리 창 — 기지 업그레이드(Lv1~3) · 금고 예치/출금/이자 · 방어 시설(포탑·레이저·경비 로봇·방어막)
+--   • 🛒 [2차] 상점 창을 2열 카드형 그리드(UIGridLayout)로 정돈 · 닫기 버튼(×)·토스트 겹침·첫 행 잘림 수정
 --
 --  ※ 서버 스크립트(DangerZoneServer)를 먼저 넣어야 동작합니다.
 --     (서버가 DZ_Attack / DZ_Notify / DZ_Swing / DZ_Shop RemoteEvent 와 DZ_ShopConfig 를 자동으로 만들어요)
@@ -34,6 +36,9 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- 서버 스크립트가 만들어 주는 RemoteEvent 들을 기다림
+-- 🏰 [2차] 기지 관리 UI 핸들 모음 (Luau local 변수 200개 제한 회피 — 부품·함수를 이 테이블 하나에!)
+local baseUI = { Remote = ReplicatedStorage:WaitForChild("DZ_Base", 20) }   -- [2차] 기지 관리 요청 RemoteEvent
+
 local AttackRemote = ReplicatedStorage:WaitForChild("DZ_Attack", 20)
 local NotifyRemote = ReplicatedStorage:WaitForChild("DZ_Notify", 20)
 local SwingRemote  = ReplicatedStorage:WaitForChild("DZ_Swing", 20)
@@ -41,7 +46,7 @@ local ShopRemote   = ReplicatedStorage:WaitForChild("DZ_Shop", 20)
 local WeaponRemote = ReplicatedStorage:WaitForChild("DZ_Weapon", 20)
 local FxRemote     = ReplicatedStorage:WaitForChild("DZ_Fx", 20)
 local UiRemote     = ReplicatedStorage:WaitForChild("DZ_Ui", 20)
-if not (AttackRemote and NotifyRemote and SwingRemote and ShopRemote and WeaponRemote and FxRemote and UiRemote) then
+if not (AttackRemote and NotifyRemote and SwingRemote and ShopRemote and WeaponRemote and FxRemote and UiRemote and baseUI.Remote) then
 	warn("[위험구역] 서버 스크립트(DangerZoneServer)를 먼저 넣어 주세요. RemoteEvent 를 찾지 못했어요.")
 	return
 end
@@ -50,6 +55,12 @@ local ShopConfig = ReplicatedStorage:WaitForChild("DZ_ShopConfig", 15)
 if not ShopConfig then
 	warn("[위험구역] 상점 설정(DZ_ShopConfig)을 찾지 못했어요. 서버 스크립트를 새 버전으로 붙여넣어 주세요.")
 	return
+end
+
+-- 🏰 [2차] 기지 설정(방어 시설 · 레벨) — 서버 스크립트가 자동으로 만들어요
+baseUI.Config = ReplicatedStorage:FindFirstChild("DZ_BaseConfig")
+if not baseUI.Config then
+	baseUI.Config = ReplicatedStorage:WaitForChild("DZ_BaseConfig", 10)
 end
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -206,6 +217,48 @@ local TEXT = {
 		ko = "① 거래 신청·수락은 상대가 확인해야 성립해요\n② 가격은 판매자가 직접 등록해요\n③ 사기 방지 확인창을 한 번 더 확인!\n④ 최근 거래 가격을 보고 시세를 정해요\n⑤ 거래소 이용 중 PvP 불가능 (안전구역)",
 		en = "① A trade is only complete when both sides accept\n② The seller sets the price\n③ Double-check the scam-guard confirm dialog\n④ Use recent trade prices as a guide\n⑤ No PvP while using the Exchange (Safe Zone)",
 	},
+	-- 🏰 [2차] 개인 약탈 기지 · 금고 · 방어
+	zoneBaseOwn = { ko = "내 기지", en = "My Base" },
+	zoneBaseRaid = { ko = "⚠ 적 기지 침입", en = "⚠ Raiding Base" },
+	bannerBaseOwn = { ko = "🏰 내 기지 도착!", en = "🏰 Back at your base!" },
+	bannerBaseRaid = { ko = "⚠ 적 기지 침입! 포탑·레이저 주의", en = "⚠ Base raid! Watch for turrets & lasers" },
+	baseButton = { ko = "🏰 내 기지  (G)", en = "🏰 My Base  (G)" },
+	baseTitle = { ko = "🏰 내 기지 관리", en = "🏰 Manage My Base" },
+	baseInfoLv = { ko = "기지 #%d · Lv%d %s", en = "Base #%d · Lv%d %s" },
+	baseInfoVault = { ko = "🏦 금고 %s / %s 코인 · 쌓인 이자 %s 코인", en = "🏦 Vault %s / %s coins · interest %s coins" },
+	baseInfoStats = { ko = "❤ 금고 체력 %d / %d · 📈 수익 +%d%% · 🚨 털린 횟수 %d", en = "❤ Vault HP %d / %d · 📈 Interest +%d%% · 🚨 Raided %d" },
+	baseShieldActive = { ko = "🛡️ 약탈 보호막 작동 중 · 남은 시간 %s", en = "🛡️ Raid shield active · %s left" },
+	baseUpgradeHeader = { ko = "⬆ 기지 업그레이드", en = "⬆ Base Upgrade" },
+	baseUpgradeNext = { ko = "다음: Lv%d %s\n금고 한도 %s · 금고 체력 %d · 이자 %d%%", en = "Next: Lv%d %s\nVault cap %s · vault HP %d · interest %d%%" },
+	baseUpgradeMax = { ko = "최고 단계 달성! 사이버 요새 🎉", en = "MAX level reached! Cyber Fortress 🎉" },
+	baseUpgradeCoinBtn = { ko = "업그레이드 · %s 코인", en = "Upgrade · %s coins" },
+	baseUpgradeCoinShort = { ko = "코인 부족 · %s", en = "Need %s coins" },
+	baseUpgradeGemBtn = { ko = "💎 %d 로 즉시 업그레이드", en = "💎 %d instant upgrade" },
+	baseUpgradeGemShort = { ko = "💎 부족 · %d", en = "Need %d💎" },
+	baseUpgradeMaxBtn = { ko = "최고 레벨 ✅", en = "MAX ✅" },
+	vaultHeader = { ko = "🏦 금고", en = "🏦 Vault" },
+	vaultInfo = { ko = "예치금 %s 코인 · 이자 %s 코인 (한도 %s)", en = "Deposit %s coins · interest %s coins (cap %s)" },
+	vaultDeposit100 = { ko = "+100 예치", en = "Deposit +100" },
+	vaultDepositMax = { ko = "전액 예치", en = "Deposit Max" },
+	vaultWithdraw = { ko = "출금", en = "Withdraw" },
+	defHeader = { ko = "🛡 기지 방어 시설", en = "🛡 Base Defenses" },
+	defLevel = { ko = "%d / %d 설치", en = "%d / %d built" },
+	defBuyCoin = { ko = "설치 · %s 코인", en = "Build · %s coins" },
+	defBuyGem = { ko = "설치 · %d💎", en = "Build · %d💎" },
+	defBuyCoinShort = { ko = "코인 부족 · %s", en = "Need %s coins" },
+	defBuyGemShort = { ko = "💎 부족 · %d", en = "Need %d💎" },
+	defMax = { ko = "최대 ✅", en = "MAX ✅" },
+	baseNotInBase = { ko = "🏰 내 기지 안의 단말기(E)에서만 관리할 수 있어요!", en = "🏰 Manage your base at the terminal (E) inside your own base!" },
+	baseNoSlot = { ko = "🏰 아직 배정된 기지가 없어요 — 잠시 후 다시 시도해 주세요.", en = "🏰 You don't have a base yet — try again in a moment." },
+	world_baseSlot = { ko = "🏰 기지 슬롯 #%d", en = "🏰 BASE SLOT #%d" },
+	world_baseSlotEmpty = { ko = "빈 슬롯 · 접속하면 자동 배정!", en = "Empty slot · auto-assigned on join!" },
+	world_baseSlotOwner = { ko = "%s 님의 기지 · Lv%d", en = "%s's base · Lv%d" },
+	world_baseVaultOwner = { ko = "🏦 %s 님의 금고", en = "🏦 %s's vault" },
+	world_baseVaultLine = { ko = "보관 %s 코인 · 이자 %s", en = "Stored %s coins · interest %s" },
+	world_baseVaultShield = { ko = "🛡️ 보호막 작동 중", en = "🛡️ Shield active" },
+	world_baseVaultBroken = { ko = "💥 손상됨 · 약탈 비율 ↑", en = "💥 Damaged · steal rate ↑" },
+	world_baseVaultEmpty = { ko = "🏦 빈 금고 · 털 것이 없어요", en = "🏦 Empty vault · nothing to steal" },
+	world_baseTerminal = { ko = "🏰 기지 관리 단말기 (E)", en = "🏰 Base Terminal (E)" },
 }
 
 local function T(key, ...)
@@ -512,6 +565,24 @@ shopButton.Parent = gui
 addCorner(shopButton, UDim.new(0, 14))
 addStroke(shopButton, COLOR_GOLD, 1.5, 0.35)
 
+-- ── 1-7b. [2차] 왼쪽 위(미션 카드 아래): 🏰 내 기지 버튼 ──
+local baseButton = Instance.new("TextButton")
+baseButton.Name = "BaseButton"
+baseButton.Position = UDim2.new(0, 18, 0, 374)
+baseButton.Size = UDim2.fromOffset(238, 42)
+baseButton.BackgroundColor3 = Color3.fromRGB(20, 62, 78)
+baseButton.BackgroundTransparency = 0.06
+baseButton.BorderSizePixel = 0
+baseButton.AutoButtonColor = true
+baseButton.Font = Enum.Font.GothamBold
+baseButton.TextSize = 16
+baseButton.TextColor3 = Color3.fromRGB(150, 240, 255)
+baseButton.Text = T("baseButton")
+baseButton.Parent = gui
+addCorner(baseButton, UDim.new(0, 14))
+addStroke(baseButton, Color3.fromRGB(120, 235, 255), 1.5, 0.35)
+baseUI.Button = baseButton
+
 -- ── 1-8. 왼쪽 위(상점 버튼 아래): 실시간 미션 카드 (3단계) ──
 local missionCard = Instance.new("Frame")
 missionCard.Name = "MissionCard"
@@ -628,6 +699,7 @@ local dashBtn = makeCircleButton("DashButton", 126, Color3.fromRGB(50, 95, 150),
 local showToast
 local isShopOpen = false
 local isExchangeOpen = false
+local isBaseOpen = false   -- 🏰 [2차] 기지 관리 창
 local openTab = "upgrades"
 local isSafeZone
 local openShop
@@ -637,6 +709,20 @@ local openExchange
 local closeExchange
 local refreshShopUI
 local refreshExchangeUI
+
+-- 🖐 [2차] 창이 열려 있으면 토스트가 상단 닫기 버튼(×)·탭과 겹치지 않게 화면 아래쪽에 띄움!
+baseUI.refreshToast = function()
+	local windowOpen = isShopOpen or isExchangeOpen or isBaseOpen
+	if windowOpen then
+		toastContainer.AnchorPoint = Vector2.new(0.5, 1)
+		toastContainer.Position = UDim2.new(0.5, 0, 1, -18)
+		toastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	else
+		toastContainer.AnchorPoint = Vector2.new(0.5, 0)
+		toastContainer.Position = UDim2.new(0.5, 0, 0, 76)
+		toastLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	end
+end
 
 local LEVEL_ATTRIBUTES = { bag = "BagLevel", sword = "SwordLevel", speed = "SpeedLevel", health = "HealthLevel" }
 
@@ -706,16 +792,18 @@ local shopCloseButton = Instance.new("TextButton")
 shopCloseButton.Name = "ShopCloseButton"
 shopCloseButton.AnchorPoint = Vector2.new(1, 0)
 shopCloseButton.Position = UDim2.new(1, -14, 0, 12)
-shopCloseButton.Size = UDim2.fromOffset(40, 40)
+shopCloseButton.Size = UDim2.fromOffset(44, 44)
 shopCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
 shopCloseButton.BackgroundTransparency = 0.1
 shopCloseButton.BorderSizePixel = 0
 shopCloseButton.Font = Enum.Font.GothamBold
-shopCloseButton.TextSize = 18
+shopCloseButton.TextSize = 24
 shopCloseButton.TextColor3 = COLOR_TEXT
-shopCloseButton.Text = "✕"
+shopCloseButton.Text = "×"   -- [2차] Gotham 폰트에 확실히 있는 × 기호 (✕ 는 글자 깨짐)
+shopCloseButton.ZIndex = 25
 shopCloseButton.Parent = shopWindow
 addCorner(shopCloseButton, UDim.new(0, 12))
+addStroke(shopCloseButton, Color3.fromRGB(255, 255, 255), 1, 0.7)
 
 local tabUpgrades = Instance.new("TextButton")
 tabUpgrades.Name = "TabUpgrades"
@@ -761,8 +849,8 @@ local function makeRowsContainer(name, topOffset)
 	-- ScrollingFrame: 휴대폰처럼 화면이 작아도 상점 목록을 스크롤할 수 있어요!
 	local container = Instance.new("ScrollingFrame")
 	container.Name = name
-	container.Position = UDim2.fromOffset(14, topOffset or 136)
-	container.Size = UDim2.new(1, -28, 1, -(topOffset or 136) - 14)
+	container.Position = UDim2.fromOffset(14, topOffset or 138)
+	container.Size = UDim2.new(1, -28, 1, -(topOffset or 138) - 12)
 	container.BackgroundTransparency = 1
 	container.BorderSizePixel = 0
 	container.ScrollingEnabled = true
@@ -771,13 +859,27 @@ local function makeRowsContainer(name, topOffset)
 	container.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	container.Parent = shopWindow
 
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Vertical
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.VerticalAlignment = Enum.VerticalAlignment.Top
-	layout.Padding = UDim.new(0, 8)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = container
+	-- 🛒 [2차] 2열 카드형 그리드 (UIGridLayout) — 세련된 카드 배치!
+	local grid = Instance.new("UIGridLayout")
+	grid.Name = "Grid"
+	grid.CellSize = UDim2.new(0.5, -6, 0, 164)
+	grid.CellPadding = UDim2.new(0, 10, 0, 10)
+	grid.FillDirection = Enum.FillDirection.Horizontal
+	grid.FillDirectionMaxCells = 2
+	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	grid.VerticalAlignment = Enum.VerticalAlignment.Top
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.StartCorner = Enum.StartCorner.TopLeft
+	grid.Parent = container
+
+	-- 🛒 [2차] 첫 행 잘림 방지 — 스크롤 영역 안쪽 여백 (위 8 · 아래 22)
+	local padding = Instance.new("UIPadding")
+	padding.Name = "ScrollPadding"
+	padding.PaddingTop = UDim.new(0, 8)
+	padding.PaddingBottom = UDim.new(0, 22)
+	padding.PaddingLeft = UDim.new(0, 4)
+	padding.PaddingRight = UDim.new(0, 4)
+	padding.Parent = container
 	return container
 end
 
@@ -788,10 +890,11 @@ gemRows.Visible = false
 passRows.Visible = false
 
 local function makeShopRow(container, name, order, iconText)
+	-- 🛒 [2차] 2열 카드형 그리드용 컴팩트 카드 (아이콘+이름 / 레벨 / 설명 / 아래쪽 구매 버튼)
 	local row = Instance.new("Frame")
 	row.Name = name
 	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, 86)
+	row.Size = UDim2.fromOffset(276, 164)   -- UIGridLayout 이 CellSize(2열)로 자동 정렬
 	row.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
 	row.BackgroundTransparency = 0.05
 	row.BorderSizePixel = 0
@@ -799,42 +902,45 @@ local function makeShopRow(container, name, order, iconText)
 	addCorner(row, UDim.new(0, 14))
 	addStroke(row, Color3.fromRGB(255, 255, 255), 1, 0.85)
 
-	local icon = makeTextLabel(row, iconText, 32, COLOR_TEXT)
+	local icon = makeTextLabel(row, iconText, 26, COLOR_TEXT)
 	icon.Name = "IconLabel"
-	icon.Position = UDim2.fromOffset(10, 14)
-	icon.Size = UDim2.fromOffset(52, 52)
+	icon.Position = UDim2.fromOffset(8, 8)
+	icon.Size = UDim2.fromOffset(42, 40)
+	icon.TextXAlignment = Enum.TextXAlignment.Left
 
-	local nameLabel = makeTextLabel(row, "", 17, COLOR_TEXT)
+	local nameLabel = makeTextLabel(row, "", 15, COLOR_TEXT)
 	nameLabel.Name = "NameLabel"
-	nameLabel.Position = UDim2.fromOffset(68, 7)
-	nameLabel.Size = UDim2.new(1, -240, 0, 22)
+	nameLabel.Position = UDim2.fromOffset(52, 9)
+	nameLabel.Size = UDim2.new(1, -60, 0, 20)
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
-	local levelLabel = makeTextLabel(row, "", 12.5, COLOR_GOLD)
+	local levelLabel = makeTextLabel(row, "", 12, COLOR_GOLD)
 	levelLabel.Name = "LevelLabel"
-	levelLabel.Position = UDim2.fromOffset(68, 29)
-	levelLabel.Size = UDim2.new(1, -236, 0, 18)
+	levelLabel.Position = UDim2.fromOffset(52, 29)
+	levelLabel.Size = UDim2.new(1, -60, 0, 16)
 	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
 
-	local effectLabel = makeTextLabel(row, "", 13, COLOR_MUTED, Enum.Font.Gotham)
+	local effectLabel = makeTextLabel(row, "", 12, COLOR_MUTED, Enum.Font.Gotham)
 	effectLabel.Name = "EffectLabel"
-	effectLabel.Position = UDim2.fromOffset(68, 50)
-	effectLabel.Size = UDim2.new(1, -236, 0, 28)
+	effectLabel.Position = UDim2.fromOffset(10, 54)
+	effectLabel.Size = UDim2.new(1, -20, 0, 58)
 	effectLabel.TextXAlignment = Enum.TextXAlignment.Left
+	effectLabel.TextYAlignment = Enum.TextYAlignment.Top
 	effectLabel.TextWrapped = true
 
 	local buyButton = Instance.new("TextButton")
 	buyButton.Name = "BuyButton"
-	buyButton.AnchorPoint = Vector2.new(1, 0.5)
-	buyButton.Position = UDim2.new(1, -12, 0.5, 0)
-	buyButton.Size = UDim2.fromOffset(156, 46)
+	buyButton.AnchorPoint = Vector2.new(0.5, 1)
+	buyButton.Position = UDim2.new(0.5, 0, 1, -9)
+	buyButton.Size = UDim2.new(1, -20, 0, 38)
 	buyButton.BorderSizePixel = 0
 	buyButton.Font = Enum.Font.GothamBold
-	buyButton.TextSize = 14
+	buyButton.TextSize = 13
 	buyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
 	buyButton.Text = ""
 	buyButton.Parent = row
-	addCorner(buyButton, UDim.new(0, 12))
+	addCorner(buyButton, UDim.new(0, 10))
 
 	return { Row = row, NameLabel = nameLabel, LevelLabel = levelLabel, EffectLabel = effectLabel, BuyButton = buyButton }
 end
@@ -1097,16 +1203,18 @@ local exchangeCloseButton = Instance.new("TextButton")
 exchangeCloseButton.Name = "ExchangeCloseButton"
 exchangeCloseButton.AnchorPoint = Vector2.new(1, 0)
 exchangeCloseButton.Position = UDim2.new(1, -14, 0, 12)
-exchangeCloseButton.Size = UDim2.fromOffset(40, 40)
+exchangeCloseButton.Size = UDim2.fromOffset(44, 44)
 exchangeCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
 exchangeCloseButton.BackgroundTransparency = 0.1
 exchangeCloseButton.BorderSizePixel = 0
 exchangeCloseButton.Font = Enum.Font.GothamBold
-exchangeCloseButton.TextSize = 18
+exchangeCloseButton.TextSize = 24
 exchangeCloseButton.TextColor3 = COLOR_TEXT
-exchangeCloseButton.Text = "✕"
+exchangeCloseButton.Text = "×"   -- [2차] 글자 깨짐 방지
+exchangeCloseButton.ZIndex = 25
 exchangeCloseButton.Parent = exchangeWindow
 addCorner(exchangeCloseButton, UDim.new(0, 12))
+addStroke(exchangeCloseButton, Color3.fromRGB(255, 255, 255), 1, 0.7)
 
 local exchangeScroll = Instance.new("ScrollingFrame")
 exchangeScroll.Name = "ExchangeScroll"
@@ -1273,6 +1381,442 @@ exchangeCloseButton.Activated:Connect(function()
 end)
 
 -- ══════════════════════════════════════════════════════════════════════
+-- 🏰 2-3. [2차] 내 기지 관리 창 — 업그레이드(Lv1~3) · 금고 예치/출금/이자 · 방어 시설
+--   · 기지 안 단말기(E) 또는 HUD 🏰 내 기지 버튼(G)으로 열기
+--   · 서버 Attribute(BaseSlot·BaseLevel·VaultCoins·VaultYield·VaultCap·VaultHP·Def_*)를 읽어 표시
+--   · ※ Luau local 변수 200개 제한을 피하도록 부품·창 핸들은 전부 baseUI 테이블 하나에 담아요!
+-- ══════════════════════════════════════════════════════════════════════
+do
+	local baseWindow = Instance.new("Frame")
+	baseWindow.Name = "BaseWindow"
+	baseWindow.AnchorPoint = Vector2.new(0.5, 0.5)
+	baseWindow.Position = UDim2.new(0.5, 0, 0.5, 0)
+	baseWindow.Size = UDim2.new(1, -32, 1, -80)
+	baseWindow.BackgroundColor3 = COLOR_PANEL
+	baseWindow.BackgroundTransparency = 0.03
+	baseWindow.BorderSizePixel = 0
+	baseWindow.Visible = false
+	baseWindow.Active = true
+	baseWindow.ZIndex = 20
+	baseWindow.Parent = gui
+	addCorner(baseWindow, UDim.new(0, 22))
+	addStroke(baseWindow, Color3.fromRGB(120, 235, 255), 1.6, 0.5)
+	local baseSizeConstraint = Instance.new("UISizeConstraint")
+	baseSizeConstraint.MaxSize = Vector2.new(620, 560)
+	baseSizeConstraint.Parent = baseWindow
+	baseUI.Window = baseWindow
+
+	local baseTitle = makeTextLabel(baseWindow, T("baseTitle"), 22, Color3.fromRGB(150, 240, 255))
+	baseTitle.Name = "BaseTitle"
+	baseTitle.Position = UDim2.fromOffset(22, 14)
+	baseTitle.Size = UDim2.fromOffset(300, 32)
+	baseTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+	local baseCash = makeTextLabel(baseWindow, T("shopCash", "0", "0"), 15, COLOR_GOLD)
+	baseCash.Name = "BaseCash"
+	baseCash.AnchorPoint = Vector2.new(1, 0)
+	baseCash.Position = UDim2.new(1, -70, 0, 18)
+	baseCash.Size = UDim2.fromOffset(250, 26)
+	baseCash.TextXAlignment = Enum.TextXAlignment.Right
+	baseUI.Cash = baseCash
+
+	-- 상단 닫기 버튼 (× — Gotham 폰트에 확실히 있는 문자 · ZIndex 25 로 탭·토스트보다 위)
+	local baseCloseButton = Instance.new("TextButton")
+	baseCloseButton.Name = "BaseCloseButton"
+	baseCloseButton.AnchorPoint = Vector2.new(1, 0)
+	baseCloseButton.Position = UDim2.new(1, -14, 0, 12)
+	baseCloseButton.Size = UDim2.fromOffset(44, 44)
+	baseCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
+	baseCloseButton.BackgroundTransparency = 0.1
+	baseCloseButton.BorderSizePixel = 0
+	baseCloseButton.Font = Enum.Font.GothamBold
+	baseCloseButton.TextSize = 24
+	baseCloseButton.TextColor3 = COLOR_TEXT
+	baseCloseButton.Text = "×"
+	baseCloseButton.ZIndex = 25
+	baseCloseButton.Parent = baseWindow
+	addCorner(baseCloseButton, UDim.new(0, 12))
+	addStroke(baseCloseButton, Color3.fromRGB(255, 255, 255), 1, 0.7)
+
+	local baseScroll = Instance.new("ScrollingFrame")
+	baseScroll.Name = "BaseScroll"
+	baseScroll.Position = UDim2.fromOffset(14, 62)
+	baseScroll.Size = UDim2.new(1, -28, 1, -76)
+	baseScroll.BackgroundTransparency = 1
+	baseScroll.BorderSizePixel = 0
+	baseScroll.ScrollingEnabled = true
+	baseScroll.ScrollBarThickness = 4
+	baseScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	baseScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	baseScroll.Parent = baseWindow
+
+	local baseLayout = Instance.new("UIListLayout")
+	baseLayout.Name = "BaseLayout"
+	baseLayout.FillDirection = Enum.FillDirection.Vertical
+	baseLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	baseLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	baseLayout.Padding = UDim.new(0, 8)
+	baseLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	baseLayout.Parent = baseScroll
+
+	local baseScrollPadding = Instance.new("UIPadding")
+	baseScrollPadding.Name = "BaseScrollPadding"
+	baseScrollPadding.PaddingTop = UDim.new(0, 4)
+	baseScrollPadding.PaddingBottom = UDim.new(0, 18)
+	baseScrollPadding.Parent = baseScroll
+
+	local baseOrder = 0
+	local function addBaseCard(name, height)
+		baseOrder = baseOrder + 1
+		local card = Instance.new("Frame")
+		card.Name = name
+		card.LayoutOrder = baseOrder
+		card.Size = UDim2.new(1, 0, 0, height)
+		card.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
+		card.BackgroundTransparency = 0.05
+		card.BorderSizePixel = 0
+		card.Parent = baseScroll
+		addCorner(card, UDim.new(0, 14))
+		addStroke(card, Color3.fromRGB(255, 255, 255), 1, 0.85)
+		return card
+	end
+
+	-- ① 기지 정보 카드
+	local baseInfoCard = addBaseCard("BaseInfoCard", 100)
+	local baseInfoTitle = makeTextLabel(baseInfoCard, "", 17, COLOR_TEXT)
+	baseInfoTitle.Name = "BaseInfoTitle"
+	baseInfoTitle.Position = UDim2.fromOffset(14, 8)
+	baseInfoTitle.Size = UDim2.new(1, -28, 0, 24)
+	baseInfoTitle.TextXAlignment = Enum.TextXAlignment.Left
+	local baseInfoVault = makeTextLabel(baseInfoCard, "", 13.5, COLOR_GOLD, Enum.Font.Gotham)
+	baseInfoVault.Name = "BaseInfoVault"
+	baseInfoVault.Position = UDim2.fromOffset(14, 34)
+	baseInfoVault.Size = UDim2.new(1, -28, 0, 18)
+	baseInfoVault.TextXAlignment = Enum.TextXAlignment.Left
+	local baseInfoStats = makeTextLabel(baseInfoCard, "", 13, COLOR_MUTED, Enum.Font.Gotham)
+	baseInfoStats.Name = "BaseInfoStats"
+	baseInfoStats.Position = UDim2.fromOffset(14, 56)
+	baseInfoStats.Size = UDim2.new(1, -28, 0, 38)
+	baseInfoStats.TextXAlignment = Enum.TextXAlignment.Left
+	baseInfoStats.TextYAlignment = Enum.TextYAlignment.Top
+	baseInfoStats.TextWrapped = true
+	baseUI.InfoTitle = baseInfoTitle
+	baseUI.InfoVault = baseInfoVault
+	baseUI.InfoStats = baseInfoStats
+
+	-- ② 기지 업그레이드 카드
+	local baseUpgradeCard = addBaseCard("BaseUpgradeCard", 148)
+	local baseUpgradeHeader = makeTextLabel(baseUpgradeCard, T("baseUpgradeHeader"), 15, COLOR_GOLD)
+	baseUpgradeHeader.Name = "BaseUpgradeHeader"
+	baseUpgradeHeader.Position = UDim2.fromOffset(14, 8)
+	baseUpgradeHeader.Size = UDim2.new(1, -28, 0, 22)
+	baseUpgradeHeader.TextXAlignment = Enum.TextXAlignment.Left
+	local baseUpgradeDesc = makeTextLabel(baseUpgradeCard, "", 13, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
+	baseUpgradeDesc.Name = "BaseUpgradeDesc"
+	baseUpgradeDesc.Position = UDim2.fromOffset(14, 32)
+	baseUpgradeDesc.Size = UDim2.new(1, -28, 0, 40)
+	baseUpgradeDesc.TextXAlignment = Enum.TextXAlignment.Left
+	baseUpgradeDesc.TextYAlignment = Enum.TextYAlignment.Top
+	baseUpgradeDesc.TextWrapped = true
+	baseUI.UpgradeDesc = baseUpgradeDesc
+
+	local upgradeCoinButton = Instance.new("TextButton")
+	upgradeCoinButton.Name = "UpgradeCoinButton"
+	upgradeCoinButton.Position = UDim2.new(0, 12, 0, 88)
+	upgradeCoinButton.Size = UDim2.new(0.5, -18, 0, 46)
+	upgradeCoinButton.BorderSizePixel = 0
+	upgradeCoinButton.Font = Enum.Font.GothamBold
+	upgradeCoinButton.TextSize = 14
+	upgradeCoinButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+	upgradeCoinButton.Text = ""
+	upgradeCoinButton.Parent = baseUpgradeCard
+	addCorner(upgradeCoinButton, UDim.new(0, 12))
+	baseUI.UpgradeCoinButton = upgradeCoinButton
+
+	local upgradeGemButton = Instance.new("TextButton")
+	upgradeGemButton.Name = "UpgradeGemButton"
+	upgradeGemButton.Position = UDim2.new(0.5, 6, 0, 88)
+	upgradeGemButton.Size = UDim2.new(0.5, -18, 0, 46)
+	upgradeGemButton.BorderSizePixel = 0
+	upgradeGemButton.Font = Enum.Font.GothamBold
+	upgradeGemButton.TextSize = 14
+	upgradeGemButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+	upgradeGemButton.Text = ""
+	upgradeGemButton.Parent = baseUpgradeCard
+	addCorner(upgradeGemButton, UDim.new(0, 12))
+	baseUI.UpgradeGemButton = upgradeGemButton
+
+	-- ③ 금고 카드 (예치 · 출금)
+	local vaultCard = addBaseCard("VaultCard", 136)
+	local vaultHeader = makeTextLabel(vaultCard, T("vaultHeader"), 15, COLOR_GOLD)
+	vaultHeader.Name = "VaultHeader"
+	vaultHeader.Position = UDim2.fromOffset(14, 8)
+	vaultHeader.Size = UDim2.new(1, -28, 0, 22)
+	vaultHeader.TextXAlignment = Enum.TextXAlignment.Left
+	local vaultInfoLabel = makeTextLabel(vaultCard, "", 13, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
+	vaultInfoLabel.Name = "VaultInfoLabel"
+	vaultInfoLabel.Position = UDim2.fromOffset(14, 32)
+	vaultInfoLabel.Size = UDim2.new(1, -28, 0, 20)
+	vaultInfoLabel.TextXAlignment = Enum.TextXAlignment.Left
+	baseUI.VaultInfoLabel = vaultInfoLabel
+
+	local function makeVaultButton(name, text, xScale, xOffset, widthScale, widthOffset)
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Position = UDim2.new(xScale, xOffset, 0, 76)
+		button.Size = UDim2.new(widthScale, widthOffset, 0, 44)
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamBold
+		button.TextSize = 14
+		button.TextColor3 = COLOR_TEXT
+		button.Text = text
+		button.Parent = vaultCard
+		addCorner(button, UDim.new(0, 12))
+		return button
+	end
+	local deposit100Button = makeVaultButton("Deposit100Button", T("vaultDeposit100"), 0, 12, 0.333, -12)
+	deposit100Button.BackgroundColor3 = Color3.fromRGB(70, 130, 90)
+	local depositMaxButton = makeVaultButton("DepositMaxButton", T("vaultDepositMax"), 0.333, 2, 0.333, -12)
+	depositMaxButton.BackgroundColor3 = Color3.fromRGB(50, 110, 140)
+	local withdrawButton = makeVaultButton("WithdrawButton", T("vaultWithdraw"), 0.666, -8, 0.334, -12)
+	withdrawButton.BackgroundColor3 = Color3.fromRGB(140, 110, 50)
+	baseUI.Deposit100Button = deposit100Button
+	baseUI.DepositMaxButton = depositMaxButton
+	baseUI.WithdrawButton = withdrawButton
+
+	-- ④ 방어 시설 카드들 (서버 DZ_BaseConfig 의 def_* 설정으로 생성)
+	local defenseRefs = {}
+	local defenseOrder = {}
+	if baseUI.Config then
+		defenseOrder = splitList(baseUI.Config:GetAttribute("DefenseOrder"))
+	end
+	local defenseHeader = makeTextLabel(baseScroll, T("defHeader"), 15, COLOR_GOLD)
+	defenseHeader.Name = "DefenseHeader"
+	defenseHeader.Size = UDim2.new(1, -8, 0, 22)
+	defenseHeader.TextXAlignment = Enum.TextXAlignment.Left
+	baseOrder = baseOrder + 1
+	defenseHeader.LayoutOrder = baseOrder
+	defenseHeader.Parent = baseScroll
+
+	for index, key in ipairs(defenseOrder) do
+		local config = baseUI.Config:FindFirstChild("def_" .. key)
+		if config then
+			local card = addBaseCard("DefenseCard_" .. key, 102)
+			local icon = makeTextLabel(card, tostring(config:GetAttribute("Icon") or "🛡"), 26, COLOR_TEXT)
+			icon.Name = "IconLabel"
+			icon.Position = UDim2.fromOffset(10, 10)
+			icon.Size = UDim2.fromOffset(40, 40)
+			local nameLabel = makeTextLabel(card, cfgText(config, "Name"), 15, COLOR_TEXT)
+			nameLabel.Name = "NameLabel"
+			nameLabel.Position = UDim2.fromOffset(56, 10)
+			nameLabel.Size = UDim2.new(1, -216, 0, 20)
+			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+			nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+			local levelLabel = makeTextLabel(card, "", 12, COLOR_GOLD)
+			levelLabel.Name = "LevelLabel"
+			levelLabel.Position = UDim2.fromOffset(56, 31)
+			levelLabel.Size = UDim2.new(1, -216, 0, 16)
+			levelLabel.TextXAlignment = Enum.TextXAlignment.Left
+			local effectLabel = makeTextLabel(card, cfgText(config, "Desc"), 12, COLOR_MUTED, Enum.Font.Gotham)
+			effectLabel.Name = "EffectLabel"
+			effectLabel.Position = UDim2.fromOffset(10, 54)
+			effectLabel.Size = UDim2.new(1, -176, 0, 42)
+			effectLabel.TextXAlignment = Enum.TextXAlignment.Left
+			effectLabel.TextYAlignment = Enum.TextYAlignment.Top
+			effectLabel.TextWrapped = true
+			local buyButton = Instance.new("TextButton")
+			buyButton.Name = "BuyButton"
+			buyButton.AnchorPoint = Vector2.new(1, 0.5)
+			buyButton.Position = UDim2.new(1, -12, 0.5, 6)
+			buyButton.Size = UDim2.fromOffset(150, 42)
+			buyButton.BorderSizePixel = 0
+			buyButton.Font = Enum.Font.GothamBold
+			buyButton.TextSize = 13
+			buyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+			buyButton.Text = ""
+			buyButton.Parent = card
+			addCorner(buyButton, UDim.new(0, 12))
+			defenseRefs[key] = {
+				Key = key,
+				Card = card,
+				LevelLabel = levelLabel,
+				EffectLabel = effectLabel,
+				BuyButton = buyButton,
+				Max = tonumber(config:GetAttribute("Max")) or 1,
+				Currency = tostring(config:GetAttribute("Currency") or "coin"),
+				Prices = parseNumberList(config:GetAttribute("Prices")),
+				DisplayName = cfgText(config, "Name"),
+			}
+			buyButton.Activated:Connect(function()
+				if not isBaseOpen then return end
+				baseUI.Remote:FireServer("defense", key)
+			end)
+		end
+	end
+	baseUI.DefenseRefs = defenseRefs
+
+	-- 기지 관리 창 내용 갱신 (서버 Attribute 읽기)
+	baseUI.Refresh = function()
+		local cash = player:GetAttribute("Cash") or 0
+		local gems = player:GetAttribute("Gems") or 0
+		local slot = tonumber(player:GetAttribute("BaseSlot") or 0) or 0
+		local level = math.clamp(tonumber(player:GetAttribute("BaseLevel") or 1) or 1, 1, 3)
+		local vault = tonumber(player:GetAttribute("VaultCoins") or 0) or 0
+		local yield = tonumber(player:GetAttribute("VaultYield") or 0) or 0
+		local cap = tonumber(player:GetAttribute("VaultCap") or 1000) or 1000
+		local vaultHP = tonumber(player:GetAttribute("VaultHP") or 0) or 0
+		local vaultMaxHP = tonumber(player:GetAttribute("VaultMaxHP") or 0) or 0
+		local raided = tonumber(player:GetAttribute("BaseRaided") or 0) or 0
+		local shieldRemain = tonumber(player:GetAttribute("RaidShieldRemain") or 0) or 0
+
+		baseUI.Cash.Text = T("shopCash", formatNumber(cash), formatNumber(gems))
+
+		local lvConfig = baseUI.Config and baseUI.Config:FindFirstChild("level_" .. tostring(level))
+		local lvName = lvConfig and cfgText(lvConfig, "Name") or ""
+		local ratePercent = lvConfig and math.floor((tonumber(lvConfig:GetAttribute("InterestRate")) or 0) * 100 + 0.5) or 0
+		baseUI.InfoTitle.Text = T("baseInfoLv", slot, level, lvName)
+		baseUI.InfoVault.Text = T("baseInfoVault", formatNumber(vault), formatNumber(cap), formatNumber(yield))
+		local statsText = T("baseInfoStats", vaultHP, vaultMaxHP, ratePercent, raided)
+		if shieldRemain > 0 then
+			statsText = statsText .. "\n" .. T("baseShieldActive", formatTimeText(shieldRemain))
+		end
+		baseUI.InfoStats.Text = statsText
+
+		local nextLvConfig = baseUI.Config and baseUI.Config:FindFirstChild("level_" .. tostring(level + 1))
+		if nextLvConfig then
+			local nextName = cfgText(nextLvConfig, "Name")
+			local nextCap = tonumber(nextLvConfig:GetAttribute("VaultCap")) or 0
+			local nextHP = tonumber(nextLvConfig:GetAttribute("VaultMaxHP")) or 0
+			local nextRate = math.floor((tonumber(nextLvConfig:GetAttribute("InterestRate")) or 0) * 100 + 0.5)
+			local costCoin = tonumber(lvConfig and lvConfig:GetAttribute("UpgradeCoin")) or 0
+			local costGem = tonumber(lvConfig and lvConfig:GetAttribute("UpgradeGem")) or 0
+			baseUI.UpgradeDesc.Text = T("baseUpgradeNext", level + 1, nextName, formatNumber(nextCap), nextHP, nextRate)
+			baseUI.UpgradeCoinButton.Active = true
+			if cash >= costCoin then
+				baseUI.UpgradeCoinButton.Text = T("baseUpgradeCoinBtn", formatNumber(costCoin))
+				baseUI.UpgradeCoinButton.BackgroundColor3 = Color3.fromRGB(90, 180, 255)
+				baseUI.UpgradeCoinButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+			else
+				baseUI.UpgradeCoinButton.Text = T("baseUpgradeCoinShort", formatNumber(costCoin))
+				baseUI.UpgradeCoinButton.BackgroundColor3 = Color3.fromRGB(82, 54, 64)
+				baseUI.UpgradeCoinButton.TextColor3 = Color3.fromRGB(255, 200, 200)
+			end
+			if gems >= costGem then
+				baseUI.UpgradeGemButton.Text = T("baseUpgradeGemBtn", costGem)
+				baseUI.UpgradeGemButton.BackgroundColor3 = Color3.fromRGB(120, 235, 255)
+				baseUI.UpgradeGemButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+			else
+				baseUI.UpgradeGemButton.Text = T("baseUpgradeGemShort", costGem)
+				baseUI.UpgradeGemButton.BackgroundColor3 = Color3.fromRGB(56, 66, 84)
+				baseUI.UpgradeGemButton.TextColor3 = Color3.fromRGB(210, 225, 238)
+			end
+		else
+			baseUI.UpgradeDesc.Text = T("baseUpgradeMax")
+			baseUI.UpgradeCoinButton.Text = T("baseUpgradeMaxBtn")
+			baseUI.UpgradeCoinButton.Active = false
+			baseUI.UpgradeCoinButton.BackgroundColor3 = Color3.fromRGB(46, 92, 70)
+			baseUI.UpgradeCoinButton.TextColor3 = Color3.fromRGB(170, 255, 210)
+			baseUI.UpgradeGemButton.Text = T("baseUpgradeMaxBtn")
+			baseUI.UpgradeGemButton.Active = false
+			baseUI.UpgradeGemButton.BackgroundColor3 = Color3.fromRGB(46, 92, 70)
+			baseUI.UpgradeGemButton.TextColor3 = Color3.fromRGB(170, 255, 210)
+		end
+
+		baseUI.VaultInfoLabel.Text = T("vaultInfo", formatNumber(vault), formatNumber(yield), formatNumber(cap))
+		baseUI.Deposit100Button.Active = (cash >= 100 and vault < cap)
+		baseUI.DepositMaxButton.Active = (cash > 0 and vault < cap)
+		baseUI.WithdrawButton.Active = ((vault + yield) > 0)
+		baseUI.Deposit100Button.BackgroundColor3 = baseUI.Deposit100Button.Active and Color3.fromRGB(70, 130, 90) or Color3.fromRGB(52, 58, 74)
+		baseUI.DepositMaxButton.BackgroundColor3 = baseUI.DepositMaxButton.Active and Color3.fromRGB(50, 110, 140) or Color3.fromRGB(52, 58, 74)
+		baseUI.WithdrawButton.BackgroundColor3 = baseUI.WithdrawButton.Active and Color3.fromRGB(140, 110, 50) or Color3.fromRGB(52, 58, 74)
+
+		for key, refs in pairs(baseUI.DefenseRefs) do
+			local count = tonumber(player:GetAttribute("Def_" .. key) or 0) or 0
+			local price = refs.Prices[count + 1] or 0
+			refs.LevelLabel.Text = T("defLevel", count, refs.Max)
+			if count >= refs.Max then
+				refs.BuyButton.Text = T("defMax")
+				refs.BuyButton.Active = false
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(46, 92, 70)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(170, 255, 210)
+			elseif refs.Currency == "gem" then
+				refs.BuyButton.Active = true
+				if gems >= price then
+					refs.BuyButton.Text = T("defBuyGem", price)
+					refs.BuyButton.BackgroundColor3 = Color3.fromRGB(120, 235, 255)
+					refs.BuyButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+				else
+					refs.BuyButton.Text = T("defBuyGemShort", price)
+					refs.BuyButton.BackgroundColor3 = Color3.fromRGB(56, 66, 84)
+					refs.BuyButton.TextColor3 = Color3.fromRGB(210, 225, 238)
+				end
+			else
+				refs.BuyButton.Active = true
+				if cash >= price then
+					refs.BuyButton.Text = T("defBuyCoin", formatNumber(price))
+					refs.BuyButton.BackgroundColor3 = Color3.fromRGB(90, 180, 255)
+					refs.BuyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+				else
+					refs.BuyButton.Text = T("defBuyCoinShort", formatNumber(price))
+					refs.BuyButton.BackgroundColor3 = Color3.fromRGB(82, 54, 64)
+					refs.BuyButton.TextColor3 = Color3.fromRGB(255, 200, 200)
+				end
+			end
+		end
+	end
+
+	-- 🏰 내 기지 관리 창 열기/닫기 (기지 안 단말기 E · HUD 🏰 내 기지 버튼 · G 키)
+	baseUI.Open = function()
+		local slot = tonumber(player:GetAttribute("BaseSlot") or 0) or 0
+		local inSlot = tonumber(player:GetAttribute("BaseInSlot") or 0) or 0
+		if slot <= 0 then
+			showToast(T("baseNoSlot"), "warn")
+			return
+		end
+		if inSlot ~= slot then
+			showToast(T("baseNotInBase"), "warn")
+			return
+		end
+		if isShopOpen then closeShop() end
+		if isExchangeOpen then closeExchange() end
+		isBaseOpen = true
+		baseUI.Window.Visible = true
+		baseUI.Refresh()
+		baseUI.refreshToast()
+	end
+
+	baseUI.Close = function()
+		isBaseOpen = false
+		baseUI.Window.Visible = false
+		baseUI.refreshToast()
+	end
+
+	baseCloseButton.Activated:Connect(function()
+		baseUI.Close()
+	end)
+	upgradeCoinButton.Activated:Connect(function()
+		if not isBaseOpen then return end
+		baseUI.Remote:FireServer("upgradeCoin")
+	end)
+	upgradeGemButton.Activated:Connect(function()
+		if not isBaseOpen then return end
+		baseUI.Remote:FireServer("upgradeGem")
+	end)
+	deposit100Button.Activated:Connect(function()
+		if not isBaseOpen then return end
+		baseUI.Remote:FireServer("deposit", "100")
+	end)
+	depositMaxButton.Activated:Connect(function()
+		if not isBaseOpen then return end
+		baseUI.Remote:FireServer("deposit", "max")
+	end)
+	withdrawButton.Activated:Connect(function()
+		if not isBaseOpen then return end
+		baseUI.Remote:FireServer("withdraw")
+	end)
+end
+
+-- ══════════════════════════════════════════════════════════════════════
 -- 💬 3. 토스트 / 배너 보여 주기
 -- ══════════════════════════════════════════════════════════════════════
 local toastOrder = 0
@@ -1370,6 +1914,11 @@ local lastZone = nil
 
 local function updateZoneUI(showChangeBanner)
 	local zone = player:GetAttribute("Zone") or "outside"
+	-- 🏰 [2차] 기지 안이면 구역 표시를 바꿔 줌 (내 기지 / 적 기지 침입)
+	local inBase = tonumber(player:GetAttribute("BaseInSlot") or 0) or 0
+	local mySlot = tonumber(player:GetAttribute("BaseSlot") or 0) or 0
+	local inOwnBase = inBase > 0 and inBase == mySlot
+	local inEnemyBase = inBase > 0 and inBase ~= mySlot
 
 	local zoneText = T("zoneOutside")
 	local zoneColor = COLOR_OUTSIDE
@@ -1377,8 +1926,16 @@ local function updateZoneUI(showChangeBanner)
 		zoneText = T("zoneSafe")
 		zoneColor = COLOR_SAFE
 	elseif zone == "danger" then
-		zoneText = T("zoneDanger")
-		zoneColor = COLOR_DANGER
+		if inOwnBase then
+			zoneText = T("zoneBaseOwn")
+			zoneColor = Color3.fromRGB(120, 235, 255)
+		elseif inEnemyBase then
+			zoneText = T("zoneBaseRaid")
+			zoneColor = COLOR_DANGER
+		else
+			zoneText = T("zoneDanger")
+			zoneColor = COLOR_DANGER
+		end
 	end
 
 	zoneLabel.Text = zoneText
@@ -1393,7 +1950,13 @@ local function updateZoneUI(showChangeBanner)
 
 	if showChangeBanner and lastZone and lastZone ~= zone then
 		if zone == "danger" then
-			showBanner(T("bannerDanger"), COLOR_DANGER)
+			if inOwnBase then
+				showBanner(T("bannerBaseOwn"), Color3.fromRGB(120, 235, 255))
+			elseif inEnemyBase then
+				showBanner(T("bannerBaseRaid"), COLOR_DANGER)
+			else
+				showBanner(T("bannerDanger"), COLOR_DANGER)
+			end
 		elseif zone == "safe" and lastZone == "danger" then
 			showBanner(T("bannerSafe"), COLOR_SAFE)
 		end
@@ -1703,14 +2266,19 @@ function openShop(tab)
 	if isExchangeOpen then
 		closeExchange()
 	end
+	if isBaseOpen then
+		baseUI.Close()
+	end
 	isShopOpen = true
 	shopWindow.Visible = true
 	setShopTab(openTab)
+	baseUI.refreshToast()
 end
 
 function closeShop()
 	isShopOpen = false
 	shopWindow.Visible = false
+	baseUI.refreshToast()
 end
 
 function toggleShop()
@@ -1735,18 +2303,30 @@ function openExchange()
 	if isShopOpen then
 		closeShop()
 	end
+	if isBaseOpen then
+		baseUI.Close()
+	end
 	isExchangeOpen = true
 	exchangeWindow.Visible = true
+	baseUI.refreshToast()
 end
 
 function closeExchange()
 	isExchangeOpen = false
 	exchangeWindow.Visible = false
+	baseUI.refreshToast()
 end
 
 setShopTab("upgrades")
 shopButton.Activated:Connect(toggleShop)
 shopCloseButton.Activated:Connect(closeShop)
+baseUI.Button.Activated:Connect(function()
+	if isBaseOpen then
+		baseUI.Close()
+	else
+		baseUI.Open()
+	end
+end)
 tabUpgrades.Activated:Connect(function()
 	setShopTab("upgrades")
 end)
@@ -1900,9 +2480,12 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		performPrimaryAction()
 	elseif input.KeyCode == Enum.KeyCode.B then
 		toggleShop()
+	elseif input.KeyCode == Enum.KeyCode.G then
+		if isBaseOpen then baseUI.Close() else baseUI.Open() end
 	elseif input.KeyCode == Enum.KeyCode.Escape then
 		if isShopOpen then closeShop() end
 		if isExchangeOpen then closeExchange() end
+		if isBaseOpen then baseUI.Close() end
 	end
 end)
 
@@ -2033,6 +2616,35 @@ FxRemote.OnClientEvent:Connect(function(kind, a, b, c)
 		if a ~= nil and b ~= nil then
 			makeBeamPart(a, b, 0.12, c or Color3.fromRGB(255, 235, 150), 0.14)
 		end
+	elseif kind == "shock" then
+		-- 🏰 [2차] 레이저 함정 · 감전 이펙트 (작은 전기 구체)
+		local point = a
+		if point ~= nil then
+			local spark = Instance.new("Part")
+			spark.Name = "DZ_Shock"
+			spark.Shape = Enum.PartType.Ball
+			spark.Anchored = true
+			spark.CanCollide = false
+			spark.CanTouch = false
+			spark.CanQuery = false
+			spark.CastShadow = false
+			spark.Material = Enum.Material.Neon
+			spark.Color = c or Color3.fromRGB(255, 110, 110)
+			spark.Transparency = 0.1
+			spark.Size = Vector3.new(1.4, 1.4, 1.4)
+			spark.CFrame = CFrame.new(point)
+			spark.Parent = workspace
+			local shockLight = Instance.new("PointLight")
+			shockLight.Color = spark.Color
+			shockLight.Brightness = 1.6
+			shockLight.Range = 12
+			shockLight.Parent = spark
+			local shockTween = TweenService:Create(spark, TweenInfo.new(0.28), { Size = Vector3.new(5, 5, 5), Transparency = 1 })
+			shockTween:Play()
+			task.delay(0.4, function()
+				if spark.Parent then spark:Destroy() end
+			end)
+		end
 	elseif kind == "explosion" then
 		local center = a
 		local radius = tonumber(b) or 12
@@ -2073,7 +2685,12 @@ UiRemote.OnClientEvent:Connect(function(action, payload)
 		openShop((payload == "gems") and "gems" or "upgrades")
 	elseif action == "openExchange" then
 		openExchange()
+	elseif action == "openBase" then
+		baseUI.Open()   -- 🏰 [2차] 기지 단말기(E) → 기지 관리 창
 	end
+end)
+player:GetAttributeChangedSignal("BaseInSlot"):Connect(function()
+	updateZoneUI(false)
 end)
 player:GetAttributeChangedSignal("BagCount"):Connect(updateBagUI)
 player:GetAttributeChangedSignal("BagMax"):Connect(updateBagUI)
@@ -2081,6 +2698,7 @@ player:GetAttributeChangedSignal("BagValue"):Connect(updateBagUI)
 player:GetAttributeChangedSignal("Cash"):Connect(function()
 	updateCashUI()
 	if isShopOpen then refreshShopUI() end
+	if isBaseOpen then baseUI.Refresh() end
 end)
 for _, attributeName in ipairs({
 	"BagLevel", "SwordLevel", "SpeedLevel", "HealthLevel",
@@ -2094,7 +2712,17 @@ end
 player:GetAttributeChangedSignal("Gems"):Connect(function()
 	updateCashUI()
 	if isShopOpen then refreshShopUI() end
+	if isBaseOpen then baseUI.Refresh() end
 end)
+-- 🏰 [2차] 기지 Attribute 가 바뀌면 기지 관리 창을 즉시 갱신
+for _, attributeName in ipairs({
+	"BaseSlot", "BaseLevel", "VaultCoins", "VaultYield", "VaultCap", "VaultHP", "VaultMaxHP",
+	"Def_turret", "Def_laser", "Def_guard", "Def_shield", "BaseRaided", "RaidShieldRemain",
+}) do
+	player:GetAttributeChangedSignal(attributeName):Connect(function()
+		if isBaseOpen then baseUI.Refresh() end
+	end)
+end
 for _, weaponKey in ipairs(weaponOrder) do
 	player:GetAttributeChangedSignal("Own_" .. weaponKey):Connect(function()
 		if isShopOpen then refreshShopUI() end
@@ -2114,7 +2742,7 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 🌐 7. 3D 안내 문구 · 랭킹판 · 전리품 이름표 · 머리 위 칭호를 내 언어로!
 -- ══════════════════════════════════════════════════════════════════════
-local WORLD_OFFSETS = { gate = 0, shop = 0, gemshop = 0, exchboard = 0, exchange = 0, exchangedesk = 1.8, freechest = 2.4, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6 }
+local WORLD_OFFSETS = { gate = 0, shop = 0, gemshop = 0, exchboard = 0, exchange = 0, exchangedesk = 1.8, freechest = 2.4, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6, baseslot = 0, basevault = 3.6, baseterminal = 1.7 }
 -- 3D 글자 크기는 픽셀(Offset)이 아니라 '스터드(Scale)' 단위! 멀리서는 자연스럽게 작아지고 가까이 가야 읽힘
 local WORLD_SIZES = {
 	gate = { 4.4, 1.4 },
@@ -2128,11 +2756,14 @@ local WORLD_SIZES = {
 	supplydrop = { 3.8, 1.5 },
 	boss = { 4.0, 1.4 },
 	loot = { 1.9, 0.55 },
+	baseslot = { 6.0, 1.5 },
+	basevault = { 4.8, 1.4 },
+	baseterminal = { 2.8, 0.7 },
 }
 -- 이 거리(스터드)를 벗어나면 3D 글자를 아예 표시하지 않아 멀리서 글자가 겹쳐 보이지 않음
-local WORLD_MAX_DISTANCE = { gate = 32, shop = 24, gemshop = 24, exchange = 34, exchangedesk = 20, freechest = 24, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18 }
+local WORLD_MAX_DISTANCE = { gate = 32, shop = 24, gemshop = 24, exchange = 34, exchangedesk = 20, freechest = 24, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18, baseslot = 34, basevault = 26, baseterminal = 18 }
 -- 아주 가까이 붙어도 글자가 너무 커지지 않게 최대 폰트 크기(px) 제한
-local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 22, gemshop = 22, exchange = 26, exchangedesk = 20, freechest = 22, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18 }
+local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 22, gemshop = 22, exchange = 26, exchangedesk = 20, freechest = 22, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18, baseslot = 24, basevault = 20, baseterminal = 18 }
 local TITLE_SIZE_STUDS = { 2.8, 0.95 }
 local TITLE_MAX_DISTANCE = 24
 local TITLE_TEXT_MAX_SIZE = 20
@@ -2148,6 +2779,9 @@ local WORLD_COLORS  = {
 	supplydrop = Color3.fromRGB(255, 240, 160),
 	boss = Color3.fromRGB(255, 150, 150),
 	loot = Color3.fromRGB(255, 255, 255),
+	baseslot = Color3.fromRGB(150, 240, 255),
+	basevault = Color3.fromRGB(255, 225, 150),
+	baseterminal = Color3.fromRGB(150, 240, 255),
 }
 
 local worldGuiCache = {}
@@ -2222,6 +2856,30 @@ local function getWorldSignText(part)
 		local lootKey = tostring(part:GetAttribute("DZ_LootKey") or "coin")
 		local value = part:GetAttribute("DZ_LootValue") or 0
 		return T("loot_" .. lootKey) .. "  " .. tostring(value)
+	elseif kind == "baseslot" then
+		-- 🏰 [2차] 기지 슬롯 안내판 : 빈 슬롯이면 자동 배정 안내, 주인이 있으면 이름 + 레벨
+		local index = tonumber(part:GetAttribute("BaseIndex")) or 0
+		local ownerName = tostring(part:GetAttribute("OwnerName") or "")
+		if ownerName ~= "" then
+			return T("world_baseSlot", index) .. "\n" .. T("world_baseSlotOwner", ownerName, tonumber(part:GetAttribute("OwnerLevel")) or 1)
+		end
+		return T("world_baseSlot", index) .. "\n" .. T("world_baseSlotEmpty")
+	elseif kind == "basevault" then
+		-- 🏦 [2차] 금고 이름표 : 주인 · 보관액 · 보호막 · 손상 여부
+		local ownerName = tostring(part:GetAttribute("OwnerName") or "")
+		if ownerName == "" then
+			return T("world_baseVaultEmpty")
+		end
+		local lines = { T("world_baseVaultOwner", ownerName), T("world_baseVaultLine", formatNumber(part:GetAttribute("Stored") or 0), formatNumber(part:GetAttribute("Yield") or 0)) }
+		if part:GetAttribute("Shielded") == true then
+			table.insert(lines, T("world_baseVaultShield"))
+		end
+		if part:GetAttribute("Broken") == true then
+			table.insert(lines, T("world_baseVaultBroken"))
+		end
+		return table.concat(lines, "\n")
+	elseif kind == "baseterminal" then
+		return T("world_baseTerminal")
 	end
 	return nil
 end
@@ -2542,6 +3200,7 @@ updateBagUI()
 updateCashUI()
 updateMissionsUI()
 refreshShopUI()
+baseUI.Refresh()
 scanWorldText()
 scanRankTitles()
 showToast(T("welcomeToast"), "info")

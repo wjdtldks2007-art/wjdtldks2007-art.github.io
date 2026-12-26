@@ -1,5 +1,5 @@
 -- ╔══════════════════════════════════════════════════════════════════════╗
--- ║  위험구역 파밍 & 약탈전 — ① 서버 스크립트 (1차 광장·무기·보석·수배)  ║
+-- ║  위험구역 파밍 & 약탈전 — ① 서버 스크립트 (2차 개인 기지·금고·방어) ║
 -- ║  붙여넣는 곳 : Explorer → ServerScriptService → Script 하나            ║
 -- ║  (종류는 꼭 'Script' ! LocalScript 가 아니에요)                        ║
 -- ╚══════════════════════════════════════════════════════════════════════╝
@@ -27,6 +27,9 @@
 --   · 💎 [1차] 보석(Gem) 화폐 — 보스·보급 상자·미션·무료 상자·현상금에서 획득, 로벅스 충전(GEM_PRODUCT_IDS)
 --   · 🔫 [1차] 무기 상점 — 권총·돌격소총·수류탄 (+ 보석 전용 전설 무기) · 서버 레이캐스트 판정 · 총알 궤적·폭발 이펙트
 --   · 🚨 [1차] 수배(Wanted)·현상금(Bounty) — 범죄를 저지를수록 ★1~★5 상승, 수배자 처치 시 현상금 코인+보석 획득
+--   · 🏰 [2차] 개인 약탈 기지 — 빈 슬롯 6곳 자동 배정, 바닥·외벽·출입문·금고·관리 단말기 자동 건축 (퇴장 시 반납)
+--   · 🏦 [2차] 금고 — 코인 예치/출금 + 60초마다 이자(레벨별 1~3%), 남에게 털리면 25%+ 보석 + 수배 ★+1 · 현상금↑
+--   · 🔫⚡🤖🛡️ [2차] 기지 방어 — 자동 포탑 ×2 · 레이저 함정 ×2 · 경비 로봇 ×1 · 강화 금고 방어막(출입문 강화)
 --
 --  [Workspace 에 필요한 것] — 이름은 대소문자·철자까지 똑같이, Workspace 바로 아래에!
 --   • SafeZone   (Part)   : 안전구역 바닥 (초록)
@@ -336,6 +339,114 @@ DZ.FreeChest = {
 	GemMax = 3,
 }
 
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🏰 [2차] 개인 약탈 기지 · 금고 · 방어 시스템 설정
+--   · 광장(안전구역)·위험구역 양옆 바깥에 개인 기지 슬롯 6개
+--     (접속하면 빈 슬롯 자동 배정 · 퇴장하면 철거하고 슬롯 반납)
+--   · 기지 관리 단말기(E) → 기지 업그레이드(Lv1~3) · 금고 예치/출금/이자
+--   · 방어 시설 : 자동 포탑 ×2 · 레이저 함정 ×2 · 경비 로봇 ×1 · 강화 금고 방어막 ×1
+--   · 남의 기지에 침입해 금고 앞에서 E 홀드(2.5초) → 금고 털기 (수배 ★+1 · 현상금↑ · 45초 보호막)
+-- ══════════════════════════════════════════════════════════════════════
+DZ.BaseConfig = {
+	SlotCount = 6,               -- 개인 기지 슬롯 개수 (최대 6)
+	HalfSize = 13,               -- 기지 바닥 반폭 (26 × 26 스터드)
+	WallHeight = 7,
+	WallThick = 1.2,
+	FloorTopY = 1.0,             -- 기지 바닥 윗면 높이 (SafeZone·DangerZone 바닥과 같은 높이)
+	DoorHalfWidth = 4,           -- 출입문 반폭 (문 폭 8스터드)
+	DoorHeight = 6,
+	RaidApron = 3.5,             -- 기지 담장 바깥 이 거리까지 '기지 침입 구역' (문 앞에서 공격 가능)
+	OwnerDoorOpenRange = 8,      -- 주인이 문 앞 이 거리 안에 오면 출입문 자동 열림
+	TerminalPromptRange = 13,    -- 주인이 단말기 이 거리 안에 있으면 E 프롬프트 켜짐
+	VaultRadius = 8,             -- 금고 앞 이 거리 안에서 홀드 시작
+	RaidHoldTime = 2.5,          -- 금고 털기 E 홀드 시간(초)
+	RaidStealRate = 0.25,        -- 금고 예치금 중 가져가는 비율 (25%)
+	RaidYieldRate = 0.5,         -- 금고 이자 중 가져가는 비율 (50%)
+	RaidMinCoins = 30,           -- 금고가 비어 있어도 보장되는 최소 코인
+	RaidGemBase = 1,             -- 기본 보석 보상
+	RaidGemPerCoin = 250,        -- 턴 코인 ÷ 250 = 보석 추가
+	RaidGemMax = 6,
+	RaidCooldown = 45,           -- 한 번 턴 뒤 보호막(재약탈 금지) 시간(초)
+	RaidBounty = 120,            -- 금고를 털면 오르는 현상금 기본값
+	ShieldStealReduce = 0.05,    -- 강화 금고 방어막이 있으면 약탈 비율 -5%p
+	InterestInterval = 60,       -- 금고에 이자가 붙는 주기(초)
+	VaultRegenPerSec = 8,        -- 침입자가 없을 때 금고 체력 자연 회복(초당)
+	VaultBreakStealBonus = 0.10, -- 금고 체력이 0이 된 상태에서 털면 약탈 비율 +10%p
+	TurretRespawnTime = 25,      -- 자동 포탑이 부서진 뒤 자동 복구까지(초)
+	DoorRebuildTime = 15,        -- 출입문이 부서진 뒤 자동 복구까지(초)
+	GuardRespawnTime = 20,       -- 경비 로봇이 부서진 뒤 재출격까지(초)
+	LaserRecharge = 1.2,         -- 레이저 함정 재충전(초)
+}
+
+-- 기지 슬롯 6곳 — 위험구역(x -45~45) 양옆 바깥 · 안전구역(z -126~-6)과 겹치지 않게 배치
+DZ.BaseSlotPositions = {
+	{ x = -72, z = 22 },
+	{ x = -72, z = 50 },
+	{ x = -72, z = 78 },
+	{ x = 72,  z = 22 },
+	{ x = 72,  z = 50 },
+	{ x = 72,  z = 78 },
+}
+
+-- 기지 레벨 1~3 (금고 체력 · 보유 한도 · 이자율 · 출입문 체력 · 업그레이드 가격)
+DZ.BaseLevels = {
+	[1] = {
+		Name_ko = "나무·철 기지", Name_en = "Wood & Iron Base",
+		VaultMaxHP = 200, VaultCap = 1000, InterestRate = 0.01, StealBonus = 0.0, DoorMaxHP = 90,
+		UpgradeCoin = 1500, UpgradeGem = 30,
+		WallColor = Color3.fromRGB(116, 88, 60), WallMaterial = Enum.Material.WoodPlanks,
+		Accent = Color3.fromRGB(232, 190, 110), VaultColor = Color3.fromRGB(178, 142, 70),
+	},
+	[2] = {
+		Name_ko = "강화 콘크리트 기지", Name_en = "Reinforced Concrete Base",
+		VaultMaxHP = 450, VaultCap = 2500, InterestRate = 0.02, StealBonus = 0.05, DoorMaxHP = 200,
+		UpgradeCoin = 4000, UpgradeGem = 80,
+		WallColor = Color3.fromRGB(126, 134, 148), WallMaterial = Enum.Material.Concrete,
+		Accent = Color3.fromRGB(0, 200, 215), VaultColor = Color3.fromRGB(150, 162, 178),
+	},
+	[3] = {
+		Name_ko = "사이버 요새", Name_en = "Cyber Fortress",
+		VaultMaxHP = 800, VaultCap = 6000, InterestRate = 0.03, StealBonus = 0.10, DoorMaxHP = 360,
+		UpgradeCoin = 10000, UpgradeGem = 180,
+		WallColor = Color3.fromRGB(40, 46, 66), WallMaterial = Enum.Material.Metal,
+		Accent = Color3.fromRGB(255, 90, 220), VaultColor = Color3.fromRGB(64, 72, 102),
+	},
+}
+DZ.BaseMaxLevel = 3
+
+DZ.BaseDefenseOrder = { "turret", "laser", "guard", "shield" }
+DZ.BaseDefenses = {
+	turret = {
+		Icon = "🔫", Max = 2, Currency = "coin", Prices = { 600, 1200 },
+		Name_ko = "자동 포탑", Name_en = "Auto Turret",
+		Desc_ko = "기지 안 침입자를 자동 사격 (레이저 궤적 · 9뎀 · 0.7초 간격)",
+		Desc_en = "Auto-fires at intruders inside the base (laser tracer · 9 dmg · 0.7s)",
+		HP = 90, Range = 30, Damage = 9, Cooldown = 0.7,
+	},
+	laser = {
+		Icon = "⚡", Max = 2, Currency = "coin", Prices = { 450, 800 },
+		Name_ko = "레이저 함정", Name_en = "Laser Trap",
+		Desc_ko = "입구 레이저 빔 → 침입자 감전 14뎀 + 2초 둔화 (주인은 통과)",
+		Desc_en = "Entrance laser beam → shocks intruders for 14 dmg + 2s slow (owner immune)",
+		Damage = 14, SlowFactor = 0.5, SlowTime = 2.0, BeamRange = 3.0,
+	},
+	guard = {
+		Icon = "🤖", Max = 1, Currency = "gem", Prices = { 15 },
+		Name_ko = "경비 로봇", Name_en = "Base Guard",
+		Desc_ko = "기지 안을 순찰하다 침입자를 추격·공격 (8뎀 · 체력 120)",
+		Desc_en = "Patrols the base and chases intruders (8 dmg · 120 HP)",
+		HP = 120, Damage = 8, Cooldown = 1.0, Range = 5.5, MoveSpeed = 9, AggroRange = 22,
+	},
+	shield = {
+		Icon = "🛡️", Max = 1, Currency = "gem", Prices = { 18 },
+		Name_ko = "강화 금고 방어막", Name_en = "Reinforced Vault Shield",
+		Desc_ko = "출입문 체력 2.5배 + 금고 둘레 에너지 보호막 + 약탈 비율 -5%p",
+		Desc_en = "Door HP ×2.5 + energy shield around the vault + steal rate -5%p",
+		DoorMult = 2.5,
+	},
+}
+
 -- ══════════════════════════════════════════════════════════════════════
 -- 📦 [2단계] 대박 보급 상자 설정
 -- ══════════════════════════════════════════════════════════════════════
@@ -445,6 +556,44 @@ local LocaleText = {
 	bountyFled        = { ko = "🕊 %s 님의 수배가 풀렸어요 (현상금 소멸)", en = "🕊 %s's wanted status cleared (bounty gone)" },
 	freeChestCooldown = { ko = "🎁 무료 보급 상자는 아직 준비 중이에요 — %s 뒤에 다시 받을 수 있어요!", en = "🎁 The free supply chest is recharging — ready again in %s!" },
 	freeChestTooFar   = { ko = "🎁 무료 보급 상자 가까이에서 상호작용(E)해 주세요!", en = "🎁 Get closer to the free supply chest and interact (E)!" },
+	-- 🏰 [2차] 개인 약탈 기지 · 금고 · 방어
+	baseAssigned      = { ko = "🏰 개인 기지 #%d 이(가) 배정됐어요! 기지 안 단말기에서 E 를 눌러 업그레이드·금고를 관리하세요.", en = "🏰 Personal Base #%d assigned! Press E at the terminal inside your base to upgrade and manage your vault." },
+	baseFull          = { ko = "🏰 지금은 빈 기지 슬롯이 없어요 — 다른 플레이어가 나가면 자동으로 배정돼요.", en = "🏰 No free base slot right now — you'll get one automatically when a player leaves." },
+	baseTerminalDeny  = { ko = "🏰 내 기지 안의 단말기에서만 관리할 수 있어요!", en = "🏰 Manage your base at the terminal inside your own base!" },
+	zoneBaseOwn       = { ko = "🏰 내 기지에 들어왔어요. (단말기 E → 기지 관리 · 침입자는 포탑·레이저가 막아요)", en = "🏰 Entered your base. (Terminal E → Manage Base · turrets & lasers stop intruders)" },
+	zoneBaseRaid      = { ko = "⚠ %s 님의 기지에 침입했어요! 포탑·레이저를 피해 금고 앞에서 E 홀드(2.5초)!", en = "⚠ Invading %s's base! Dodge turrets & lasers, then hold E (2.5s) at the vault!" },
+	baseIntruderWarn  = { ko = "🚨 기지 경고! %s 님이 내 기지에 침입했어요!", en = "🚨 Base alarm! %s broke into your base!" },
+	baseDoorWarn      = { ko = "🚨 출입문이 침입자에게 부서졌어요! (%d초 뒤 자동 복구)", en = "🚨 An intruder smashed your entrance door! (auto-repairs in %ds)" },
+	baseTurretDead    = { ko = "🔫 자동 포탑이 부서졌어요! (%d초 뒤 자동 복구)", en = "🔫 Your auto turret was destroyed! (rebuilds in %ds)" },
+	baseGuardDead     = { ko = "🤖 경비 로봇이 부서졌어요! (%d초 뒤 재출격)", en = "🤖 Your base guard was destroyed! (respawns in %ds)" },
+	baseDoorRepaired  = { ko = "🔒 기지 출입문이 다시 잠겼어요.", en = "🔒 Your base door is locked again." },
+	baseTurretBack    = { ko = "🔫 자동 포탑이 다시 가동돼요!", en = "🔫 Your auto turret is back online!" },
+	baseGuardBack     = { ko = "🤖 경비 로봇이 다시 나섰어요!", en = "🤖 Your base guard is back on patrol!" },
+	baseVaultBroken   = { ko = "🏦 기지 금고가 손상됐어요! 이 상태에서 털리면 약탈 비율이 +10%p 올라가요!", en = "🏦 Your vault was damaged! Steal rate rises +10%p while it's broken!" },
+	baseUpgraded      = { ko = "🏰 기지 업그레이드! Lv%d %s (금고 한도 %s · 금고 체력 %d · 이자 %d%%)", en = "🏰 Base upgraded! Lv%d %s (vault cap %s · vault HP %d · interest %d%%)" },
+	baseMaxLevel      = { ko = "🏰 기지는 이미 최고 레벨(사이버 요새)이에요!", en = "🏰 Your base is already at max level (Cyber Fortress)!" },
+	baseUpgradeCoins  = { ko = "코인이 부족해요! 기지 업그레이드 → %s 코인 필요 (보유 %s)", en = "Not enough coins! Base upgrade needs %s coins (you have %s)" },
+	baseUpgradeGems   = { ko = "💎 보석이 부족해요! 기지 업그레이드 → %d💎 필요 (보유 %d💎)", en = "Not enough gems! Base upgrade needs %d💎 (you have %d💎)" },
+	baseDefenseMax    = { ko = "%s 은(는) 이미 최대(%d)까지 설치했어요!", en = "%s is already at max (%d)!" },
+	baseDefenseCoins  = { ko = "코인이 부족해요! %s → %s 코인 필요 (보유 %s)", en = "Not enough coins! %s → %s coins needed (you have %s)" },
+	baseDefenseGems   = { ko = "💎 보석이 부족해요! %s → %d💎 필요 (보유 %d💎)", en = "Not enough gems! %s → %d💎 needed (you have %d💎)" },
+	baseDefenseBought = { ko = "🏰 %s 설치 완료! (%s)", en = "🏰 %s installed! (%s)" },
+	vaultDeposit      = { ko = "🏦 금고에 %s 코인 예치! (금고 %s / %s)", en = "🏦 Deposited %s coins into the vault! (vault %s / %s)" },
+	vaultDepositFull  = { ko = "🏦 금고가 가득 찼어요! (한도 %s 코인 — 기지를 업그레이드하면 늘어나요)", en = "🏦 The vault is full! (cap %s coins — upgrade your base to raise it)" },
+	vaultDepositNoCash= { ko = "🪙 예치할 코인이 없어요!", en = "🪙 You have no coins to deposit!" },
+	vaultWithdraw     = { ko = "🏦 금고에서 %s 코인 출금! (예치금 %s + 이자 %s)", en = "🏦 Withdrew %s coins! (deposit %s + interest %s)" },
+	vaultEmpty        = { ko = "🏦 금고가 비어 있어요!", en = "🏦 The vault is empty!" },
+	vaultInterest     = { ko = "🏦 금고 이자 +%s 코인 (금고 %s 코인)", en = "🏦 Vault interest +%s coins (vault %s)" },
+	raidVaultOwner    = { ko = "🏦 내 금고는 기지 관리 단말기(E)에서 관리해요.", en = "🏦 Manage your own vault at the base terminal (E)." },
+	raidVaultTooFar   = { ko = "🏦 금고 가까이에서 E 를 2.5초 동안 눌러 주세요!", en = "🏦 Stay next to the vault and hold E for 2.5 seconds!" },
+	raidVaultHold     = { ko = "🏦 금고를 부수는 중... E 를 2.5초 동안 누르고 있어야 해요!", en = "🏦 Cracking the vault... hold E for 2.5 seconds!" },
+	raidVaultShield   = { ko = "🛡️ 이 기지는 보호막이 켜져 있어요 — %s 뒤에 다시 노릴 수 있어요!", en = "🛡️ This base is shielded — try again in %s!" },
+	raidVaultEmptySlot= { ko = "🏰 빈 기지 슬롯이에요 — 털 금고가 없어요.", en = "🏰 This base slot is empty — nothing to raid." },
+	raidSuccess       = { ko = "🏦 금고 털기 성공! %s 님의 금고에서 %s 코인 털음 → +%s 코인 · +%d💎 (보호막 %d초)", en = "🏦 Vault raid success! %s's vault → stole %s coins → +%s coins · +%d💎 (shield %ds)" },
+	raidVictim        = { ko = "🚨 기지 경고! %s 님이 내 기지 금고에서 %s 코인을 털어갔어요! (보호막 %d초)", en = "🚨 Base alarm! %s stole %s coins from your vault! (shield %ds)" },
+	raidBroadcast     = { ko = "🚨 %s 님이 %s 님의 기지를 털었어요! 금고에서 %s 코인을 가져갔어요!", en = "🚨 %s raided %s's base and stole %s coins!" },
+	raidBonusCoins    = { ko = "🏦 금고가 비어 있었지만 최소 보상 +%s 코인 · +%d💎 (보호막 %d초)", en = "🏦 The vault was empty, but you still got the minimum +%s coins · +%d💎 (shield %ds)" },
+	baseLocked        = { ko = "🏰 내 기지 안에서만 관리할 수 있어요!", en = "🏰 You can only manage your base inside your own base!" },
 }
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -509,6 +658,7 @@ local ShopRemote   = getOrCreateRemote("DZ_Shop")
 local WeaponRemote = getOrCreateRemote("DZ_Weapon")   -- [1차] 클라이언트 → 서버 (총 발사 / 수류탄 투척 요청)
 local FxRemote     = getOrCreateRemote("DZ_Fx")       -- [1차] 서버 → 전체 (총알 궤적 / 수류탄 폭발 이펙트)
 local UiRemote     = getOrCreateRemote("DZ_Ui")       -- [1차 수정] 서버 → 클라이언트 (E 키/터치 프롬프트로 상점·거래소 열기)
+local BaseRemote   = getOrCreateRemote("DZ_Base")     -- [2차] 클라이언트 → 서버 (기지 업그레이드 · 금고 예치/출금 · 방어 시설 구매)
 
 -- ══════════════════════════════════════════════════════════════════════
 -- 🧰 3. 작은 도우미 함수들
@@ -585,6 +735,21 @@ S.LastShot = {}         -- [player] = 마지막 총 발사 시각
 S.LastThrow = {}        -- [player] = 마지막 수류탄 투척 시각
 S.FreeChestNextAt = {}  -- [player] = 다음 무료 보상 수령 가능 시각
 S.ActiveGrenades = {}   -- [1차] 날아가는 수류탄 목록
+
+-- 🏰 [2차] 개인 약탈 기지 · 금고 · 방어 상태
+S.BaseSlot = {}         -- [player] = 배정된 기지 슬롯 번호 (1~6 · 0 = 없음)
+S.BaseLevel = {}        -- [player] = 기지 레벨 (1~3)
+S.Vault = {}            -- [player] = 금고에 예치한 코인
+S.VaultYield = {}       -- [player] = 금고에 쌓인 이자 (출금 대기)
+S.BaseDefenses = {}     -- [player] = { turret = 0~2, laser = 0~2, guard = 0~1, shield = 0~1 }
+S.BaseRaidCooldown = {} -- [player] = 금고 보호막이 풀리는 시각 (os.clock)
+S.BaseRaided = {}       -- [player] = 내 기지를 털린 횟수
+S.BasesRaidedBy = {}    -- [player] = 내가 털어 성공한 기지 수
+S.VaultHoldStart = {}   -- [player] = 금고 앞에서 E 홀드를 시작한 시각 (서버 검증용)
+S.IntruderInBase = {}   -- [player] = 지금 침입 중인 기지 슬롯 번호
+S.LaserSlowUntil = {}   -- [player] = 레이저 둔화가 풀리는 시각
+S.VaultInterestAt = {}  -- [player] = 다음 금고 이자가 붙는 시각
+DZ.BaseSlots = {}      -- [slotIndex] = { Index, X, Z, TopY, DirX, Owner, Folder, Door, Vault, TurretModels, ... }
 
 local function setupLeaderstats(player)
 	local leaderstats = Instance.new("Folder")
@@ -763,6 +928,20 @@ local function savePlayerData(player)
 		Bounty = S.Bounty[player] or 0,
 		Kills = S.Kills[player] or 0,
 		BountyKills = S.BountyKills[player] or 0,
+		-- 🏰 [2차] 기지 레벨 · 금고 · 방어 시설 저장
+		Base = {
+			Level = S.BaseLevel[player] or 1,
+			Vault = S.Vault[player] or 0,
+			Yield = S.VaultYield[player] or 0,
+			Defense = {
+				turret = (S.BaseDefenses[player] and S.BaseDefenses[player].turret) or 0,
+				laser = (S.BaseDefenses[player] and S.BaseDefenses[player].laser) or 0,
+				guard = (S.BaseDefenses[player] and S.BaseDefenses[player].guard) or 0,
+				shield = (S.BaseDefenses[player] and S.BaseDefenses[player].shield) or 0,
+			},
+			Raided = S.BaseRaided[player] or 0,
+			RaidedBy = S.BasesRaidedBy[player] or 0,
+		},
 	}
 	local ok, err = pcall(function()
 		saveStore:SetAsync("save_" .. tostring(player.UserId), data)
@@ -1097,7 +1276,7 @@ end
 -- 🖐 [1차 수정] ProximityPrompt — 상점·거래소·무료 상자는 가까이 가서 E 키(모바일 터치)로 직접 열기!
 --   ※ 걸어가기만 해도 자동으로 창이 뜨는 기능은 없어졌어요.
 -- ══════════════════════════════════════════════════════════════════════
-function DZ.addPrompt(part, kind, payload, actionKo, actionEn, objectKo, objectEn, maxDistance)
+function DZ.addPrompt(part, kind, payload, actionKo, actionEn, objectKo, objectEn, maxDistance, holdDuration)
 	if not part then return nil end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "DZ_Prompt"
@@ -1110,7 +1289,7 @@ function DZ.addPrompt(part, kind, payload, actionKo, actionEn, objectKo, objectE
 	prompt:SetAttribute("Object_ko", objectKo)
 	prompt:SetAttribute("Object_en", objectEn or objectKo)
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
-	prompt.HoldDuration = 0
+	prompt.HoldDuration = holdDuration or 0
 	prompt.MaxActivationDistance = maxDistance or 8
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Default
@@ -1125,6 +1304,10 @@ function DZ.addPrompt(part, kind, payload, actionKo, actionEn, objectKo, objectE
 			UiRemote:FireClient(player, "openExchange")
 		elseif kind == "freeChest" then
 			DZ.tryClaimFreeChest(player)
+		elseif kind == "baseTerminal" then
+			DZ.onBaseTerminalTriggered(player, payload)
+		elseif kind == "raidVault" then
+			DZ.onVaultPromptTriggered(player, payload)
 		end
 	end)
 	return prompt
@@ -1696,6 +1879,15 @@ local function buildOuterScenery(mapFolder, safeZone, dangerZone)
 	local halfZ = (maxZ - minZ) * 0.5
 	-- 외곽 배경이 맵과 절대 겹치지 않도록 하는 최소 반지름 (최소 110스터드)
 	local innerRadius = math.max(110, math.sqrt(halfX * halfX + halfZ * halfZ) + 18)
+	-- 🏰 [2차] 개인 기지 슬롯(6곳)까지 외곽 성벽·숲·산맥이 절대 겹치지 않도록 반지름을 넓힘
+	for _, basePos in ipairs(DZ.BaseSlotPositions) do
+		local bdx = basePos.x - centerX
+		local bdz = basePos.z - centerZ
+		local baseReach = math.sqrt(bdx * bdx + bdz * bdz) + DZ.BaseConfig.HalfSize * 1.45 + 26
+		if baseReach > innerRadius then
+			innerRadius = baseReach
+		end
+	end
 
 	-- 1) 밋밋한 회색 Baseplate → 어두운 잔디/흙 바닥으로 정리 (없으면 외곽 바닥 자동 생성)
 	local baseplate = Workspace:FindFirstChild("Baseplate")
@@ -1840,6 +2032,7 @@ local function buildGeneratedMap()
 		S.GemShopBoothPart = nil
 		S.ExchangeDeskPart = nil
 		S.FreeChestPart = nil
+		DZ.resetPlayerBases()   -- 🏰 [2차] 기존 기지 슬롯 참조 정리
 		if not safeZone and not dangerZone then
 			warn("[위험구역] SafeZone / DangerZone 파트가 없어 자동 맵 건축을 건너뜁니다.")
 			return
@@ -1855,6 +2048,7 @@ local function buildGeneratedMap()
 			buildDangerStructures(mapFolder, dangerZone, safeZone)
 		end
 		if safeZone or dangerZone then
+			DZ.buildPlayerBases(mapFolder)   -- 🏰 [2차] 개인 기지 슬롯 6곳 발판 + 안내판
 			ensureSafeSpawnLocation(safeZone)
 			buildOuterScenery(mapFolder, safeZone, dangerZone)
 		end
@@ -2913,10 +3107,33 @@ local function updateZones()
 
 		if humanoid and root and humanoid.Health > 0 then
 			local newZone = "outside"
+			local inBaseIndex = 0
 			if isInsideZone(safeZone, root.Position) then
 				newZone = "safe"
 			elseif isInsideZone(dangerZone, root.Position) then
 				newZone = "danger"
+			else
+				-- 🏰 [2차] 개인 기지(담장 포함 침입로) 안은 PvP 구역 — 주인·침입자 모두 무기 사용 가능
+				local baseSlot = DZ.getBaseSlotAtPosition(root.Position, DZ.BaseConfig.RaidApron)
+				if baseSlot then
+					inBaseIndex = baseSlot.Index
+					newZone = "danger"
+				end
+			end
+
+			-- 🏰 [2차] 기지 진입/이탈 처리 (BaseInSlot Attribute · 주인/침입 안내)
+			local prevBase = tonumber(player:GetAttribute("BaseInSlot")) or 0
+			if prevBase ~= inBaseIndex then
+				player:SetAttribute("BaseInSlot", inBaseIndex)
+				if inBaseIndex > 0 then
+					local baseSlot = DZ.getBaseSlotByIndex(inBaseIndex)
+					local baseOwner = baseSlot and baseSlot.Owner
+					if baseOwner == player then
+						notify(player, T(player, "zoneBaseOwn"), "info")
+					elseif baseOwner then
+						notify(player, T(player, "zoneBaseRaid", baseOwner.DisplayName), "warn")
+					end
+				end
 			end
 
 			local oldZone = ZoneStates[player]
@@ -2926,7 +3143,9 @@ local function updateZones()
 
 				if newZone == "danger" then
 					giveEquippedWeapon(player)   -- 장착한 무기(검·총기·수류탄) 지급
-					notify(player, T(player, "zoneDangerEnter"), "warn")
+					if inBaseIndex == 0 then
+						notify(player, T(player, "zoneDangerEnter"), "warn")
+					end
 				else
 					removeWeaponTools(player)
 					if newZone == "safe" then
@@ -3020,8 +3239,38 @@ local function onAttackRequest(player)
 		end
 	end
 
-	if not hitName and bossHit then
-		hitName = T(player, "bossName")
+	-- 🏰 [2차] 남의 기지에 침입 중이면 출입문 · 금고 · 포탑 · 경비 로봇도 공격할 수 있어요!
+	local baseHitName = nil
+	local raidSlot = DZ.getEnemyBaseAtPos(root.Position, player)
+	if raidSlot then
+		local bestTarget, bestBaseDist = nil, math.huge
+		for _, target in ipairs(DZ.collectBaseTargets(raidSlot)) do
+			local tOffset = target.Pos - origin
+			local tFlat = Vector3.new(tOffset.X, 0, tOffset.Z)
+			local tDist = tFlat.Magnitude
+			if tDist <= stats.Range + (target.Radius or 0) and math.abs(tOffset.Y) <= 8 then
+				local inFront = true
+				if tDist > 0.05 then
+					inFront = tFlat.Unit:Dot(lookFlat) > -0.25
+				end
+				if inFront and tDist < bestBaseDist then
+					bestBaseDist = tDist
+					bestTarget = target
+				end
+			end
+		end
+		if bestTarget then
+			DZ.applyBaseTargetDamage(raidSlot, bestTarget, stats.Damage)
+			baseHitName = DZ.baseTargetName(player, bestTarget)
+		end
+	end
+
+	if not hitName then
+		if baseHitName then
+			hitName = baseHitName
+		elseif bossHit then
+			hitName = T(player, "bossName")
+		end
 	end
 	SwingRemote:FireClient(player, hitName, stats.Damage)
 
@@ -3100,6 +3349,21 @@ function DZ.findShotTarget(shooter, origin, direction, maxRange)
 		end
 	end
 
+	-- 🏰 [2차] 남의 기지에 침입 중이면 출입문 · 금고 · 포탑 · 경비 로봇도 총알이 맞아요!
+	local shooterCharacter = shooter and shooter.Character
+	local shooterRoot = shooterCharacter and shooterCharacter:FindFirstChild("HumanoidRootPart")
+	local raidSlot = shooterRoot and DZ.getEnemyBaseAtPos(shooterRoot.Position, shooter) or nil
+	if raidSlot then
+		for _, target in ipairs(DZ.collectBaseTargets(raidSlot)) do
+			local gap, along = DZ.distanceToRay(origin, direction, target.Pos)
+			if along >= 0.5 and along <= limit and gap <= (target.Radius or 2.0) then
+				if not best or along < best.Distance then
+					best = { Kind = "base", BaseSlot = raidSlot, BaseTarget = target, Distance = along, Point = target.Pos }
+				end
+			end
+		end
+	end
+
 	return best, limit
 end
 
@@ -3132,6 +3396,10 @@ function DZ.onShootRequest(player, aimVector)
 		elseif target.Kind == "boss" then
 			damageBoss(player, def.Damage)
 			hitName = T(player, "bossName")
+		elseif target.Kind == "base" then
+			-- 🏰 [2차] 남의 기지 목표물(출입문·금고·포탑·경비 로봇) 명중
+			DZ.applyBaseTargetDamage(target.BaseSlot, target.BaseTarget, def.Damage)
+			hitName = DZ.baseTargetName(player, target.BaseTarget)
 		end
 	end
 
@@ -3163,6 +3431,20 @@ function DZ.explodeGrenade(entry)
 		local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
 		if flat <= def.Radius + 2 then
 			damageBoss(entry.Owner, def.Damage)
+		end
+	end
+
+	-- 🏰 [2차] 남의 기지 침입 중 수류탄 → 반경 안의 기지 목표물도 피해
+	local nadeChar = entry.Owner and entry.Owner.Character
+	local nadeRoot = nadeChar and nadeChar:FindFirstChild("HumanoidRootPart")
+	local nadeSlot = nadeRoot and DZ.getEnemyBaseAtPos(nadeRoot.Position, entry.Owner) or nil
+	if nadeSlot then
+		for _, target in ipairs(DZ.collectBaseTargets(nadeSlot)) do
+			local off = target.Pos - center
+			local flatD = Vector3.new(off.X, 0, off.Z).Magnitude
+			if flatD <= def.Radius + (target.Radius or 0) then
+				DZ.applyBaseTargetDamage(nadeSlot, target, def.Damage)
+			end
 		end
 	end
 
@@ -3949,6 +4231,1227 @@ local function onShopRequest(player, action, key)
 	notify(player, T(player, "shopBought", displayName, currentLevel + 1, formatNumber(price)), "good")
 end
 
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🏰 18-2. [2차] 개인 약탈 기지 · 금고 · 방어 시스템
+--   · 기지 슬롯 6곳 — 위험구역 양옆 바깥 (Slot 1~3 왼쪽 / Slot 4~6 오른쪽)
+--   · 접속하면 빈 슬롯 자동 배정 → 바닥 · 외벽 · 출입문 · 금고 · 관리 단말기 자동 건축
+--   · 기지 단말기(E) → 기지 관리 창 : 업그레이드(Lv1~3) · 금고 예치/출금/이자
+--   · 방어 시설 : 자동 포탑 ×2 · 레이저 함정 ×2 · 경비 로봇 ×1 · 강화 금고 방어막 ×1
+--   · 다른 사람 기지에 침입 → 출입문을 부수고 금고 앞에서 E 홀드(2.5초) → 금고 털기!
+--     (수배 ★+1 · 현상금 ↑ · 45초 보호막 · 주인에게 침입/도난 경고 토스트)
+-- ══════════════════════════════════════════════════════════════════════
+function DZ.baseLevelConfig(level)
+	local clamped = math.clamp(math.floor(tonumber(level) or 1), 1, DZ.BaseMaxLevel)
+	return DZ.BaseLevels[clamped] or DZ.BaseLevels[1], clamped
+end
+
+function DZ.defaultBaseDefenses()
+	return { turret = 0, laser = 0, guard = 0, shield = 0 }
+end
+
+function DZ.formatClock(seconds)
+	local total = math.max(0, math.floor(tonumber(seconds) or 0))
+	return string.format("%d:%02d", math.floor(total / 60), total % 60)
+end
+
+-- 기지 사각형(XZ) 안에 있는지 (margin 만큼 바깥 여유 포함)
+function DZ.isInsideBase(slot, position, margin)
+	if not slot or not position then return false end
+	local reach = DZ.BaseConfig.HalfSize + (tonumber(margin) or 0.6)
+	local dx = position.X - slot.X
+	local dz = position.Z - slot.Z
+	return math.abs(dx) <= reach and math.abs(dz) <= reach
+		and position.Y >= slot.TopY - 6 and position.Y <= slot.TopY + 18
+end
+
+function DZ.getBaseSlotByIndex(index)
+	local num = tonumber(index) or 0
+	if num <= 0 then return nil end
+	return DZ.BaseSlots[num]
+end
+
+-- 이 좌표가 '주인이 있는 기지' 안(또는 여유 반경 안)인지 → 그 슬롯 반환
+function DZ.getBaseSlotAtPosition(position, margin)
+	if not position then return nil end
+	local reach = tonumber(margin) or 0.6
+	for index = 1, #DZ.BaseSlots do
+		local slot = DZ.BaseSlots[index]
+		if slot and slot.Owner and DZ.isInsideBase(slot, position, reach) then
+			return slot
+		end
+	end
+	return nil
+end
+
+-- 침입자(player)가 들어가 있는 '남의 기지' 슬롯 반환 (여유 반경 = 기지 앞 침입로 포함)
+function DZ.getEnemyBaseAtPos(position, player, margin)
+	local slot = DZ.getBaseSlotAtPosition(position, margin or DZ.BaseConfig.RaidApron)
+	if slot and slot.Owner and slot.Owner ~= player then
+		return slot
+	end
+	return nil
+end
+
+-- ── [맵 건축] 기지 슬롯 6곳의 고정 발판 + 안내판 (서버 시작 시 buildGeneratedMap 이 호출) ──
+function DZ.buildPlayerBases(mapFolder)
+	local basesFolder = Instance.new("Folder")
+	basesFolder.Name = "PlayerBases"
+	basesFolder.Parent = mapFolder
+	local cfg = DZ.BaseConfig
+	for index = 1, cfg.SlotCount do
+		local pos = DZ.BaseSlotPositions[index]
+		local slot = {
+			Index = index,
+			X = pos.x, Z = pos.z,
+			TopY = cfg.FloorTopY,
+			DirX = (pos.x < 0) and 1 or -1,   -- 입구가 광장(안쪽)을 향하는 방향
+			Owner = nil,
+			SlotFolder = nil, BaseFolder = nil, Sign = nil, Pad = nil,
+			Door = nil, DoorHP = 0, DoorMaxHP = 0, DoorBrokenUntil = 0, DoorWarned = false,
+			Vault = nil, VaultCore = nil, VaultPrompt = nil, VaultHP = 0, VaultMaxHP = 0, VaultBroken = false,
+			VaultShieldRing = nil,
+			Terminal = nil, TerminalPrompt = nil,
+			TurretModels = {}, LaserModels = {}, GuardModel = nil, Guard = nil,
+		}
+		DZ.BaseSlots[index] = slot
+		local slotFolder = Instance.new("Folder")
+		slotFolder.Name = "Slot" .. tostring(index)
+		slotFolder.Parent = basesFolder
+		slot.SlotFolder = slotFolder
+
+		local padColor = Color3.fromRGB(44, 50, 64)
+		slot.Pad = newMapPart(slotFolder, "BasePad", Vector3.new(cfg.HalfSize * 2, 0.5, cfg.HalfSize * 2), CFrame.new(slot.X, 0.25, slot.Z), padColor, Enum.Material.Slate)
+		-- 발판 테두리 네온 라인 (빈 슬롯 = 은은한 청록)
+		local trimColor = Color3.fromRGB(0, 150, 170)
+		local trimOpts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
+		local half = cfg.HalfSize
+		newMapPart(slotFolder, "PadTrimBack", Vector3.new(half * 2, 0.12, 0.5), CFrame.new(slot.X, 0.54, slot.Z - (half - 0.4)), trimColor, Enum.Material.Neon, trimOpts)
+		newMapPart(slotFolder, "PadTrimFront", Vector3.new(half * 2, 0.12, 0.5), CFrame.new(slot.X, 0.54, slot.Z + (half - 0.4)), trimColor, Enum.Material.Neon, trimOpts)
+		newMapPart(slotFolder, "PadTrimLeft", Vector3.new(0.5, 0.12, half * 2), CFrame.new(slot.X - (half - 0.4), 0.54, slot.Z), trimColor, Enum.Material.Neon, trimOpts)
+		newMapPart(slotFolder, "PadTrimRight", Vector3.new(0.5, 0.12, half * 2), CFrame.new(slot.X + (half - 0.4), 0.54, slot.Z), trimColor, Enum.Material.Neon, trimOpts)
+
+		-- 슬롯 안내판 (빈 슬롯 / 주인 이름은 클라이언트가 자기 언어로 3D 글자로 표시)
+		local sign = newMapPart(slotFolder, "BaseSign", Vector3.new(9, 2.4, 0.5), CFrame.new(slot.X, cfg.FloorTopY + 12.5, slot.Z), Color3.fromRGB(18, 22, 34), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+		sign:SetAttribute("DZ_WorldText", "baseslot")
+		sign:SetAttribute("BaseIndex", index)
+		sign:SetAttribute("OwnerName", "")
+		sign:SetAttribute("OwnerLevel", 0)
+		addPointLight(sign, Color3.fromRGB(0, 170, 190), 1.0, 18)
+		slot.Sign = sign
+	end
+end
+
+-- 맵을 다시 세울 때 기존 기지 슬롯 참조 정리
+function DZ.resetPlayerBases()
+	for index = 1, #DZ.BaseSlots do
+		local slot = DZ.BaseSlots[index]
+		if slot then
+			if slot.BaseFolder then slot.BaseFolder:Destroy() end
+			if slot.SlotFolder then slot.SlotFolder:Destroy() end
+		end
+	end
+	DZ.BaseSlots = {}
+end
+
+function DZ.setGuardPosition(slot, pos)
+	if not slot or not slot.GuardModel then return end
+	for _, entry in ipairs(slot.GuardModel.Parts) do
+		if entry.Part and entry.Part.Parent then
+			entry.Part.CFrame = CFrame.new(pos + entry.Offset)
+		end
+	end
+end
+
+function DZ.setGuardVisible(slot, visible)
+	if not slot or not slot.GuardModel then return end
+	for _, entry in ipairs(slot.GuardModel.Parts) do
+		if entry.Part and entry.Part.Parent then
+			entry.Part.Transparency = visible and 0 or 1
+			entry.Part.CanQuery = visible
+		end
+	end
+end
+
+function DZ.setTurretAliveVisual(turret, alive)
+	if not turret then return end
+	if turret.HeadPart and turret.HeadPart.Parent then turret.HeadPart.Transparency = alive and 0 or 1 end
+	if turret.BarrelPart and turret.BarrelPart.Parent then turret.BarrelPart.Transparency = alive and 0 or 1 end
+	if turret.EyePart and turret.EyePart.Parent then turret.EyePart.Transparency = alive and 0 or 1 end
+	if turret.BasePart and turret.BasePart.Parent then
+		turret.BasePart.Color = alive and Color3.fromRGB(48, 56, 74) or Color3.fromRGB(30, 30, 34)
+		turret.BasePart.CanQuery = alive
+	end
+end
+
+function DZ.getGuardPatrolPoints(slot)
+	local topY = slot.TopY
+	local dirX = slot.DirX
+	return {
+		Vector3.new(slot.X + dirX * 5, topY, slot.Z),
+		Vector3.new(slot.X - dirX * 2, topY, slot.Z + 5),
+		Vector3.new(slot.X - dirX * 2, topY, slot.Z - 5),
+	}
+end
+
+-- 현금/보석으로 산 방어 시설 부품을 실제 기지 안에 다시 세움
+function DZ.rebuildBaseDefenses(slot)
+	local owner = slot and slot.Owner
+	if not owner or not slot.Folder then return end
+	local def = S.BaseDefenses[owner] or DZ.defaultBaseDefenses()
+	local cfg = DZ.BaseConfig
+	local x, z, topY, dirX, half = slot.X, slot.Z, slot.TopY, slot.DirX, cfg.HalfSize
+
+	-- 기존 방어 부품 정리
+	if slot.Folder then
+		for _, child in ipairs(slot.Folder:GetChildren()) do
+			local name = tostring(child.Name)
+			if string.sub(name, 1, 6) == "Turret" or string.sub(name, 1, 5) == "Laser" or string.sub(name, 1, 5) == "Guard" or name == "VaultShield" then
+				child:Destroy()
+			end
+		end
+	end
+	slot.TurretModels = {}
+	slot.LaserModels = {}
+	slot.GuardModel = nil
+	slot.Guard = nil
+	slot.VaultShieldRing = nil
+
+	-- ① 자동 포탑 (최대 2대 — 금고 뒤 양쪽 모서리)
+	local turretDef = DZ.BaseDefenses.turret
+	local turretSpots = {
+		{ dx = -(half - 4), dz = -(half - 4) },
+		{ dx = -(half - 4), dz =  (half - 4) },
+	}
+	local turretCount = math.clamp(math.floor(tonumber(def.turret) or 0), 0, turretDef.Max)
+	for i = 1, turretCount do
+		local spot = turretSpots[i]
+		if spot then
+			local tx, tz = x + dirX * spot.dx, z + spot.dz
+			local basePartLocal = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Base", Vector3.new(1.8, 1.6, 1.8), CFrame.new(tx, topY + 0.8, tz), Color3.fromRGB(48, 56, 74), Enum.Material.Metal)
+			local head = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Head", Vector3.new(2.0, 1.3, 2.0), CFrame.new(tx, topY + 2.4, tz), Color3.fromRGB(70, 80, 104), Enum.Material.Metal)
+			local barrel = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Barrel", Vector3.new(1.0, 0.45, 0.45), CFrame.new(tx + dirX * 1.2, topY + 2.4, tz), Color3.fromRGB(255, 110, 110), Enum.Material.Neon, { canCollide = false, castShadow = false })
+			local eye = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Eye", Vector3.new(0.5, 0.5, 0.5), CFrame.new(tx + dirX * 0.9, topY + 2.6, tz), Color3.fromRGB(255, 90, 90), Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+			addPointLight(eye, Color3.fromRGB(255, 90, 90), 1.0, 12)
+			slot.TurretModels[i] = {
+				Index = i,
+				Pos = Vector3.new(tx, topY + 2.4, tz),
+				BasePart = basePartLocal, HeadPart = head, BarrelPart = barrel, EyePart = eye,
+				Alive = true, HP = turretDef.HP, MaxHP = turretDef.HP,
+				LastShot = 0, DeadUntil = 0,
+			}
+		end
+	end
+
+	-- ② 레이저 함정 (최대 2개 — 입구 안쪽 5스터드 · 기지 중앙)
+	local laserDef = DZ.BaseDefenses.laser
+	local laserSpots = { half - 5, 1 }
+	local laserCount = math.clamp(math.floor(tonumber(def.laser) or 0), 0, laserDef.Max)
+	for i = 1, laserCount do
+		local inward = laserSpots[i]
+		if inward then
+			local lx = x + dirX * inward
+			local beam = newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_Beam", Vector3.new(0.28, 0.28, half * 2 - 2), CFrame.new(lx, topY + 1.3, z), Color3.fromRGB(255, 50, 50), Enum.Material.Neon, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+			beam.Transparency = 0.25
+			newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_EmitterA", Vector3.new(0.6, 2.6, 0.6), CFrame.new(lx, topY + 1.3, z - (half - 1.0)), Color3.fromRGB(60, 66, 84), Enum.Material.Metal, { canCollide = false })
+			newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_EmitterB", Vector3.new(0.6, 2.6, 0.6), CFrame.new(lx, topY + 1.3, z + (half - 1.0)), Color3.fromRGB(60, 66, 84), Enum.Material.Metal, { canCollide = false })
+			slot.LaserModels[i] = { Index = i, Beam = beam, BeamX = lx, BeamY = topY + 1.3, BeamHalf = half - 1, LastZap = 0 }
+		end
+	end
+
+	-- ③ 경비 로봇 (최대 1대 — 기지 중앙에서 순찰)
+	local guardDef = DZ.BaseDefenses.guard
+	if math.floor(tonumber(def.guard) or 0) >= 1 then
+		local spawnPos = Vector3.new(x, topY, z)
+		local body = newMapPart(slot.Folder, "Guard_Body", Vector3.new(1.9, 2.4, 1.4), CFrame.new(spawnPos.X, topY + 1.3, spawnPos.Z), Color3.fromRGB(88, 112, 150), Enum.Material.Metal)
+		local head = newMapPart(slot.Folder, "Guard_Head", Vector3.new(1.3, 1.3, 1.3), CFrame.new(spawnPos.X, topY + 3.1, spawnPos.Z), Color3.fromRGB(120, 140, 176), Enum.Material.Metal, { shape = Enum.PartType.Ball })
+		local eye = newMapPart(slot.Folder, "Guard_Eye", Vector3.new(0.5, 0.5, 0.5), CFrame.new(spawnPos.X + dirX * 0.7, topY + 3.2, spawnPos.Z), Color3.fromRGB(90, 220, 255), Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+		addPointLight(eye, Color3.fromRGB(90, 220, 255), 1.0, 12)
+		slot.GuardModel = {
+			Parts = {
+				{ Part = body, Offset = Vector3.new(0, 1.3, 0) },
+				{ Part = head, Offset = Vector3.new(0, 3.1, 0) },
+				{ Part = eye, Offset = Vector3.new(dirX * 0.7, 3.2, 0) },
+			},
+		}
+		slot.Guard = { Pos = spawnPos, SpawnPos = spawnPos, HP = guardDef.HP, MaxHP = guardDef.HP, Alive = true, LastAttack = 0, RespawnAt = 0, PatrolIndex = 1 }
+		DZ.setGuardPosition(slot, spawnPos)
+	end
+
+	-- ④ 강화 금고 방어막 (금고 둘레 에너지 보호막)
+	if math.floor(tonumber(def.shield) or 0) >= 1 then
+		local ring = newMapPart(slot.Folder, "VaultShield", Vector3.new(7.2, 6.4, 8.2), CFrame.new(x - dirX * (half - 5.5), topY + 2.6, z), Color3.fromRGB(80, 200, 255), Enum.Material.ForceField, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+		ring.Transparency = 0.65
+		slot.VaultShieldRing = ring
+	end
+end
+
+function DZ.updateBaseSign(slot)
+	if not slot or not slot.Sign then return end
+	local owner = slot.Owner
+	if owner then
+		slot.Sign:SetAttribute("OwnerName", owner.DisplayName)
+		slot.Sign:SetAttribute("OwnerLevel", S.BaseLevel[owner] or 1)
+	else
+		slot.Sign:SetAttribute("OwnerName", "")
+		slot.Sign:SetAttribute("OwnerLevel", 0)
+	end
+end
+
+-- 금고 겉모습·3D 안내가 읽는 속성 갱신 (보관액 · 이자 · 보호막 · 손상 여부)
+function DZ.updateVaultVisuals(slot)
+	local owner = slot and slot.Owner
+	local vault = slot and slot.Vault
+	if not owner or not vault then return end
+	local now = os.clock()
+	local shielded = (S.BaseRaidCooldown[owner] or 0) > now
+	vault:SetAttribute("OwnerName", owner.DisplayName)
+	vault:SetAttribute("OwnerLevel", math.clamp(math.floor(tonumber(S.BaseLevel[owner]) or 1), 1, DZ.BaseMaxLevel))
+	vault:SetAttribute("Stored", math.max(0, math.floor(S.Vault[owner] or 0)))
+	vault:SetAttribute("Yield", math.max(0, math.floor(S.VaultYield[owner] or 0)))
+	vault:SetAttribute("Shielded", shielded)
+	vault:SetAttribute("Broken", slot.VaultBroken == true)
+	if slot.VaultCore and slot.VaultCore.Parent then
+		local lv = DZ.BaseLevels[math.clamp(math.floor(tonumber(S.BaseLevel[owner]) or 1), 1, DZ.BaseMaxLevel)]
+		if shielded then
+			slot.VaultCore.Color = Color3.fromRGB(80, 200, 255)
+		elseif slot.VaultBroken then
+			slot.VaultCore.Color = Color3.fromRGB(255, 70, 70)
+		else
+			slot.VaultCore.Color = lv.Accent
+		end
+	end
+end
+
+function DZ.clearDynamicBase(slot)
+	if slot.BaseFolder then slot.BaseFolder:Destroy() end
+	slot.BaseFolder = nil
+	slot.Folder = nil
+	slot.Door = nil
+	slot.DoorHP = 0
+	slot.DoorMaxHP = 0
+	slot.DoorBrokenUntil = 0
+	slot.DoorWarned = false
+	slot.Vault = nil
+	slot.VaultCore = nil
+	slot.VaultPrompt = nil
+	slot.VaultHP = 0
+	slot.VaultMaxHP = 0
+	slot.VaultBroken = false
+	slot.VaultShieldRing = nil
+	slot.Terminal = nil
+	slot.TerminalPrompt = nil
+	slot.TurretModels = {}
+	slot.LaserModels = {}
+	slot.GuardModel = nil
+	slot.Guard = nil
+	DZ.updateBaseSign(slot)
+end
+
+-- 슬롯 위에 기지 건물을 세움 (처음 배정·업그레이드·불러오기 뒤에 호출)
+function DZ.buildBaseOnSlot(slot, player)
+	if not slot or not player or not slot.SlotFolder then return end
+	DZ.clearDynamicBase(slot)
+	local cfg = DZ.BaseConfig
+	local lv, level = DZ.baseLevelConfig(S.BaseLevel[player])
+	local def = S.BaseDefenses[player] or DZ.defaultBaseDefenses()
+	local folder = Instance.new("Folder")
+	folder.Name = "Base_" .. tostring(slot.Index)
+	folder.Parent = slot.SlotFolder
+	slot.BaseFolder = folder
+	slot.Folder = folder
+
+	local x, z, topY, dirX, half = slot.X, slot.Z, slot.TopY, slot.DirX, cfg.HalfSize
+	local wallH = cfg.WallHeight
+	local wallT = cfg.WallThick
+	local wallY = topY + wallH * 0.5
+
+	-- ① 바닥 + 네온 테두리
+	newMapPart(folder, "BaseFloor", Vector3.new(half * 2, 0.5, half * 2), CFrame.new(x, topY - 0.25, z), Color3.fromRGB(30, 34, 44), Enum.Material.DiamondPlate)
+	local line = lv.Accent
+	local lineY = topY + 0.04
+	newMapPart(folder, "FloorTrimBack", Vector3.new(half * 2 - 1.6, 0.08, 0.4), CFrame.new(x, lineY, z - (half - 1.2)), line, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(folder, "FloorTrimNorth", Vector3.new(0.4, 0.08, half * 2 - 1.6), CFrame.new(x, lineY, z - (half - 1.2)), line, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(folder, "FloorTrimSouth", Vector3.new(0.4, 0.08, half * 2 - 1.6), CFrame.new(x, lineY, z + (half - 1.2)), line, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+
+	-- ② 외벽 3면 + 입구 쪽 벽 2조각 (가운데는 문 폭 8스터드 비움)
+	newMapPart(folder, "WallBack", Vector3.new(wallT, wallH, half * 2), CFrame.new(x - dirX * (half - wallT * 0.5), wallY, z), lv.WallColor, lv.WallMaterial)
+	newMapPart(folder, "WallNorth", Vector3.new(half * 2, wallH, wallT), CFrame.new(x, wallY, z - (half - wallT * 0.5)), lv.WallColor, lv.WallMaterial)
+	newMapPart(folder, "WallSouth", Vector3.new(half * 2, wallH, wallT), CFrame.new(x, wallY, z + (half - wallT * 0.5)), lv.WallColor, lv.WallMaterial)
+	local doorHalf = cfg.DoorHalfWidth
+	local segLen = half - doorHalf
+	local segCenter = doorHalf + segLen * 0.5
+	newMapPart(folder, "WallFrontA", Vector3.new(wallT, wallH, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), wallY, z - segCenter), lv.WallColor, lv.WallMaterial)
+	newMapPart(folder, "WallFrontB", Vector3.new(wallT, wallH, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), wallY, z + segCenter), lv.WallColor, lv.WallMaterial)
+
+	-- ③ 벽 위 네온 테두리 (레벨 색)
+	local trimY = topY + wallH + 0.14
+	local trimOpts = { canCollide = false, canQuery = false, castShadow = false }
+	newMapPart(folder, "WallTrimBack", Vector3.new(wallT + 0.2, 0.26, half * 2), CFrame.new(x - dirX * (half - wallT * 0.5), trimY, z), lv.Accent, Enum.Material.Neon, trimOpts)
+	newMapPart(folder, "WallTrimNorth", Vector3.new(half * 2, 0.26, wallT + 0.2), CFrame.new(x, trimY, z - (half - wallT * 0.5)), lv.Accent, Enum.Material.Neon, trimOpts)
+	newMapPart(folder, "WallTrimSouth", Vector3.new(half * 2, 0.26, wallT + 0.2), CFrame.new(x, trimY, z + (half - wallT * 0.5)), lv.Accent, Enum.Material.Neon, trimOpts)
+	newMapPart(folder, "WallTrimFrontA", Vector3.new(wallT + 0.2, 0.26, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), trimY, z - segCenter), lv.Accent, Enum.Material.Neon, trimOpts)
+	newMapPart(folder, "WallTrimFrontB", Vector3.new(wallT + 0.2, 0.26, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), trimY, z + segCenter), lv.Accent, Enum.Material.Neon, trimOpts)
+
+	-- ④ 출입문 (주인은 가까이 가면 자동으로 열림 · 침입자는 공격해서 부숴야함)
+	local doorMax = math.floor(lv.DoorMaxHP * (((tonumber(def.shield) or 0) >= 1) and DZ.BaseDefenses.shield.DoorMult or 1))
+	local door = newMapPart(folder, "ShieldDoor", Vector3.new(1.0, cfg.DoorHeight, doorHalf * 2), CFrame.new(x + dirX * (half - 0.6), topY + cfg.DoorHeight * 0.5, z), lv.Accent, Enum.Material.ForceField)
+	door:SetAttribute("BaseIndex", slot.Index)
+	door:SetAttribute("DoorHP", doorMax)
+	door:SetAttribute("DoorMaxHP", doorMax)
+	slot.Door = door
+	slot.DoorMaxHP = doorMax
+	slot.DoorHP = doorMax
+	slot.DoorBrokenUntil = 0
+	slot.DoorWarned = false
+
+	-- ⑤ 금고 (뒤쪽 가운데) + 금고 문 코어 + E 홀드(2.5초) 약탈 프롬프트
+	local vaultX = x - dirX * (half - 5.5)
+	local vault = newMapPart(folder, "Vault", Vector3.new(5, 5, 6), CFrame.new(vaultX, topY + 2.5, z), lv.VaultColor, Enum.Material.Metal)
+	vault:SetAttribute("DZ_WorldText", "basevault")
+	vault:SetAttribute("BaseIndex", slot.Index)
+	slot.Vault = vault
+	slot.VaultMaxHP = lv.VaultMaxHP
+	slot.VaultHP = lv.VaultMaxHP
+	slot.VaultBroken = false
+	local core = newMapPart(folder, "VaultCore", Vector3.new(0.6, 3.2, 3.6), CFrame.new(vaultX + dirX * 2.6, topY + 2.5, z), lv.Accent, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	slot.VaultCore = core
+	addPointLight(core, lv.Accent, 1.5, 14)
+	slot.VaultPrompt = DZ.addPrompt(vault, "raidVault", tostring(slot.Index), "금고 털기", "Raid Vault", "🏦 금고", "🏦 Vault", cfg.VaultRadius + 2, cfg.RaidHoldTime)
+	if slot.VaultPrompt then
+		slot.VaultPrompt.Enabled = false
+	end
+
+	-- ⑥ 기지 관리 단말기 (입구 안쪽 옆 — E 키/터치로 기지 관리 창)
+	local termX = x + dirX * (half - 4.5)
+	local termZ = z - 7
+	local terminal = newMapPart(folder, "BaseTerminal", Vector3.new(2.4, 2.6, 1.8), CFrame.new(termX, topY + 1.3, termZ), Color3.fromRGB(36, 44, 62), Enum.Material.Metal)
+	local screen = newMapPart(folder, "BaseTerminalScreen", Vector3.new(0.24, 1.2, 1.3), CFrame.new(termX + dirX * 1.26, topY + 1.65, termZ), Color3.fromRGB(0, 190, 205), Enum.Material.Neon, { canCollide = false, castShadow = false })
+	screen:SetAttribute("DZ_WorldText", "baseterminal")
+	addPointLight(screen, Color3.fromRGB(0, 190, 205), 1.2, 12)
+	slot.Terminal = terminal
+	slot.TerminalPrompt = DZ.addPrompt(terminal, "baseTerminal", tostring(slot.Index), "기지 관리", "Manage Base", "🏰 내 기지 단말기", "🏰 My Base Terminal", 9)
+	if slot.TerminalPrompt then
+		slot.TerminalPrompt.Enabled = false
+	end
+
+	-- ⑦ 방어 시설 + 안내판/금고 속성
+	DZ.rebuildBaseDefenses(slot)
+	DZ.updateBaseSign(slot)
+	DZ.updateVaultVisuals(slot)
+end
+
+-- 기지 상태를 HUD·기지 관리 창이 읽는 Attribute 로 올림
+function DZ.pushBaseAttributes(player)
+	if not player or not player.Parent then return end
+	local slotIndex = S.BaseSlot[player] or 0
+	local slot = slotIndex > 0 and DZ.BaseSlots[slotIndex] or nil
+	local lv, level = DZ.baseLevelConfig(S.BaseLevel[player])
+	local def = S.BaseDefenses[player] or DZ.defaultBaseDefenses()
+	player:SetAttribute("BaseSlot", slotIndex)
+	player:SetAttribute("BaseLevel", level)
+	player:SetAttribute("VaultCoins", math.max(0, math.floor(S.Vault[player] or 0)))
+	player:SetAttribute("VaultYield", math.max(0, math.floor(S.VaultYield[player] or 0)))
+	player:SetAttribute("VaultCap", lv.VaultCap)
+	player:SetAttribute("VaultMaxHP", lv.VaultMaxHP)
+	player:SetAttribute("VaultHP", math.floor((slot and slot.VaultHP) or lv.VaultMaxHP))
+	player:SetAttribute("Def_turret", math.floor(tonumber(def.turret) or 0))
+	player:SetAttribute("Def_laser", math.floor(tonumber(def.laser) or 0))
+	player:SetAttribute("Def_guard", math.floor(tonumber(def.guard) or 0))
+	player:SetAttribute("Def_shield", math.floor(tonumber(def.shield) or 0))
+	player:SetAttribute("BaseRaided", math.max(0, math.floor(S.BaseRaided[player] or 0)))
+	player:SetAttribute("BaseRaidsDone", math.max(0, math.floor(S.BasesRaidedBy[player] or 0)))
+end
+
+-- 빈 기지 슬롯을 찾아 배정 + 기지 건축
+function DZ.assignBaseSlot(player)
+	if not player or not player.Parent then return 0 end
+	if #DZ.BaseSlots == 0 then
+		S.BaseSlot[player] = 0
+		DZ.pushBaseAttributes(player)
+		return 0
+	end
+	for index = 1, DZ.BaseConfig.SlotCount do
+		local slot = DZ.BaseSlots[index]
+		if slot and slot.Owner == nil then
+			slot.Owner = player
+			S.BaseSlot[player] = index
+			if not S.BaseDefenses[player] then S.BaseDefenses[player] = DZ.defaultBaseDefenses() end
+			DZ.buildBaseOnSlot(slot, player)
+			DZ.pushBaseAttributes(player)
+			notify(player, T(player, "baseAssigned", index), "good")
+			return index
+		end
+	end
+	S.BaseSlot[player] = 0
+	DZ.pushBaseAttributes(player)
+	notify(player, T(player, "baseFull"), "warn")
+	return 0
+end
+
+-- 퇴장 시 기지 철거 · 슬롯 반납
+function DZ.releaseBaseSlot(player)
+	local index = S.BaseSlot[player] or 0
+	if index > 0 then
+		local slot = DZ.BaseSlots[index]
+		if slot and slot.Owner == player then
+			DZ.clearDynamicBase(slot)
+			slot.Owner = nil
+			DZ.updateBaseSign(slot)
+		end
+	end
+	S.BaseSlot[player] = nil
+	S.VaultHoldStart[player] = nil
+	S.IntruderInBase[player] = nil
+	S.LaserSlowUntil[player] = nil
+end
+
+-- ── 방어 시설 피격 처리 (침입자의 검·총·수류탄) ──
+function DZ.damageBaseDoor(slot, amount)
+	if not slot or not slot.Door or not slot.Door.Parent then return false end
+	local now = os.clock()
+	if slot.DoorHP <= 0 or slot.DoorBrokenUntil > now then return false end
+	slot.DoorHP = math.max(0, slot.DoorHP - math.max(1, math.floor(amount)))
+	slot.Door:SetAttribute("DoorHP", slot.DoorHP)
+	if slot.DoorHP <= 0 then
+		slot.DoorBrokenUntil = now + DZ.BaseConfig.DoorRebuildTime
+		slot.DoorWarned = true
+		slot.Door.CanCollide = false
+		slot.Door.Transparency = 0.85
+		if slot.Owner then
+			notify(slot.Owner, T(slot.Owner, "baseDoorWarn", DZ.BaseConfig.DoorRebuildTime), "bad")
+		end
+	end
+	return true
+end
+
+function DZ.damageBaseTurret(slot, index, amount)
+	local turret = slot and slot.TurretModels and slot.TurretModels[index]
+	if not turret or not turret.Alive then return false end
+	turret.HP = math.max(0, turret.HP - math.max(1, math.floor(amount)))
+	if turret.HP <= 0 then
+		turret.Alive = false
+		turret.DeadUntil = os.clock() + DZ.BaseConfig.TurretRespawnTime
+		DZ.setTurretAliveVisual(turret, false)
+		if slot.Owner then
+			notify(slot.Owner, T(slot.Owner, "baseTurretDead", DZ.BaseConfig.TurretRespawnTime), "bad")
+		end
+	end
+	return true
+end
+
+function DZ.damageBaseGuard(slot, amount)
+	local guard = slot and slot.Guard
+	if not guard or not guard.Alive then return false end
+	guard.HP = math.max(0, guard.HP - math.max(1, math.floor(amount)))
+	if guard.HP <= 0 then
+		guard.Alive = false
+		guard.RespawnAt = os.clock() + DZ.BaseConfig.GuardRespawnTime
+		DZ.setGuardVisible(slot, false)
+		if slot.Owner then
+			notify(slot.Owner, T(slot.Owner, "baseGuardDead", DZ.BaseConfig.GuardRespawnTime), "bad")
+		end
+	end
+	return true
+end
+
+function DZ.damageBaseVault(slot, amount)
+	if not slot or not slot.Vault then return false end
+	if slot.VaultBroken then return false end
+	slot.VaultHP = math.max(0, slot.VaultHP - math.max(1, math.floor(amount)))
+	if slot.VaultHP <= 0 then
+		slot.VaultBroken = true
+		if slot.Owner then
+			notify(slot.Owner, T(slot.Owner, "baseVaultBroken"), "bad")
+		end
+	end
+	return true
+end
+
+-- 침입자가 노릴 수 있는 기지 목표물 목록 (출입문 · 금고 · 포탑 · 경비 로봇)
+function DZ.collectBaseTargets(slot)
+	local targets = {}
+	if not slot then return targets end
+	local now = os.clock()
+	if slot.Door and slot.Door.Parent and slot.DoorHP > 0 and slot.DoorBrokenUntil <= now then
+		table.insert(targets, { Kind = "door", Pos = slot.Door.Position, Radius = 2.8 })
+	end
+	if slot.Vault and slot.Vault.Parent and not slot.VaultBroken then
+		table.insert(targets, { Kind = "vault", Pos = slot.Vault.Position, Radius = 3.6 })
+	end
+	for i, turret in ipairs(slot.TurretModels or {}) do
+		if turret.Alive then
+			table.insert(targets, { Kind = "turret", Index = i, Pos = turret.Pos, Radius = 1.9 })
+		end
+	end
+	if slot.Guard and slot.Guard.Alive then
+		table.insert(targets, { Kind = "guard", Pos = slot.Guard.Pos + Vector3.new(0, 2.2, 0), Radius = 2.1 })
+	end
+	return targets
+end
+
+function DZ.applyBaseTargetDamage(slot, target, amount)
+	if not target then return false end
+	if target.Kind == "door" then
+		return DZ.damageBaseDoor(slot, amount)
+	elseif target.Kind == "vault" then
+		return DZ.damageBaseVault(slot, amount)
+	elseif target.Kind == "turret" then
+		return DZ.damageBaseTurret(slot, target.Index, amount)
+	elseif target.Kind == "guard" then
+		return DZ.damageBaseGuard(slot, amount)
+	end
+	return false
+end
+
+function DZ.baseTargetName(player, target)
+	local ko = getLocale(player) == "ko"
+	if not target then return "?" end
+	if target.Kind == "door" then
+		return ko and "출입문" or "Shield Door"
+	elseif target.Kind == "vault" then
+		return ko and "금고" or "Vault"
+	elseif target.Kind == "turret" then
+		return ko and "자동 포탑" or "Auto Turret"
+	elseif target.Kind == "guard" then
+		return ko and "경비 로봇" or "Base Guard"
+	end
+	return "?"
+end
+
+-- ── 단말기(E) → 기지 관리 창 열기 ──
+function DZ.onBaseTerminalTriggered(player, payload)
+	if not player or not player.Parent then return end
+	local index = tonumber(payload) or 0
+	local ownIndex = S.BaseSlot[player] or 0
+	local slot = DZ.BaseSlots[index]
+	if not slot or ownIndex ~= index or not slot.Owner or slot.Owner ~= player then
+		notify(player, T(player, "baseTerminalDeny"), "warn")
+		return
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return end
+	if not DZ.isInsideBase(slot, root.Position, 0.6) then
+		notify(player, T(player, "baseTerminalDeny"), "warn")
+		return
+	end
+	if slot.Terminal and slot.Terminal.Parent then
+		local offset = root.Position - slot.Terminal.Position
+		if Vector3.new(offset.X, 0, offset.Z).Magnitude > DZ.BaseConfig.TerminalPromptRange + 4 then
+			notify(player, T(player, "baseTerminalDeny"), "warn")
+			return
+		end
+	end
+	UiRemote:FireClient(player, "openBase")
+end
+
+-- ── 금고 E 홀드 프롬프트가 끝났을 때 (Triggered) ──
+function DZ.onVaultPromptTriggered(player, payload)
+	if not player or not player.Parent then return end
+	local index = tonumber(payload) or 0
+	local slot = DZ.BaseSlots[index]
+	if not slot then return end
+	if not slot.Owner then
+		notify(player, T(player, "raidVaultEmptySlot"), "info")
+		return
+	end
+	if slot.Owner == player then
+		notify(player, T(player, "raidVaultOwner"), "info")
+		return
+	end
+	DZ.performBaseRaid(player, slot, true)
+end
+
+-- ── 금고 털기 실행 (서버 검증: 기지 안 · 금고 근처 · 2.5초 홀드 · 보호막) ──
+function DZ.performBaseRaid(raider, slot, verifyHold)
+	if not raider or not raider.Parent then return false end
+	local owner = slot and slot.Owner
+	if not owner then return false end
+	if owner == raider then
+		notify(raider, T(raider, "raidVaultOwner"), "info")
+		return false
+	end
+	local character = raider.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return false end
+	local now = os.clock()
+	if not DZ.isInsideBase(slot, root.Position, 1.5) then
+		notify(raider, T(raider, "raidVaultTooFar"), "warn")
+		return false
+	end
+	local vaultPos = (slot.Vault and slot.Vault.Position) or Vector3.new(slot.X, slot.TopY, slot.Z)
+	local offset = root.Position - vaultPos
+	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
+	if flat > DZ.BaseConfig.VaultRadius + 3 then
+		notify(raider, T(raider, "raidVaultTooFar"), "warn")
+		return false
+	end
+	if verifyHold then
+		local holdStart = S.VaultHoldStart[raider]
+		if not holdStart or (now - holdStart) < (DZ.BaseConfig.RaidHoldTime - 0.3) then
+			notify(raider, T(raider, "raidVaultHold"), "warn")
+			return false
+		end
+	end
+	local shieldUntil = S.BaseRaidCooldown[owner] or 0
+	if shieldUntil > now then
+		local remain = math.ceil(shieldUntil - now)
+		notify(raider, T(raider, "raidVaultShield", DZ.formatClock(remain)), "warn")
+		return false
+	end
+
+	local cfg = DZ.BaseConfig
+	local lv, level = DZ.baseLevelConfig(S.BaseLevel[owner])
+	local def = S.BaseDefenses[owner] or DZ.defaultBaseDefenses()
+	local vault = math.max(0, math.floor(S.Vault[owner] or 0))
+	local yield = math.max(0, math.floor(S.VaultYield[owner] or 0))
+	local rate = cfg.RaidStealRate + (lv.StealBonus or 0)
+	if (tonumber(def.shield) or 0) >= 1 then
+		rate = rate - cfg.ShieldStealReduce
+	end
+	if slot.VaultBroken then
+		rate = rate + cfg.VaultBreakStealBonus
+	end
+	rate = math.clamp(rate, 0.05, 0.6)
+	local stolen = math.floor(vault * rate)
+	local stolenYield = math.floor(yield * cfg.RaidYieldRate)
+	S.Vault[owner] = vault - stolen
+	S.VaultYield[owner] = yield - stolenYield
+	local rawReward = stolen + stolenYield
+	local rewardCoins = math.max(cfg.RaidMinCoins, rawReward)
+	local rewardGems = math.clamp(cfg.RaidGemBase + math.floor(stolen / cfg.RaidGemPerCoin), cfg.RaidGemBase, cfg.RaidGemMax)
+	Cash[raider] = (Cash[raider] or 0) + rewardCoins
+	pushCash(raider)
+	DZ.addGems(raider, rewardGems)
+	S.BasesRaidedBy[raider] = (S.BasesRaidedBy[raider] or 0) + 1
+	S.BaseRaided[owner] = (S.BaseRaided[owner] or 0) + 1
+	S.BaseRaidCooldown[owner] = now + cfg.RaidCooldown
+	slot.VaultHP = math.max(0, slot.VaultHP - math.max(10, math.floor(stolen * 0.25)))
+	slot.VaultBroken = slot.VaultHP <= 0
+	S.VaultHoldStart[raider] = nil
+	-- 🚨 금고를 턴 대가: 수배 ★+1 · 현상금 증가
+	DZ.addWanted(raider, 1, cfg.RaidBounty + math.floor(stolen * 0.5))
+	if rawReward >= cfg.RaidMinCoins then
+		notify(raider, T(raider, "raidSuccess", owner.DisplayName, formatNumber(stolen), formatNumber(rewardCoins), rewardGems, cfg.RaidCooldown), "good")
+	else
+		notify(raider, T(raider, "raidBonusCoins", formatNumber(rewardCoins), rewardGems, cfg.RaidCooldown), "good")
+	end
+	notify(owner, T(owner, "raidVictim", raider.DisplayName, formatNumber(stolen), cfg.RaidCooldown), "bad")
+	notifyAll("raidBroadcast", "event", raider.DisplayName, owner.DisplayName, formatNumber(stolen))
+	DZ.pushBaseAttributes(owner)
+	DZ.pushBaseAttributes(raider)
+	DZ.updateVaultVisuals(slot)
+	savePlayerData(owner)
+	savePlayerData(raider)
+	refreshRankingBoard()
+	refreshBountyBoard()
+	return true
+end
+
+-- 기지 관리 요청은 '내 기지 안'에서만 허용
+function DZ.requireOwnBase(player)
+	local index = S.BaseSlot[player] or 0
+	local slot = index > 0 and DZ.BaseSlots[index] or nil
+	if not slot or slot.Owner ~= player then return nil end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return nil end
+	if not DZ.isInsideBase(slot, root.Position, 1.5) then return nil end
+	return slot
+end
+
+-- 클라이언트 → 서버 : 기지 업그레이드 · 금고 예치/출금 · 방어 시설 구매
+function DZ.onBaseRequest(player, action, key)
+	if not player or not player.Parent then return end
+	if type(action) ~= "string" then return end
+	local slot = DZ.requireOwnBase(player)
+	if not slot then
+		notify(player, T(player, "baseLocked"), "warn")
+		return
+	end
+	local lang = getLocale(player)
+
+	if action == "upgradeCoin" or action == "upgradeGem" then
+		local _, level = DZ.baseLevelConfig(S.BaseLevel[player])
+		if level >= DZ.BaseMaxLevel then
+			notify(player, T(player, "baseMaxLevel"), "warn")
+			return
+		end
+		local lv = DZ.BaseLevels[level]
+		if action == "upgradeCoin" then
+			if (Cash[player] or 0) < lv.UpgradeCoin then
+				notify(player, T(player, "baseUpgradeCoins", formatNumber(lv.UpgradeCoin), formatNumber(Cash[player] or 0)), "bad")
+				return
+			end
+			Cash[player] = (Cash[player] or 0) - lv.UpgradeCoin
+			pushCash(player)
+		else
+			if (S.Gems[player] or 0) < lv.UpgradeGem then
+				notify(player, T(player, "baseUpgradeGems", lv.UpgradeGem, S.Gems[player] or 0), "bad")
+				return
+			end
+			DZ.spendGems(player, lv.UpgradeGem)
+		end
+		S.BaseLevel[player] = level + 1
+		local newLv = DZ.BaseLevels[level + 1]
+		DZ.buildBaseOnSlot(slot, player)
+		local displayName = (lang == "ko") and newLv.Name_ko or newLv.Name_en
+		notify(player, T(player, "baseUpgraded", level + 1, displayName, formatNumber(newLv.VaultCap), newLv.VaultMaxHP, math.floor(newLv.InterestRate * 100 + 0.5)), "good")
+		DZ.pushBaseAttributes(player)
+		savePlayerData(player)
+		refreshRankingBoard()
+		return
+	end
+
+	if action == "deposit" then
+		local lv = DZ.baseLevelConfig(S.BaseLevel[player])
+		local cap = lv.VaultCap
+		local vault = math.max(0, math.floor(S.Vault[player] or 0))
+		local space = math.max(0, cap - vault)
+		local cash = math.max(0, math.floor(Cash[player] or 0))
+		if space <= 0 then
+			notify(player, T(player, "vaultDepositFull", formatNumber(cap)), "warn")
+			return
+		end
+		local want = 0
+		if key == "max" then
+			want = math.min(cash, space)
+		else
+			want = math.min(math.max(0, math.floor(tonumber(key) or 0)), space, cash)
+		end
+		if cash <= 0 or want <= 0 then
+			notify(player, T(player, "vaultDepositNoCash"), "info")
+			return
+		end
+		Cash[player] = cash - want
+		S.Vault[player] = vault + want
+		local now = os.clock()
+		if (S.VaultInterestAt[player] or 0) <= now then
+			S.VaultInterestAt[player] = now + DZ.BaseConfig.InterestInterval
+		end
+		pushCash(player)
+		DZ.pushBaseAttributes(player)
+		DZ.updateVaultVisuals(slot)
+		savePlayerData(player)
+		refreshRankingBoard()
+		notify(player, T(player, "vaultDeposit", formatNumber(want), formatNumber(vault + want), formatNumber(cap)), "good")
+		return
+	end
+
+	if action == "withdraw" then
+		local vault = math.max(0, math.floor(S.Vault[player] or 0))
+		local yield = math.max(0, math.floor(S.VaultYield[player] or 0))
+		local total = vault + yield
+		if total <= 0 then
+			notify(player, T(player, "vaultEmpty"), "info")
+			return
+		end
+		S.Vault[player] = 0
+		S.VaultYield[player] = 0
+		S.VaultInterestAt[player] = 0
+		Cash[player] = (Cash[player] or 0) + total
+		pushCash(player)
+		DZ.pushBaseAttributes(player)
+		DZ.updateVaultVisuals(slot)
+		savePlayerData(player)
+		refreshRankingBoard()
+		notify(player, T(player, "vaultWithdraw", formatNumber(total), formatNumber(vault), formatNumber(yield)), "good")
+		return
+	end
+
+	if action == "defense" then
+		local defKey = key
+		local def = (type(defKey) == "string") and DZ.BaseDefenses[defKey] or nil
+		if not def then return end
+		local owned = S.BaseDefenses[player]
+		if not owned then
+			owned = DZ.defaultBaseDefenses()
+			S.BaseDefenses[player] = owned
+		end
+		local count = math.clamp(math.floor(tonumber(owned[defKey]) or 0), 0, def.Max)
+		local displayName = (lang == "ko") and def.Name_ko or def.Name_en
+		if count >= def.Max then
+			notify(player, T(player, "baseDefenseMax", displayName, def.Max), "warn")
+			return
+		end
+		local price = def.Prices[count + 1] or def.Prices[1] or 0
+		if def.Currency == "gem" then
+			if (S.Gems[player] or 0) < price then
+				notify(player, T(player, "baseDefenseGems", displayName, price, S.Gems[player] or 0), "bad")
+				return
+			end
+			DZ.spendGems(player, price)
+		else
+			if (Cash[player] or 0) < price then
+				notify(player, T(player, "baseDefenseCoins", displayName, formatNumber(price), formatNumber(Cash[player] or 0)), "bad")
+				return
+			end
+			Cash[player] = (Cash[player] or 0) - price
+			pushCash(player)
+		end
+		owned[defKey] = count + 1
+		if defKey == "shield" then
+			local lv = DZ.baseLevelConfig(S.BaseLevel[player])
+			slot.DoorMaxHP = math.floor(lv.DoorMaxHP * def.DoorMult)
+			slot.DoorHP = slot.DoorMaxHP
+			if slot.Door and slot.Door.Parent then
+				slot.Door:SetAttribute("DoorHP", slot.DoorHP)
+				slot.Door:SetAttribute("DoorMaxHP", slot.DoorMaxHP)
+			end
+		end
+		DZ.rebuildBaseDefenses(slot)
+		DZ.pushBaseAttributes(player)
+		DZ.updateBaseSign(slot)
+		DZ.updateVaultVisuals(slot)
+		savePlayerData(player)
+		refreshRankingBoard()
+		local priceLabel = (def.Currency == "gem") and (tostring(price) .. "💎") or (formatNumber(price) .. " 코인")
+		notify(player, T(player, "baseDefenseBought", displayName, priceLabel), "good")
+		return
+	end
+end
+
+-- ── 기지 상시 처리 (0.1초마다) : 출입문 · 단말기/금고 프롬프트 · 포탑 · 레이저 · 경비 로봇 · 금고 이자 ──
+function DZ.updateBases(dt)
+	dt = dt or 0.1
+	local now = os.clock()
+	local cfg = DZ.BaseConfig
+
+	-- ① 레이저 둔화가 끝난 플레이어 이동속도 복구
+	for _, player in ipairs(Players:GetPlayers()) do
+		local untilAt = S.LaserSlowUntil[player]
+		if untilAt and now >= untilAt then
+			S.LaserSlowUntil[player] = nil
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.Health > 0 then
+				humanoid.WalkSpeed = getWalkSpeed(player)
+			end
+		end
+	end
+
+	for index = 1, #DZ.BaseSlots do
+		local slot = DZ.BaseSlots[index]
+		local owner = slot and slot.Owner
+		if slot and owner and owner.Parent and slot.Folder and slot.Folder.Parent then
+			-- ② 침입자 목록 (기지 안에 살아 있는 '다른 플레이어')
+			local intruders = {}
+			local intruderSet = {}
+			for _, player in ipairs(Players:GetPlayers()) do
+				if player ~= owner then
+					local character = player.Character
+					local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+					local root = character and character:FindFirstChild("HumanoidRootPart")
+					if humanoid and root and humanoid.Health > 0 and DZ.isInsideBase(slot, root.Position, 0.6) then
+						table.insert(intruders, { Player = player, Root = root, Humanoid = humanoid })
+						intruderSet[player] = true
+					end
+				end
+			end
+
+			-- ③ 침입 시작 알림 (기지 주인에게 토스트) · 기지 밖으로 나간 침입자 정리
+			for _, intruder in ipairs(intruders) do
+				local p = intruder.Player
+				if (S.IntruderInBase[p] or 0) ~= index then
+					S.IntruderInBase[p] = index
+					notify(owner, T(owner, "baseIntruderWarn", p.DisplayName), "bad")
+				end
+			end
+			for p, slotIndex in pairs(S.IntruderInBase) do
+				if slotIndex == index and not intruderSet[p] then
+					S.IntruderInBase[p] = nil
+					S.VaultHoldStart[p] = nil
+				end
+			end
+
+			-- ④ 출입문 — 주인이 가까이 오면 자동 열림 · 침입자는 막힘 · 부서지면 일정 시간 뒤 자동 복구
+			local door = slot.Door
+			if door and door.Parent then
+				if slot.DoorBrokenUntil > 0 and now >= slot.DoorBrokenUntil then
+					slot.DoorBrokenUntil = 0
+					slot.DoorHP = slot.DoorMaxHP
+					door:SetAttribute("DoorHP", slot.DoorHP)
+					if slot.DoorWarned then
+						slot.DoorWarned = false
+						notify(owner, T(owner, "baseDoorRepaired"), "info")
+					end
+				end
+				if slot.DoorBrokenUntil > now then
+					door.CanCollide = false
+					door.Transparency = 0.85
+				else
+					local ownerRoot = owner.Character and owner.Character:FindFirstChild("HumanoidRootPart")
+					local ownerNear = false
+					if ownerRoot then
+						local off = ownerRoot.Position - door.Position
+						ownerNear = Vector3.new(off.X, 0, off.Z).Magnitude <= cfg.OwnerDoorOpenRange
+					end
+					if ownerNear then
+						door.CanCollide = false
+						door.Transparency = 0.45
+					else
+						door.CanCollide = true
+						door.Transparency = 0.0
+					end
+				end
+			end
+
+			-- ⑤ 단말기 프롬프트는 주인이 기지 안에서 단말기 가까이 있을 때만 켜짐
+			if slot.TerminalPrompt and slot.Terminal then
+				local ownerCharacter = owner.Character
+				local ownerRoot = ownerCharacter and ownerCharacter:FindFirstChild("HumanoidRootPart")
+				local ownerHuman = ownerCharacter and ownerCharacter:FindFirstChildOfClass("Humanoid")
+				local canUse = false
+				if ownerRoot and ownerHuman and ownerHuman.Health > 0 and DZ.isInsideBase(slot, ownerRoot.Position, 0.6) then
+					local off = ownerRoot.Position - slot.Terminal.Position
+					canUse = Vector3.new(off.X, 0, off.Z).Magnitude <= cfg.TerminalPromptRange
+				end
+				if slot.TerminalPrompt.Enabled ~= canUse then
+					slot.TerminalPrompt.Enabled = canUse
+				end
+			end
+
+			-- ⑥ 금고 : 보호막 · 약탈 프롬프트 · 홀드 시작 기록 · 체력 자연 회복
+			local shielded = (S.BaseRaidCooldown[owner] or 0) > now
+			if slot.VaultPrompt then
+				local enabled = (#intruders > 0) and not shielded
+				if slot.VaultPrompt.Enabled ~= enabled then
+					slot.VaultPrompt.Enabled = enabled
+				end
+			end
+			if slot.Vault then
+				for _, intruder in ipairs(intruders) do
+					local p = intruder.Player
+					local off = intruder.Root.Position - slot.Vault.Position
+					local flat = Vector3.new(off.X, 0, off.Z).Magnitude
+					if flat <= cfg.VaultRadius + 4 then
+						if not S.VaultHoldStart[p] then
+							S.VaultHoldStart[p] = now
+						end
+					else
+						S.VaultHoldStart[p] = nil
+					end
+				end
+			end
+			if #intruders == 0 and not slot.VaultBroken and slot.VaultHP < slot.VaultMaxHP then
+				slot.VaultHP = math.min(slot.VaultMaxHP, slot.VaultHP + cfg.VaultRegenPerSec * dt)
+			end
+
+			-- ⑦ 자동 포탑 — 사거리 안 침입자에게 레이저 궤적 + 데미지
+			local turretDef = DZ.BaseDefenses.turret
+			for _, turret in ipairs(slot.TurretModels or {}) do
+				if not turret.Alive then
+					if turret.DeadUntil > 0 and now >= turret.DeadUntil then
+						turret.DeadUntil = 0
+						turret.Alive = true
+						turret.HP = turret.MaxHP
+						DZ.setTurretAliveVisual(turret, true)
+						notify(owner, T(owner, "baseTurretBack"), "good")
+					end
+				else
+					local best, bestDist = nil, turretDef.Range
+					for _, intruder in ipairs(intruders) do
+						local off = intruder.Root.Position - turret.Pos
+						local dist = Vector3.new(off.X, 0, off.Z).Magnitude
+						if dist <= bestDist then
+							bestDist = dist
+							best = intruder
+						end
+					end
+					if best and now - (turret.LastShot or 0) >= turretDef.Cooldown then
+						turret.LastShot = now
+						FxRemote:FireAllClients("tracer", turret.Pos, best.Root.Position, Color3.fromRGB(255, 90, 90))
+						DZ.applyPlayerDamage(nil, best.Player, turretDef.Damage, "turret")
+					end
+				end
+			end
+
+			-- ⑧ 레이저 함정 — 빔을 지나가는 침입자는 감전 데미지 + 둔화 (주인은 무시)
+			local laserDef = DZ.BaseDefenses.laser
+			for _, laser in ipairs(slot.LaserModels or {}) do
+				if now - (laser.LastZap or 0) >= cfg.LaserRecharge then
+					local hit = nil
+					for _, intruder in ipairs(intruders) do
+						local pos = intruder.Root.Position
+						local dx = math.abs(pos.X - laser.BeamX)
+						local dz = math.abs(pos.Z - slot.Z)
+						if dx <= laserDef.BeamRange and dz <= laser.BeamHalf + 1.5 and math.abs(pos.Y - laser.BeamY) <= 5 then
+							hit = intruder
+							break
+						end
+					end
+					if hit then
+						laser.LastZap = now
+						DZ.applyPlayerDamage(nil, hit.Player, laserDef.Damage, "laser")
+						if hit.Humanoid.Health > 0 then
+							hit.Humanoid.WalkSpeed = getWalkSpeed(hit.Player) * laserDef.SlowFactor
+							S.LaserSlowUntil[hit.Player] = now + laserDef.SlowTime
+						end
+						FxRemote:FireAllClients("shock", hit.Root.Position, Color3.fromRGB(255, 90, 90))
+					end
+				end
+			end
+
+			-- ⑨ 경비 로봇 — 기지 안 순찰 · 침입자 추격 · 공격
+			local guard = slot.Guard
+			local guardDef = DZ.BaseDefenses.guard
+			if guard and slot.GuardModel then
+				if not guard.Alive then
+					if guard.RespawnAt > 0 and now >= guard.RespawnAt then
+						guard.RespawnAt = 0
+						guard.Alive = true
+						guard.HP = guard.MaxHP
+						guard.Pos = guard.SpawnPos
+						DZ.setGuardVisible(slot, true)
+						DZ.setGuardPosition(slot, guard.Pos)
+						notify(owner, T(owner, "baseGuardBack"), "good")
+					end
+				else
+					local target, targetDist = nil, guardDef.AggroRange
+					for _, intruder in ipairs(intruders) do
+						local off = intruder.Root.Position - guard.Pos
+						local dist = Vector3.new(off.X, 0, off.Z).Magnitude
+						if dist <= targetDist then
+							targetDist = dist
+							target = intruder
+						end
+					end
+					local moved = false
+					if target then
+						local off = target.Root.Position - guard.Pos
+						local flat = Vector3.new(off.X, 0, off.Z)
+						local dist = flat.Magnitude
+						if dist > guardDef.Range * 0.85 then
+							local dir = (dist > 0.05) and flat.Unit or Vector3.new(0, 0, 1)
+							local step = math.min(guardDef.MoveSpeed * dt, dist - guardDef.Range * 0.75)
+							local nextPos = guard.Pos + dir * step
+							local half = cfg.HalfSize - 1.5
+							nextPos = Vector3.new(math.clamp(nextPos.X, slot.X - half, slot.X + half), slot.TopY, math.clamp(nextPos.Z, slot.Z - half, slot.Z + half))
+							guard.Pos = nextPos
+							moved = true
+						end
+						if dist <= guardDef.Range and now - (guard.LastAttack or 0) >= guardDef.Cooldown then
+							guard.LastAttack = now
+							DZ.applyPlayerDamage(nil, target.Player, guardDef.Damage, "guard")
+						end
+					end
+					if not moved and not target then
+						local points = DZ.getGuardPatrolPoints(slot)
+						local point = points[guard.PatrolIndex or 1] or points[1]
+						local off = point - guard.Pos
+						local flat = Vector3.new(off.X, 0, off.Z)
+						local dist = flat.Magnitude
+						if dist < 1.2 then
+							guard.PatrolIndex = ((guard.PatrolIndex or 1) % #points) + 1
+						else
+							local dir = flat.Unit
+							local step = math.min(guardDef.MoveSpeed * 0.55 * dt, dist)
+							guard.Pos = guard.Pos + dir * step
+						end
+					end
+					DZ.setGuardPosition(slot, guard.Pos)
+				end
+			end
+
+			-- ⑩ 금고 이자 (InterestInterval 초마다 — 예치금 × 레벨 이자율)
+			local vaultCoins = math.max(0, math.floor(S.Vault[owner] or 0))
+			if vaultCoins > 0 then
+				local nextAt = S.VaultInterestAt[owner] or 0
+				if nextAt <= 0 then
+					S.VaultInterestAt[owner] = now + cfg.InterestInterval
+				elseif now >= nextAt then
+					local lv = DZ.BaseLevels[math.clamp(math.floor(tonumber(S.BaseLevel[owner]) or 1), 1, DZ.BaseMaxLevel)]
+					local yieldNow = math.max(0, math.floor(S.VaultYield[owner] or 0))
+					local capYield = math.max(100, math.floor(vaultCoins * 0.5))
+					local totalGain = 0
+					local steps = 0
+					while now >= nextAt and steps < 20 do
+						local gain = math.floor(vaultCoins * lv.InterestRate)
+						if gain > 0 and yieldNow < capYield then
+							local add = math.min(gain, capYield - yieldNow)
+							yieldNow = yieldNow + add
+							totalGain = totalGain + add
+						end
+						nextAt = nextAt + cfg.InterestInterval
+						steps = steps + 1
+					end
+					S.VaultYield[owner] = yieldNow
+					S.VaultInterestAt[owner] = nextAt
+					DZ.pushBaseAttributes(owner)
+					DZ.updateVaultVisuals(slot)
+					if totalGain > 0 then
+						notify(owner, T(owner, "vaultInterest", formatNumber(totalGain), formatNumber(vaultCoins)), "info")
+						savePlayerData(owner)
+					end
+				end
+			else
+				S.VaultInterestAt[owner] = 0
+			end
+
+			-- ⑪ 보호막 · 금고 체력 Attribute + 금고 3D 표시 갱신
+			local remain = math.max(0, math.ceil((S.BaseRaidCooldown[owner] or 0) - now))
+			if owner:GetAttribute("RaidShieldRemain") ~= remain then
+				owner:SetAttribute("RaidShieldRemain", remain)
+			end
+			local vaultHPAttr = math.floor(slot.VaultHP)
+			if owner:GetAttribute("VaultHP") ~= vaultHPAttr then
+				owner:SetAttribute("VaultHP", vaultHPAttr)
+			end
+			local brokenAttr = slot.VaultBroken == true
+			if owner:GetAttribute("VaultBroken") ~= brokenAttr then
+				owner:SetAttribute("VaultBroken", brokenAttr)
+			end
+			DZ.updateVaultVisuals(slot)
+		end
+	end
+end
+
+-- 기지 설정(방어 시설 · 레벨)을 클라이언트가 읽는 Folder 로 배포
+function DZ.publishBaseConfig()
+	local old = ReplicatedStorage:FindFirstChild("DZ_BaseConfig")
+	if old then old:Destroy() end
+	local folder = Instance.new("Folder")
+	folder.Name = "DZ_BaseConfig"
+	folder.Parent = ReplicatedStorage
+	folder:SetAttribute("DefenseOrder", table.concat(DZ.BaseDefenseOrder, ","))
+	folder:SetAttribute("MaxLevel", DZ.BaseMaxLevel)
+	folder:SetAttribute("SlotCount", DZ.BaseConfig.SlotCount)
+	for _, key in ipairs(DZ.BaseDefenseOrder) do
+		local def = DZ.BaseDefenses[key]
+		local config = Instance.new("Configuration")
+		config.Name = "def_" .. key
+		config:SetAttribute("Key", key)
+		config:SetAttribute("Icon", def.Icon)
+		config:SetAttribute("Max", def.Max)
+		config:SetAttribute("Currency", def.Currency)
+		config:SetAttribute("Prices", table.concat({ tostring(def.Prices[1] or 0), tostring(def.Prices[2] or def.Prices[1] or 0) }, ","))
+		config:SetAttribute("Name_ko", def.Name_ko)
+		config:SetAttribute("Name_en", def.Name_en)
+		config:SetAttribute("Desc_ko", def.Desc_ko)
+		config:SetAttribute("Desc_en", def.Desc_en)
+		config.Parent = folder
+	end
+	for level = 1, DZ.BaseMaxLevel do
+		local lv = DZ.BaseLevels[level]
+		local config = Instance.new("Configuration")
+		config.Name = "level_" .. tostring(level)
+		config:SetAttribute("Level", level)
+		config:SetAttribute("Name_ko", lv.Name_ko)
+		config:SetAttribute("Name_en", lv.Name_en)
+		config:SetAttribute("VaultMaxHP", lv.VaultMaxHP)
+		config:SetAttribute("VaultCap", lv.VaultCap)
+		config:SetAttribute("InterestRate", lv.InterestRate)
+		config:SetAttribute("DoorMaxHP", lv.DoorMaxHP)
+		config:SetAttribute("UpgradeCoin", lv.UpgradeCoin)
+		config:SetAttribute("UpgradeGem", lv.UpgradeGem)
+		config.Parent = folder
+	end
+end
+
 -- ══════════════════════════════════════════════════════════════════════
 -- 👤 19. 플레이어 입장 / 캐릭터 생성 / 퇴장
 -- ══════════════════════════════════════════════════════════════════════
@@ -3972,6 +5475,10 @@ local function onCharacterSpawned(player, character)
 			dropBagOnDeath(player, character)
 			ZoneStates[player] = nil
 			player:SetAttribute("Zone", "outside")
+			player:SetAttribute("BaseInSlot", 0)
+			S.VaultHoldStart[player] = nil
+			S.IntruderInBase[player] = nil
+			S.LaserSlowUntil[player] = nil
 			S.LastAttacker[player] = nil
 			if attacker and attacker.Parent and ZoneStates[attacker] == "danger" then
 				DZ.handlePvPKill(attacker, player, victimBagValue)
@@ -4027,6 +5534,19 @@ local function onPlayerAdded(player)
 	S.LastShot[player] = 0
 	S.LastThrow[player] = 0
 	S.FreeChestNextAt[player] = 0
+	-- 🏰 [2차] 개인 기지 기본값
+	S.BaseSlot[player] = 0
+	S.BaseLevel[player] = 1
+	S.Vault[player] = 0
+	S.VaultYield[player] = 0
+	S.BaseDefenses[player] = DZ.defaultBaseDefenses()
+	S.BaseRaidCooldown[player] = 0
+	S.BaseRaided[player] = 0
+	S.BasesRaidedBy[player] = 0
+	S.VaultHoldStart[player] = nil
+	S.IntruderInBase[player] = nil
+	S.LaserSlowUntil[player] = nil
+	S.VaultInterestAt[player] = 0
 
 	setupLeaderstats(player)
 
@@ -4038,6 +5558,9 @@ local function onPlayerAdded(player)
 	player:SetAttribute("Gems", 0)
 	player:SetAttribute("DashCooldown", getDashCooldown(player))
 	player:SetAttribute("FreeChestRemain", 0)
+	player:SetAttribute("BaseInSlot", 0)
+	player:SetAttribute("RaidShieldRemain", 0)
+	player:SetAttribute("VaultBroken", false)
 	pushBag(player)
 	pushUpgradeAttributes(player)
 	DZ.pushWeaponAttributes(player)
@@ -4046,6 +5569,12 @@ local function onPlayerAdded(player)
 	pushRank(player)
 	for _, key in ipairs(GAMEPASS_ORDER) do
 		player:SetAttribute("Pass_" .. key, false)
+	end
+
+	-- 🏰 [2차] 빈 기지 슬롯 자동 배정 (맵이 아직 안 세워졌으면 서버 시작 직후에 다시 배정)
+	DZ.pushBaseAttributes(player)
+	if #DZ.BaseSlots > 0 then
+		DZ.assignBaseSlot(player)
 	end
 
 	player.CharacterAdded:Connect(function(character)
@@ -4131,7 +5660,31 @@ local function onPlayerAdded(player)
 				if S.Heat[player] <= 0 then
 					S.Bounty[player] = 0
 				end
+				-- 🏰 [2차] 기지 레벨 · 금고 · 방어 시설 불러오기
+				if type(result.Base) == "table" then
+					local savedBaseLevel = math.clamp(math.floor(tonumber(result.Base.Level) or 1), 1, DZ.BaseMaxLevel)
+					S.BaseLevel[player] = savedBaseLevel
+					local baseCap = DZ.BaseLevels[savedBaseLevel].VaultCap
+					S.Vault[player] = math.clamp(math.floor(tonumber(result.Base.Vault) or 0), 0, baseCap)
+					S.VaultYield[player] = math.max(0, math.floor(tonumber(result.Base.Yield) or 0))
+					if type(result.Base.Defense) == "table" then
+						if not S.BaseDefenses[player] then S.BaseDefenses[player] = DZ.defaultBaseDefenses() end
+						for _, defKey in ipairs(DZ.BaseDefenseOrder) do
+							local defInfo = DZ.BaseDefenses[defKey]
+							S.BaseDefenses[player][defKey] = math.clamp(math.floor(tonumber(result.Base.Defense[defKey]) or 0), 0, defInfo.Max)
+						end
+					end
+					S.BaseRaided[player] = math.max(0, math.floor(tonumber(result.Base.Raided) or 0))
+					S.BasesRaidedBy[player] = math.max(0, math.floor(tonumber(result.Base.RaidedBy) or 0))
+				end
 			end
+			-- 🏰 [2차] 불러온 기지 설정을 배정된 슬롯에 다시 건축
+			local loadedBaseIndex = S.BaseSlot[player] or 0
+			local loadedBaseSlot = loadedBaseIndex > 0 and DZ.BaseSlots[loadedBaseIndex] or nil
+			if loadedBaseSlot and loadedBaseSlot.Owner == player then
+				DZ.buildBaseOnSlot(loadedBaseSlot, player)
+			end
+			DZ.pushBaseAttributes(player)
 			pushCash(player)
 			pushGems(player)
 			pushBag(player)
@@ -4175,6 +5728,7 @@ end
 
 local function onPlayerRemoving(player)
 	savePlayerData(player)
+	DZ.releaseBaseSlot(player)   -- 🏰 [2차] 기지 철거 · 슬롯 반납
 	Bags[player] = nil
 	Cash[player] = nil
 	S.Gems[player] = nil
@@ -4202,6 +5756,14 @@ local function onPlayerRemoving(player)
 	S.LastShot[player] = nil
 	S.LastThrow[player] = nil
 	S.FreeChestNextAt[player] = nil
+	S.BaseLevel[player] = nil
+	S.Vault[player] = nil
+	S.VaultYield[player] = nil
+	S.BaseDefenses[player] = nil
+	S.BaseRaidCooldown[player] = nil
+	S.BaseRaided[player] = nil
+	S.BasesRaidedBy[player] = nil
+	S.VaultInterestAt[player] = nil
 	refreshRankingBoard()
 	refreshBountyBoard()
 end
@@ -4228,6 +5790,14 @@ ShopRemote.OnServerEvent:Connect(function(player, action, key)
 	local ok, err = pcall(onShopRequest, player, action, key)
 	if not ok then
 		warn("[위험구역] 상점 처리 중 오류:", err)
+	end
+end)
+
+-- 🏰 [2차] 기지 관리 요청 연결 (업그레이드 · 금고 예치/출금 · 방어 시설 구매)
+BaseRemote.OnServerEvent:Connect(function(player, action, key)
+	local ok, err = pcall(DZ.onBaseRequest, player, action, key)
+	if not ok then
+		warn("[위험구역] 기지 관리 처리 중 오류:", err)
 	end
 end)
 
@@ -4335,9 +5905,17 @@ prepareZones()
 buildGeneratedMap()
 publishShopConfig()
 DZ.publishExchangeConfig()
+DZ.publishBaseConfig()
 refreshRankingBoard()
 refreshBountyBoard()
 spawnBoss()
+
+-- 🏰 [2차] 맵이 세워진 뒤 — 아직 기지가 없는 플레이어에게 빈 기지 슬롯 배정
+for _, player in ipairs(Players:GetPlayers()) do
+	if (S.BaseSlot[player] or 0) == 0 then
+		DZ.assignBaseSlot(player)
+	end
+end
 
 -- ══════════════════════════════════════════════════════════════════════
 -- ▶ 21. 계속 돌아가는 반복 작업들
@@ -4481,4 +6059,15 @@ task.spawn(function()
 	end
 end)
 
-print("[위험구역] 서버 스크립트(1차 광장·무기·보석·수배) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요.")
+-- ⑬ [2차] 개인 기지 (출입문 · 자동 포탑 · 레이저 함정 · 경비 로봇 · 금고 이자 · 보호막) — 0.1초마다
+task.spawn(function()
+	while true do
+		local ok, err = pcall(function()
+			DZ.updateBases(0.1)
+		end)
+		if not ok then warn("[위험구역] 기지 처리 중 오류:", err) end
+		task.wait(0.1)
+	end
+end)
+
+print("[위험구역] 서버 스크립트(2차 개인 기지·금고·포탑·레이저·경비 로봇) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요.")
