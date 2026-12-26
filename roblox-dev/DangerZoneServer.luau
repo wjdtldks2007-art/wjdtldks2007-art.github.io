@@ -2356,6 +2356,35 @@ local function buildSafeBase(mapFolder, safeZone, customKinds)
 	local customGemShop = customKinds and customKinds.gemshop
 	local customGacha = customKinds and customKinds.gacha
 
+	-- 🛠 [v12.1] 커스텀 건물이 SafeZone 광장 바깥(또는 DangerZone)에 놓여 있으면 안전구역 기본 자리로 자동 정렬!
+	local function snapCustomIfOutside(entry, targetX, targetZ)
+		if not entry or not entry.Building or not entry.Part then return end
+		local building = entry.Building
+		local pos = entry.Part.Position
+		local insideSafe = math.abs(pos.X - cx) <= (halfX - 8) and math.abs(pos.Z - cz) <= (halfZ - 8) and math.abs(pos.Y - topY) <= 25
+		if insideSafe then return end
+		-- 모델 내 모든 BasePart 고정(Anchored) + 바운딩 박스 바닥을 topY 에 딱 맞춰 이동
+		pcall(function()
+			if building:IsA("Model") then
+				for _, d in ipairs(building:GetDescendants()) do
+					if d:IsA("BasePart") then d.Anchored = true end
+				end
+				local cf, sz = building:GetBoundingBox()
+				local pivot = building:GetPivot()
+				local bottomOffset = pivot.Position.Y - (cf.Position.Y - sz.Y * 0.5)
+				local delta = Vector3.new(targetX, topY + bottomOffset, targetZ) - pivot.Position
+				building:PivotTo(pivot + delta)
+			elseif building:IsA("BasePart") then
+				building.Anchored = true
+				building.CFrame = CFrame.new(targetX, topY + building.Size.Y * 0.5, targetZ)
+			end
+		end)
+	end
+	snapCustomIfOutside(customExchange, cx - 41, cz - 26)
+	snapCustomIfOutside(customShop, cx + 38, cz - 18)
+	snapCustomIfOutside(customGemShop, cx + 38, cz - 42)
+	snapCustomIfOutside(customGacha, cx + 38, cz + 8)
+
 	-- 3) 🏛️✨ [v8] 대형 메인 거래소 건물 + 4) 홀로그램 거래소 — (커스텀 Exchange 건물이 있으면 생략)
 	if not customExchange then
 		DZ.buildMainTradePlaza(base, cx, topY, cz)

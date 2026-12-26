@@ -2918,6 +2918,35 @@ footer a:hover{color:var(--sky)}
 	<span class="k">local</span> customGemShop = customKinds <span class="k">and</span> customKinds.gemshop
 	<span class="k">local</span> customGacha = customKinds <span class="k">and</span> customKinds.gacha
 
+	<span class="c">-- 🛠 [v12.1] 커스텀 건물이 SafeZone 광장 바깥(또는 DangerZone)에 놓여 있으면 안전구역 기본 자리로 자동 정렬!</span>
+	<span class="k">local</span> <span class="k">function</span> <span class="f">snapCustomIfOutside</span>(entry, targetX, targetZ)
+		<span class="k">if</span> <span class="k">not</span> entry <span class="k">or</span> <span class="k">not</span> entry.Building <span class="k">or</span> <span class="k">not</span> entry.Part <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+		<span class="k">local</span> building = entry.Building
+		<span class="k">local</span> pos = entry.<span class="t">Part.Position</span>
+		<span class="k">local</span> insideSafe = math.<span class="f">abs</span>(pos.X - cx) &lt;= (halfX - <span class="n">8</span>) <span class="k">and</span> math.<span class="f">abs</span>(pos.Z - cz) &lt;= (halfZ - <span class="n">8</span>) <span class="k">and</span> math.<span class="f">abs</span>(pos.Y - topY) &lt;= <span class="n">25</span>
+		<span class="k">if</span> insideSafe <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+		<span class="c">-- 모델 내 모든 BasePart 고정(Anchored) + 바운딩 박스 바닥을 topY 에 딱 맞춰 이동</span>
+		<span class="f">pcall</span>(<span class="k">function</span>()
+			<span class="k">if</span> building:<span class="f">IsA</span>(<span class="s">"Model"</span>) <span class="k">then</span>
+				<span class="k">for</span> _, d <span class="k">in</span> <span class="f">ipairs</span>(building:<span class="f">GetDescendants</span>()) <span class="k">do</span>
+					<span class="k">if</span> d:<span class="f">IsA</span>(<span class="s">"BasePart"</span>) <span class="k">then</span> d.Anchored = <span class="k">true</span> <span class="k">end</span>
+				<span class="k">end</span>
+				<span class="k">local</span> cf, sz = building:<span class="f">GetBoundingBox</span>()
+				<span class="k">local</span> pivot = building:<span class="f">GetPivot</span>()
+				<span class="k">local</span> bottomOffset = pivot.<span class="t">Position.Y</span> - (cf.<span class="t">Position.Y</span> - sz.Y * <span class="n">0.5</span>)
+				<span class="k">local</span> delta = <span class="t">Vector3.new</span>(targetX, topY + bottomOffset, targetZ) - pivot.Position
+				building:<span class="f">PivotTo</span>(pivot + delta)
+			<span class="k">elseif</span> building:<span class="f">IsA</span>(<span class="s">"BasePart"</span>) <span class="k">then</span>
+				building.Anchored = <span class="k">true</span>
+				building.CFrame = <span class="t">CFrame.new</span>(targetX, topY + building.<span class="t">Size.Y</span> * <span class="n">0.5</span>, targetZ)
+			<span class="k">end</span>
+		<span class="k">end</span>)
+	<span class="k">end</span>
+	<span class="f">snapCustomIfOutside</span>(customExchange, cx - <span class="n">41</span>, cz - <span class="n">26</span>)
+	<span class="f">snapCustomIfOutside</span>(customShop, cx + <span class="n">38</span>, cz - <span class="n">18</span>)
+	<span class="f">snapCustomIfOutside</span>(customGemShop, cx + <span class="n">38</span>, cz - <span class="n">42</span>)
+	<span class="f">snapCustomIfOutside</span>(customGacha, cx + <span class="n">38</span>, cz + <span class="n">8</span>)
+
 	<span class="c">-- 3) 🏛️✨ [v8] 대형 메인 거래소 건물 + 4) 홀로그램 거래소 — (커스텀 Exchange 건물이 있으면 생략)</span>
 	<span class="k">if</span> <span class="k">not</span> customExchange <span class="k">then</span>
 		<span class="t">DZ.buildMainTradePlaza</span>(base, cx, topY, cz)
@@ -8544,7 +8573,7 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 
 <span class="f">print</span>(<span class="s">"[위험구역] 서버 스크립트(2차 개인 기지·금고·포탑·레이저·경비 로봇) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요."</span>)
 </code></pre>
-  <div class="code-foot">서버 스크립트 · 7983줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">서버 스크립트 · 8012줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
       <div class="callout tip"><span class="ico">💡</span><div>이 코드 맨 위 <b>설정값</b> 블록에 상점 가격·업그레이드 효과·보급 상자·보스·미션 수치가 전부 모여 있어요. <b>게임패스 ID 4개</b>(<code>GAMEPASS_IDS</code>) · <b>보석 충전 상품 ID 3개</b>(<code>GEM_PRODUCT_IDS</code>) · 무기 표(<code>DZ.Weapons</code>) · 수배(<code>DZ.Wanted</code>) · 무료 상자(<code>DZ.FreeChest</code>)도 맨 위에 있어요!</div></div>
     </div>
