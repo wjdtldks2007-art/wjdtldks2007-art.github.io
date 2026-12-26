@@ -401,22 +401,22 @@ DZ.BaseLevels = {
 		Name_ko = "나무·철 기지", Name_en = "Wood & Iron Base",
 		VaultMaxHP = 200, VaultCap = 1000, InterestRate = 0.01, StealBonus = 0.0, DoorMaxHP = 90,
 		UpgradeCoin = 1500, UpgradeGem = 30,
-		WallColor = Color3.fromRGB(116, 88, 60), WallMaterial = Enum.Material.WoodPlanks,
-		Accent = Color3.fromRGB(232, 190, 110), VaultColor = Color3.fromRGB(178, 142, 70),
+		WallColor = Color3.fromRGB(48, 54, 64), WallMaterial = Enum.Material.SmoothPlastic,
+		Accent = Color3.fromRGB(36, 176, 164), VaultColor = Color3.fromRGB(64, 72, 84),
 	},
 	[2] = {
 		Name_ko = "강화 콘크리트 기지", Name_en = "Reinforced Concrete Base",
 		VaultMaxHP = 450, VaultCap = 2500, InterestRate = 0.02, StealBonus = 0.05, DoorMaxHP = 200,
 		UpgradeCoin = 4000, UpgradeGem = 80,
-		WallColor = Color3.fromRGB(126, 134, 148), WallMaterial = Enum.Material.Concrete,
-		Accent = Color3.fromRGB(0, 200, 215), VaultColor = Color3.fromRGB(150, 162, 178),
+		WallColor = Color3.fromRGB(52, 58, 70), WallMaterial = Enum.Material.SmoothPlastic,
+		Accent = Color3.fromRGB(36, 176, 164), VaultColor = Color3.fromRGB(78, 86, 98),
 	},
 	[3] = {
 		Name_ko = "사이버 요새", Name_en = "Cyber Fortress",
 		VaultMaxHP = 800, VaultCap = 6000, InterestRate = 0.03, StealBonus = 0.10, DoorMaxHP = 360,
 		UpgradeCoin = 10000, UpgradeGem = 180,
-		WallColor = Color3.fromRGB(40, 46, 66), WallMaterial = Enum.Material.Metal,
-		Accent = Color3.fromRGB(255, 90, 220), VaultColor = Color3.fromRGB(64, 72, 102),
+		WallColor = Color3.fromRGB(42, 48, 58), WallMaterial = Enum.Material.SmoothPlastic,
+		Accent = Color3.fromRGB(64, 200, 184), VaultColor = Color3.fromRGB(58, 66, 78),
 	},
 }
 DZ.BaseMaxLevel = 3
@@ -730,8 +730,10 @@ S.BountyBoard = nil     -- [1차] 3D 수배·현상금 랭킹판 Part
 S.ExchangeBoard = nil   -- [1차] 중앙 거래소 시세판 (SurfaceGui) Part
 local HealPad = nil         -- 안전기지 힐링 패드 Part
 local SupplyPlatform = nil  -- 위험구역 중앙 보급 플랫폼 Part
+S.ShopBoothPart = nil   -- 🪙 코인·무기 상점 카운터 Part
 S.GemShopBoothPart = nil -- 💎 보석 상점 카운터 Part
 S.ExchangeDeskPart = nil -- 🏛️ 중앙 거래소 카운터 Part (E 키/터치 ProximityPrompt → 거래소 창)
+S.GachaBoothPart = nil  -- 🎰 행운 뽑기 부스 Part
 S.FreeChestPart = nil   -- 🎁 광장 무료 보급 상자 Part
 
 -- [1차] 무기 · 보석 상점 · 수배/현상금 상태
@@ -1250,23 +1252,24 @@ local function addPointLight(parent, color, brightness, range)
 	return light
 end
 
--- 조명·분위기 (Atmosphere + Bloom + 색감 보정)
+-- 조명·분위기 (☀️ [v9] 상쾌한 밝은 아침 + 번지는 형광 없음!)
 local function applyLightingAtmosphere()
 	local ok, Lighting = pcall(function()
 		return game:GetService("Lighting")
 	end)
 	if not ok or not Lighting then return end
 	pcall(function()
-		Lighting.Ambient = Color3.fromRGB(62, 66, 84)
-		Lighting.OutdoorAmbient = Color3.fromRGB(76, 82, 104)
-		Lighting.Brightness = 1.35   -- [1차 수정] 눈부심 없이 차분하고 고급스럽게
-		Lighting.ClockTime = 18.6
+		-- ☀️ [v9] 밝고 쾌청한 아침 햇살 — 어두컴컴한 저녁에서 화사한 낮으로!
+		Lighting.Ambient = Color3.fromRGB(110, 118, 134)
+		Lighting.OutdoorAmbient = Color3.fromRGB(135, 145, 165)
+		Lighting.Brightness = 2.0
+		Lighting.ClockTime = 10.5
 		Lighting.GlobalShadows = true
 		-- 먼 산맥이 은은하게 안개에 어우러지도록 안개 시작·끝 거리 조절
 		Lighting.FogStart = 70
 		Lighting.FogEnd = 900
-		Lighting.EnvironmentDiffuseScale = 0.25
-		Lighting.EnvironmentSpecularScale = 0.4
+		Lighting.EnvironmentDiffuseScale = 0.55
+		Lighting.EnvironmentSpecularScale = 0.35
 	end)
 	local function ensureEffect(className, name, props)
 		local existing = Lighting:FindFirstChild(name)
@@ -1281,13 +1284,13 @@ local function applyLightingAtmosphere()
 		effect.Parent = Lighting
 	end
 	ensureEffect("Atmosphere", "DZ_Atmosphere", {
-		Density = 0.25, Offset = 0.2, Color = Color3.fromRGB(130, 142, 170),
-		Decay = Color3.fromRGB(58, 68, 98), Glare = 0.04, Haze = 1.2,
+		Density = 0.18, Offset = 0.12, Color = Color3.fromRGB(185, 210, 240),
+		Decay = Color3.fromRGB(120, 150, 190), Glare = 0.02, Haze = 0.8,
 	})
-	-- [1차 수정] 블룸을 거의 꺼두듯 낮춤 — 네온이 하얗게 눈부시게 번지지 않게
-	ensureEffect("BloomEffect", "DZ_Bloom", { Intensity = 0.06, Size = 12, Threshold = 2.0 })
+	-- ☀️ [v9] 블룸 완전히 끔 — 밝은 낮 화면에서 형광·네온이 하얗게 뭉개지지 않게!
+	ensureEffect("BloomEffect", "DZ_Bloom", { Enabled = false, Intensity = 0, Size = 12, Threshold = 2.5 })
 	ensureEffect("ColorCorrectionEffect", "DZ_ColorCorrection", {
-		Saturation = 0.1, Contrast = 0.05, Brightness = 0.0, TintColor = Color3.fromRGB(255, 250, 244),
+		Saturation = 0.08, Contrast = 0.04, Brightness = 0.02, TintColor = Color3.fromRGB(255, 252, 246),
 	})
 end
 
@@ -1352,7 +1355,7 @@ local function v8NeonRing(parent, namePrefix, centerX, centerZ, y, radius, count
 		local angle = (index - 1) / count * math.pi * 2
 		local px = centerX + math.cos(angle) * radius
 		local pz = centerZ + math.sin(angle) * radius
-		newMapPart(parent, namePrefix .. "_" .. index, Vector3.new(segLen, 0.14, width), CFrame.new(px, y, pz), color, Enum.Material.Neon, {
+		newMapPart(parent, namePrefix .. "_" .. index, Vector3.new(segLen, 0.14, width), CFrame.new(px, y, pz), color, Enum.Material.SmoothPlastic, {
 			rotation = math.deg(angle) + 90, canCollide = false, canQuery = false, canTouch = false, castShadow = false,
 		})
 	end
@@ -1386,36 +1389,36 @@ function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	local folder = Instance.new("Folder")
 	folder.Name = prefix .. "BoothFolder"
 	folder.Parent = base
-	local steel = Color3.fromRGB(36, 42, 58)
-	local darkSteel = Color3.fromRGB(18, 22, 32)
+	local steel = Color3.fromRGB(48, 54, 64)
+	local darkSteel = Color3.fromRGB(34, 40, 48)
 	local trim = palette.Trim
 	local holo = Color3.fromRGB(120, 225, 255)
 	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 
 	-- ① 2단 네온 계단 단상
 	newMapPart(folder, prefix .. "DaisLower", Vector3.new(14.4, 0.5, 10.6), CFrame.new(x, topY + 0.25, z + 1.6), darkSteel, Enum.Material.Metal)
-	newMapPart(folder, prefix .. "DaisLowerTrimF", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 6.7), trim, Enum.Material.Neon, opts)
-	newMapPart(folder, prefix .. "DaisLowerTrimL", Vector3.new(0.4, 0.12, 10.6), CFrame.new(x - 7.0, topY + 0.52, z + 1.6), trim, Enum.Material.Neon, opts)
-	newMapPart(folder, prefix .. "DaisLowerTrimR", Vector3.new(0.4, 0.12, 10.6), CFrame.new(x + 7.0, topY + 0.52, z + 1.6), trim, Enum.Material.Neon, opts)
+	newMapPart(folder, prefix .. "DaisLowerTrimF", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 6.7), trim, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, prefix .. "DaisLowerTrimL", Vector3.new(0.4, 0.12, 10.6), CFrame.new(x - 7.0, topY + 0.52, z + 1.6), trim, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, prefix .. "DaisLowerTrimR", Vector3.new(0.4, 0.12, 10.6), CFrame.new(x + 7.0, topY + 0.52, z + 1.6), trim, Enum.Material.SmoothPlastic, opts)
 	newMapPart(folder, prefix .. "DaisUpper", Vector3.new(11.6, 0.5, 7.8), CFrame.new(x, topY + 0.75, z + 1.0), steel, Enum.Material.DiamondPlate)
-	newMapPart(folder, prefix .. "DaisUpperTrimF", Vector3.new(11.6, 0.12, 0.34), CFrame.new(x, topY + 1.02, z + 4.75), trim, Enum.Material.Neon, opts)
-	newMapPart(folder, prefix .. "DaisUpperTrimB", Vector3.new(11.6, 0.12, 0.34), CFrame.new(x, topY + 1.02, z - 2.75), trim, Enum.Material.Neon, opts)
+	newMapPart(folder, prefix .. "DaisUpperTrimF", Vector3.new(11.6, 0.12, 0.34), CFrame.new(x, topY + 1.02, z + 4.75), trim, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, prefix .. "DaisUpperTrimB", Vector3.new(11.6, 0.12, 0.34), CFrame.new(x, topY + 1.02, z - 2.75), trim, Enum.Material.SmoothPlastic, opts)
 	local floorY = topY + 1.0
 
 	-- ② 카운터 (상호작용 파트 — 이름은 기존과 동일하게 prefix.."Booth")
 	local booth = newMapPart(folder, prefix .. "Booth", Vector3.new(11.6, 1.5, 2.2), CFrame.new(x, floorY + 0.75, z + 3.5), palette.Body, Enum.Material.SmoothPlastic)
 	newMapPart(folder, prefix .. "CounterTop", Vector3.new(12.2, 0.24, 2.6), CFrame.new(x, floorY + 1.58, z + 3.5), steel, Enum.Material.Metal)
-	newMapPart(folder, prefix .. "CounterTrim", Vector3.new(12.2, 0.15, 2.66), CFrame.new(x, floorY + 1.4, z + 3.5), trim, Enum.Material.Neon, opts)
-	newMapPart(folder, prefix .. "CounterFrontGlow", Vector3.new(9.6, 0.36, 0.1), CFrame.new(x, floorY + 0.62, z + 4.62), trim, Enum.Material.Neon, opts).Transparency = 0.25
+	newMapPart(folder, prefix .. "CounterTrim", Vector3.new(12.2, 0.15, 2.66), CFrame.new(x, floorY + 1.4, z + 3.5), trim, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, prefix .. "CounterFrontGlow", Vector3.new(9.6, 0.36, 0.1), CFrame.new(x, floorY + 0.62, z + 4.62), trim, Enum.Material.SmoothPlastic, opts).Transparency = 0.25
 
 	-- ③ 메탈 아치 기둥 + 경사진 SF 캐노피 지붕
 	newMapPart(folder, prefix .. "PostL", Vector3.new(0.7, 7.6, 0.7), CFrame.new(x - 5.6, floorY + 3.8, z - 1.6), steel, Enum.Material.Metal)
 	newMapPart(folder, prefix .. "PostR", Vector3.new(0.7, 7.6, 0.7), CFrame.new(x + 5.6, floorY + 3.8, z - 1.6), steel, Enum.Material.Metal)
-	newMapPart(folder, prefix .. "PostNeonL", Vector3.new(0.22, 7.0, 0.22), CFrame.new(x - 5.6, floorY + 3.8, z - 1.15), trim, Enum.Material.Neon, opts)
-	newMapPart(folder, prefix .. "PostNeonR", Vector3.new(0.22, 7.0, 0.22), CFrame.new(x + 5.6, floorY + 3.8, z - 1.15), trim, Enum.Material.Neon, opts)
+	newMapPart(folder, prefix .. "PostNeonL", Vector3.new(0.22, 7.0, 0.22), CFrame.new(x - 5.6, floorY + 3.8, z - 1.15), trim, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, prefix .. "PostNeonR", Vector3.new(0.22, 7.0, 0.22), CFrame.new(x + 5.6, floorY + 3.8, z - 1.15), trim, Enum.Material.SmoothPlastic, opts)
 	local roof = newMapPart(folder, prefix .. "Roof", Vector3.new(14.6, 0.55, 8.8), CFrame.new(x, floorY + 8.0, z + 1.2), palette.Roof, Enum.Material.Metal)
 	v8Tilt(roof, -10, 0, 0)
-	local roofTrim = newMapPart(folder, prefix .. "RoofTrim", Vector3.new(14.8, 0.16, 0.5), CFrame.new(x, floorY + 7.35, z + 5.5), trim, Enum.Material.Neon, opts)
+	local roofTrim = newMapPart(folder, prefix .. "RoofTrim", Vector3.new(14.8, 0.16, 0.5), CFrame.new(x, floorY + 7.35, z + 5.5), trim, Enum.Material.SmoothPlastic, opts)
 	v8Tilt(roofTrim, -10, 0, 0)
 	-- 캐노피 앞쪽 장식 슬랫 3개
 	for index = -1, 1 do
@@ -1429,14 +1432,14 @@ function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	local sign = newMapPart(folder, prefix .. "Sign", Vector3.new(10.6, 2.6, 0.4), CFrame.new(x, floorY + 9.6, z + 0.55), palette.SignBg, Enum.Material.SmoothPlastic, opts)
 	sign:SetAttribute("DZ_WorldText", worldText)
 	addPointLight(sign, trim, 2.2, 24)
-	local signFrame = newMapPart(folder, prefix .. "SignFrame", Vector3.new(11.9, 3.0, 0.26), CFrame.new(x, floorY + 9.6, z + 0.3), trim, Enum.Material.Neon, opts)
+	local signFrame = newMapPart(folder, prefix .. "SignFrame", Vector3.new(11.9, 3.0, 0.26), CFrame.new(x, floorY + 9.6, z + 0.3), trim, Enum.Material.SmoothPlastic, opts)
 	signFrame.Transparency = 0.35
 	v8HoloSurface(holoPanel, prefix .. "SignHoloSurface", { "◈ " .. string.upper(prefix) .. " TERMINAL ◈", "▁▃▅▇▅▃▁  OPEN 24H  ▁▃▅▇▅▃▁" }, Color3.fromRGB(210, 250, 255), 600, 200)
 
 	-- ⑤ 카운터 위 듀얼 홀로그램 모니터 (기울어진 반투명 스크린)
 	for index, offsetX in ipairs({ -2.9, 2.9 }) do
 		newMapPart(folder, prefix .. "MonitorStand" .. index, Vector3.new(0.24, 1.4, 0.24), CFrame.new(x + offsetX, floorY + 2.3, z + 3.3), steel, Enum.Material.Metal, { canCollide = false, castShadow = false })
-		local monitor = newMapPart(folder, prefix .. "Monitor" .. index, Vector3.new(3.2, 1.7, 0.14), CFrame.new(x + offsetX, floorY + 3.35, z + 3.25), holo, Enum.Material.Neon, opts)
+		local monitor = newMapPart(folder, prefix .. "Monitor" .. index, Vector3.new(3.2, 1.7, 0.14), CFrame.new(x + offsetX, floorY + 3.35, z + 3.25), holo, Enum.Material.SmoothPlastic, opts)
 		monitor.Transparency = 0.35
 		v8Tilt(monitor, -18, 0, 0)
 		v8HoloSurface(monitor, prefix .. "MonitorSurface" .. index, { "▇▅▃▅▇  ▃▅▇", "◆  ◆  ◆" }, Color3.fromRGB(230, 250, 255), 400, 220)
@@ -1446,25 +1449,25 @@ function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
 	for index, side in ipairs({ -1, 1 }) do
 		local sideX = x + side * 7.0
 		newMapPart(folder, prefix .. "RackFrame" .. ((side < 0) and "L" or "R"), Vector3.new(1.2, 5.6, 1.6), CFrame.new(sideX, floorY + 2.8, z + 0.2), darkSteel, Enum.Material.Metal)
-		newMapPart(folder, prefix .. "RackGlow" .. ((side < 0) and "L" or "R"), Vector3.new(0.24, 4.6, 1.2), CFrame.new(sideX - side * 0.62, floorY + 2.9, z + 0.2), trim, Enum.Material.Neon, opts)
+		newMapPart(folder, prefix .. "RackGlow" .. ((side < 0) and "L" or "R"), Vector3.new(0.24, 4.6, 1.2), CFrame.new(sideX - side * 0.62, floorY + 2.9, z + 0.2), trim, Enum.Material.SmoothPlastic, opts)
 		newMapPart(folder, prefix .. "RackItemA" .. ((side < 0) and "L" or "R"), Vector3.new(0.3, 3.2, 0.5), CFrame.new(sideX, floorY + 3.1, z + 0.2), Color3.fromRGB(190, 200, 220), Enum.Material.Metal, { canCollide = false, castShadow = false })
 		v8Tilt(newMapPart(folder, prefix .. "RackItemB" .. ((side < 0) and "L" or "R"), Vector3.new(0.3, 2.4, 0.4), CFrame.new(sideX, floorY + 2.7, z + 0.2), Color3.fromRGB(120, 200, 230), Enum.Material.Metal, { canCollide = false, castShadow = false }), 0, 0, side * 28)
-		addPointLight(newMapPart(folder, prefix .. "RackLamp" .. ((side < 0) and "L" or "R"), Vector3.new(0.5, 0.5, 0.5), CFrame.new(sideX, floorY + 5.75, z + 0.2), trim, Enum.Material.Neon, opts), trim, 1.2, 12)
+		addPointLight(newMapPart(folder, prefix .. "RackLamp" .. ((side < 0) and "L" or "R"), Vector3.new(0.5, 0.5, 0.5), CFrame.new(sideX, floorY + 5.75, z + 0.2), trim, Enum.Material.SmoothPlastic, opts), trim, 1.2, 12)
 	end
 
 	-- ⑦ 상인 NPC (파트 조합 로봇 상인 — 이름 유지: prefix.."NPC_*")
 	newMapPart(folder, prefix .. "NPC_Body", Vector3.new(2.2, 3.0, 1.2), CFrame.new(x, floorY + 2.6, z + 0.6), palette.NpcBody, Enum.Material.SmoothPlastic)
 	newMapPart(folder, prefix .. "NPC_Shoulder", Vector3.new(3.4, 0.6, 1.5), CFrame.new(x, floorY + 4.0, z + 0.6), steel, Enum.Material.Metal)
-	local chestGlow = newMapPart(folder, prefix .. "NPC_ChestGlow", Vector3.new(0.9, 0.9, 0.16), CFrame.new(x, floorY + 2.8, z + 1.24), trim, Enum.Material.Neon, opts)
+	local chestGlow = newMapPart(folder, prefix .. "NPC_ChestGlow", Vector3.new(0.9, 0.9, 0.16), CFrame.new(x, floorY + 2.8, z + 1.24), trim, Enum.Material.SmoothPlastic, opts)
 	addPointLight(chestGlow, trim, 1.0, 10)
 	newMapPart(folder, prefix .. "NPC_Head", Vector3.new(1.5, 1.5, 1.5), CFrame.new(x, floorY + 5.1, z + 0.6), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
-	local hat = newMapPart(folder, prefix .. "NPC_Hat", Vector3.new(1.9, 0.42, 1.9), CFrame.new(x, floorY + 6.0, z + 0.6), trim, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	local hat = newMapPart(folder, prefix .. "NPC_Hat", Vector3.new(1.9, 0.42, 1.9), CFrame.new(x, floorY + 6.0, z + 0.6), trim, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	addPointLight(hat, trim, 1.2, 12)
 
 	-- ⑧ 앞쪽 유도등 바닥 패널 4개
 	for index = 1, 4 do
 		local gx = x - 4.2 + (index - 1) * 2.8
-		newMapPart(folder, prefix .. "GuideLight_" .. index, Vector3.new(1.0, 0.08, 1.0), CFrame.new(gx, floorY + 0.05, z + 5.6), trim, Enum.Material.Neon, opts).Transparency = 0.2
+		newMapPart(folder, prefix .. "GuideLight_" .. index, Vector3.new(1.0, 0.08, 1.0), CFrame.new(gx, floorY + 0.05, z + 5.6), trim, Enum.Material.SmoothPlastic, opts).Transparency = 0.2
 	end
 
 	return booth, sign
@@ -1486,9 +1489,9 @@ function DZ.buildRankBoardPlaza(base, name, x, topY, z, width, height, kind)
 	surface.Face = Enum.NormalId.Back
 	surface.CanvasSize = Vector2.new(900, 400)
 	surface.Parent = board
-	newMapPart(base, name .. "Frame", Vector3.new(width + 1.2, height + 1.2, 0.5), CFrame.new(x, topY + 4.5, z - 0.4), accent, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, name .. "Frame", Vector3.new(width + 1.2, height + 1.2, 0.5), CFrame.new(x, topY + 4.5, z - 0.4), accent, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	addPointLight(board, glow, 1.8, 24)
-	newMapPart(base, name .. "Top", Vector3.new(width + 1.2, 0.8, 1.0), CFrame.new(x, topY + 4.5 + height * 0.5 + 0.55, z), accent, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, name .. "Top", Vector3.new(width + 1.2, 0.8, 1.0), CFrame.new(x, topY + 4.5 + height * 0.5 + 0.55, z), accent, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	-- 받침대 2개
 	newMapPart(base, name .. "StandL", Vector3.new(1.0, 3.4, 1.0), CFrame.new(x - width * 0.34, topY + 1.9, z - 0.1), Color3.fromRGB(40, 46, 62), Enum.Material.Metal)
 	newMapPart(base, name .. "StandR", Vector3.new(1.0, 3.4, 1.0), CFrame.new(x + width * 0.34, topY + 1.9, z - 0.1), Color3.fromRGB(40, 46, 62), Enum.Material.Metal)
@@ -1503,12 +1506,12 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	hall.Name = "ExchangeHall"
 	hall.Parent = base
 
-	local steel = Color3.fromRGB(42, 48, 66)
-	local deepMetal = Color3.fromRGB(16, 20, 30)
-	local navy = Color3.fromRGB(24, 20, 50)
-	local cyan = Color3.fromRGB(0, 195, 215)
-	local violet = Color3.fromRGB(150, 90, 255)
-	local gold = Color3.fromRGB(255, 205, 90)
+	local steel = Color3.fromRGB(48, 54, 64)
+	local deepMetal = Color3.fromRGB(32, 38, 46)
+	local navy = Color3.fromRGB(42, 48, 58)
+	local cyan = Color3.fromRGB(36, 176, 164)
+	local violet = Color3.fromRGB(92, 128, 136)
+	local gold = Color3.fromRGB(214, 182, 98)
 	local crimson = Color3.fromRGB(150, 26, 36)
 	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 
@@ -1522,15 +1525,15 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	end
 	local daisTopY = topY + 2.0
 	newMapPart(hall, "ExchangeStep", Vector3.new(10, 0.25, 2.6), CFrame.new(cx, topY + 0.125, hallCz + 16.6), Color3.fromRGB(34, 40, 54), Enum.Material.DiamondPlate)
-	newMapPart(hall, "ExchangeStepTrim", Vector3.new(10.4, 0.12, 0.4), CFrame.new(cx, topY + 0.28, hallCz + 17.9), cyan, Enum.Material.Neon, opts)
+	newMapPart(hall, "ExchangeStepTrim", Vector3.new(10.4, 0.12, 0.4), CFrame.new(cx, topY + 0.28, hallCz + 17.9), cyan, Enum.Material.SmoothPlastic, opts)
 
 	-- ② 어두운 메탈 아치 프레임
 	newMapPart(hall, "ExchangeColumnLeft", Vector3.new(1.8, 18, 1.8), CFrame.new(cx - 12, topY + 9, hallCz - 7.5), steel, Enum.Material.Metal)
 	newMapPart(hall, "ExchangeColumnRight", Vector3.new(1.8, 18, 1.8), CFrame.new(cx + 12, topY + 9, hallCz - 7.5), steel, Enum.Material.Metal)
-	newMapPart(hall, "ExchangeNeonFront_1", Vector3.new(0.45, 17, 0.45), CFrame.new(cx - 12, topY + 9, hallCz - 6.55), cyan, Enum.Material.Neon, opts)
-	newMapPart(hall, "ExchangeNeonFront_2", Vector3.new(0.45, 17, 0.45), CFrame.new(cx + 12, topY + 9, hallCz - 6.55), cyan, Enum.Material.Neon, opts)
+	newMapPart(hall, "ExchangeNeonFront_1", Vector3.new(0.45, 17, 0.45), CFrame.new(cx - 12, topY + 9, hallCz - 6.55), cyan, Enum.Material.SmoothPlastic, opts)
+	newMapPart(hall, "ExchangeNeonFront_2", Vector3.new(0.45, 17, 0.45), CFrame.new(cx + 12, topY + 9, hallCz - 6.55), cyan, Enum.Material.SmoothPlastic, opts)
 	local arch = newMapPart(hall, "ExchangeArch", Vector3.new(25.8, 1.5, 1.8), CFrame.new(cx, topY + 18.6, hallCz - 7.5), steel, Enum.Material.Metal)
-	newMapPart(hall, "ExchangeArchNeon", Vector3.new(24.8, 0.3, 0.5), CFrame.new(cx, topY + 17.8, hallCz - 6.55), cyan, Enum.Material.Neon, opts)
+	newMapPart(hall, "ExchangeArchNeon", Vector3.new(24.8, 0.3, 0.5), CFrame.new(cx, topY + 17.8, hallCz - 6.55), cyan, Enum.Material.SmoothPlastic, opts)
 	addPointLight(arch, cyan, 2.2, 30)
 	v8Tilt(newMapPart(hall, "ExchangeBraceL", Vector3.new(1.2, 7.2, 1.4), CFrame.new(cx - 7.8, topY + 20.2, hallCz - 7.5), steel, Enum.Material.Metal), 0, 0, -38)
 	v8Tilt(newMapPart(hall, "ExchangeBraceR", Vector3.new(1.2, 7.2, 1.4), CFrame.new(cx + 7.8, topY + 20.2, hallCz - 7.5), steel, Enum.Material.Metal), 0, 0, 38)
@@ -1540,16 +1543,16 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	newMapPart(hall, "ExchangeWallLeft", Vector3.new(0.8, 14, 9), CFrame.new(cx - 12.2, topY + 7, hallCz - 4.2), Color3.fromRGB(20, 24, 36), Enum.Material.Metal)
 	newMapPart(hall, "ExchangeWallRight", Vector3.new(0.8, 14, 9), CFrame.new(cx + 12.2, topY + 7, hallCz - 4.2), Color3.fromRGB(20, 24, 36), Enum.Material.Metal)
 	for index = 1, 3 do
-		newMapPart(hall, "ExchangeBackLine_" .. index, Vector3.new(20, 0.16, 0.12), CFrame.new(cx, topY + 3.6 + index * 2.2, hallCz - 8.16), (index % 2 == 1) and violet or cyan, Enum.Material.Neon, opts).Transparency = 0.25
+		newMapPart(hall, "ExchangeBackLine_" .. index, Vector3.new(20, 0.16, 0.12), CFrame.new(cx, topY + 3.6 + index * 2.2, hallCz - 8.16), (index % 2 == 1) and violet or cyan, Enum.Material.SmoothPlastic, opts).Transparency = 0.25
 	end
-	v8Tilt(newMapPart(hall, "ExchangeSubPanelLeft", Vector3.new(2.8, 2.8, 0.16), CFrame.new(cx - 5.6, topY + 10.6, hallCz - 8.1), cyan, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.5
-	v8Tilt(newMapPart(hall, "ExchangeSubPanelRight", Vector3.new(2.8, 2.8, 0.16), CFrame.new(cx + 5.6, topY + 10.6, hallCz - 8.1), violet, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.5
+	v8Tilt(newMapPart(hall, "ExchangeSubPanelLeft", Vector3.new(2.8, 2.8, 0.16), CFrame.new(cx - 5.6, topY + 10.6, hallCz - 8.1), cyan, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.5
+	v8Tilt(newMapPart(hall, "ExchangeSubPanelRight", Vector3.new(2.8, 2.8, 0.16), CFrame.new(cx + 5.6, topY + 10.6, hallCz - 8.1), violet, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.5
 
 	-- ④ 거대 3분할 홀로그램 패널 (가운데 대형 + 좌우 각도 틀어진 사이드)
 	local holoMain = newMapPart(hall, "ExchangeHoloMain", Vector3.new(12.6, 7.2, 0.25), CFrame.new(cx, topY + 13.8, hallCz - 6.6), Color3.fromRGB(0, 200, 220), Enum.Material.SmoothPlastic, opts)
 	holoMain.Transparency = 0.42
 	v8HoloSurface(holoMain, "ExchangeHoloMainSurface", { "◈ EXCHANGE ◈", "▲ LIVE MARKET  ▇▇▇▅▆▇▄", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◈ TRADE NODE 01 ◈" }, Color3.fromRGB(210, 252, 255), 600, 400)
-	v8Tilt(newMapPart(hall, "ExchangeHoloDiamond", Vector3.new(5.4, 5.4, 0.16), CFrame.new(cx, topY + 13.8, hallCz - 6.85), violet, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.55
+	v8Tilt(newMapPart(hall, "ExchangeHoloDiamond", Vector3.new(5.4, 5.4, 0.16), CFrame.new(cx, topY + 13.8, hallCz - 6.85), violet, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.55
 	local holoLeft = newMapPart(hall, "ExchangeHoloLeft", Vector3.new(7.6, 5.0, 0.25), CFrame.new(cx - 11.4, topY + 13.4, hallCz - 5.2), Color3.fromRGB(60, 150, 235), Enum.Material.SmoothPlastic, opts)
 	holoLeft.Transparency = 0.45
 	v8Tilt(holoLeft, 0, 24, 0)
@@ -1563,9 +1566,9 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	for side, label in ipairs({ "Left", "Right" }) do
 		local bx = cx + ((side == 1) and -14.2 or 14.2)
 		newMapPart(hall, "ExchangeBanner" .. label, Vector3.new(2.4, 10, 0.3), CFrame.new(bx, topY + 10.4, hallCz - 6.9), crimson, Enum.Material.SmoothPlastic)
-		newMapPart(hall, "ExchangeBannerTrim" .. label .. "Top", Vector3.new(2.6, 0.4, 0.34), CFrame.new(bx, topY + 15.4, hallCz - 6.9), gold, Enum.Material.Neon, opts)
-		newMapPart(hall, "ExchangeBannerTrim" .. label .. "Bottom", Vector3.new(2.6, 0.4, 0.34), CFrame.new(bx, topY + 5.4, hallCz - 6.9), gold, Enum.Material.Neon, opts)
-		v8Tilt(newMapPart(hall, "ExchangeBannerEmblem" .. label, Vector3.new(1.1, 1.1, 0.14), CFrame.new(bx, topY + 10.4, hallCz - 6.72), gold, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.2
+		newMapPart(hall, "ExchangeBannerTrim" .. label .. "Top", Vector3.new(2.6, 0.4, 0.34), CFrame.new(bx, topY + 15.4, hallCz - 6.9), gold, Enum.Material.SmoothPlastic, opts)
+		newMapPart(hall, "ExchangeBannerTrim" .. label .. "Bottom", Vector3.new(2.6, 0.4, 0.34), CFrame.new(bx, topY + 5.4, hallCz - 6.9), gold, Enum.Material.SmoothPlastic, opts)
+		v8Tilt(newMapPart(hall, "ExchangeBannerEmblem" .. label, Vector3.new(1.1, 1.1, 0.14), CFrame.new(bx, topY + 10.4, hallCz - 6.72), gold, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.2
 	end
 
 	-- ⑥ 듀얼 모니터 카운터 — 금고(ExchangeDesk) + 상인 + 모니터 4대
@@ -1574,21 +1577,21 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	S.ExchangeDeskPart = desk
 	DZ.addPrompt(S.ExchangeDeskPart, "openExchange", "", "거래소 열기", "Open Exchange", "🏛️ 중앙 거래소", "🏛️ Exchange Hall", 10)
 	newMapPart(hall, "ExchangeDeskTop", Vector3.new(9.2, 0.22, 2.2), CFrame.new(cx, daisTopY + 1.38, hallCz + 3.4), steel, Enum.Material.Metal)
-	newMapPart(hall, "ExchangeDeskTrim", Vector3.new(9.2, 0.15, 2.26), CFrame.new(cx, daisTopY + 1.24, hallCz + 3.4), cyan, Enum.Material.Neon, opts)
+	newMapPart(hall, "ExchangeDeskTrim", Vector3.new(9.2, 0.15, 2.26), CFrame.new(cx, daisTopY + 1.24, hallCz + 3.4), cyan, Enum.Material.SmoothPlastic, opts)
 	for index, offsetX in ipairs({ -2.2, 2.2 }) do
-		local monitor = newMapPart(hall, "ExchangeMonitor" .. index, Vector3.new(2.6, 1.5, 0.14), CFrame.new(cx + offsetX, daisTopY + 2.6, hallCz + 3.15), Color3.fromRGB(120, 225, 255), Enum.Material.Neon, opts)
+		local monitor = newMapPart(hall, "ExchangeMonitor" .. index, Vector3.new(2.6, 1.5, 0.14), CFrame.new(cx + offsetX, daisTopY + 2.6, hallCz + 3.15), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		monitor.Transparency = 0.35
 		v8Tilt(monitor, -16, 0, 0)
 		newMapPart(hall, "ExchangeMonitorStand" .. index, Vector3.new(0.2, 0.9, 0.2), CFrame.new(cx + offsetX, daisTopY + 1.85, hallCz + 3.25), steel, Enum.Material.Metal, { canCollide = false, castShadow = false })
 	end
 	for index, side in ipairs({ -1, 1 }) do
-		local sideMonitor = newMapPart(hall, "ExchangeMonitorSide" .. index, Vector3.new(2.4, 1.5, 0.14), CFrame.new(cx + side * 5.9, daisTopY + 2.9, hallCz + 2.9), Color3.fromRGB(120, 225, 255), Enum.Material.Neon, opts)
+		local sideMonitor = newMapPart(hall, "ExchangeMonitorSide" .. index, Vector3.new(2.4, 1.5, 0.14), CFrame.new(cx + side * 5.9, daisTopY + 2.9, hallCz + 2.9), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		sideMonitor.Transparency = 0.4
 		v8Tilt(sideMonitor, -14, side * 18, 0)
 	end
 	newMapPart(hall, "ExchangeNPC_Body", Vector3.new(2.0, 3.0, 1.2), CFrame.new(cx, daisTopY + 1.5, hallCz + 0.9), Color3.fromRGB(54, 68, 96), Enum.Material.Metal)
 	newMapPart(hall, "ExchangeNPC_Head", Vector3.new(1.4, 1.4, 1.4), CFrame.new(cx, daisTopY + 3.6, hallCz + 0.9), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
-	local npcHat = newMapPart(hall, "ExchangeNPC_Hat", Vector3.new(1.8, 0.42, 1.8), CFrame.new(cx, daisTopY + 4.45, hallCz + 0.9), cyan, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	local npcHat = newMapPart(hall, "ExchangeNPC_Hat", Vector3.new(1.8, 0.42, 1.8), CFrame.new(cx, daisTopY + 4.45, hallCz + 0.9), cyan, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	addPointLight(npcHat, cyan, 1.2, 12)
 
 	-- ⑦ 오늘의 시세판 (ExchangeBoard — 클라이언트가 실시간 시세를 채움)
@@ -1600,7 +1603,7 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	surface.Face = Enum.NormalId.Back
 	surface.CanvasSize = Vector2.new(900, 400)
 	surface.Parent = board
-	newMapPart(hall, "ExchangeBoardFrame", Vector3.new(13.2, 5.8, 0.3), CFrame.new(cx, topY + 7.2, hallCz - 8.3), cyan, Enum.Material.Neon, opts).Transparency = 0.3
+	newMapPart(hall, "ExchangeBoardFrame", Vector3.new(13.2, 5.8, 0.3), CFrame.new(cx, topY + 7.2, hallCz - 8.3), cyan, Enum.Material.SmoothPlastic, opts).Transparency = 0.3
 	addPointLight(board, Color3.fromRGB(255, 232, 170), 1.5, 20)
 
 	-- ⑧ 큰 간판 🏛️ 중앙 거래소 (3D 글자는 클라이언트가 자기 언어로 채움)
@@ -1616,12 +1619,12 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	plaza.Name = "MainTradePlaza"
 	plaza.Parent = base
 
-	local steel = Color3.fromRGB(46, 52, 72)
-	local deepMetal = Color3.fromRGB(15, 19, 29)
-	local navy = Color3.fromRGB(26, 20, 56)
-	local cyan = Color3.fromRGB(0, 205, 225)
-	local violet = Color3.fromRGB(160, 96, 255)
-	local gold = Color3.fromRGB(255, 208, 92)
+	local steel = Color3.fromRGB(48, 54, 64)
+	local deepMetal = Color3.fromRGB(32, 38, 46)
+	local navy = Color3.fromRGB(42, 48, 58)
+	local cyan = Color3.fromRGB(36, 176, 164)
+	local violet = Color3.fromRGB(92, 128, 136)
+	local gold = Color3.fromRGB(214, 182, 98)
 	local crimson = Color3.fromRGB(150, 26, 36)
 	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 
@@ -1635,15 +1638,15 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	end
 	local daisTopY = topY + 2.2
 	newMapPart(plaza, "MainTradeStep", Vector3.new(18, 0.3, 3.0), CFrame.new(cx, topY + 0.15, mainZ + 20.4), Color3.fromRGB(34, 40, 56), Enum.Material.DiamondPlate)
-	newMapPart(plaza, "MainTradeStepTrim", Vector3.new(18.4, 0.12, 0.4), CFrame.new(cx, topY + 0.33, mainZ + 21.95), cyan, Enum.Material.Neon, opts)
+	newMapPart(plaza, "MainTradeStepTrim", Vector3.new(18.4, 0.12, 0.4), CFrame.new(cx, topY + 0.33, mainZ + 21.95), cyan, Enum.Material.SmoothPlastic, opts)
 
 	-- ② 거대 메탈 아치 프레임 (높이 24)
 	newMapPart(plaza, "MainTradeColumnLeft", Vector3.new(2.2, 24, 2.2), CFrame.new(cx - 13.5, topY + 12, mainZ - 8.5), steel, Enum.Material.Metal)
 	newMapPart(plaza, "MainTradeColumnRight", Vector3.new(2.2, 24, 2.2), CFrame.new(cx + 13.5, topY + 12, mainZ - 8.5), steel, Enum.Material.Metal)
-	newMapPart(plaza, "MainTradeNeonLeft", Vector3.new(0.55, 23, 0.55), CFrame.new(cx - 13.5, topY + 12, mainZ - 7.4), cyan, Enum.Material.Neon, opts)
-	newMapPart(plaza, "MainTradeNeonRight", Vector3.new(0.55, 23, 0.55), CFrame.new(cx + 13.5, topY + 12, mainZ - 7.4), cyan, Enum.Material.Neon, opts)
+	newMapPart(plaza, "MainTradeNeonLeft", Vector3.new(0.55, 23, 0.55), CFrame.new(cx - 13.5, topY + 12, mainZ - 7.4), cyan, Enum.Material.SmoothPlastic, opts)
+	newMapPart(plaza, "MainTradeNeonRight", Vector3.new(0.55, 23, 0.55), CFrame.new(cx + 13.5, topY + 12, mainZ - 7.4), cyan, Enum.Material.SmoothPlastic, opts)
 	local topBeam = newMapPart(plaza, "MainTradeArch", Vector3.new(29.4, 1.8, 2.2), CFrame.new(cx, topY + 24.9, mainZ - 8.5), steel, Enum.Material.Metal)
-	newMapPart(plaza, "MainTradeArchNeon", Vector3.new(28.2, 0.34, 0.6), CFrame.new(cx, topY + 23.95, mainZ - 7.4), cyan, Enum.Material.Neon, opts)
+	newMapPart(plaza, "MainTradeArchNeon", Vector3.new(28.2, 0.34, 0.6), CFrame.new(cx, topY + 23.95, mainZ - 7.4), cyan, Enum.Material.SmoothPlastic, opts)
 	addPointLight(topBeam, cyan, 2.4, 34)
 	v8Tilt(newMapPart(plaza, "MainTradeBraceL", Vector3.new(1.5, 8.6, 1.6), CFrame.new(cx - 8.8, topY + 26.8, mainZ - 8.5), steel, Enum.Material.Metal), 0, 0, -38)
 	v8Tilt(newMapPart(plaza, "MainTradeBraceR", Vector3.new(1.5, 8.6, 1.6), CFrame.new(cx + 8.8, topY + 26.8, mainZ - 8.5), steel, Enum.Material.Metal), 0, 0, 38)
@@ -1653,16 +1656,16 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	newMapPart(plaza, "MainTradeWallLeft", Vector3.new(0.9, 16, 10), CFrame.new(cx - 14.6, topY + 8, mainZ - 4.8), Color3.fromRGB(20, 24, 38), Enum.Material.Metal)
 	newMapPart(plaza, "MainTradeWallRight", Vector3.new(0.9, 16, 10), CFrame.new(cx + 14.6, topY + 8, mainZ - 4.8), Color3.fromRGB(20, 24, 38), Enum.Material.Metal)
 	for index = 1, 4 do
-		newMapPart(plaza, "MainTradeBackLine_" .. index, Vector3.new(24, 0.2, 0.14), CFrame.new(cx, topY + 3.2 + index * 2.6, mainZ - 9.1), (index % 2 == 1) and violet or cyan, Enum.Material.Neon, opts).Transparency = 0.22
+		newMapPart(plaza, "MainTradeBackLine_" .. index, Vector3.new(24, 0.2, 0.14), CFrame.new(cx, topY + 3.2 + index * 2.6, mainZ - 9.1), (index % 2 == 1) and violet or cyan, Enum.Material.SmoothPlastic, opts).Transparency = 0.22
 	end
-	v8Tilt(newMapPart(plaza, "MainTradeSubPanelLeft", Vector3.new(3.4, 3.4, 0.18), CFrame.new(cx - 7.2, topY + 12.4, mainZ - 9.0), cyan, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.5
-	v8Tilt(newMapPart(plaza, "MainTradeSubPanelRight", Vector3.new(3.4, 3.4, 0.18), CFrame.new(cx + 7.2, topY + 12.4, mainZ - 9.0), violet, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.5
+	v8Tilt(newMapPart(plaza, "MainTradeSubPanelLeft", Vector3.new(3.4, 3.4, 0.18), CFrame.new(cx - 7.2, topY + 12.4, mainZ - 9.0), cyan, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.5
+	v8Tilt(newMapPart(plaza, "MainTradeSubPanelRight", Vector3.new(3.4, 3.4, 0.18), CFrame.new(cx + 7.2, topY + 12.4, mainZ - 9.0), violet, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.5
 
 	-- ④ 거대 3분할 홀로그램 스크린 (가운데 대형 + 좌우 각도 틀어진 초대형 패널)
 	local holoMain = newMapPart(plaza, "MainTradeHoloMain", Vector3.new(16, 9, 0.3), CFrame.new(cx, topY + 18.4, mainZ - 7.4), Color3.fromRGB(0, 200, 220), Enum.Material.SmoothPlastic, opts)
 	holoMain.Transparency = 0.42
 	v8HoloSurface(holoMain, "MainTradeHoloMainSurface", { "◈ GRAND TRADE HALL ◈", "▲ LIVE MARKET  ▇▇▇▅▆▇▄▇▆", "◆ 12.4%   ▇▇▅▃▂   +2,450", "◆ 8.1%    ▇▅▃▅▇   +980", "◈ PLAYER TRADING NODE 01 ◈" }, Color3.fromRGB(215, 252, 255), 700, 400)
-	v8Tilt(newMapPart(plaza, "MainTradeHoloDiamond", Vector3.new(7.0, 7.0, 0.18), CFrame.new(cx, topY + 18.4, mainZ - 7.65), violet, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.55
+	v8Tilt(newMapPart(plaza, "MainTradeHoloDiamond", Vector3.new(7.0, 7.0, 0.18), CFrame.new(cx, topY + 18.4, mainZ - 7.65), violet, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.55
 	local holoLeft = newMapPart(plaza, "MainTradeHoloLeft", Vector3.new(9.6, 6.4, 0.3), CFrame.new(cx - 14.6, topY + 17.0, mainZ - 6.0), Color3.fromRGB(60, 150, 235), Enum.Material.SmoothPlastic, opts)
 	holoLeft.Transparency = 0.45
 	v8Tilt(holoLeft, 0, 28, 0)
@@ -1676,29 +1679,29 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	for side, label in ipairs({ "Left", "Right" }) do
 		local bx = cx + ((side == 1) and -17.6 or 17.6)
 		newMapPart(plaza, "MainTradeBanner" .. label, Vector3.new(3.0, 13, 0.32), CFrame.new(bx, topY + 13.4, mainZ - 7.9), crimson, Enum.Material.SmoothPlastic)
-		newMapPart(plaza, "MainTradeBannerTrim" .. label .. "Top", Vector3.new(3.2, 0.45, 0.36), CFrame.new(bx, topY + 19.9, mainZ - 7.9), gold, Enum.Material.Neon, opts)
-		newMapPart(plaza, "MainTradeBannerTrim" .. label .. "Bottom", Vector3.new(3.2, 0.45, 0.36), CFrame.new(bx, topY + 6.9, mainZ - 7.9), gold, Enum.Material.Neon, opts)
-		v8Tilt(newMapPart(plaza, "MainTradeBannerEmblem" .. label, Vector3.new(1.4, 1.4, 0.16), CFrame.new(bx, topY + 13.4, mainZ - 7.68), gold, Enum.Material.Neon, opts), 0, 0, 45).Transparency = 0.15
+		newMapPart(plaza, "MainTradeBannerTrim" .. label .. "Top", Vector3.new(3.2, 0.45, 0.36), CFrame.new(bx, topY + 19.9, mainZ - 7.9), gold, Enum.Material.SmoothPlastic, opts)
+		newMapPart(plaza, "MainTradeBannerTrim" .. label .. "Bottom", Vector3.new(3.2, 0.45, 0.36), CFrame.new(bx, topY + 6.9, mainZ - 7.9), gold, Enum.Material.SmoothPlastic, opts)
+		v8Tilt(newMapPart(plaza, "MainTradeBannerEmblem" .. label, Vector3.new(1.4, 1.4, 0.16), CFrame.new(bx, topY + 13.4, mainZ - 7.68), gold, Enum.Material.SmoothPlastic, opts), 0, 0, 45).Transparency = 0.15
 	end
 
 	-- ⑥ 거래 카운터 3곳 (가운데 메인 + 좌우 사이드) — 모두 E 로 거래소 UI 열기!
 	local centerDesk = newMapPart(plaza, "MainTradeDeskCenter", Vector3.new(10, 1.4, 2.0), CFrame.new(cx, daisTopY + 0.7, mainZ + 4.4), Color3.fromRGB(30, 38, 56), Enum.Material.Metal)
 	centerDesk:SetAttribute("DZ_WorldText", "exchangedesk")
 	newMapPart(plaza, "MainTradeDeskCenterTop", Vector3.new(10.4, 0.24, 2.3), CFrame.new(cx, daisTopY + 1.48, mainZ + 4.4), steel, Enum.Material.Metal)
-	newMapPart(plaza, "MainTradeDeskCenterTrim", Vector3.new(10.4, 0.16, 2.36), CFrame.new(cx, daisTopY + 1.34, mainZ + 4.4), cyan, Enum.Material.Neon, opts)
+	newMapPart(plaza, "MainTradeDeskCenterTrim", Vector3.new(10.4, 0.16, 2.36), CFrame.new(cx, daisTopY + 1.34, mainZ + 4.4), cyan, Enum.Material.SmoothPlastic, opts)
 	DZ.addPrompt(centerDesk, "openExchange", "", "거래소 열기", "Open Exchange", "🏛️ 중앙 메인 거래소", "🏛️ Grand Trade Hall", 11)
 	local sideDeskY = topY + 1.65 + 0.65
 	for index, side in ipairs({ -1, 1 }) do
 		local label = (side < 0) and "Left" or "Right"
 		local sideDesk = newMapPart(plaza, "MainTradeDesk" .. label, Vector3.new(5.6, 1.3, 1.8), CFrame.new(cx + side * 8.4, sideDeskY, mainZ + 2.6), Color3.fromRGB(30, 38, 56), Enum.Material.Metal)
 		sideDesk:SetAttribute("DZ_WorldText", "exchangedesk")
-		v8Tilt(newMapPart(plaza, "MainTradeDeskTrim" .. label, Vector3.new(5.8, 0.16, 2.0), CFrame.new(cx + side * 8.4, sideDeskY + 0.68, mainZ + 2.6), (side < 0) and cyan or violet, Enum.Material.Neon, opts), 0, 0, 0)
+		v8Tilt(newMapPart(plaza, "MainTradeDeskTrim" .. label, Vector3.new(5.8, 0.16, 2.0), CFrame.new(cx + side * 8.4, sideDeskY + 0.68, mainZ + 2.6), (side < 0) and cyan or violet, Enum.Material.SmoothPlastic, opts), 0, 0, 0)
 		DZ.addPrompt(sideDesk, "openExchange", "", "거래소 열기", "Open Exchange", "🏛️ 중앙 메인 거래소", "🏛️ Grand Trade Hall", 9)
 		-- 사이드 거래원 NPC
 		newMapPart(plaza, "MainTradeClerk" .. label .. "Body", Vector3.new(1.8, 2.6, 1.1), CFrame.new(cx + side * 8.4, sideDeskY + 1.9, mainZ + 1.2), Color3.fromRGB(54, 68, 96), Enum.Material.Metal)
 		newMapPart(plaza, "MainTradeClerk" .. label .. "Head", Vector3.new(1.3, 1.3, 1.3), CFrame.new(cx + side * 8.4, sideDeskY + 3.7, mainZ + 1.2), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
 		-- 사이드 카운터 모니터
-		local sideMonitor = newMapPart(plaza, "MainTradeMonitorSide" .. ((side < 0) and "L" or "R"), Vector3.new(3.2, 1.7, 0.16), CFrame.new(cx + side * 8.4, sideDeskY + 2.0, mainZ + 2.5), Color3.fromRGB(120, 225, 255), Enum.Material.Neon, opts)
+		local sideMonitor = newMapPart(plaza, "MainTradeMonitorSide" .. ((side < 0) and "L" or "R"), Vector3.new(3.2, 1.7, 0.16), CFrame.new(cx + side * 8.4, sideDeskY + 2.0, mainZ + 2.5), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		sideMonitor.Transparency = 0.38
 		v8Tilt(sideMonitor, -16, side * 20, 0)
 	end
@@ -1706,32 +1709,32 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	-- ⑦ 메인 카운터 모니터 2대 + 상인 + 공중 대형 모니터 2대
 	for index, offsetX in ipairs({ -2.7, 2.7 }) do
 		newMapPart(plaza, "MainTradeMonitorStand" .. index, Vector3.new(0.22, 1.0, 0.22), CFrame.new(cx + offsetX, daisTopY + 2.0, mainZ + 4.2), steel, Enum.Material.Metal, { canCollide = false, castShadow = false })
-		local monitor = newMapPart(plaza, "MainTradeMonitor" .. index, Vector3.new(3.4, 1.8, 0.16), CFrame.new(cx + offsetX, daisTopY + 2.9, mainZ + 4.1), Color3.fromRGB(120, 225, 255), Enum.Material.Neon, opts)
+		local monitor = newMapPart(plaza, "MainTradeMonitor" .. index, Vector3.new(3.4, 1.8, 0.16), CFrame.new(cx + offsetX, daisTopY + 2.9, mainZ + 4.1), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		monitor.Transparency = 0.35
 		v8Tilt(monitor, -17, 0, 0)
 		v8HoloSurface(monitor, "MainTradeMonitorSurface" .. index, { "▇▅▃▅▇  ▃▅▇", "◆  ◆  ◆" }, Color3.fromRGB(230, 250, 255), 420, 220)
 	end
 	for index, side in ipairs({ -1, 1 }) do
-		local air = newMapPart(plaza, "MainTradeAirMonitor" .. index, Vector3.new(4.4, 2.6, 0.18), CFrame.new(cx + side * 11.2, topY + 6.4, mainZ - 6.2), Color3.fromRGB(120, 225, 255), Enum.Material.Neon, opts)
+		local air = newMapPart(plaza, "MainTradeAirMonitor" .. index, Vector3.new(4.4, 2.6, 0.18), CFrame.new(cx + side * 11.2, topY + 6.4, mainZ - 6.2), Color3.fromRGB(120, 225, 255), Enum.Material.SmoothPlastic, opts)
 		air.Transparency = 0.42
 		v8Tilt(air, 0, side * -22, 0)
 		v8HoloSurface(air, "MainTradeAirMonitorSurface" .. index, { "◆ LIVE TRADE", "▁▃▅▇▅▃▁", "▲ +12.4%" }, Color3.fromRGB(220, 250, 255), 420, 260)
 	end
 	newMapPart(plaza, "MainTradeNPC_Body", Vector3.new(2.2, 3.2, 1.3), CFrame.new(cx, daisTopY + 1.6, mainZ + 1.7), Color3.fromRGB(54, 68, 96), Enum.Material.Metal)
 	newMapPart(plaza, "MainTradeNPC_Head", Vector3.new(1.5, 1.5, 1.5), CFrame.new(cx, daisTopY + 3.8, mainZ + 1.7), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
-	local npcHat = newMapPart(plaza, "MainTradeNPC_Hat", Vector3.new(1.9, 0.45, 1.9), CFrame.new(cx, daisTopY + 4.7, mainZ + 1.7), gold, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	local npcHat = newMapPart(plaza, "MainTradeNPC_Hat", Vector3.new(1.9, 0.45, 1.9), CFrame.new(cx, daisTopY + 4.7, mainZ + 1.7), gold, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	addPointLight(npcHat, gold, 1.4, 14)
 
 	-- ⑧ 큰 간판 (DZ_WorldText = maintrade) + 서울 코너 파일런 4개
 	local sign = newMapPart(plaza, "MainTradeSign", Vector3.new(18, 3.2, 0.6), CFrame.new(cx, topY + 27.6, mainZ - 7.0), Color3.fromRGB(10, 12, 22), Enum.Material.Metal, opts)
 	sign:SetAttribute("DZ_WorldText", "maintrade")
 	addPointLight(sign, cyan, 2.0, 30)
-	newMapPart(plaza, "MainTradeSignFrame", Vector3.new(19, 3.9, 0.34), CFrame.new(cx, topY + 27.6, mainZ - 7.45), cyan, Enum.Material.Neon, opts).Transparency = 0.25
+	newMapPart(plaza, "MainTradeSignFrame", Vector3.new(19, 3.9, 0.34), CFrame.new(cx, topY + 27.6, mainZ - 7.45), cyan, Enum.Material.SmoothPlastic, opts).Transparency = 0.25
 	for index, corner in ipairs({ { -1, 1 }, { 1, 1 }, { -1, -1 }, { 1, -1 } }) do
 		local px = cx + corner[1] * 16.6
 		local pz = mainZ + corner[2] * 15.2
 		newMapPart(plaza, "MainTradePylon_" .. index, Vector3.new(1.4, 6.2, 1.4), CFrame.new(px, topY + 3.1, pz), steel, Enum.Material.Metal)
-		local cap = newMapPart(plaza, "MainTradePylonGlow_" .. index, Vector3.new(1.7, 0.5, 1.7), CFrame.new(px, topY + 6.5, pz), (index % 2 == 1) and cyan or violet, Enum.Material.Neon, opts)
+		local cap = newMapPart(plaza, "MainTradePylonGlow_" .. index, Vector3.new(1.7, 0.5, 1.7), CFrame.new(px, topY + 6.5, pz), (index % 2 == 1) and cyan or violet, Enum.Material.SmoothPlastic, opts)
 		addPointLight(cap, cyan, 1.4, 16)
 	end
 end
@@ -1750,16 +1753,16 @@ function DZ.buildRedPortal(base, cx, topY, portalZ)
 
 	-- ① 단상 + 어두운 메탈 아치 프레임
 	newMapPart(folder, "RedPortalBase", Vector3.new(19, 0.5, 4.4), CFrame.new(cx, topY + 0.25, pz), deepMetal, Enum.Material.Metal)
-	newMapPart(folder, "RedPortalBaseTrim", Vector3.new(19.4, 0.14, 0.5), CFrame.new(cx, topY + 0.53, pz + 2.0), red, Enum.Material.Neon, opts)
+	newMapPart(folder, "RedPortalBaseTrim", Vector3.new(19.4, 0.14, 0.5), CFrame.new(cx, topY + 0.53, pz + 2.0), red, Enum.Material.SmoothPlastic, opts)
 	newMapPart(folder, "RedPortalPostL", Vector3.new(2.2, 16, 2.2), CFrame.new(cx - 7.6, topY + 8, pz), steel, Enum.Material.Metal)
 	newMapPart(folder, "RedPortalPostR", Vector3.new(2.2, 16, 2.2), CFrame.new(cx + 7.6, topY + 8, pz), steel, Enum.Material.Metal)
 	newMapPart(folder, "RedPortalArch", Vector3.new(17.4, 2.2, 2.4), CFrame.new(cx, topY + 16.4, pz), steel, Enum.Material.Metal)
 	newMapPart(folder, "RedPortalArchTop", Vector3.new(10, 1.2, 2.0), CFrame.new(cx, topY + 18.0, pz), deepMetal, Enum.Material.Metal)
 	v8Tilt(newMapPart(folder, "RedPortalFinL", Vector3.new(1.2, 4.6, 1.4), CFrame.new(cx - 5.4, topY + 19.6, pz), steel, Enum.Material.Metal), 0, 0, -32)
 	v8Tilt(newMapPart(folder, "RedPortalFinR", Vector3.new(1.2, 4.6, 1.4), CFrame.new(cx + 5.4, topY + 19.6, pz), steel, Enum.Material.Metal), 0, 0, 32)
-	newMapPart(folder, "RedPortalNeonL", Vector3.new(0.45, 15.2, 0.45), CFrame.new(cx - 6.45, topY + 8, pz + 1.12), red, Enum.Material.Neon, opts)
-	newMapPart(folder, "RedPortalNeonR", Vector3.new(0.45, 15.2, 0.45), CFrame.new(cx + 6.45, topY + 8, pz + 1.12), red, Enum.Material.Neon, opts)
-	local archNeon = newMapPart(folder, "RedPortalNeonTop", Vector3.new(13.4, 0.45, 0.45), CFrame.new(cx, topY + 15.3, pz + 1.12), red, Enum.Material.Neon, opts)
+	newMapPart(folder, "RedPortalNeonL", Vector3.new(0.45, 15.2, 0.45), CFrame.new(cx - 6.45, topY + 8, pz + 1.12), red, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "RedPortalNeonR", Vector3.new(0.45, 15.2, 0.45), CFrame.new(cx + 6.45, topY + 8, pz + 1.12), red, Enum.Material.SmoothPlastic, opts)
+	local archNeon = newMapPart(folder, "RedPortalNeonTop", Vector3.new(13.4, 0.45, 0.45), CFrame.new(cx, topY + 15.3, pz + 1.12), red, Enum.Material.SmoothPlastic, opts)
 	addPointLight(archNeon, red, 2.4, 30)
 
 	-- ② 반투명 붉은 소용돌이 포털 막 (Touched 로 진입!)
@@ -1783,14 +1786,14 @@ function DZ.buildRedPortal(base, cx, topY, portalZ)
 	local sign = newMapPart(folder, "RedPortalSign", Vector3.new(15, 2.8, 0.5), CFrame.new(cx, topY + 21.6, pz), Color3.fromRGB(28, 10, 14), Enum.Material.SmoothPlastic, opts)
 	sign:SetAttribute("DZ_WorldText", "portal")
 	addPointLight(sign, red, 1.8, 26)
-	newMapPart(folder, "RedPortalSignFrame", Vector3.new(15.8, 3.5, 0.3), CFrame.new(cx, topY + 21.6, pz - 0.4), red, Enum.Material.Neon, opts).Transparency = 0.3
+	newMapPart(folder, "RedPortalSignFrame", Vector3.new(15.8, 3.5, 0.3), CFrame.new(cx, topY + 21.6, pz - 0.4), red, Enum.Material.SmoothPlastic, opts).Transparency = 0.3
 
 	-- ④ 좌우 파일런
 	for index, side in ipairs({ -1, 1 }) do
 		local label = (side < 0) and "L" or "R"
 		local px = cx + side * 10.6
 		newMapPart(folder, "RedPortalPylon" .. label, Vector3.new(1.2, 5.2, 1.2), CFrame.new(px, topY + 2.6, pz + 0.4), steel, Enum.Material.Metal)
-		local cap = newMapPart(folder, "RedPortalPylonGlow" .. label, Vector3.new(1.5, 0.5, 1.5), CFrame.new(px, topY + 5.4, pz + 0.4), red, Enum.Material.Neon, opts)
+		local cap = newMapPart(folder, "RedPortalPylonGlow" .. label, Vector3.new(1.5, 0.5, 1.5), CFrame.new(px, topY + 5.4, pz + 0.4), red, Enum.Material.SmoothPlastic, opts)
 		addPointLight(cap, red, 1.6, 16)
 	end
 
@@ -1837,52 +1840,198 @@ function DZ.buildGachaBooth(base, x, topY, z)
 	local folder = Instance.new("Folder")
 	folder.Name = "GachaBooth"
 	folder.Parent = base
-	local steel = Color3.fromRGB(36, 42, 58)
-	local darkSteel = Color3.fromRGB(18, 22, 32)
-	local gold = Color3.fromRGB(255, 205, 70)
-	local cyan = Color3.fromRGB(120, 225, 255)
-	local pink = Color3.fromRGB(255, 110, 180)
+	local steel = Color3.fromRGB(48, 54, 64)
+	local darkSteel = Color3.fromRGB(34, 40, 48)
+	local gold = Color3.fromRGB(236, 196, 90)
+	local cyan = Color3.fromRGB(64, 196, 190)
+	local pink = Color3.fromRGB(36, 176, 164)
 	local opts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 
 	-- ① 단상 + 캐노피
 	newMapPart(folder, "GachaDais", Vector3.new(14.4, 0.5, 9.6), CFrame.new(x, topY + 0.25, z + 0.6), darkSteel, Enum.Material.Metal)
-	newMapPart(folder, "GachaDaisTrim", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 5.3), gold, Enum.Material.Neon, opts)
-	newMapPart(folder, "GachaDaisTrim2", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z - 4.1), pink, Enum.Material.Neon, opts)
+	newMapPart(folder, "GachaDaisTrim", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z + 5.3), gold, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaDaisTrim2", Vector3.new(14.4, 0.12, 0.4), CFrame.new(x, topY + 0.52, z - 4.1), pink, Enum.Material.SmoothPlastic, opts)
 	newMapPart(folder, "GachaPostL", Vector3.new(0.7, 9.6, 0.7), CFrame.new(x - 6.2, topY + 4.8, z - 2.2), steel, Enum.Material.Metal)
 	newMapPart(folder, "GachaPostR", Vector3.new(0.7, 9.6, 0.7), CFrame.new(x + 6.2, topY + 4.8, z - 2.2), steel, Enum.Material.Metal)
-	newMapPart(folder, "GachaRoof", Vector3.new(14.8, 0.6, 8.4), CFrame.new(x, topY + 10.0, z + 0.2), Color3.fromRGB(40, 30, 62), Enum.Material.Metal)
-	newMapPart(folder, "GachaRoofTrim", Vector3.new(15.0, 0.16, 0.5), CFrame.new(x, topY + 9.6, z + 4.35), pink, Enum.Material.Neon, opts)
+	newMapPart(folder, "GachaRoof", Vector3.new(14.8, 0.6, 8.4), CFrame.new(x, topY + 10.0, z + 0.2), Color3.fromRGB(38, 44, 54), Enum.Material.Metal)
+	newMapPart(folder, "GachaRoofTrim", Vector3.new(15.0, 0.16, 0.5), CFrame.new(x, topY + 9.6, z + 4.35), pink, Enum.Material.SmoothPlastic, opts)
 
 	-- ② 🪙 골드 캡슐 머신 (왼쪽)
 	newMapPart(folder, "GachaGoldBase", Vector3.new(4.4, 1.2, 4.0), CFrame.new(x - 3.3, topY + 1.1, z), steel, Enum.Material.Metal)
 	local goldBody = newMapPart(folder, "GachaGoldMachine", Vector3.new(3.8, 5.4, 3.6), CFrame.new(x - 3.3, topY + 4.4, z), Color3.fromRGB(88, 64, 22), Enum.Material.Metal)
 	addPointLight(goldBody, gold, 1.5, 16)
-	local goldDome = newMapPart(folder, "GachaGoldDome", Vector3.new(3.8, 3.8, 3.8), CFrame.new(x - 3.3, topY + 8.6, z), gold, Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+	local goldDome = newMapPart(folder, "GachaGoldDome", Vector3.new(3.8, 3.8, 3.8), CFrame.new(x - 3.3, topY + 8.6, z), gold, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
 	goldDome.Transparency = 0.3
-	newMapPart(folder, "GachaGoldWindow", Vector3.new(2.4, 1.8, 0.2), CFrame.new(x - 3.3, topY + 4.9, z + 1.86), gold, Enum.Material.Neon, opts)
-	newMapPart(folder, "GachaGoldKnob", Vector3.new(0.9, 0.9, 0.5), CFrame.new(x - 3.3, topY + 3.0, z + 1.95), Color3.fromRGB(255, 80, 80), Enum.Material.Neon, opts)
+	newMapPart(folder, "GachaGoldWindow", Vector3.new(2.4, 1.8, 0.2), CFrame.new(x - 3.3, topY + 4.9, z + 1.86), gold, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaGoldKnob", Vector3.new(0.9, 0.9, 0.5), CFrame.new(x - 3.3, topY + 3.0, z + 1.95), Color3.fromRGB(255, 80, 80), Enum.Material.SmoothPlastic, opts)
 
 	-- ③ 💎 보석 캡슐 머신 (오른쪽)
 	newMapPart(folder, "GachaGemBase", Vector3.new(4.4, 1.2, 4.0), CFrame.new(x + 3.3, topY + 1.1, z), steel, Enum.Material.Metal)
 	local gemBody = newMapPart(folder, "GachaGemMachine", Vector3.new(3.8, 5.4, 3.6), CFrame.new(x + 3.3, topY + 4.4, z), Color3.fromRGB(20, 70, 100), Enum.Material.Metal)
 	addPointLight(gemBody, cyan, 1.5, 16)
-	local gemDome = newMapPart(folder, "GachaGemDome", Vector3.new(3.8, 3.8, 3.8), CFrame.new(x + 3.3, topY + 8.6, z), cyan, Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+	local gemDome = newMapPart(folder, "GachaGemDome", Vector3.new(3.8, 3.8, 3.8), CFrame.new(x + 3.3, topY + 8.6, z), cyan, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
 	gemDome.Transparency = 0.3
-	newMapPart(folder, "GachaGemWindow", Vector3.new(2.4, 1.8, 0.2), CFrame.new(x + 3.3, topY + 4.9, z + 1.86), cyan, Enum.Material.Neon, opts)
-	newMapPart(folder, "GachaGemKnob", Vector3.new(0.9, 0.9, 0.5), CFrame.new(x + 3.3, topY + 3.0, z + 1.95), Color3.fromRGB(255, 80, 80), Enum.Material.Neon, opts)
+	newMapPart(folder, "GachaGemWindow", Vector3.new(2.4, 1.8, 0.2), CFrame.new(x + 3.3, topY + 4.9, z + 1.86), cyan, Enum.Material.SmoothPlastic, opts)
+	newMapPart(folder, "GachaGemKnob", Vector3.new(0.9, 0.9, 0.5), CFrame.new(x + 3.3, topY + 3.0, z + 1.95), Color3.fromRGB(255, 80, 80), Enum.Material.SmoothPlastic, opts)
 
 	-- ④ 간판 (DZ_WorldText = gacha) + 상호작용 파트 (E → 뽑기 탭)
 	local sign = newMapPart(folder, "GachaSign", Vector3.new(11.6, 2.6, 0.4), CFrame.new(x, topY + 12.0, z + 2.6), Color3.fromRGB(26, 16, 36), Enum.Material.SmoothPlastic, opts)
 	sign:SetAttribute("DZ_WorldText", "gacha")
 	addPointLight(sign, gold, 2.0, 24)
-	newMapPart(folder, "GachaSignFrame", Vector3.new(12.4, 3.2, 0.3), CFrame.new(x, topY + 12.0, z + 2.35), pink, Enum.Material.Neon, opts).Transparency = 0.3
-	local booth = newMapPart(folder, "GachaBoothFront", Vector3.new(9.0, 1.4, 1.6), CFrame.new(x, topY + 1.2, z + 4.0), Color3.fromRGB(46, 34, 68), Enum.Material.Metal)
-	newMapPart(folder, "GachaBoothFrontTrim", Vector3.new(9.2, 0.16, 1.8), CFrame.new(x, topY + 1.94, z + 4.0), gold, Enum.Material.Neon, opts)
+	newMapPart(folder, "GachaSignFrame", Vector3.new(12.4, 3.2, 0.3), CFrame.new(x, topY + 12.0, z + 2.35), pink, Enum.Material.SmoothPlastic, opts).Transparency = 0.3
+	local booth = newMapPart(folder, "GachaBoothFront", Vector3.new(9.0, 1.4, 1.6), CFrame.new(x, topY + 1.2, z + 4.0), Color3.fromRGB(48, 54, 64), Enum.Material.Metal)
+	newMapPart(folder, "GachaBoothFrontTrim", Vector3.new(9.2, 0.16, 1.8), CFrame.new(x, topY + 1.94, z + 4.0), gold, Enum.Material.SmoothPlastic, opts)
 	DZ.addPrompt(booth, "openShop", "gacha", "뽑기 열기", "Open Gacha", "🎰 행운 뽑기", "🎰 Lucky Gacha", 8)
 	return booth
 end
 
-local function buildSafeBase(mapFolder, safeZone)
+-- ══════════════════════════════════════════════════════════════════════
+-- 🛠 [v9] 도구 상자(Toolbox) 고퀄 건물 연동 — Workspace.CustomBuildings 폴더
+--   · 서버 시작 시 Workspace 에 CustomBuildings 폴더가 없으면 빈 폴더를 자동 생성!
+--   · 사용자가 도구 상자에서 꺼낸 고퀄 건물을 CustomBuildings 안에 넣고 이름에
+--     Exchange / Shop / GemShop / Gacha 를 포함시키면 →
+--     그 건물(PrimaryPart 또는 BasePart)에 E 키 ProximityPrompt 를 자동으로 달아
+--     거래소·상점·뽑기 기능이 그대로 작동! 자동 블록 건물은 중복으로 짓지 않아요.
+--   · CustomBuildings 가 비어 있으면 기존 자동 건물이 그대로 나옴.
+-- ══════════════════════════════════════════════════════════════════════
+DZ.CustomBuildingKinds = {
+	{ Key = "gemshop", Keywords = { "gemshop", "gem shop", "gem_shop", "gem", "보석" } },
+	{ Key = "gacha", Keywords = { "gacha", "뽑기", "capsule" } },
+	{ Key = "exchange", Keywords = { "exchange", "거래소" } },
+	{ Key = "shop", Keywords = { "shop", "store", "market", "상점" } },
+}
+DZ.CustomWatcherFolder = nil
+
+function DZ.ensureCustomBuildingsFolder()
+	local folder = Workspace:FindFirstChild("CustomBuildings")
+	if folder then
+		return folder
+	end
+	folder = Instance.new("Folder")
+	folder.Name = "CustomBuildings"
+	folder.Parent = Workspace
+	return folder
+end
+
+function DZ.customKindFromName(nameText)
+	local lower = string.lower(tostring(nameText or ""))
+	for _, def in ipairs(DZ.CustomBuildingKinds) do
+		for _, keyword in ipairs(def.Keywords) do
+			if string.find(lower, keyword, 1, true) then
+				return def.Key
+			end
+		end
+	end
+	return nil
+end
+
+function DZ.detectCustomBuildingKind(building)
+	if not building then return nil end
+	local direct = DZ.customKindFromName(building.Name)
+	if direct then return direct end
+	local ok, descendants = pcall(function()
+		return building:GetDescendants()
+	end)
+	if ok and type(descendants) == "table" then
+		for _, item in ipairs(descendants) do
+			local kind = DZ.customKindFromName(item.Name)
+			if kind then return kind end
+		end
+	end
+	return nil
+end
+
+function DZ.pickCustomPromptPart(building)
+	if not building then return nil end
+	if building:IsA("BasePart") then return building end
+	local primary = building.PrimaryPart
+	if primary and primary:IsA("BasePart") then return primary end
+	local ok, descendants = pcall(function()
+		return building:GetDescendants()
+	end)
+	if not ok or type(descendants) ~= "table" then return nil end
+	local best, bestVolume, first = nil, -1, nil
+	for _, item in ipairs(descendants) do
+		if item:IsA("BasePart") then
+			if not first then first = item end
+			local size = item.Size or Vector3.new(1, 1, 1)
+			local volume = math.abs(size.X * size.Y * size.Z)
+			if volume > bestVolume then
+				best, bestVolume = item, volume
+			end
+		end
+	end
+	return best or first
+end
+
+-- 커스텀 건물에 맞는 E 프롬프트를 달아줌 (이미 달려 있으면 중복으로 달지 않음)
+function DZ.bindCustomBuilding(building, kind)
+	if not building or not building.Parent then return nil end
+	kind = kind or DZ.detectCustomBuildingKind(building)
+	if not kind then return nil end
+	local part = DZ.pickCustomPromptPart(building)
+	if not part then return nil end
+	local existing = part:FindFirstChild("DZ_Prompt")
+	if existing then return existing end
+	building:SetAttribute("DZ_CustomKind", kind)
+	part:SetAttribute("DZ_CustomKind", kind)
+	local prompt = nil
+	if kind == "exchange" then
+		prompt = DZ.addPrompt(part, "openExchange", "", "거래소 열기", "Open Exchange", "🏛️ 중앙 거래소", "🏛️ Exchange Hall", 14)
+		S.ExchangeDeskPart = part
+	elseif kind == "shop" then
+		prompt = DZ.addPrompt(part, "openShop", "upgrades", "상점 열기", "Open Shop", "🪙 코인 · 무기 상점", "🪙 Coin & Weapon Shop", 12)
+		S.ShopBoothPart = part
+	elseif kind == "gemshop" then
+		prompt = DZ.addPrompt(part, "openShop", "gems", "상점 열기", "Open Shop", "💎 보석 상점", "💎 Gem Shop", 12)
+		S.GemShopBoothPart = part
+	elseif kind == "gacha" then
+		prompt = DZ.addPrompt(part, "openShop", "gacha", "뽑기 열기", "Open Gacha", "🎰 행운 뽑기", "🎰 Lucky Gacha", 12)
+		S.GachaBoothPart = part
+	end
+	if prompt then
+		prompt:SetAttribute("DZ_CustomBuilding", true)
+	end
+	return prompt
+end
+
+-- Workspace.CustomBuildings 안의 모든 커스텀 건물을 스캔해서 kind → { Building, Part } 맵으로 반환
+function DZ.bindCustomBuildings(folder)
+	folder = folder or DZ.ensureCustomBuildingsFolder()
+	local bound = {}
+	if not folder then return bound end
+	for _, child in ipairs(folder:GetChildren()) do
+		local okKind, kind = pcall(DZ.detectCustomBuildingKind, child)
+		if okKind and kind then
+			local promptPart = nil
+			pcall(function()
+				local prompt = DZ.bindCustomBuilding(child, kind)
+				if prompt and prompt.Parent then promptPart = prompt.Parent end
+			end)
+			if not bound[kind] then
+				bound[kind] = { Building = child, Part = promptPart }
+			end
+		end
+	end
+	-- 플레이 중에 CustomBuildings 에 건물을 새로 넣어도 자동으로 프롬프트가 달리게!
+	if DZ.CustomWatcherFolder ~= folder then
+		DZ.CustomWatcherFolder = folder
+		folder.ChildAdded:Connect(function(child)
+			task.spawn(function()
+				task.wait(0.4)
+				if child and child.Parent == folder then
+					local ok, kind = pcall(DZ.detectCustomBuildingKind, child)
+					if ok and kind then
+						pcall(DZ.bindCustomBuilding, child, kind)
+					end
+				end
+			end)
+		end)
+	end
+	return bound
+end
+
+local function buildSafeBase(mapFolder, safeZone, customKinds)
 	local base = Instance.new("Folder")
 	base.Name = "SafeBase"
 	base.Parent = mapFolder
@@ -1894,33 +2043,34 @@ local function buildSafeBase(mapFolder, safeZone)
 	local wallH = 9
 	local wallT = 1.2
 	local wallY = topY + wallH * 0.5
-	local wallColor = Color3.fromRGB(38, 46, 64)
-	local trimColor = Color3.fromRGB(70, 225, 140)
+	local wallColor = Color3.fromRGB(48, 54, 64)
+	local trimColor = Color3.fromRGB(36, 176, 164)
 	local gateHalf = 6.5   -- 출입구 반폭
 
 	-- 1) 펜스(울타리) — 뒤/좌/우 벽 + 앞쪽은 가운데 출입구(gateHalf*2)를 비워 둠
-	newMapPart(base, "Fence_Back", Vector3.new(safeZone.Size.X + wallT, wallH, wallT), CFrame.new(cx, wallY, cz - halfZ), wallColor, Enum.Material.DiamondPlate)
-	newMapPart(base, "Fence_Left", Vector3.new(wallT, wallH, safeZone.Size.Z), CFrame.new(cx - halfX, wallY, cz), wallColor, Enum.Material.DiamondPlate)
-	newMapPart(base, "Fence_Right", Vector3.new(wallT, wallH, safeZone.Size.Z), CFrame.new(cx + halfX, wallY, cz), wallColor, Enum.Material.DiamondPlate)
+	newMapPart(base, "Fence_Back", Vector3.new(safeZone.Size.X + wallT, wallH, wallT), CFrame.new(cx, wallY, cz - halfZ), wallColor, Enum.Material.SmoothPlastic)
+	newMapPart(base, "Fence_Left", Vector3.new(wallT, wallH, safeZone.Size.Z), CFrame.new(cx - halfX, wallY, cz), wallColor, Enum.Material.SmoothPlastic)
+	newMapPart(base, "Fence_Right", Vector3.new(wallT, wallH, safeZone.Size.Z), CFrame.new(cx + halfX, wallY, cz), wallColor, Enum.Material.SmoothPlastic)
 	local frontSegment = (safeZone.Size.X - gateHalf * 2) / 2
 	local frontOffset = gateHalf + frontSegment / 2
-	newMapPart(base, "Fence_FrontLeft", Vector3.new(frontSegment, wallH, wallT), CFrame.new(cx - frontOffset, wallY, cz + halfZ), wallColor, Enum.Material.DiamondPlate)
-	newMapPart(base, "Fence_FrontRight", Vector3.new(frontSegment, wallH, wallT), CFrame.new(cx + frontOffset, wallY, cz + halfZ), wallColor, Enum.Material.DiamondPlate)
+	newMapPart(base, "Fence_FrontLeft", Vector3.new(frontSegment, wallH, wallT), CFrame.new(cx - frontOffset, wallY, cz + halfZ), wallColor, Enum.Material.SmoothPlastic)
+	newMapPart(base, "Fence_FrontRight", Vector3.new(frontSegment, wallH, wallT), CFrame.new(cx + frontOffset, wallY, cz + halfZ), wallColor, Enum.Material.SmoothPlastic)
 
 	-- 펜스 위 초록 네온 테두리 (분위기)
 	local trimY = topY + wallH + 0.15
-	newMapPart(base, "Trim_Back", Vector3.new(safeZone.Size.X + wallT, 0.32, wallT + 0.15), CFrame.new(cx, trimY, cz - halfZ), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(base, "Trim_Left", Vector3.new(wallT + 0.15, 0.32, safeZone.Size.Z), CFrame.new(cx - halfX, trimY, cz), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(base, "Trim_Right", Vector3.new(wallT + 0.15, 0.32, safeZone.Size.Z), CFrame.new(cx + halfX, trimY, cz), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(base, "Trim_FrontLeft", Vector3.new(frontSegment, 0.32, wallT + 0.15), CFrame.new(cx - frontOffset, trimY, cz + halfZ), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(base, "Trim_FrontRight", Vector3.new(frontSegment, 0.32, wallT + 0.15), CFrame.new(cx + frontOffset, trimY, cz + halfZ), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	newMapPart(base, "Trim_Back", Vector3.new(safeZone.Size.X + wallT, 0.32, wallT + 0.15), CFrame.new(cx, trimY, cz - halfZ), trimColor, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(base, "Trim_Left", Vector3.new(wallT + 0.15, 0.32, safeZone.Size.Z), CFrame.new(cx - halfX, trimY, cz), trimColor, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(base, "Trim_Right", Vector3.new(wallT + 0.15, 0.32, safeZone.Size.Z), CFrame.new(cx + halfX, trimY, cz), trimColor, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(base, "Trim_FrontLeft", Vector3.new(frontSegment, 0.32, wallT + 0.15), CFrame.new(cx - frontOffset, trimY, cz + halfZ), trimColor, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(base, "Trim_FrontRight", Vector3.new(frontSegment, 0.32, wallT + 0.15), CFrame.new(cx + frontOffset, trimY, cz + halfZ), trimColor, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 
 	-- 2) ⚔️ 위험구역 입구 네온 아치 게이트 (PvP · 약탈 · 보물 창고 지역으로!)
 	local gateZ = cz + halfZ
-	local gateColor = Color3.fromRGB(80, 210, 255)
-	newMapPart(base, "GatePostL", Vector3.new(1.4, 11, 1.4), CFrame.new(cx - gateHalf, topY + 5.5, gateZ), gateColor, Enum.Material.Neon, { castShadow = false })
-	newMapPart(base, "GatePostR", Vector3.new(1.4, 11, 1.4), CFrame.new(cx + gateHalf, topY + 5.5, gateZ), gateColor, Enum.Material.Neon, { castShadow = false })
-	local gateArch = newMapPart(base, "GateArch", Vector3.new(gateHalf * 2 + 1.4, 1.3, 1.6), CFrame.new(cx, topY + 11.5, gateZ), gateColor, Enum.Material.Neon, { castShadow = false })
+	local gateColor = Color3.fromRGB(36, 176, 164)
+	local gatePostColor = Color3.fromRGB(48, 54, 64)
+	newMapPart(base, "GatePostL", Vector3.new(1.4, 11, 1.4), CFrame.new(cx - gateHalf, topY + 5.5, gateZ), gatePostColor, Enum.Material.Metal, { castShadow = false })
+	newMapPart(base, "GatePostR", Vector3.new(1.4, 11, 1.4), CFrame.new(cx + gateHalf, topY + 5.5, gateZ), gatePostColor, Enum.Material.Metal, { castShadow = false })
+	local gateArch = newMapPart(base, "GateArch", Vector3.new(gateHalf * 2 + 1.4, 1.3, 1.6), CFrame.new(cx, topY + 11.5, gateZ), gateColor, Enum.Material.SmoothPlastic, { castShadow = false })
 	addPointLight(gateArch, gateColor, 2.6, 28)
 	local gateSign = newMapPart(base, "GateSign", Vector3.new(11, 2.0, 0.4), CFrame.new(cx, topY + 14.3, gateZ), Color3.fromRGB(20, 26, 42), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	gateSign:SetAttribute("DZ_WorldText", "gate")
@@ -1929,12 +2079,12 @@ local function buildSafeBase(mapFolder, safeZone)
 	local arrowColor = Color3.fromRGB(255, 190, 70)
 	for index = 1, 3 do
 		local arrowZ = gateZ + 2.4 + (index - 1) * 4.2
-		newMapPart(base, "PathArrow_" .. index, Vector3.new(4.0, 0.2, 1.6), CFrame.new(cx, 0.15, arrowZ), arrowColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+		newMapPart(base, "PathArrow_" .. index, Vector3.new(4.0, 0.2, 1.6), CFrame.new(cx, 0.15, arrowZ), arrowColor, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	end
 
 	-- 2-2) ✨ [v8] 광장 바닥 고퀄 업그레이드 — 어두운 메탈 타일 보도블록 패드 + 중앙 2단 원형 단상 + 길목 유도등
-	local tileA = Color3.fromRGB(20, 24, 32)
-	local tileB = Color3.fromRGB(27, 32, 44)
+	local tileA = Color3.fromRGB(40, 46, 56)
+	local tileB = Color3.fromRGB(50, 56, 68)
 	local tileFloorOpts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 	local tileIndex = 0
 	for ix = -4, 4 do
@@ -1948,52 +2098,63 @@ local function buildSafeBase(mapFolder, safeZone)
 		end
 	end
 	-- 중앙 스폰 2단 원형 단상 (메탈 + 청록 림)
-	newMapPart(base, "SpawnDaisLower", Vector3.new(0.4, 16, 16), CFrame.new(cx, topY + 0.2, cz), Color3.fromRGB(30, 36, 50), Enum.Material.Metal, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
-	newMapPart(base, "SpawnDaisUpper", Vector3.new(0.4, 11.5, 11.5), CFrame.new(cx, topY + 0.6, cz), Color3.fromRGB(38, 46, 64), Enum.Material.DiamondPlate, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
-	v8NeonRing(base, "SpawnDaisRimLower", cx, cz, topY + 0.43, 8.0, 20, 0.5, Color3.fromRGB(0, 185, 205))
+	newMapPart(base, "SpawnDaisLower", Vector3.new(0.4, 16, 16), CFrame.new(cx, topY + 0.2, cz), Color3.fromRGB(48, 54, 64), Enum.Material.Metal, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+	newMapPart(base, "SpawnDaisUpper", Vector3.new(0.4, 11.5, 11.5), CFrame.new(cx, topY + 0.6, cz), Color3.fromRGB(56, 62, 74), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+	v8NeonRing(base, "SpawnDaisRimLower", cx, cz, topY + 0.43, 8.0, 20, 0.5, Color3.fromRGB(36, 176, 164))
 	v8NeonRing(base, "SpawnDaisRimUpper", cx, cz, topY + 0.83, 5.75, 16, 0.42, Color3.fromRGB(70, 225, 240))
 	local spawnDaisTop = topY + 0.8
 
 	-- 주요 길목 유도등 바닥 패널 (게이트 → 무료 상자 → 스폰 → 좌우 시설)
-	local guideColor = Color3.fromRGB(0, 190, 205)
+	local guideColor = Color3.fromRGB(36, 176, 164)
 	local guideOpts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
 	local guideSpots = {
 		{ cx, cz + 47 }, { cx, cz + 39 }, { cx, cz + 31 }, { cx, cz + 23 },
 		{ cx - 13, cz - 6 }, { cx - 25, cz - 14 }, { cx + 13, cz - 6 }, { cx + 25, cz - 14 },
 	}
 	for index, spot in ipairs(guideSpots) do
-		local panel = newMapPart(base, "GuidePanel_" .. index, Vector3.new(2.4, 0.08, 1.5), CFrame.new(spot[1], topY + 0.09, spot[2]), guideColor, Enum.Material.Neon, guideOpts)
+		local panel = newMapPart(base, "GuidePanel_" .. index, Vector3.new(2.4, 0.08, 1.5), CFrame.new(spot[1], topY + 0.09, spot[2]), guideColor, Enum.Material.SmoothPlastic, guideOpts)
 		panel.Transparency = 0.15
 		if index % 2 == 1 then
 			addPointLight(panel, guideColor, 0.8, 10)
 		end
 	end
 
-	-- 3) 🏛️✨ [v8] 대형 메인 거래소 건물 — 광장 안에서 가장 크고 압도적인 유저 거래 중심지!
-	DZ.buildMainTradePlaza(base, cx, topY, cz)
+	-- 🛠 [v9] 도구 상자(Toolbox) 커스텀 건물이 있으면 그 종류의 자동 블록 건물은 중복으로 짓지 않아요!
+	local customExchange = customKinds and customKinds.exchange
+	local customShop = customKinds and customKinds.shop
+	local customGemShop = customKinds and customKinds.gemshop
+	local customGacha = customKinds and customKinds.gacha
 
-	-- 4) ✨ [v8] 홀로그램 거래소 (ExchangeHall) — 광장 왼쪽
-	DZ.buildExchangeHall(base, cx - 41, topY, cz - 26)
+	-- 3) 🏛️✨ [v8] 대형 메인 거래소 건물 + 4) 홀로그램 거래소 — (커스텀 Exchange 건물이 있으면 생략)
+	if not customExchange then
+		DZ.buildMainTradePlaza(base, cx, topY, cz)
+		DZ.buildExchangeHall(base, cx - 41, topY, cz - 26)
+	end
 
-	-- 5) 🪙 코인·무기 상점 (오른쪽 앞) / 💎 보석 상점 (오른쪽 뒤) — 고퀄 SF 부스
-	local shopX, shopZ = cx + 38, cz - 18
-	S.ShopBoothPart = DZ.buildShopBoothPlaza(base, "Shop", shopX, shopZ, topY, {
-		Body = Color3.fromRGB(70, 60, 140), Trim = Color3.fromRGB(255, 205, 70), Roof = Color3.fromRGB(45, 38, 95),
-		Post = Color3.fromRGB(210, 180, 90), SignBg = Color3.fromRGB(25, 22, 55), NpcBody = Color3.fromRGB(120, 90, 230),
-	}, "shop")
+	-- 5) 🪙 코인·무기 상점 (오른쪽 앞) / 💎 보석 상점 (오른쪽 뒤) — 차콜 + 민트 고퀄 부스
+	if not customShop then
+		local shopX, shopZ = cx + 38, cz - 18
+		S.ShopBoothPart = DZ.buildShopBoothPlaza(base, "Shop", shopX, shopZ, topY, {
+			Body = Color3.fromRGB(48, 54, 64), Trim = Color3.fromRGB(36, 176, 164), Roof = Color3.fromRGB(38, 44, 54),
+			Post = Color3.fromRGB(92, 100, 114), SignBg = Color3.fromRGB(24, 30, 40), NpcBody = Color3.fromRGB(36, 176, 164),
+		}, "shop")
+		-- [1차 수정] 가까이 가서 E 키(터치)를 눌러야 상점이 열려요 (자동으로 열리지 않음!)
+		DZ.addPrompt(S.ShopBoothPart, "openShop", "upgrades", "상점 열기", "Open Shop", "🪙 코인 · 무기 상점", "🪙 Coin & Weapon Shop", 8)
+	end
 
-	local gemShopX, gemShopZ = cx + 38, cz - 42
-	S.GemShopBoothPart = DZ.buildShopBoothPlaza(base, "GemShop", gemShopX, gemShopZ, topY, {
-		Body = Color3.fromRGB(24, 92, 124), Trim = Color3.fromRGB(120, 235, 255), Roof = Color3.fromRGB(16, 58, 86),
-		Post = Color3.fromRGB(150, 210, 230), SignBg = Color3.fromRGB(10, 30, 46), NpcBody = Color3.fromRGB(60, 190, 220),
-	}, "gemshop")
+	if not customGemShop then
+		local gemShopX, gemShopZ = cx + 38, cz - 42
+		S.GemShopBoothPart = DZ.buildShopBoothPlaza(base, "GemShop", gemShopX, gemShopZ, topY, {
+			Body = Color3.fromRGB(48, 54, 64), Trim = Color3.fromRGB(64, 196, 186), Roof = Color3.fromRGB(34, 42, 52),
+			Post = Color3.fromRGB(100, 140, 140), SignBg = Color3.fromRGB(16, 26, 34), NpcBody = Color3.fromRGB(64, 190, 200),
+		}, "gemshop")
+		DZ.addPrompt(S.GemShopBoothPart, "openShop", "gems", "상점 열기", "Open Shop", "💎 보석 상점", "💎 Gem Shop", 8)
+	end
 
-	-- [1차 수정] 가까이 가서 E 키(터치)를 눌러야 상점이 열려요 (자동으로 열리지 않음!)
-	DZ.addPrompt(S.ShopBoothPart, "openShop", "upgrades", "상점 열기", "Open Shop", "🪙 코인 · 무기 상점", "🪙 Coin & Weapon Shop", 8)
-	DZ.addPrompt(S.GemShopBoothPart, "openShop", "gems", "상점 열기", "Open Shop", "💎 보석 상점", "💎 Gem Shop", 8)
-
-	-- 6) 🎰 행운 뽑기 부스 (Gold 캡슐 머신 + Gem 캡슐 머신 — E 로 뽑기 탭 열기)
-	S.GachaBoothPart = DZ.buildGachaBooth(base, cx + 38, topY, cz + 8)
+	-- 6) 🎰 행운 뽑기 부스 (Gold 캡슐 머신 + Gem 캡슐 머신 — E 로 뽑기 탭 열기) — (커스텀 Gacha 가 있으면 생략)
+	if not customGacha then
+		S.GachaBoothPart = DZ.buildGachaBooth(base, cx + 38, topY, cz + 8)
+	end
 
 	-- 7) 🏆 랭킹판 2종 — 뒤쪽 펜스 벽 좌우 (왼쪽: 부자 순위 · 오른쪽: 수배/현상금 순위)
 	local boardZ = cz - halfZ + 1.6
@@ -2003,20 +2164,20 @@ local function buildSafeBase(mapFolder, safeZone)
 	-- 8) 💚 힐링 패드 (올라서 있으면 체력이 서서히 회복!)
 	local healX = cx - 36
 	local healZ = cz + 12
-	HealPad = newMapPart(base, "HealPad", Vector3.new(5, 0.2, 5), CFrame.new(healX, topY + 0.1, healZ), Color3.fromRGB(80, 255, 160), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	HealPad = newMapPart(base, "HealPad", Vector3.new(5, 0.2, 5), CFrame.new(healX, topY + 0.1, healZ), Color3.fromRGB(80, 255, 160), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	HealPad:SetAttribute("DZ_WorldText", "heal")
 	addPointLight(HealPad, Color3.fromRGB(80, 255, 160), 2.0, 16)
-	newMapPart(base, "HealPadRim", Vector3.new(5.8, 0.12, 5.8), CFrame.new(healX, topY + 0.05, healZ), Color3.fromRGB(20, 90, 55), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "HealPadRim", Vector3.new(5.8, 0.12, 5.8), CFrame.new(healX, topY + 0.05, healZ), Color3.fromRGB(20, 90, 55), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 
 	-- 9) 🎁 무료 보급 상자 (3분 쿨다운 · 가까이 가서 E 키/터치(ProximityPrompt)로 직접 받기! 자동 수령 아님)
 	local chestX, chestZ = cx, cz + 13
 	newMapPart(base, "FreeChestPedestal", Vector3.new(4.4, 0.5, 4.4), CFrame.new(chestX, topY + 0.25, chestZ), Color3.fromRGB(60, 54, 96), Enum.Material.Slate)
-	newMapPart(base, "FreeChestPedestalTrim", Vector3.new(4.9, 0.14, 4.9), CFrame.new(chestX, topY + 0.5, chestZ), Color3.fromRGB(255, 205, 70), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
-	local chest = newMapPart(base, "FreeChest", Vector3.new(2.6, 2.0, 2.0), CFrame.new(chestX, topY + 1.55, chestZ), Color3.fromRGB(255, 190, 60), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "FreeChestPedestalTrim", Vector3.new(4.9, 0.14, 4.9), CFrame.new(chestX, topY + 0.5, chestZ), Color3.fromRGB(255, 205, 70), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	local chest = newMapPart(base, "FreeChest", Vector3.new(2.6, 2.0, 2.0), CFrame.new(chestX, topY + 1.55, chestZ), Color3.fromRGB(255, 190, 60), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	chest:SetAttribute("DZ_WorldText", "freechest")
 	S.FreeChestPart = chest
 	newMapPart(base, "FreeChestLid", Vector3.new(2.8, 0.5, 2.2), CFrame.new(chestX, topY + 2.75, chestZ), Color3.fromRGB(120, 60, 20), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
-	newMapPart(base, "FreeChestBand", Vector3.new(0.5, 2.1, 2.1), CFrame.new(chestX, topY + 1.55, chestZ), Color3.fromRGB(255, 240, 150), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "FreeChestBand", Vector3.new(0.5, 2.1, 2.1), CFrame.new(chestX, topY + 1.55, chestZ), Color3.fromRGB(255, 240, 150), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 	addPointLight(chest, Color3.fromRGB(255, 205, 80), 2.6, 20)
 	DZ.addPrompt(S.FreeChestPart, "freeChest", "", "무료 보상 받기", "Claim Free Reward", "🎁 무료 보급 상자", "🎁 Free Supply Chest", 8)
 
@@ -2029,7 +2190,7 @@ local function buildSafeBase(mapFolder, safeZone)
 	}
 	for index, lamp in ipairs(lampPositions) do
 		newMapPart(base, "LampPole_" .. index, Vector3.new(0.45, 8, 0.45), CFrame.new(lamp.x, topY + 4, lamp.z), Color3.fromRGB(30, 36, 52), Enum.Material.Metal)
-		local head = newMapPart(base, "LampHead_" .. index, Vector3.new(1.5, 0.55, 1.5), CFrame.new(lamp.x, topY + 8.2, lamp.z), Color3.fromRGB(255, 236, 180), Enum.Material.Neon, { canCollide = false, castShadow = false })
+		local head = newMapPart(base, "LampHead_" .. index, Vector3.new(1.5, 0.55, 1.5), CFrame.new(lamp.x, topY + 8.2, lamp.z), Color3.fromRGB(255, 236, 180), Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 		addPointLight(head, Color3.fromRGB(255, 232, 170), 2.4, 24)
 	end
 
@@ -2041,12 +2202,12 @@ local function buildSafeBase(mapFolder, safeZone)
 	newMapPart(base, "Bench2_Back", Vector3.new(0.4, 1.5, 5.2), CFrame.new(cx + 9.6, topY + 1.9, cz + 22), benchSeatColor, Enum.Material.WoodPlanks)
 
 	-- 12) 스폰 자리 네온 링 장식 (중앙 2단 단상 위 = 스폰 위치)
-	local ringColor = Color3.fromRGB(65, 175, 200)
+	local ringColor = Color3.fromRGB(36, 176, 164)
 	local ringY = spawnDaisTop + 0.07
-	newMapPart(base, "SpawnRing_N", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, ringY, cz + 3.6), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
-	newMapPart(base, "SpawnRing_S", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, ringY, cz - 3.6), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
-	newMapPart(base, "SpawnRing_W", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx - 3.6, ringY, cz), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
-	newMapPart(base, "SpawnRing_E", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx + 3.6, ringY, cz), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "SpawnRing_N", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, ringY, cz + 3.6), ringColor, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "SpawnRing_S", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, ringY, cz - 3.6), ringColor, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "SpawnRing_W", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx - 3.6, ringY, cz), ringColor, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "SpawnRing_E", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx + 3.6, ringY, cz), ringColor, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 
 	-- 13) 장식 상자 더미 (보석 상점 옆)
 	local crateColor = Color3.fromRGB(150, 108, 66)
@@ -2226,9 +2387,9 @@ local function buildDangerStructures(mapFolder, dangerZone, safeZone)
 		local radius = 0.8
 		local bx, bz = item.x + shiftX, item.z + shiftZ
 		if isBuildable(bx, bz, radius) then
-			local beacon = newMapPart(beaconsFolder, "Beacon_" .. index, Vector3.new(1.2, 12, 1.2), CFrame.new(bx, topY + 6, bz), item.color, Enum.Material.Neon, { castShadow = false })
+			local beacon = newMapPart(beaconsFolder, "Beacon_" .. index, Vector3.new(1.2, 12, 1.2), CFrame.new(bx, topY + 6, bz), item.color, Enum.Material.SmoothPlastic, { castShadow = false })
 			addPointLight(beacon, item.color, 2.2, 22)
-			local cap = newMapPart(beaconsFolder, "BeaconCap_" .. index, Vector3.new(1.8, 0.6, 1.8), CFrame.new(bx, topY + 12.3, bz), item.color, Enum.Material.Neon, { canCollide = false, castShadow = false })
+			local cap = newMapPart(beaconsFolder, "BeaconCap_" .. index, Vector3.new(1.8, 0.6, 1.8), CFrame.new(bx, topY + 12.3, bz), item.color, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 			table.insert(ObstacleParts, beacon)
 		end
 	end
@@ -2246,7 +2407,7 @@ local function buildDangerStructures(mapFolder, dangerZone, safeZone)
 			end
 		end
 		local post = newMapPart(obstacles, "BoundaryStake_" .. index, Vector3.new(0.5, 2.5, 0.5), CFrame.new(x, topY + 1.25, z), stakeColor, Enum.Material.Metal)
-		local cap = newMapPart(obstacles, "BoundaryStakeCap_" .. index, Vector3.new(0.65, 0.4, 0.65), CFrame.new(x, topY + 2.7, z), stakeCapColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
+		local cap = newMapPart(obstacles, "BoundaryStakeCap_" .. index, Vector3.new(0.65, 0.4, 0.65), CFrame.new(x, topY + 2.7, z), stakeCapColor, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 		table.insert(ObstacleParts, post)
 	end
 	local stakeIndex = 0
@@ -2271,30 +2432,43 @@ local function buildDangerStructures(mapFolder, dangerZone, safeZone)
 	platform:SetAttribute("DZ_WorldText", "supplyzone")
 	SupplyPlatform = platform
 	local goldEdge = Color3.fromRGB(255, 205, 70)
-	newMapPart(structures, "SupplyPlatformEdge_N", Vector3.new(12.3, 0.14, 0.5), CFrame.new(centerX, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ - 5.85), goldEdge, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(structures, "SupplyPlatformEdge_S", Vector3.new(12.3, 0.14, 0.5), CFrame.new(centerX, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ + 5.85), goldEdge, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(structures, "SupplyPlatformEdge_W", Vector3.new(0.5, 0.14, 12.3), CFrame.new(centerX - 5.85, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ), goldEdge, Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(structures, "SupplyPlatformEdge_E", Vector3.new(0.5, 0.14, 12.3), CFrame.new(centerX + 5.85, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ), goldEdge, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	newMapPart(structures, "SupplyPlatformEdge_N", Vector3.new(12.3, 0.14, 0.5), CFrame.new(centerX, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ - 5.85), goldEdge, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(structures, "SupplyPlatformEdge_S", Vector3.new(12.3, 0.14, 0.5), CFrame.new(centerX, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ + 5.85), goldEdge, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(structures, "SupplyPlatformEdge_W", Vector3.new(0.5, 0.14, 12.3), CFrame.new(centerX - 5.85, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ), goldEdge, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+	newMapPart(structures, "SupplyPlatformEdge_E", Vector3.new(0.5, 0.14, 12.3), CFrame.new(centerX + 5.85, topY + SUPPLY_PLATFORM_HEIGHT + 0.05, centerZ), goldEdge, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	for index, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
-		local cornerPost = newMapPart(structures, "SupplyPost_" .. index, Vector3.new(0.4, 1.3, 0.4), CFrame.new(centerX + corner[1] * 5.6, topY + SUPPLY_PLATFORM_HEIGHT + 0.65, centerZ + corner[2] * 5.6), goldEdge, Enum.Material.Neon, { canCollide = false, castShadow = false })
+		local cornerPost = newMapPart(structures, "SupplyPost_" .. index, Vector3.new(0.4, 1.3, 0.4), CFrame.new(centerX + corner[1] * 5.6, topY + SUPPLY_PLATFORM_HEIGHT + 0.65, centerZ + corner[2] * 5.6), goldEdge, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 		addPointLight(cornerPost, goldEdge, 1.4, 14)
 	end
 end
 
--- ── 스폰 위치 보정: SafeZone 밖에 있는 SpawnLocation 은 SafeZone 한가운데로 옮김 ──
+-- ── 스폰 위치 보정: 모든 SpawnLocation 을 SafeZone 한가운데(광장 내부)로 옮김 ──
 local function ensureSafeSpawnLocation(safeZone)
 	if not safeZone then return end
-	local spawnPosition = safeZone.Position + Vector3.new(0, math.max(1.5, safeZone.Size.Y * 0.5 + 1.0), 0)
-	local halfSize = safeZone.Size * 0.5
+	local topY = safeZone.Position.Y + safeZone.Size.Y * 0.5
+	local spawnPosition = Vector3.new(safeZone.Position.X, topY + 1.5, safeZone.Position.Z)
+	local foundAny = false
 	for _, child in ipairs(Workspace:GetChildren()) do
 		if child:IsA("SpawnLocation") then
-			local localPoint = safeZone.CFrame:PointToObjectSpace(child.Position)
-			local inside = math.abs(localPoint.X) <= halfSize.X - 2 and math.abs(localPoint.Z) <= halfSize.Z - 2
-			if not inside then
-				child.Anchored = true
-				child.Position = spawnPosition
-			end
+			foundAny = true
+			-- [v9] 구역 밖·가장자리 어디에 있든 항상 광장 정중앙으로 고정!
+			child.Anchored = true
+			child.CanCollide = true
+			child.Position = spawnPosition
+			pcall(function()
+				child.Neutral = true
+				child.Enabled = true
+			end)
 		end
+	end
+	if not foundAny then
+		-- SpawnLocation 이 아예 없으면 광장 중앙에 하나 만들어 줌
+		local spawnPart = Instance.new("SpawnLocation")
+		spawnPart.Name = "SpawnLocation"
+		spawnPart.Anchored = true
+		spawnPart.Size = Vector3.new(6, 1, 6)
+		spawnPart.Position = spawnPosition
+		spawnPart.Parent = Workspace
 	end
 end
 
@@ -2400,7 +2574,7 @@ local function buildOuterScenery(mapFolder, safeZone, dangerZone)
 		newMapPart(wallFolder, "WatchTowerTop_" .. index, Vector3.new(9.5, 1.2, 9.5), CFrame.new(tx, baseY + 16.6, tz), wallTrim, Enum.Material.Slate, { rotation = towerYaw, castShadow = false })
 		newMapPart(wallFolder, "WatchTowerRoof_" .. index, Vector3.new(6, 3.2, 6), CFrame.new(tx, baseY + 20.6, tz), Color3.fromRGB(44, 46, 60), Enum.Material.Slate, { rotation = towerYaw + 45, canCollide = false, castShadow = false })
 		local towerLightColor = Color3.fromRGB(255, 178, 84)
-		local beacon = newMapPart(wallFolder, "WatchTowerLight_" .. index, Vector3.new(1.6, 1.6, 1.6), CFrame.new(tx, baseY + 18.2, tz), towerLightColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+		local beacon = newMapPart(wallFolder, "WatchTowerLight_" .. index, Vector3.new(1.6, 1.6, 1.6), CFrame.new(tx, baseY + 18.2, tz), towerLightColor, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 		addPointLight(beacon, towerLightColor, 1.6, 36)
 	end
 
@@ -2462,18 +2636,22 @@ local function buildGeneratedMap()
 		S.ShopBoothPart = nil
 		S.GemShopBoothPart = nil
 		S.ExchangeDeskPart = nil
+		S.GachaBoothPart = nil
 		S.FreeChestPart = nil
 		DZ.resetPlayerBases()   -- 🏰 [2차] 기존 기지 슬롯 참조 정리
 		if not safeZone and not dangerZone then
 			warn("[위험구역] SafeZone / DangerZone 파트가 없어 자동 맵 건축을 건너뜁니다.")
 			return
 		end
+		-- 🛠 [v9] 도구 상자 고퀄 건물(CustomBuildings) 확인 — 있으면 자동 블록 건물은 건너뛰고 그 건물에 E 프롬프트!
+		local customFolder = DZ.ensureCustomBuildingsFolder()
+		local customKinds = DZ.bindCustomBuildings(customFolder)
 		local mapFolder = Instance.new("Folder")
 		mapFolder.Name = "GeneratedMap"
 		mapFolder.Parent = Workspace
 		GeneratedMap = mapFolder
 		if safeZone then
-			buildSafeBase(mapFolder, safeZone)
+			buildSafeBase(mapFolder, safeZone, customKinds)
 		end
 		if dangerZone then
 			buildDangerStructures(mapFolder, dangerZone, safeZone)
@@ -2624,8 +2802,8 @@ function DZ.buildSword(player, stats)
 	-- 사이버 블레이드(Lv3) / 황금 대검(Lv4) / 스킨: 칼날 '테두리' 에만 얇은 포인트 (본체는 Metal, 조명 아님!)
 	if level >= 3 or skin then
 		local edgeColor = skin and skin.Color or accentColor
-		DZ.addToolPart(tool, handle, "BladeEdge", Vector3.new(0.07, bladeLength * 0.96, 0.185), CFrame.new(bladeWidth * 0.5 - 0.02, 0.72 + bladeLength * 0.5, 0), edgeColor, Enum.Material.Neon)
-		DZ.addToolPart(tool, handle, "BladeEdge2", Vector3.new(0.07, bladeLength * 0.96, 0.185), CFrame.new(-(bladeWidth * 0.5 - 0.02), 0.72 + bladeLength * 0.5, 0), edgeColor, Enum.Material.Neon)
+		DZ.addToolPart(tool, handle, "BladeEdge", Vector3.new(0.07, bladeLength * 0.96, 0.185), CFrame.new(bladeWidth * 0.5 - 0.02, 0.72 + bladeLength * 0.5, 0), edgeColor, Enum.Material.SmoothPlastic)
+		DZ.addToolPart(tool, handle, "BladeEdge2", Vector3.new(0.07, bladeLength * 0.96, 0.185), CFrame.new(-(bladeWidth * 0.5 - 0.02), 0.72 + bladeLength * 0.5, 0), edgeColor, Enum.Material.SmoothPlastic)
 		local glow = Instance.new("PointLight")
 		glow.Name = "BladeGlow"
 		glow.Color = edgeColor
@@ -2681,7 +2859,7 @@ local function buildWeaponTool(player, key, def)
 		DZ.addToolPart(tool, handle, "Cap", Vector3.new(0.36, 0.3, 0.36), CFrame.new(0, 0.62, 0), darkMetal, Enum.Material.Metal)
 		DZ.addToolPart(tool, handle, "Lever", Vector3.new(0.12, 0.55, 0.2), CFrame.new(0.24, 0.52, 0), Color3.fromRGB(150, 156, 170), Enum.Material.Metal)
 		if def.Rarity == "legendary" or skin then
-			DZ.addToolPart(tool, handle, "Band", Vector3.new(1.17, 0.12, 1.17), CFrame.new(0, 0, 0), def.TracerColor or def.Color, Enum.Material.Neon)
+			DZ.addToolPart(tool, handle, "Band", Vector3.new(1.17, 0.12, 1.17), CFrame.new(0, 0, 0), def.TracerColor or def.Color, Enum.Material.SmoothPlastic)
 		end
 		tool.Grip = CFrame.new(0, 0, 0)
 		return tool
@@ -2707,7 +2885,7 @@ local function buildWeaponTool(player, key, def)
 	end
 	if isLegendary then
 		-- 전설 무기/스킨: 몸통 옆면에 얇은 포인트 라인만 살짝
-		DZ.addToolPart(tool, handle, "AccentLine", Vector3.new(0.44, 0.07, isRifle and 1.5 or 1.1), CFrame.new(0, 0.8, isRifle and -0.4 or -0.3), def.TracerColor or def.Color, Enum.Material.Neon)
+		DZ.addToolPart(tool, handle, "AccentLine", Vector3.new(0.44, 0.07, isRifle and 1.5 or 1.1), CFrame.new(0, 0.8, isRifle and -0.4 or -0.3), def.TracerColor or def.Color, Enum.Material.SmoothPlastic)
 	end
 	tool.Grip = CFrame.new(0, -0.1, 0.2)
 	return tool
@@ -3100,7 +3278,7 @@ local function spawnLootPart(lootType, spawnPosition, expiresAt)
 	part.Shape = lootType.Shape
 	part.Size = lootType.Size
 	part.Color = lootType.Color
-	part.Material = Enum.Material.Neon
+	part.Material = Enum.Material.SmoothPlastic
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
@@ -3325,15 +3503,15 @@ local function spawnBoss()
 
 	local body = bossPart("Body", Vector3.new(4.6, 4.4, 3.2), Vector3.new(0, 0, 0), bodyColor, Enum.Material.Metal)
 	bossPart("Head", Vector3.new(2.4, 2.4, 2.4), Vector3.new(0, 3.2, 0), bodyColor, Enum.Material.Metal, Enum.PartType.Ball)
-	bossPart("EyeL", Vector3.new(0.5, 0.5, 0.5), Vector3.new(-0.6, 3.4, 1.15), glowColor, Enum.Material.Neon, Enum.PartType.Ball)
-	bossPart("EyeR", Vector3.new(0.5, 0.5, 0.5), Vector3.new(0.6, 3.4, 1.15), glowColor, Enum.Material.Neon, Enum.PartType.Ball)
-	local core = bossPart("Core", Vector3.new(1.5, 1.5, 0.8), Vector3.new(0, 0.2, 1.7), glowColor, Enum.Material.Neon, Enum.PartType.Ball)
+	bossPart("EyeL", Vector3.new(0.5, 0.5, 0.5), Vector3.new(-0.6, 3.4, 1.15), glowColor, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+	bossPart("EyeR", Vector3.new(0.5, 0.5, 0.5), Vector3.new(0.6, 3.4, 1.15), glowColor, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+	local core = bossPart("Core", Vector3.new(1.5, 1.5, 0.8), Vector3.new(0, 0.2, 1.7), glowColor, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
 	bossPart("ArmL", Vector3.new(1.4, 3.6, 1.4), Vector3.new(-3.1, 0.2, 0), bodyColor, Enum.Material.Metal)
 	bossPart("ArmR", Vector3.new(1.4, 3.6, 1.4), Vector3.new(3.1, 0.2, 0), bodyColor, Enum.Material.Metal)
 	bossPart("LegL", Vector3.new(1.5, 2.4, 1.5), Vector3.new(-1.2, -3.2, 0), bodyColor, Enum.Material.Metal)
 	bossPart("LegR", Vector3.new(1.5, 2.4, 1.5), Vector3.new(1.2, -3.2, 0), bodyColor, Enum.Material.Metal)
-	local shoulderL = bossPart("ShoulderL", Vector3.new(1.9, 1.0, 1.9), Vector3.new(-3.1, 1.8, 0), glowColor, Enum.Material.Neon)
-	local shoulderR = bossPart("ShoulderR", Vector3.new(1.9, 1.0, 1.9), Vector3.new(3.1, 1.8, 0), glowColor, Enum.Material.Neon)
+	local shoulderL = bossPart("ShoulderL", Vector3.new(1.9, 1.0, 1.9), Vector3.new(-3.1, 1.8, 0), glowColor, Enum.Material.SmoothPlastic)
+	local shoulderR = bossPart("ShoulderR", Vector3.new(1.9, 1.0, 1.9), Vector3.new(3.1, 1.8, 0), glowColor, Enum.Material.SmoothPlastic)
 	addPointLight(core, glowColor, 2.4, 18)
 	addPointLight(shoulderL, glowColor, 1.4, 12)
 	addPointLight(shoulderR, glowColor, 1.4, 12)
@@ -3944,7 +4122,7 @@ function DZ.onThrowRequest(player, aimVector)
 	part.Shape = Enum.PartType.Ball
 	part.Size = Vector3.new(1.1, 1.1, 1.1)
 	part.Color = def.TracerColor or def.Color
-	part.Material = Enum.Material.Neon
+	part.Material = Enum.Material.SmoothPlastic
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
@@ -4171,7 +4349,7 @@ local function spawnSupplyDrop()
 	part.Name = "DZ_SupplyDrop"
 	part.Size = Vector3.new(3.4, 3.4, 3.4)
 	part.Color = Color3.fromRGB(255, 205, 60)
-	part.Material = Enum.Material.Neon
+	part.Material = Enum.Material.SmoothPlastic
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
@@ -5007,24 +5185,24 @@ function DZ.buildPlayerBases(mapFolder)
 		slotFolder.Parent = basesFolder
 		slot.SlotFolder = slotFolder
 
-		local padColor = Color3.fromRGB(44, 50, 64)
-		slot.Pad = newMapPart(slotFolder, "BasePad", Vector3.new(half * 2, 0.5, half * 2), CFrame.new(slot.X, 0.25, slot.Z), padColor, Enum.Material.Slate)
+		local padColor = Color3.fromRGB(48, 54, 64)
+		slot.Pad = newMapPart(slotFolder, "BasePad", Vector3.new(half * 2, 0.5, half * 2), CFrame.new(slot.X, 0.25, slot.Z), padColor, Enum.Material.SmoothPlastic)
 		-- 발판 테두리 네온 라인 (빈 슬롯 = 은은한 청록)
-		local trimColor = Color3.fromRGB(0, 150, 170)
-		newMapPart(slotFolder, "PadTrimBack", Vector3.new(half * 2, 0.12, 0.6), CFrame.new(slot.X, 0.54, slot.Z - (half - 0.4)), trimColor, Enum.Material.Neon, trimOpts)
-		newMapPart(slotFolder, "PadTrimFront", Vector3.new(half * 2, 0.12, 0.6), CFrame.new(slot.X, 0.54, slot.Z + (half - 0.4)), trimColor, Enum.Material.Neon, trimOpts)
-		newMapPart(slotFolder, "PadTrimLeft", Vector3.new(0.6, 0.12, half * 2), CFrame.new(slot.X - (half - 0.4), 0.54, slot.Z), trimColor, Enum.Material.Neon, trimOpts)
-		newMapPart(slotFolder, "PadTrimRight", Vector3.new(0.6, 0.12, half * 2), CFrame.new(slot.X + (half - 0.4), 0.54, slot.Z), trimColor, Enum.Material.Neon, trimOpts)
+		local trimColor = Color3.fromRGB(36, 176, 164)
+		newMapPart(slotFolder, "PadTrimBack", Vector3.new(half * 2, 0.12, 0.6), CFrame.new(slot.X, 0.54, slot.Z - (half - 0.4)), trimColor, Enum.Material.SmoothPlastic, trimOpts)
+		newMapPart(slotFolder, "PadTrimFront", Vector3.new(half * 2, 0.12, 0.6), CFrame.new(slot.X, 0.54, slot.Z + (half - 0.4)), trimColor, Enum.Material.SmoothPlastic, trimOpts)
+		newMapPart(slotFolder, "PadTrimLeft", Vector3.new(0.6, 0.12, half * 2), CFrame.new(slot.X - (half - 0.4), 0.54, slot.Z), trimColor, Enum.Material.SmoothPlastic, trimOpts)
+		newMapPart(slotFolder, "PadTrimRight", Vector3.new(0.6, 0.12, half * 2), CFrame.new(slot.X + (half - 0.4), 0.54, slot.Z), trimColor, Enum.Material.SmoothPlastic, trimOpts)
 		-- 64×64 터 모서리 파일런 4개 (멀리서도 기지 터가 한눈에 보이게)
 		for cornerIndex, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
 			local px, pz = slot.X + corner[1] * (half - 2.0), slot.Z + corner[2] * (half - 2.0)
-			newMapPart(slotFolder, "PadPylon_" .. cornerIndex, Vector3.new(1.6, 3.6, 1.6), CFrame.new(px, 2.3, pz), Color3.fromRGB(26, 34, 48), Enum.Material.Metal)
-			local cap = newMapPart(slotFolder, "PadPylonGlow_" .. cornerIndex, Vector3.new(1.9, 0.5, 1.9), CFrame.new(px, 4.3, pz), Color3.fromRGB(0, 185, 205), Enum.Material.Neon, trimOpts)
-			addPointLight(cap, Color3.fromRGB(0, 185, 205), 1.2, 16)
+			newMapPart(slotFolder, "PadPylon_" .. cornerIndex, Vector3.new(1.6, 3.6, 1.6), CFrame.new(px, 2.3, pz), Color3.fromRGB(40, 46, 56), Enum.Material.Metal)
+			local cap = newMapPart(slotFolder, "PadPylonGlow_" .. cornerIndex, Vector3.new(1.9, 0.5, 1.9), CFrame.new(px, 4.3, pz), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, trimOpts)
+			addPointLight(cap, Color3.fromRGB(36, 176, 164), 1.2, 16)
 		end
 
 		-- 슬롯 안내판 (빈 슬롯 / 주인 이름은 클라이언트가 자기 언어로 3D 글자로 표시)
-		local sign = newMapPart(slotFolder, "BaseSign", Vector3.new(14, 3.4, 0.6), CFrame.new(slot.X, cfg.FloorTopY + 16.6, slot.Z), Color3.fromRGB(18, 22, 34), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+		local sign = newMapPart(slotFolder, "BaseSign", Vector3.new(14, 3.4, 0.6), CFrame.new(slot.X, cfg.FloorTopY + 16.6, slot.Z), Color3.fromRGB(24, 30, 40), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
 		sign:SetAttribute("DZ_WorldText", "baseslot")
 		sign:SetAttribute("BaseIndex", index)
 		sign:SetAttribute("OwnerName", "")
@@ -5033,7 +5211,7 @@ function DZ.buildPlayerBases(mapFolder)
 		slot.Sign = sign
 
 		-- 🏠 하늘 위 닉네임 표지판 (바닥에서 44스터드 상공 · 주인이 배정되면 그 주인 닉네임이 뜨고 빈 슬롯은 숨겨짐)
-		local skySign = newMapPart(slotFolder, "BaseSkySign", Vector3.new(0.4, 0.4, 0.4), CFrame.new(slot.X, cfg.FloorTopY + cfg.SkySignHeight, slot.Z), Color3.fromRGB(255, 220, 120), Enum.Material.Neon, trimOpts)
+		local skySign = newMapPart(slotFolder, "BaseSkySign", Vector3.new(0.4, 0.4, 0.4), CFrame.new(slot.X, cfg.FloorTopY + cfg.SkySignHeight, slot.Z), Color3.fromRGB(255, 220, 120), Enum.Material.SmoothPlastic, trimOpts)
 		skySign.Transparency = 1
 		skySign:SetAttribute("DZ_WorldText", "basesky")
 		skySign:SetAttribute("BaseIndex", index)
@@ -5131,8 +5309,8 @@ function DZ.rebuildBaseDefenses(slot)
 			local tx, tz = x + dirX * spot.dx, z + spot.dz
 			local basePartLocal = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Base", Vector3.new(2.6, 2.2, 2.6), CFrame.new(tx, topY + 1.1, tz), Color3.fromRGB(48, 56, 74), Enum.Material.Metal)
 			local head = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Head", Vector3.new(2.8, 1.8, 2.8), CFrame.new(tx, topY + 3.2, tz), Color3.fromRGB(70, 80, 104), Enum.Material.Metal)
-			local barrel = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Barrel", Vector3.new(1.4, 0.6, 0.6), CFrame.new(tx + dirX * 1.6, topY + 3.2, tz), Color3.fromRGB(255, 110, 110), Enum.Material.Neon, { canCollide = false, castShadow = false })
-			local eye = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Eye", Vector3.new(0.7, 0.7, 0.7), CFrame.new(tx + dirX * 1.2, topY + 3.5, tz), Color3.fromRGB(255, 90, 90), Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+			local barrel = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Barrel", Vector3.new(1.4, 0.6, 0.6), CFrame.new(tx + dirX * 1.6, topY + 3.2, tz), Color3.fromRGB(255, 110, 110), Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
+			local eye = newMapPart(slot.Folder, "Turret" .. tostring(i) .. "_Eye", Vector3.new(0.7, 0.7, 0.7), CFrame.new(tx + dirX * 1.2, topY + 3.5, tz), Color3.fromRGB(255, 90, 90), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
 			addPointLight(eye, Color3.fromRGB(255, 90, 90), 1.0, 14)
 			slot.TurretModels[i] = {
 				Index = i,
@@ -5152,7 +5330,7 @@ function DZ.rebuildBaseDefenses(slot)
 		local inward = laserSpots[i]
 		if inward then
 			local lx = x + dirX * inward
-			local beam = newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_Beam", Vector3.new(0.32, 0.32, half * 2 - 3), CFrame.new(lx, topY + 1.6, z), Color3.fromRGB(255, 50, 50), Enum.Material.Neon, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+			local beam = newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_Beam", Vector3.new(0.32, 0.32, half * 2 - 3), CFrame.new(lx, topY + 1.6, z), Color3.fromRGB(255, 50, 50), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
 			beam.Transparency = 0.25
 			newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_EmitterA", Vector3.new(0.9, 3.4, 0.9), CFrame.new(lx, topY + 1.6, z - (half - 1.6)), Color3.fromRGB(60, 66, 84), Enum.Material.Metal, { canCollide = false })
 			newMapPart(slot.Folder, "Laser" .. tostring(i) .. "_EmitterB", Vector3.new(0.9, 3.4, 0.9), CFrame.new(lx, topY + 1.6, z + (half - 1.6)), Color3.fromRGB(60, 66, 84), Enum.Material.Metal, { canCollide = false })
@@ -5166,7 +5344,7 @@ function DZ.rebuildBaseDefenses(slot)
 		local spawnPos = Vector3.new(x, topY, z)
 		local body = newMapPart(slot.Folder, "Guard_Body", Vector3.new(2.2, 2.8, 1.6), CFrame.new(spawnPos.X, topY + 1.5, spawnPos.Z), Color3.fromRGB(88, 112, 150), Enum.Material.Metal)
 		local head = newMapPart(slot.Folder, "Guard_Head", Vector3.new(1.5, 1.5, 1.5), CFrame.new(spawnPos.X, topY + 3.6, spawnPos.Z), Color3.fromRGB(120, 140, 176), Enum.Material.Metal, { shape = Enum.PartType.Ball })
-		local eye = newMapPart(slot.Folder, "Guard_Eye", Vector3.new(0.6, 0.6, 0.6), CFrame.new(spawnPos.X + dirX * 0.8, topY + 3.75, spawnPos.Z), Color3.fromRGB(90, 220, 255), Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+		local eye = newMapPart(slot.Folder, "Guard_Eye", Vector3.new(0.6, 0.6, 0.6), CFrame.new(spawnPos.X + dirX * 0.8, topY + 3.75, spawnPos.Z), Color3.fromRGB(90, 220, 255), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
 		addPointLight(eye, Color3.fromRGB(90, 220, 255), 1.0, 14)
 		slot.GuardModel = {
 			Parts = {
@@ -5278,16 +5456,16 @@ function DZ.buildBaseOnSlot(slot, player)
 	local neonOpts = { canCollide = false, canQuery = false, castShadow = false }
 
 	-- ① 바닥 + 네온 테두리 + 중앙 십자 네온 라인
-	newMapPart(folder, "BaseFloor", Vector3.new(half * 2, 0.5, half * 2), CFrame.new(x, topY - 0.25, z), Color3.fromRGB(30, 34, 44), Enum.Material.DiamondPlate)
+	newMapPart(folder, "BaseFloor", Vector3.new(half * 2, 0.5, half * 2), CFrame.new(x, topY - 0.25, z), Color3.fromRGB(48, 54, 64), Enum.Material.SmoothPlastic)
 	local line = lv.Accent
 	local lineY = topY + 0.04
-	newMapPart(folder, "FloorTrimBack", Vector3.new(half * 2 - 1.6, 0.08, 0.4), CFrame.new(x, lineY, z - (half - 1.2)), line, Enum.Material.Neon, neonOpts)
-	newMapPart(folder, "FloorTrimNorth", Vector3.new(0.4, 0.08, half * 2 - 1.6), CFrame.new(x - (half - 1.2), lineY, z), line, Enum.Material.Neon, neonOpts)
-	newMapPart(folder, "FloorTrimSouth", Vector3.new(0.4, 0.08, half * 2 - 1.6), CFrame.new(x + (half - 1.2), lineY, z), line, Enum.Material.Neon, neonOpts)
-	newMapPart(folder, "FloorTrimFrontA", Vector3.new(0.4, 0.08, half - cfg.DoorHalfWidth - 1.6), CFrame.new(x + dirX * (half - 1.2), lineY, z - (cfg.DoorHalfWidth + (half - cfg.DoorHalfWidth - 1.6) * 0.5)), line, Enum.Material.Neon, neonOpts)
-	newMapPart(folder, "FloorTrimFrontB", Vector3.new(0.4, 0.08, half - cfg.DoorHalfWidth - 1.6), CFrame.new(x + dirX * (half - 1.2), lineY, z + (cfg.DoorHalfWidth + (half - cfg.DoorHalfWidth - 1.6) * 0.5)), line, Enum.Material.Neon, neonOpts)
-	newMapPart(folder, "FloorCrossLineZ", Vector3.new(0.3, 0.07, half * 2 - 6), CFrame.new(x, lineY, z), line, Enum.Material.Neon, neonOpts).Transparency = 0.35
-	newMapPart(folder, "FloorCrossLineX", Vector3.new(half * 2 - 6, 0.07, 0.3), CFrame.new(x, lineY, z), line, Enum.Material.Neon, neonOpts).Transparency = 0.35
+	newMapPart(folder, "FloorTrimBack", Vector3.new(half * 2 - 1.6, 0.08, 0.4), CFrame.new(x, lineY, z - (half - 1.2)), line, Enum.Material.SmoothPlastic, neonOpts)
+	newMapPart(folder, "FloorTrimNorth", Vector3.new(0.4, 0.08, half * 2 - 1.6), CFrame.new(x - (half - 1.2), lineY, z), line, Enum.Material.SmoothPlastic, neonOpts)
+	newMapPart(folder, "FloorTrimSouth", Vector3.new(0.4, 0.08, half * 2 - 1.6), CFrame.new(x + (half - 1.2), lineY, z), line, Enum.Material.SmoothPlastic, neonOpts)
+	newMapPart(folder, "FloorTrimFrontA", Vector3.new(0.4, 0.08, half - cfg.DoorHalfWidth - 1.6), CFrame.new(x + dirX * (half - 1.2), lineY, z - (cfg.DoorHalfWidth + (half - cfg.DoorHalfWidth - 1.6) * 0.5)), line, Enum.Material.SmoothPlastic, neonOpts)
+	newMapPart(folder, "FloorTrimFrontB", Vector3.new(0.4, 0.08, half - cfg.DoorHalfWidth - 1.6), CFrame.new(x + dirX * (half - 1.2), lineY, z + (cfg.DoorHalfWidth + (half - cfg.DoorHalfWidth - 1.6) * 0.5)), line, Enum.Material.SmoothPlastic, neonOpts)
+	newMapPart(folder, "FloorCrossLineZ", Vector3.new(0.3, 0.07, half * 2 - 6), CFrame.new(x, lineY, z), line, Enum.Material.SmoothPlastic, neonOpts).Transparency = 0.35
+	newMapPart(folder, "FloorCrossLineX", Vector3.new(half * 2 - 6, 0.07, 0.3), CFrame.new(x, lineY, z), line, Enum.Material.SmoothPlastic, neonOpts).Transparency = 0.35
 
 	-- ② 외벽 3면 + 입구 쪽 벽 2조각 (가운데는 문 폭 12스터드 비움)
 	newMapPart(folder, "WallBack", Vector3.new(wallT, wallH, half * 2), CFrame.new(x - dirX * (half - wallT * 0.5), wallY, z), lv.WallColor, lv.WallMaterial)
@@ -5304,14 +5482,57 @@ function DZ.buildBaseOnSlot(slot, player)
 	end
 	newMapPart(folder, "DoorLintel", Vector3.new(wallT + 0.3, 1.6, doorHalf * 2 + 0.8), CFrame.new(x + dirX * (half - wallT * 0.5), topY + cfg.DoorHeight + 0.9, z), lv.WallColor, Enum.Material.Metal)
 
+	-- ④-2) 🏰✨ [v9] 네 모서리 감시탑(망루) 4개 — Cylinder 탑 + 상단 난간/지붕 (타이쿤 요새 스타일!)
+	local towerBodyColor = Color3.fromRGB(48, 54, 64)
+	local towerDeckColor = Color3.fromRGB(58, 64, 76)
+	local towerRoofColor = Color3.fromRGB(38, 44, 54)
+	local towerMint = Color3.fromRGB(36, 176, 164)
+	local towerOffset = half - 5.5
+	for cornerIndex, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+		local tx = x + corner[1] * towerOffset
+		local tz = z + corner[2] * towerOffset
+		local label = tostring(cornerIndex)
+		-- Cylinder 탑 몸통 (로블록스 Cylinder 축은 X → tiltZ 90 으로 세움)
+		newMapPart(folder, "WatchTowerBody_" .. label, Vector3.new(15, 7.2, 7.2), CFrame.new(tx, topY + 7.5, tz), towerBodyColor, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+		newMapPart(folder, "WatchTowerBase_" .. label, Vector3.new(8.8, 1.4, 8.8), CFrame.new(tx, topY + 0.7, tz), towerDeckColor, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerBand_" .. label, Vector3.new(1.1, 7.6, 7.6), CFrame.new(tx, topY + 10.2, tz), towerMint, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+		newMapPart(folder, "WatchTowerDeck_" .. label, Vector3.new(1.0, 9.4, 9.4), CFrame.new(tx, topY + 15.6, tz), towerDeckColor, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+		-- 상단 난간 (기둥 4개 + 가로대 4개)
+		newMapPart(folder, "WatchTowerRailPostA_" .. label, Vector3.new(0.45, 2.2, 0.45), CFrame.new(tx - 4.0, topY + 17.1, tz - 4.0), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailPostB_" .. label, Vector3.new(0.45, 2.2, 0.45), CFrame.new(tx + 4.0, topY + 17.1, tz - 4.0), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailPostC_" .. label, Vector3.new(0.45, 2.2, 0.45), CFrame.new(tx - 4.0, topY + 17.1, tz + 4.0), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailPostD_" .. label, Vector3.new(0.45, 2.2, 0.45), CFrame.new(tx + 4.0, topY + 17.1, tz + 4.0), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailN_" .. label, Vector3.new(8.4, 0.35, 0.35), CFrame.new(tx, topY + 18.15, tz - 4.0), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailS_" .. label, Vector3.new(8.4, 0.35, 0.35), CFrame.new(tx, topY + 18.15, tz + 4.0), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailW_" .. label, Vector3.new(0.35, 0.35, 8.4), CFrame.new(tx - 4.0, topY + 18.15, tz), towerMint, Enum.Material.SmoothPlastic)
+		newMapPart(folder, "WatchTowerRailE_" .. label, Vector3.new(0.35, 0.35, 8.4), CFrame.new(tx + 4.0, topY + 18.15, tz), towerMint, Enum.Material.SmoothPlastic)
+		-- 지붕 + 꼭대기 장식
+		newMapPart(folder, "WatchTowerRoof_" .. label, Vector3.new(1.0, 10.4, 10.4), CFrame.new(tx, topY + 18.9, tz), towerRoofColor, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+		newMapPart(folder, "WatchTowerRoofCap_" .. label, Vector3.new(0.8, 5.2, 5.2), CFrame.new(tx, topY + 19.7, tz), towerDeckColor, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
+		newMapPart(folder, "WatchTowerMast_" .. label, Vector3.new(0.3, 2.6, 0.3), CFrame.new(tx, topY + 20.9, tz), towerMint, Enum.Material.SmoothPlastic)
+	end
+
+	-- ④-3) 🏰 [v9] 두꺼운 정문 아치 게이트 — 묵직한 차콜 기둥 + 민트 트림!
+	local gateX = x + dirX * (half - wallT * 0.5)
+	local gateZOffset = doorHalf + 1.5
+	local gatePillarColor = Color3.fromRGB(48, 54, 64)
+	local gateAccent = Color3.fromRGB(36, 176, 164)
+	newMapPart(folder, "GatePillarL", Vector3.new(3.2, 15.5, 3.0), CFrame.new(gateX, topY + 7.75, z - gateZOffset), gatePillarColor, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GatePillarR", Vector3.new(3.2, 15.5, 3.0), CFrame.new(gateX, topY + 7.75, z + gateZOffset), gatePillarColor, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GatePillarTrimL", Vector3.new(3.5, 0.8, 3.3), CFrame.new(gateX, topY + 13.6, z - gateZOffset), gateAccent, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GatePillarTrimR", Vector3.new(3.5, 0.8, 3.3), CFrame.new(gateX, topY + 13.6, z + gateZOffset), gateAccent, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GateArchTop", Vector3.new(3.6, 2.8, doorHalf * 2 + 7.0), CFrame.new(gateX, topY + 14.8, z), gatePillarColor, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GateArchTrim", Vector3.new(3.9, 0.7, doorHalf * 2 + 3.6), CFrame.new(gateX, topY + 16.05, z), gateAccent, Enum.Material.SmoothPlastic)
+	newMapPart(folder, "GateArchKeystone", Vector3.new(4.1, 1.6, 2.2), CFrame.new(gateX, topY + 14.8, z), gateAccent, Enum.Material.SmoothPlastic)
+
 	-- ③ 벽 위 네온 테두리 (레벨 색)
 	local trimY = topY + wallH + 0.14
 	local trimOpts = { canCollide = false, canQuery = false, castShadow = false }
-	newMapPart(folder, "WallTrimBack", Vector3.new(wallT + 0.2, 0.3, half * 2), CFrame.new(x - dirX * (half - wallT * 0.5), trimY, z), lv.Accent, Enum.Material.Neon, trimOpts)
-	newMapPart(folder, "WallTrimNorth", Vector3.new(half * 2, 0.3, wallT + 0.2), CFrame.new(x, trimY, z - (half - wallT * 0.5)), lv.Accent, Enum.Material.Neon, trimOpts)
-	newMapPart(folder, "WallTrimSouth", Vector3.new(half * 2, 0.3, wallT + 0.2), CFrame.new(x, trimY, z + (half - wallT * 0.5)), lv.Accent, Enum.Material.Neon, trimOpts)
-	newMapPart(folder, "WallTrimFrontA", Vector3.new(wallT + 0.2, 0.3, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), trimY, z - segCenter), lv.Accent, Enum.Material.Neon, trimOpts)
-	newMapPart(folder, "WallTrimFrontB", Vector3.new(wallT + 0.2, 0.3, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), trimY, z + segCenter), lv.Accent, Enum.Material.Neon, trimOpts)
+	newMapPart(folder, "WallTrimBack", Vector3.new(wallT + 0.2, 0.3, half * 2), CFrame.new(x - dirX * (half - wallT * 0.5), trimY, z), lv.Accent, Enum.Material.SmoothPlastic, trimOpts)
+	newMapPart(folder, "WallTrimNorth", Vector3.new(half * 2, 0.3, wallT + 0.2), CFrame.new(x, trimY, z - (half - wallT * 0.5)), lv.Accent, Enum.Material.SmoothPlastic, trimOpts)
+	newMapPart(folder, "WallTrimSouth", Vector3.new(half * 2, 0.3, wallT + 0.2), CFrame.new(x, trimY, z + (half - wallT * 0.5)), lv.Accent, Enum.Material.SmoothPlastic, trimOpts)
+	newMapPart(folder, "WallTrimFrontA", Vector3.new(wallT + 0.2, 0.3, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), trimY, z - segCenter), lv.Accent, Enum.Material.SmoothPlastic, trimOpts)
+	newMapPart(folder, "WallTrimFrontB", Vector3.new(wallT + 0.2, 0.3, segLen), CFrame.new(x + dirX * (half - wallT * 0.5), trimY, z + segCenter), lv.Accent, Enum.Material.SmoothPlastic, trimOpts)
 
 	-- ④ 출입문 (주인은 가까이 가면 자동으로 열림 · 침입자는 공격해서 부숴야함)
 	local doorMax = math.floor(lv.DoorMaxHP * (((tonumber(def.shield) or 0) >= 1) and DZ.BaseDefenses.shield.DoorMult or 1))
@@ -5327,12 +5548,12 @@ function DZ.buildBaseOnSlot(slot, player)
 
 	-- ⑤ 금고실 + 금고 (뒤쪽 가운데 · 6×6 대형 금고) + E 홀드(2.5초) 약탈 프롬프트
 	local vaultX = x - dirX * (half - 6)
-	newMapPart(folder, "VaultRoomFloor", Vector3.new(12, 0.3, 12), CFrame.new(vaultX, topY + 0.15, z), Color3.fromRGB(36, 42, 58), Enum.Material.DiamondPlate)
+	newMapPart(folder, "VaultRoomFloor", Vector3.new(12, 0.3, 12), CFrame.new(vaultX, topY + 0.15, z), Color3.fromRGB(44, 50, 60), Enum.Material.SmoothPlastic)
 	newMapPart(folder, "VaultRoomRoof", Vector3.new(12.4, 0.5, 12.4), CFrame.new(vaultX, topY + 10.2, z), Color3.fromRGB(28, 34, 48), Enum.Material.Metal)
 	for pillarIndex, corner in ipairs({ { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } }) do
-		local pillar = newMapPart(folder, "VaultRoomPillar_" .. pillarIndex, Vector3.new(1.0, 10.0, 1.0), CFrame.new(vaultX + dirX * corner[1] * 5.6, topY + 5.0, z + corner[2] * 5.6), Color3.fromRGB(40, 48, 66), Enum.Material.Metal)
+		local pillar = newMapPart(folder, "VaultRoomPillar_" .. pillarIndex, Vector3.new(1.0, 10.0, 1.0), CFrame.new(vaultX + dirX * corner[1] * 5.6, topY + 5.0, z + corner[2] * 5.6), Color3.fromRGB(56, 62, 74), Enum.Material.Metal)
 		if pillarIndex == 1 or pillarIndex == 3 then
-			addPointLight(newMapPart(folder, "VaultRoomLamp_" .. pillarIndex, Vector3.new(0.5, 0.5, 0.5), CFrame.new(vaultX + dirX * corner[1] * 5.6, topY + 9.6, z + corner[2] * 5.6), lv.Accent, Enum.Material.Neon, neonOpts), lv.Accent, 1.2, 14)
+			addPointLight(newMapPart(folder, "VaultRoomLamp_" .. pillarIndex, Vector3.new(0.5, 0.5, 0.5), CFrame.new(vaultX + dirX * corner[1] * 5.6, topY + 9.6, z + corner[2] * 5.6), lv.Accent, Enum.Material.SmoothPlastic, neonOpts), lv.Accent, 1.2, 14)
 		end
 	end
 	local vault = newMapPart(folder, "Vault", Vector3.new(6, 6, 6), CFrame.new(vaultX, topY + 3.2, z), lv.VaultColor, Enum.Material.Metal)
@@ -5342,7 +5563,7 @@ function DZ.buildBaseOnSlot(slot, player)
 	slot.VaultMaxHP = lv.VaultMaxHP
 	slot.VaultHP = lv.VaultMaxHP
 	slot.VaultBroken = false
-	local core = newMapPart(folder, "VaultCore", Vector3.new(0.6, 4.0, 4.4), CFrame.new(vaultX + dirX * 3.1, topY + 3.2, z), lv.Accent, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	local core = newMapPart(folder, "VaultCore", Vector3.new(0.6, 4.0, 4.4), CFrame.new(vaultX + dirX * 3.1, topY + 3.2, z), lv.Accent, Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	slot.VaultCore = core
 	addPointLight(core, lv.Accent, 1.5, 18)
 	slot.VaultPrompt = DZ.addPrompt(vault, "raidVault", tostring(slot.Index), "금고 털기", "Raid Vault", "🏦 금고", "🏦 Vault", cfg.VaultRadius + 2, cfg.RaidHoldTime)
@@ -5353,21 +5574,21 @@ function DZ.buildBaseOnSlot(slot, player)
 	-- ⑥ 기지 관리 단말기 (입구 안쪽 옆 — E 키/터치로 기지 관리 창)
 	local termX = x + dirX * (half - 8)
 	local termZ = z - 12
-	local terminal = newMapPart(folder, "BaseTerminal", Vector3.new(2.8, 3.0, 2.0), CFrame.new(termX, topY + 1.5, termZ), Color3.fromRGB(36, 44, 62), Enum.Material.Metal)
-	local screen = newMapPart(folder, "BaseTerminalScreen", Vector3.new(0.28, 1.4, 1.5), CFrame.new(termX + dirX * 1.48, topY + 1.9, termZ), Color3.fromRGB(0, 190, 205), Enum.Material.Neon, { canCollide = false, castShadow = false })
+	local terminal = newMapPart(folder, "BaseTerminal", Vector3.new(2.8, 3.0, 2.0), CFrame.new(termX, topY + 1.5, termZ), Color3.fromRGB(48, 54, 64), Enum.Material.Metal)
+	local screen = newMapPart(folder, "BaseTerminalScreen", Vector3.new(0.28, 1.4, 1.5), CFrame.new(termX + dirX * 1.48, topY + 1.9, termZ), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { canCollide = false, castShadow = false })
 	screen:SetAttribute("DZ_WorldText", "baseterminal")
-	addPointLight(screen, Color3.fromRGB(0, 190, 205), 1.2, 14)
+	addPointLight(screen, Color3.fromRGB(36, 176, 164), 1.2, 14)
 	slot.Terminal = terminal
 	slot.TerminalPrompt = DZ.addPrompt(terminal, "baseTerminal", tostring(slot.Index), "기지 관리", "Manage Base", "🏰 내 기지 단말기", "🏰 My Base Terminal", cfg.TerminalPromptRange)
 
 	-- ⑦ 하늘로 솟는 청록/금색 비컨 빛 기둥 (내 기지 표시 — 64×64 기지 위로 40스터드)
 	local beaconH = cfg.BeaconHeight
 	local beaconX = x - dirX * 2
-	local beacon = newMapPart(folder, "BaseBeacon", Vector3.new(2.6, beaconH, 2.6), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(0, 200, 215), Enum.Material.Neon, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	local beacon = newMapPart(folder, "BaseBeacon", Vector3.new(2.6, beaconH, 2.6), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(36, 176, 164), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
 	beacon.Transparency = 0.6
-	local beaconCore = newMapPart(folder, "BaseBeaconCore", Vector3.new(1.0, beaconH, 1.0), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(255, 205, 90), Enum.Material.Neon, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	local beaconCore = newMapPart(folder, "BaseBeaconCore", Vector3.new(1.0, beaconH, 1.0), CFrame.new(beaconX, topY + beaconH * 0.5, z), Color3.fromRGB(255, 205, 90), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, canTouch = false, castShadow = false })
 	beaconCore.Transparency = 0.35
-	addPointLight(beacon, Color3.fromRGB(0, 200, 215), 2.0, 30)
+	addPointLight(beacon, Color3.fromRGB(36, 176, 164), 2.0, 30)
 
 	-- ⑧ 방어 시설 + 안내판/금고 속성
 	DZ.rebuildBaseDefenses(slot)
@@ -6263,13 +6484,21 @@ local function onCharacterSpawned(player, character)
 		local function snapToSafeZone()
 			local safeZone = getZonePart("SafeZone")
 			if safeZone and character.Parent then
-				local spawnCFrame = safeZone.CFrame * CFrame.new(0, safeZone.Size.Y * 0.5 + 4, 0)
-				character:PivotTo(CFrame.new(spawnCFrame.Position))
+				-- ☀️ [v9] 캐릭터가 반드시 SafeZone 내부 정중앙 (cx, topY + 3.5, cz) 에 서도록!
+				local topY = safeZone.Position.Y + safeZone.Size.Y * 0.5
+				local spawnPos = Vector3.new(safeZone.Position.X, topY + 3.5, safeZone.Position.Z)
+				character:PivotTo(CFrame.new(spawnPos))
+				local liveRoot = character:FindFirstChild("HumanoidRootPart")
+				if liveRoot then
+					liveRoot.CFrame = CFrame.new(spawnPos)
+				end
 			end
 		end
 		-- SpawnLocation 이 멀리 있어도 구역 밖에 떨어지지 않게 즉시 한 번, 물리 적용 뒤 한 번 더 이동
 		snapToSafeZone()
 		task.wait(0.15)
+		snapToSafeZone()
+		task.wait(0.2)
 		snapToSafeZone()
 	end
 end
@@ -6675,6 +6904,7 @@ end)
 -- ▶ 20. 월드 준비 (맵 자동 건축 · 조명 · 설정 배포 · 보스 첫 등장)
 -- ══════════════════════════════════════════════════════════════════════
 applyLightingAtmosphere()
+DZ.ensureCustomBuildingsFolder()   -- 🛠 [v9] 도구 상자 건물 폴더 (없으면 빈 폴더 자동 생성)
 prepareZones()
 buildGeneratedMap()
 publishShopConfig()
