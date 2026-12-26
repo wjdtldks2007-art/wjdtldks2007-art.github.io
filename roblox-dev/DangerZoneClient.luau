@@ -118,6 +118,24 @@ local TEXT = {
 	tabUpgrades = { ko = "🪙 코인 상점", en = "🪙 Coin Shop" },
 	tabGems = { ko = "💎 보석 상점", en = "💎 Gem Shop" },
 	tabPasses = { ko = "VIP 패스", en = "VIP Passes" },
+	tabGacha = { ko = "🎰 뽑기", en = "🎰 Gacha" },
+	shopInfoGacha = { ko = "🎰 룰렛을 돌려 보상을 받아요! 서버가 확률표(합 100%)를 검증해 공정하게 뽑아요 · 안전구역에서만!", en = "🎰 Spin the wheel for rewards! The server verifies the odds — Safe Zone only!" },
+	gachaInfo = { ko = "🪙 코인 룰렛(300 코인) / 💎 보석 룰렛(15💎)을 돌려 보상을 받아요! 서버가 당첨 칸을 정하고 룰렛이 그 칸에 정확히 멈춰요.", en = "Spin the Coin Wheel (300 coins) or Gem Wheel (15 gems)! The server picks the prize and the wheel stops exactly on it." },
+	gachaPrizeHeader = { ko = "🎁 당첨 보상 · 확률 (PRIZES)", en = "🎁 PRIZES · ODDS" },
+	gachaSpin = { ko = "🎰 %s 룰렛 돌리기", en = "🎰 SPIN %s" },
+	gachaSpinShort = { ko = "🎰 룰렛 · %s", en = "🎰 Spin · %s" },
+	gachaCoinWheel = { ko = "🪙 코인 휠", en = "🪙 Coin Wheel" },
+	gachaGemWheel = { ko = "💎 보석 휠", en = "💎 Gem Wheel" },
+	gachaWheelCoinTitle = { ko = "🪙 코인 룰렛", en = "🪙 COIN WHEEL" },
+	gachaWheelGemTitle = { ko = "💎 보석 룰렛", en = "💎 GEM WHEEL" },
+	gachaSpinning = { ko = "🎰 룰렛이 빙글빙글 돌아가는 중...", en = "🎰 The wheel is spinning..." },
+	gachaPopupTitle = { ko = "🎰 뽑기 결과!", en = "🎰 Gacha Result!" },
+	gachaPopupClose = { ko = "확인", en = "OK" },
+	gachaRarity_common = { ko = "일반", en = "Common" },
+	gachaRarity_uncommon = { ko = "고급", en = "Uncommon" },
+	gachaRarity_rare = { ko = "희귀", en = "Rare" },
+	gachaRarity_epic = { ko = "영웅", en = "Epic" },
+	gachaRarity_legendary = { ko = "전설", en = "Legendary" },
 	shopInfoUpgrades = {
 		ko = "안전구역에서만 구매 가능 · 무기는 위험구역에서 바로 사용! · 자동 저장",
 		en = "Safe Zone only · weapons work right away in the Danger Zone · auto-saved",
@@ -223,6 +241,10 @@ local TEXT = {
 	bannerBaseOwn = { ko = "🏰 내 기지 도착!", en = "🏰 Back at your base!" },
 	bannerBaseRaid = { ko = "⚠ 적 기지 침입! 포탑·레이저 주의", en = "⚠ Base raid! Watch for turrets & lasers" },
 	baseButton = { ko = "🏰 내 기지  (G)", en = "🏰 My Base  (G)" },
+	baseTeleportButton = { ko = "🏰 내 기지로 이동", en = "🏰 Go to My Base" },
+	baseTeleportSafeOnly = { ko = "🏰 내 기지로 이동은 안전구역(광장)에서만 할 수 있어요!", en = "🏰 You can only teleport to your base from the Safe Zone!" },
+	baseTeleportCooldown = { ko = "🏰 기지 이동 버튼이 아직 충전 중이에요 — 잠시만 기다려 주세요!", en = "🏰 Base teleport is recharging — try again in a moment." },
+	baseMoveHint = { ko = "🏰 내 기지는 광장 밖 멀리 있어요! 안전구역에서 [🏰 내 기지로 이동] 버튼을 누르면 바로 이동해요.", en = "🏰 Your base is far outside the plaza! Press [🏰 Go to My Base] in the Safe Zone to jump there." },
 	baseTitle = { ko = "🏰 내 기지 관리", en = "🏰 Manage My Base" },
 	baseInfoLv = { ko = "기지 #%d · Lv%d %s", en = "Base #%d · Lv%d %s" },
 	baseInfoVault = { ko = "🏦 금고 %s / %s 코인 · 쌓인 이자 %s 코인", en = "🏦 Vault %s / %s coins · interest %s coins" },
@@ -259,6 +281,12 @@ local TEXT = {
 	world_baseVaultBroken = { ko = "💥 손상됨 · 약탈 비율 ↑", en = "💥 Damaged · steal rate ↑" },
 	world_baseVaultEmpty = { ko = "🏦 빈 금고 · 털 것이 없어요", en = "🏦 Empty vault · nothing to steal" },
 	world_baseTerminal = { ko = "🏰 기지 관리 단말기 (E)", en = "🏰 Base Terminal (E)" },
+	world_baseSky = { ko = "🏠 %s 기지", en = "🏠 %s's Base" },
+	world_maintrade = { ko = "🏛️ 중앙 메인 거래소\n유저 거래 중심 · 카운터 E", en = "🏛️ GRAND TRADE HALL\nPlayer Trading Hub · Counter E" },
+	world_portal = { ko = "🌀 위험구역 포털", en = "🌀 DANGER ZONE PORTAL" },
+	world_portalSub = { ko = "닿으면 위험구역 입구로 워프!", en = "Touch to warp to the Danger Zone!" },
+	world_gacha = { ko = "🎰 행운 뽑기", en = "🎰 LUCKY GACHA" },
+	world_gachaSub = { ko = "🪙 코인 룰렛 · 💎 보석 룰렛 (E · 터치)", en = "🪙 Coin Wheel · 💎 Gem Wheel (E · tap)" },
 }
 
 local function T(key, ...)
@@ -583,6 +611,33 @@ addCorner(baseButton, UDim.new(0, 14))
 addStroke(baseButton, Color3.fromRGB(120, 235, 255), 1.5, 0.35)
 baseUI.Button = baseButton
 
+-- 🏰 [v8] 안전구역(광장)에서만 보이는 '🏰 내 기지로 이동' 버튼 (내 기지가 광장에서 멀리 떨어져 있어 추가!)
+local baseTeleportButton = Instance.new("TextButton")
+baseTeleportButton.Name = "BaseTeleportButton"
+baseTeleportButton.Position = UDim2.new(0, 18, 0, 422)
+baseTeleportButton.Size = UDim2.fromOffset(238, 42)
+baseTeleportButton.BackgroundColor3 = Color3.fromRGB(78, 50, 16)
+baseTeleportButton.BackgroundTransparency = 0.05
+baseTeleportButton.BorderSizePixel = 0
+baseTeleportButton.AutoButtonColor = true
+baseTeleportButton.Font = Enum.Font.GothamBold
+baseTeleportButton.TextSize = 16
+baseTeleportButton.TextColor3 = Color3.fromRGB(255, 225, 140)
+baseTeleportButton.Text = T("baseTeleportButton")
+baseTeleportButton.Visible = false
+baseTeleportButton.Parent = gui
+addCorner(baseTeleportButton, UDim.new(0, 14))
+addStroke(baseTeleportButton, Color3.fromRGB(255, 205, 70), 1.5, 0.3)
+baseUI.TeleportButton = baseTeleportButton
+baseUI.RefreshTeleportButton = function()
+	local slot = tonumber(player:GetAttribute("BaseSlot") or 0) or 0
+	local zone = player:GetAttribute("Zone") or "outside"
+	local show = (slot > 0 and zone == "safe")
+	if baseTeleportButton.Visible ~= show then
+		baseTeleportButton.Visible = show
+	end
+end
+
 -- ── 1-8. 왼쪽 위(상점 버튼 아래): 실시간 미션 카드 (3단계) ──
 local missionCard = Instance.new("Frame")
 missionCard.Name = "MissionCard"
@@ -761,7 +816,7 @@ local shopWindow = Instance.new("Frame")
 shopWindow.Name = "ShopWindow"
 shopWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 shopWindow.Position = UDim2.new(0.5, 0, 0.5, 0)
-shopWindow.Size = UDim2.new(1, -32, 1, -80)
+shopWindow.Size = UDim2.new(0.80, 0, 0.80, 0)
 shopWindow.BackgroundColor3 = COLOR_PANEL
 shopWindow.BackgroundTransparency = 0.03
 shopWindow.BorderSizePixel = 0
@@ -769,79 +824,107 @@ shopWindow.Visible = false
 shopWindow.Active = true
 shopWindow.ZIndex = 20
 shopWindow.Parent = gui
-addCorner(shopWindow, UDim.new(0, 22))
-addStroke(shopWindow, COLOR_GOLD, 1.6, 0.55)
+addCorner(shopWindow, UDim.new(0, 24))
+addStroke(shopWindow, COLOR_GOLD, 2, 0.4)
 local shopSizeConstraint = Instance.new("UISizeConstraint")
-shopSizeConstraint.MaxSize = Vector2.new(620, 560)
+shopSizeConstraint.MaxSize = Vector2.new(960, 680)
 shopSizeConstraint.Parent = shopWindow
 
-local shopTitle = makeTextLabel(shopWindow, T("shopTitle"), 22, COLOR_TEXT)
-shopTitle.Name = "ShopTitle"
-shopTitle.Position = UDim2.fromOffset(22, 16)
-shopTitle.Size = UDim2.fromOffset(300, 34)
-shopTitle.TextXAlignment = Enum.TextXAlignment.Left
+-- 🛒 [v8] 상단 헤더 — 어두운 그라데이션 + 굵고 큰 제목 + 코인/보석 뱃지
+local shopHeader = Instance.new("Frame")
+shopHeader.Name = "ShopHeader"
+shopHeader.Size = UDim2.new(1, 0, 0, 86)
+shopHeader.BackgroundColor3 = Color3.fromRGB(26, 26, 44)
+shopHeader.BorderSizePixel = 0
+shopHeader.ZIndex = 21
+shopHeader.Parent = shopWindow
+addCorner(shopHeader, UDim.new(0, 24))
+local shopHeaderGradient = Instance.new("UIGradient")
+shopHeaderGradient.Name = "HeaderGradient"
+shopHeaderGradient.Rotation = 90
+shopHeaderGradient.Color = ColorSequence.new(Color3.fromRGB(72, 54, 18), Color3.fromRGB(10, 14, 26))
+shopHeaderGradient.Parent = shopHeader
 
-local shopCash = makeTextLabel(shopWindow, T("shopCash", "0", "0"), 15, COLOR_GOLD)
+local shopTitle = makeTextLabel(shopWindow, T("shopTitle"), 26, COLOR_TEXT)
+shopTitle.Name = "ShopTitle"
+shopTitle.Position = UDim2.fromOffset(24, 10)
+shopTitle.Size = UDim2.fromOffset(400, 36)
+shopTitle.TextXAlignment = Enum.TextXAlignment.Left
+shopTitle.ZIndex = 22
+
+local shopCash = makeTextLabel(shopWindow, T("shopCash", "0", "0"), 17, COLOR_GOLD)
 shopCash.Name = "ShopCash"
 shopCash.AnchorPoint = Vector2.new(1, 0)
-shopCash.Position = UDim2.new(1, -66, 0, 20)
-shopCash.Size = UDim2.fromOffset(290, 28)
+shopCash.Position = UDim2.new(1, -76, 0, 16)
+shopCash.Size = UDim2.fromOffset(310, 30)
 shopCash.TextXAlignment = Enum.TextXAlignment.Right
+shopCash.ZIndex = 22
 
 local shopCloseButton = Instance.new("TextButton")
 shopCloseButton.Name = "ShopCloseButton"
 shopCloseButton.AnchorPoint = Vector2.new(1, 0)
 shopCloseButton.Position = UDim2.new(1, -14, 0, 12)
 shopCloseButton.Size = UDim2.fromOffset(44, 44)
-shopCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
-shopCloseButton.BackgroundTransparency = 0.1
+shopCloseButton.BackgroundColor3 = Color3.fromRGB(190, 48, 60)
+shopCloseButton.BackgroundTransparency = 0
 shopCloseButton.BorderSizePixel = 0
 shopCloseButton.Font = Enum.Font.GothamBold
-shopCloseButton.TextSize = 24
+shopCloseButton.TextSize = 26
 shopCloseButton.TextColor3 = COLOR_TEXT
 shopCloseButton.Text = "×"   -- [2차] Gotham 폰트에 확실히 있는 × 기호 (✕ 는 글자 깨짐)
 shopCloseButton.ZIndex = 25
 shopCloseButton.Parent = shopWindow
-addCorner(shopCloseButton, UDim.new(0, 12))
-addStroke(shopCloseButton, Color3.fromRGB(255, 255, 255), 1, 0.7)
+addCorner(shopCloseButton, UDim.new(1, 0))
+addStroke(shopCloseButton, Color3.fromRGB(255, 160, 170), 1.5, 0.4)
 
 local tabUpgrades = Instance.new("TextButton")
 tabUpgrades.Name = "TabUpgrades"
-tabUpgrades.Position = UDim2.fromOffset(18, 62)
-tabUpgrades.Size = UDim2.fromOffset(140, 40)
+tabUpgrades.Position = UDim2.fromOffset(18, 64)
+tabUpgrades.Size = UDim2.fromOffset(144, 42)
 tabUpgrades.BorderSizePixel = 0
 tabUpgrades.Font = Enum.Font.GothamBold
-tabUpgrades.TextSize = 14
+tabUpgrades.TextSize = 15
 tabUpgrades.Text = T("tabUpgrades")
 tabUpgrades.Parent = shopWindow
 addCorner(tabUpgrades, UDim.new(0, 12))
 
 local tabGems = Instance.new("TextButton")
 tabGems.Name = "TabGems"
-tabGems.Position = UDim2.fromOffset(162, 62)
-tabGems.Size = UDim2.fromOffset(140, 40)
+tabGems.Position = UDim2.fromOffset(170, 64)
+tabGems.Size = UDim2.fromOffset(144, 42)
 tabGems.BorderSizePixel = 0
 tabGems.Font = Enum.Font.GothamBold
-tabGems.TextSize = 14
+tabGems.TextSize = 15
 tabGems.Text = T("tabGems")
 tabGems.Parent = shopWindow
 addCorner(tabGems, UDim.new(0, 12))
 
 local tabPasses = Instance.new("TextButton")
 tabPasses.Name = "TabPasses"
-tabPasses.Position = UDim2.fromOffset(306, 62)
-tabPasses.Size = UDim2.fromOffset(150, 40)
+tabPasses.Position = UDim2.fromOffset(322, 64)
+tabPasses.Size = UDim2.fromOffset(144, 42)
 tabPasses.BorderSizePixel = 0
 tabPasses.Font = Enum.Font.GothamBold
-tabPasses.TextSize = 14
+tabPasses.TextSize = 15
 tabPasses.Text = T("tabPasses")
 tabPasses.Parent = shopWindow
 addCorner(tabPasses, UDim.new(0, 12))
 
-local shopInfo = makeTextLabel(shopWindow, T("shopInfoUpgrades"), 12.5, COLOR_MUTED, Enum.Font.Gotham)
+local tabGacha = Instance.new("TextButton")
+tabGacha.Name = "TabGacha"
+tabGacha.Position = UDim2.fromOffset(474, 64)
+tabGacha.Size = UDim2.fromOffset(130, 42)
+tabGacha.BorderSizePixel = 0
+tabGacha.Font = Enum.Font.GothamBold
+tabGacha.TextSize = 15
+tabGacha.Text = T("tabGacha")
+tabGacha.Parent = shopWindow
+addCorner(tabGacha, UDim.new(0, 12))
+
+local shopInfo = makeTextLabel(shopWindow, T("shopInfoUpgrades"), 13.5, Color3.fromRGB(176, 188, 210), Enum.Font.Gotham)
 shopInfo.Name = "ShopInfo"
-shopInfo.Position = UDim2.fromOffset(22, 108)
-shopInfo.Size = UDim2.new(1, -44, 0, 20)
+shopInfo.Position = UDim2.fromOffset(24, 114)
+shopInfo.Size = UDim2.new(1, -48, 0, 22)
 shopInfo.TextXAlignment = Enum.TextXAlignment.Left
 shopInfo.TextWrapped = true
 
@@ -849,21 +932,21 @@ local function makeRowsContainer(name, topOffset)
 	-- ScrollingFrame: 휴대폰처럼 화면이 작아도 상점 목록을 스크롤할 수 있어요!
 	local container = Instance.new("ScrollingFrame")
 	container.Name = name
-	container.Position = UDim2.fromOffset(14, topOffset or 138)
-	container.Size = UDim2.new(1, -28, 1, -(topOffset or 138) - 12)
+	container.Position = UDim2.fromOffset(16, topOffset or 144)
+	container.Size = UDim2.new(1, -32, 1, -(topOffset or 144) - 14)
 	container.BackgroundTransparency = 1
 	container.BorderSizePixel = 0
 	container.ScrollingEnabled = true
-	container.ScrollBarThickness = 4
+	container.ScrollBarThickness = 6
 	container.CanvasSize = UDim2.new(0, 0, 0, 0)
 	container.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	container.Parent = shopWindow
 
-	-- 🛒 [2차] 2열 카드형 그리드 (UIGridLayout) — 세련된 카드 배치!
+	-- 🛒 [v8] 크고 시원한 2열 카드형 그리드 (UIGridLayout) — 카드 높이 196
 	local grid = Instance.new("UIGridLayout")
 	grid.Name = "Grid"
-	grid.CellSize = UDim2.new(0.5, -6, 0, 164)
-	grid.CellPadding = UDim2.new(0, 10, 0, 10)
+	grid.CellSize = UDim2.new(0.5, -7, 0, 196)
+	grid.CellPadding = UDim2.new(0, 12, 0, 12)
 	grid.FillDirection = Enum.FillDirection.Horizontal
 	grid.FillDirectionMaxCells = 2
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -872,59 +955,72 @@ local function makeRowsContainer(name, topOffset)
 	grid.StartCorner = Enum.StartCorner.TopLeft
 	grid.Parent = container
 
-	-- 🛒 [2차] 첫 행 잘림 방지 — 스크롤 영역 안쪽 여백 (위 8 · 아래 22)
+	-- 첫 행 잘림 방지 — 스크롤 영역 안쪽 여백
 	local padding = Instance.new("UIPadding")
 	padding.Name = "ScrollPadding"
-	padding.PaddingTop = UDim.new(0, 8)
-	padding.PaddingBottom = UDim.new(0, 22)
+	padding.PaddingTop = UDim.new(0, 10)
+	padding.PaddingBottom = UDim.new(0, 26)
 	padding.PaddingLeft = UDim.new(0, 4)
 	padding.PaddingRight = UDim.new(0, 4)
 	padding.Parent = container
 	return container
 end
 
-local upgradeRows = makeRowsContainer("UpgradeRows")
-local gemRows = makeRowsContainer("GemRows")
-local passRows = makeRowsContainer("PassRows")
-gemRows.Visible = false
-passRows.Visible = false
+local function addCardGradient(frame, topColor, bottomColor, rotation)
+	local gradient = Instance.new("UIGradient")
+	gradient.Name = "CardGradient"
+	gradient.Rotation = rotation or 90
+	gradient.Color = ColorSequence.new(topColor, bottomColor)
+	gradient.Parent = frame
+	return gradient
+end
 
 local function makeShopRow(container, name, order, iconText)
-	-- 🛒 [2차] 2열 카드형 그리드용 컴팩트 카드 (아이콘+이름 / 레벨 / 설명 / 아래쪽 구매 버튼)
+	-- 🛒 [v8] 고퀄 카드: 아이콘 뱃지 56×56 + 큰 이름(18px) + 설명(13.5px) + 시원한 구매 버튼(16px)
 	local row = Instance.new("Frame")
 	row.Name = name
 	row.LayoutOrder = order
-	row.Size = UDim2.fromOffset(276, 164)   -- UIGridLayout 이 CellSize(2열)로 자동 정렬
-	row.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
-	row.BackgroundTransparency = 0.05
+	row.Size = UDim2.fromOffset(286, 196)   -- UIGridLayout 이 CellSize(2열)로 자동 정렬
+	row.BackgroundColor3 = Color3.fromRGB(30, 36, 56)
+	row.BackgroundTransparency = 0
 	row.BorderSizePixel = 0
 	row.Parent = container
-	addCorner(row, UDim.new(0, 14))
-	addStroke(row, Color3.fromRGB(255, 255, 255), 1, 0.85)
+	addCorner(row, UDim.new(0, 18))
+	addStroke(row, Color3.fromRGB(120, 150, 220), 1.4, 0.5)
+	addCardGradient(row, Color3.fromRGB(44, 52, 82), Color3.fromRGB(20, 24, 40), 90)
 
-	local icon = makeTextLabel(row, iconText, 26, COLOR_TEXT)
+	local badge = Instance.new("Frame")
+	badge.Name = "IconBadge"
+	badge.Position = UDim2.fromOffset(12, 12)
+	badge.Size = UDim2.fromOffset(56, 56)
+	badge.BackgroundColor3 = Color3.fromRGB(52, 62, 96)
+	badge.BorderSizePixel = 0
+	badge.Parent = row
+	addCorner(badge, UDim.new(0, 16))
+	addStroke(badge, Color3.fromRGB(140, 190, 255), 1.5, 0.4)
+
+	local icon = makeTextLabel(badge, iconText, 30, COLOR_TEXT)
 	icon.Name = "IconLabel"
-	icon.Position = UDim2.fromOffset(8, 8)
-	icon.Size = UDim2.fromOffset(42, 40)
-	icon.TextXAlignment = Enum.TextXAlignment.Left
+	icon.Size = UDim2.fromScale(1, 1)
+	icon.TextXAlignment = Enum.TextXAlignment.Center
 
-	local nameLabel = makeTextLabel(row, "", 15, COLOR_TEXT)
+	local nameLabel = makeTextLabel(row, "", 18, COLOR_TEXT)
 	nameLabel.Name = "NameLabel"
-	nameLabel.Position = UDim2.fromOffset(52, 9)
-	nameLabel.Size = UDim2.new(1, -60, 0, 20)
+	nameLabel.Position = UDim2.fromOffset(78, 14)
+	nameLabel.Size = UDim2.new(1, -90, 0, 24)
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
 	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
-	local levelLabel = makeTextLabel(row, "", 12, COLOR_GOLD)
+	local levelLabel = makeTextLabel(row, "", 13.5, COLOR_GOLD)
 	levelLabel.Name = "LevelLabel"
-	levelLabel.Position = UDim2.fromOffset(52, 29)
-	levelLabel.Size = UDim2.new(1, -60, 0, 16)
+	levelLabel.Position = UDim2.fromOffset(78, 41)
+	levelLabel.Size = UDim2.new(1, -90, 0, 18)
 	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
 
-	local effectLabel = makeTextLabel(row, "", 12, COLOR_MUTED, Enum.Font.Gotham)
+	local effectLabel = makeTextLabel(row, "", 13.5, Color3.fromRGB(186, 196, 220), Enum.Font.Gotham)
 	effectLabel.Name = "EffectLabel"
-	effectLabel.Position = UDim2.fromOffset(10, 54)
-	effectLabel.Size = UDim2.new(1, -20, 0, 58)
+	effectLabel.Position = UDim2.fromOffset(14, 78)
+	effectLabel.Size = UDim2.new(1, -28, 0, 56)
 	effectLabel.TextXAlignment = Enum.TextXAlignment.Left
 	effectLabel.TextYAlignment = Enum.TextYAlignment.Top
 	effectLabel.TextWrapped = true
@@ -932,18 +1028,24 @@ local function makeShopRow(container, name, order, iconText)
 	local buyButton = Instance.new("TextButton")
 	buyButton.Name = "BuyButton"
 	buyButton.AnchorPoint = Vector2.new(0.5, 1)
-	buyButton.Position = UDim2.new(0.5, 0, 1, -9)
-	buyButton.Size = UDim2.new(1, -20, 0, 38)
+	buyButton.Position = UDim2.new(0.5, 0, 1, -12)
+	buyButton.Size = UDim2.new(1, -24, 0, 42)
 	buyButton.BorderSizePixel = 0
 	buyButton.Font = Enum.Font.GothamBold
-	buyButton.TextSize = 13
+	buyButton.TextSize = 16
 	buyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
 	buyButton.Text = ""
 	buyButton.Parent = row
-	addCorner(buyButton, UDim.new(0, 10))
+	addCorner(buyButton, UDim.new(0, 12))
 
-	return { Row = row, NameLabel = nameLabel, LevelLabel = levelLabel, EffectLabel = effectLabel, BuyButton = buyButton }
+	return { Row = row, IconLabel = icon, IconBadge = badge, NameLabel = nameLabel, LevelLabel = levelLabel, EffectLabel = effectLabel, BuyButton = buyButton }
 end
+
+local upgradeRows = makeRowsContainer("UpgradeRows")
+local gemRows = makeRowsContainer("GemRows")
+local passRows = makeRowsContainer("PassRows")
+gemRows.Visible = false
+passRows.Visible = false
 
 -- ── (A) 🪙 업그레이드 4종 (가방·검·이동속도·최대 체력) ──
 local upgradeRefs = {}
@@ -1169,61 +1271,86 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 local ExchangeConfig = ReplicatedStorage:FindFirstChild("DZ_ExchangeConfig")
 
+do
 local exchangeWindow = Instance.new("Frame")
 exchangeWindow.Name = "ExchangeWindow"
 exchangeWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 exchangeWindow.Position = UDim2.new(0.5, 0, 0.5, 0)
-exchangeWindow.Size = UDim2.new(1, -32, 1, -80)
+exchangeWindow.Size = UDim2.new(0.80, 0, 0.80, 0)
 exchangeWindow.BackgroundColor3 = COLOR_PANEL
-exchangeWindow.BackgroundTransparency = 0.03
+exchangeWindow.BackgroundTransparency = 0.02
 exchangeWindow.BorderSizePixel = 0
 exchangeWindow.Visible = false
 exchangeWindow.Active = true
 exchangeWindow.ZIndex = 20
 exchangeWindow.Parent = gui
-addCorner(exchangeWindow, UDim.new(0, 22))
-addStroke(exchangeWindow, Color3.fromRGB(0, 225, 235), 1.6, 0.5)
+addCorner(exchangeWindow, UDim.new(0, 24))
+addStroke(exchangeWindow, Color3.fromRGB(0, 225, 235), 2, 0.35)
 local exchangeSizeConstraint = Instance.new("UISizeConstraint")
-exchangeSizeConstraint.MaxSize = Vector2.new(620, 560)
+exchangeSizeConstraint.MaxSize = Vector2.new(960, 680)
 exchangeSizeConstraint.Parent = exchangeWindow
 
-local exchangeTitle = makeTextLabel(exchangeWindow, T("exchangeTitle"), 22, Color3.fromRGB(120, 235, 255))
-exchangeTitle.Name = "ExchangeTitle"
-exchangeTitle.Position = UDim2.fromOffset(22, 14)
-exchangeTitle.Size = UDim2.fromOffset(320, 32)
-exchangeTitle.TextXAlignment = Enum.TextXAlignment.Left
+-- 🏛️ [v8] 상단 헤더 — 어두운 그라데이션 + 굵고 큰 제목 + 코인/보석 뱃지 + 빨간 둥근 닫기 버튼
+local exchangeHeader = Instance.new("Frame")
+exchangeHeader.Name = "ExchangeHeader"
+exchangeHeader.Size = UDim2.new(1, 0, 0, 86)
+exchangeHeader.BackgroundColor3 = Color3.fromRGB(16, 40, 56)
+exchangeHeader.BorderSizePixel = 0
+exchangeHeader.ZIndex = 21
+exchangeHeader.Parent = exchangeWindow
+addCorner(exchangeHeader, UDim.new(0, 24))
+local exchangeHeaderGradient = Instance.new("UIGradient")
+exchangeHeaderGradient.Name = "HeaderGradient"
+exchangeHeaderGradient.Rotation = 90
+exchangeHeaderGradient.Color = ColorSequence.new(Color3.fromRGB(8, 58, 78), Color3.fromRGB(10, 14, 26))
+exchangeHeaderGradient.Parent = exchangeHeader
 
-local exchangeSub = makeTextLabel(exchangeWindow, T("exchangeSub"), 12.5, COLOR_MUTED, Enum.Font.Gotham)
+local exchangeTitle = makeTextLabel(exchangeWindow, T("exchangeTitle"), 26, Color3.fromRGB(140, 240, 255))
+exchangeTitle.Name = "ExchangeTitle"
+exchangeTitle.Position = UDim2.fromOffset(24, 12)
+exchangeTitle.Size = UDim2.fromOffset(430, 36)
+exchangeTitle.TextXAlignment = Enum.TextXAlignment.Left
+exchangeTitle.ZIndex = 22
+
+local exchangeSub = makeTextLabel(exchangeWindow, T("exchangeSub"), 14, Color3.fromRGB(180, 202, 224), Enum.Font.Gotham)
 exchangeSub.Name = "ExchangeSub"
-exchangeSub.Position = UDim2.fromOffset(22, 46)
-exchangeSub.Size = UDim2.new(1, -90, 0, 20)
+exchangeSub.Position = UDim2.fromOffset(24, 50)
+exchangeSub.Size = UDim2.new(1, -360, 0, 22)
 exchangeSub.TextXAlignment = Enum.TextXAlignment.Left
+exchangeSub.ZIndex = 22
+
+local exchangeCash = makeTextLabel(exchangeWindow, T("shopCash", "0", "0"), 17, COLOR_GOLD)
+exchangeCash.Name = "ExchangeCash"
+exchangeCash.AnchorPoint = Vector2.new(1, 0)
+exchangeCash.Position = UDim2.new(1, -78, 0, 28)
+exchangeCash.Size = UDim2.fromOffset(290, 30)
+exchangeCash.TextXAlignment = Enum.TextXAlignment.Right
+exchangeCash.ZIndex = 22
 
 local exchangeCloseButton = Instance.new("TextButton")
 exchangeCloseButton.Name = "ExchangeCloseButton"
 exchangeCloseButton.AnchorPoint = Vector2.new(1, 0)
-exchangeCloseButton.Position = UDim2.new(1, -14, 0, 12)
+exchangeCloseButton.Position = UDim2.new(1, -14, 0, 16)
 exchangeCloseButton.Size = UDim2.fromOffset(44, 44)
-exchangeCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
-exchangeCloseButton.BackgroundTransparency = 0.1
+exchangeCloseButton.BackgroundColor3 = Color3.fromRGB(190, 48, 60)
 exchangeCloseButton.BorderSizePixel = 0
 exchangeCloseButton.Font = Enum.Font.GothamBold
-exchangeCloseButton.TextSize = 24
+exchangeCloseButton.TextSize = 26
 exchangeCloseButton.TextColor3 = COLOR_TEXT
-exchangeCloseButton.Text = "×"   -- [2차] 글자 깨짐 방지
+exchangeCloseButton.Text = "×"
 exchangeCloseButton.ZIndex = 25
 exchangeCloseButton.Parent = exchangeWindow
-addCorner(exchangeCloseButton, UDim.new(0, 12))
-addStroke(exchangeCloseButton, Color3.fromRGB(255, 255, 255), 1, 0.7)
+addCorner(exchangeCloseButton, UDim.new(1, 0))
+addStroke(exchangeCloseButton, Color3.fromRGB(255, 160, 170), 1.5, 0.4)
 
 local exchangeScroll = Instance.new("ScrollingFrame")
 exchangeScroll.Name = "ExchangeScroll"
-exchangeScroll.Position = UDim2.fromOffset(14, 76)
-exchangeScroll.Size = UDim2.new(1, -28, 1, -90)
+exchangeScroll.Position = UDim2.fromOffset(18, 98)
+exchangeScroll.Size = UDim2.new(1, -36, 1, -110)
 exchangeScroll.BackgroundTransparency = 1
 exchangeScroll.BorderSizePixel = 0
 exchangeScroll.ScrollingEnabled = true
-exchangeScroll.ScrollBarThickness = 4
+exchangeScroll.ScrollBarThickness = 6
 exchangeScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 exchangeScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 exchangeScroll.Parent = exchangeWindow
@@ -1232,7 +1359,7 @@ local exchangeLayout = Instance.new("UIListLayout")
 exchangeLayout.FillDirection = Enum.FillDirection.Vertical
 exchangeLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 exchangeLayout.VerticalAlignment = Enum.VerticalAlignment.Top
-exchangeLayout.Padding = UDim.new(0, 6)
+exchangeLayout.Padding = UDim.new(0, 10)
 exchangeLayout.SortOrder = Enum.SortOrder.LayoutOrder
 exchangeLayout.Parent = exchangeScroll
 
@@ -1258,7 +1385,7 @@ local function makeExchangeLabel(text, textSize, color, height, font)
 	return addExchangeElement(label)
 end
 
-local exchangePriceHeader = makeExchangeLabel(T("exchangePriceHeader"), 16, COLOR_GOLD, 24)
+local exchangePriceHeader = makeExchangeLabel(T("exchangePriceHeader"), 19, COLOR_GOLD, 28)
 exchangePriceHeader.Name = "ExchangePriceHeader"
 
 local function formatExchangePrice(amount, currency)
@@ -1275,13 +1402,42 @@ local function formatExchangePrice(amount, currency)
 	return text
 end
 
+-- 🏛️ [v8] 시세표도 상점처럼 2열 큰 카드 그리드(UIGridLayout)로!
+local exchangePriceGrid = Instance.new("Frame")
+exchangePriceGrid.Name = "ExchangePriceGrid"
+exchangePriceGrid.BackgroundTransparency = 1
+exchangePriceGrid.BorderSizePixel = 0
+exchangePriceGrid.Size = UDim2.new(1, -8, 0, 10)
+addExchangeElement(exchangePriceGrid)
+local exchangeGrid = Instance.new("UIGridLayout")
+exchangeGrid.Name = "ExchangeGrid"
+exchangeGrid.CellSize = UDim2.new(0.5, -8, 0, 158)
+exchangeGrid.CellPadding = UDim2.new(0, 12, 0, 12)
+exchangeGrid.FillDirection = Enum.FillDirection.Horizontal
+exchangeGrid.FillDirectionMaxCells = 2
+exchangeGrid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+exchangeGrid.VerticalAlignment = Enum.VerticalAlignment.Top
+exchangeGrid.SortOrder = Enum.SortOrder.LayoutOrder
+exchangeGrid.StartCorner = Enum.StartCorner.TopLeft
+exchangeGrid.Parent = exchangePriceGrid
+
+local function exchangeRarityColor(currency, note)
+	local text = tostring(note or "")
+	local lower = string.lower(text)
+	if text:find("전설", 1, true) ~= nil or lower:find("legendary", 1, true) ~= nil then return Color3.fromRGB(255, 205, 70) end
+	if text:find("영웅", 1, true) ~= nil or lower:find("epic", 1, true) ~= nil then return Color3.fromRGB(190, 130, 255) end
+	if text:find("희귀", 1, true) ~= nil or lower:find("rare", 1, true) ~= nil then return Color3.fromRGB(110, 190, 255) end
+	if currency == "gem" then return Color3.fromRGB(120, 235, 255) end
+	return Color3.fromRGB(110, 230, 160)
+end
+
 local exchangePriceCount = 0
 local function buildExchangePriceRows()
 	if not ExchangeConfig then return end
 	local rowsText = tostring(ExchangeConfig:GetAttribute("PriceRows") or "")
 	for rawRow in string.gmatch(rowsText, "[^;]+") do
 		local fields = {}
-		for field in string.gmatch(rawRow .. "|", "([^|]*)|") do
+		for field in string.gmatch(rawRow .. "|", "([^|]*)%|") do
 			table.insert(fields, field)
 		end
 		if #fields >= 5 then
@@ -1291,86 +1447,113 @@ local function buildExchangePriceRows()
 			local currency = fields[5]
 			local note = (LANG == "ko") and (fields[6] or "") or (fields[7] or fields[6] or "")
 			exchangePriceCount = exchangePriceCount + 1
-			local row = Instance.new("Frame")
-			row.Name = "ExchangePriceRow_" .. exchangePriceCount
-			row.Size = UDim2.new(1, 0, 0, 44)
-			row.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
-			row.BackgroundTransparency = 0.05
-			row.BorderSizePixel = 0
-			addExchangeElement(row)
-			addCorner(row, UDim.new(0, 12))
-			addStroke(row, Color3.fromRGB(255, 255, 255), 1, 0.88)
+			local glyph = exchangeRarityColor(currency, note)
 
-			local iconLabel = makeTextLabel(row, icon, 22, COLOR_TEXT)
+			local card = Instance.new("Frame")
+			card.Name = "ExchangePriceRow_" .. exchangePriceCount
+			card.LayoutOrder = exchangePriceCount
+			card.Size = UDim2.fromOffset(320, 158)
+			card.BackgroundColor3 = Color3.fromRGB(30, 36, 58)
+			card.BorderSizePixel = 0
+			card.Parent = exchangePriceGrid
+			addCorner(card, UDim.new(0, 18))
+			addStroke(card, glyph, 2, 0.25)
+			local cardGradient = Instance.new("UIGradient")
+			cardGradient.Name = "CardGradient"
+			cardGradient.Rotation = 90
+			cardGradient.Color = ColorSequence.new(Color3.fromRGB(44, 52, 84), Color3.fromRGB(16, 20, 34))
+			cardGradient.Parent = card
+
+			local badge = Instance.new("Frame")
+			badge.Name = "IconBadge"
+			badge.Position = UDim2.fromOffset(12, 12)
+			badge.Size = UDim2.fromOffset(56, 56)
+			badge.BackgroundColor3 = Color3.fromRGB(48, 56, 86)
+			badge.BorderSizePixel = 0
+			badge.Parent = card
+			addCorner(badge, UDim.new(0, 16))
+			addStroke(badge, glyph, 1.6, 0.35)
+
+			local iconLabel = makeTextLabel(badge, icon, 30, COLOR_TEXT)
 			iconLabel.Name = "PriceIcon"
-			iconLabel.Position = UDim2.fromOffset(8, 7)
-			iconLabel.Size = UDim2.fromOffset(40, 30)
+			iconLabel.Size = UDim2.fromScale(1, 1)
+			iconLabel.TextXAlignment = Enum.TextXAlignment.Center
 
-			local nameLabel = makeTextLabel(row, name, 15, COLOR_TEXT)
+			local nameLabel = makeTextLabel(card, name, 19, COLOR_TEXT)
 			nameLabel.Name = "PriceName"
-			nameLabel.Position = UDim2.fromOffset(52, 4)
-			nameLabel.Size = UDim2.new(1, -200, 0, 20)
+			nameLabel.Position = UDim2.fromOffset(78, 14)
+			nameLabel.Size = UDim2.new(1, -90, 0, 24)
 			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+			nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
-			local noteLabel = makeTextLabel(row, note, 11.5, COLOR_MUTED, Enum.Font.Gotham)
+			local noteLabel = makeTextLabel(card, note, 13, Color3.fromRGB(176, 188, 210), Enum.Font.Gotham)
 			noteLabel.Name = "PriceNote"
-			noteLabel.Position = UDim2.fromOffset(52, 23)
-			noteLabel.Size = UDim2.new(1, -200, 0, 16)
+			noteLabel.Position = UDim2.fromOffset(78, 43)
+			noteLabel.Size = UDim2.new(1, -90, 0, 18)
 			noteLabel.TextXAlignment = Enum.TextXAlignment.Left
+			noteLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
-			local valueLabel = makeTextLabel(row, formatExchangePrice(amount, currency), 15, COLOR_GOLD)
+			local valueLabel = makeTextLabel(card, formatExchangePrice(amount, currency), 18, Color3.fromRGB(18, 22, 32))
 			valueLabel.Name = "PriceValue"
-			valueLabel.AnchorPoint = Vector2.new(1, 0.5)
-			valueLabel.Position = UDim2.new(1, -12, 0.5, 0)
-			valueLabel.Size = UDim2.fromOffset(150, 24)
-			valueLabel.TextXAlignment = Enum.TextXAlignment.Right
+			valueLabel.Position = UDim2.fromOffset(12, 104)
+			valueLabel.Size = UDim2.new(1, -24, 0, 40)
+			valueLabel.BackgroundColor3 = glyph
+			valueLabel.BackgroundTransparency = 0.05
+			valueLabel.TextXAlignment = Enum.TextXAlignment.Center
+			valueLabel.ZIndex = 2
+			addCorner(valueLabel, UDim.new(0, 12))
 		end
 	end
+	local rowCount = math.ceil(exchangePriceCount / 2)
+	exchangePriceGrid.Size = UDim2.new(1, -8, 0, math.max(1, rowCount) * 170 + 4)
 end
 buildExchangePriceRows()
 
-local exchangePriceNote = makeExchangeLabel(T("exchangePriceNote"), 12.5, COLOR_MUTED, 34, Enum.Font.Gotham)
+local exchangePriceNote = makeExchangeLabel(T("exchangePriceNote"), 14, Color3.fromRGB(170, 182, 204), 40, Enum.Font.Gotham)
 exchangePriceNote.Name = "ExchangePriceNote"
 
-local exchangeListingHeader = makeExchangeLabel(T("exchangeListingHeader"), 16, COLOR_GOLD, 24)
+local exchangeListingHeader = makeExchangeLabel(T("exchangeListingHeader"), 19, COLOR_GOLD, 28)
 exchangeListingHeader.Name = "ExchangeListingHeader"
 
 local exchangeListingBox = Instance.new("Frame")
 exchangeListingBox.Name = "ExchangeListingBox"
-exchangeListingBox.Size = UDim2.new(1, 0, 0, 158)
-exchangeListingBox.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
-exchangeListingBox.BackgroundTransparency = 0.05
+exchangeListingBox.Size = UDim2.new(1, -8, 0, 178)
+exchangeListingBox.BackgroundColor3 = Color3.fromRGB(28, 34, 56)
 exchangeListingBox.BorderSizePixel = 0
 addExchangeElement(exchangeListingBox)
-addCorner(exchangeListingBox, UDim.new(0, 12))
-addStroke(exchangeListingBox, Color3.fromRGB(255, 255, 255), 1, 0.88)
+addCorner(exchangeListingBox, UDim.new(0, 18))
+addStroke(exchangeListingBox, Color3.fromRGB(255, 205, 70), 2, 0.4)
+local listingGradient = Instance.new("UIGradient")
+listingGradient.Name = "CardGradient"
+listingGradient.Rotation = 90
+listingGradient.Color = ColorSequence.new(Color3.fromRGB(46, 44, 72), Color3.fromRGB(18, 20, 34))
+listingGradient.Parent = exchangeListingBox
 
-local exchangeListingText = makeTextLabel(exchangeListingBox, T("exchangeListingText"), 12.5, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
+local exchangeListingText = makeTextLabel(exchangeListingBox, T("exchangeListingText"), 15, Color3.fromRGB(222, 228, 244), Enum.Font.Gotham)
 exchangeListingText.Name = "ExchangeListingText"
-exchangeListingText.Position = UDim2.fromOffset(12, 8)
-exchangeListingText.Size = UDim2.new(1, -24, 0, 104)
+exchangeListingText.Position = UDim2.fromOffset(16, 12)
+exchangeListingText.Size = UDim2.new(1, -32, 0, 104)
 exchangeListingText.TextXAlignment = Enum.TextXAlignment.Left
 exchangeListingText.TextYAlignment = Enum.TextYAlignment.Top
 exchangeListingText.TextWrapped = true
 
 local exchangeListingButton = Instance.new("TextButton")
 exchangeListingButton.Name = "ExchangeListingButton"
-exchangeListingButton.Position = UDim2.fromOffset(12, 110)
-exchangeListingButton.Size = UDim2.new(1, -24, 0, 38)
-exchangeListingButton.BackgroundColor3 = Color3.fromRGB(60, 68, 90)
-exchangeListingButton.BackgroundTransparency = 0.05
+exchangeListingButton.Position = UDim2.fromOffset(16, 122)
+exchangeListingButton.Size = UDim2.new(1, -32, 0, 44)
+exchangeListingButton.BackgroundColor3 = Color3.fromRGB(255, 205, 70)
 exchangeListingButton.BorderSizePixel = 0
 exchangeListingButton.Font = Enum.Font.GothamBold
-exchangeListingButton.TextSize = 14
-exchangeListingButton.TextColor3 = Color3.fromRGB(200, 208, 225)
+exchangeListingButton.TextSize = 17
+exchangeListingButton.TextColor3 = Color3.fromRGB(36, 24, 0)
 exchangeListingButton.Text = T("exchangeListingBtn")
 exchangeListingButton.Parent = exchangeListingBox
-addCorner(exchangeListingButton, UDim.new(0, 10))
+addCorner(exchangeListingButton, UDim.new(0, 12))
 
-local exchangeRulesHeader = makeExchangeLabel(T("exchangeRulesHeader"), 16, COLOR_GOLD, 24)
+local exchangeRulesHeader = makeExchangeLabel(T("exchangeRulesHeader"), 19, COLOR_GOLD, 28)
 exchangeRulesHeader.Name = "ExchangeRulesHeader"
 
-local exchangeRulesText = makeExchangeLabel(T("exchangeRulesText"), 13, Color3.fromRGB(205, 214, 232), 112, Enum.Font.Gotham)
+local exchangeRulesText = makeExchangeLabel(T("exchangeRulesText"), 15, Color3.fromRGB(214, 222, 240), 140, Enum.Font.Gotham)
 exchangeRulesText.Name = "ExchangeRulesText"
 
 exchangeListingButton.Activated:Connect(function()
@@ -1379,6 +1562,501 @@ end)
 exchangeCloseButton.Activated:Connect(function()
 	closeExchange()
 end)
+	baseUI.exchangeWindow = exchangeWindow
+	baseUI.exchangeCash = exchangeCash
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🎰 [v8] 행운 뽑기 — 스핀 휠(8칸 룰렛) UI + PRIZES 확률 패널 + 당첨 팝업
+--   · 🪙 코인 룰렛 ↔ 💎 보석 룰렛 전환 · Spin 버튼 → 서버가 알려준 slotIndex 각도에 정확히 멈춤!
+-- ══════════════════════════════════════════════════════════════════════
+local gachaUI = {}
+do
+	local gachaRows = Instance.new("ScrollingFrame")
+	gachaRows.Name = "GachaRows"
+	gachaRows.Position = UDim2.fromOffset(16, 144)
+	gachaRows.Size = UDim2.new(1, -32, 1, -158)
+	gachaRows.BackgroundTransparency = 1
+	gachaRows.BorderSizePixel = 0
+	gachaRows.ScrollingEnabled = false
+	gachaRows.ScrollBarThickness = 0
+	gachaRows.CanvasSize = UDim2.new(0, 0, 0, 0)
+	gachaRows.Visible = false
+	gachaRows.Parent = shopWindow
+	gachaUI.Rows = gachaRows
+
+	local wheelArea = Instance.new("Frame")
+	wheelArea.Name = "GachaWheelArea"
+	wheelArea.Position = UDim2.fromOffset(0, 0)
+	wheelArea.Size = UDim2.new(0.53, 0, 1, 0)
+	wheelArea.BackgroundTransparency = 1
+	wheelArea.Parent = gachaRows
+
+	local wheelTitle = makeTextLabel(wheelArea, T("gachaWheelCoinTitle"), 22, COLOR_GOLD)
+	wheelTitle.Name = "WheelTitle"
+	wheelTitle.AnchorPoint = Vector2.new(0.5, 0)
+	wheelTitle.Position = UDim2.new(0.5, 0, 0, 0)
+	wheelTitle.Size = UDim2.fromOffset(360, 30)
+	wheelTitle.TextXAlignment = Enum.TextXAlignment.Center
+	gachaUI.WheelTitle = wheelTitle
+
+	-- 🪙 코인 휠 ↔ 💎 보석 휠 전환 버튼
+	local function makeWheelTab(name, text, offsetX)
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.AnchorPoint = Vector2.new(0.5, 0)
+		button.Position = UDim2.new(0.5, offsetX, 0, 34)
+		button.Size = UDim2.fromOffset(150, 36)
+		button.BackgroundColor3 = Color3.fromRGB(40, 46, 70)
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamBold
+		button.TextSize = 15
+		button.TextColor3 = COLOR_TEXT
+		button.Text = text
+		button.Parent = wheelArea
+		addCorner(button, UDim.new(0, 12))
+		addStroke(button, Color3.fromRGB(255, 255, 255), 1.2, 0.6)
+		return button
+	end
+	local wheelTabCoin = makeWheelTab("WheelTabCoin", T("gachaCoinWheel"), -82)
+	local wheelTabGem = makeWheelTab("WheelTabGem", T("gachaGemWheel"), 82)
+
+	-- 🎡 중앙 대형 원형 8칸 룰렛 휠 (UICorner CornerRadius = UDim.new(1, 0) → 완전한 원)
+	local wheelFrame = Instance.new("Frame")
+	wheelFrame.Name = "WheelFrame"
+	wheelFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	wheelFrame.Position = UDim2.new(0.5, 0, 0, 274)
+	wheelFrame.Size = UDim2.fromOffset(360, 360)
+	wheelFrame.BackgroundColor3 = Color3.fromRGB(28, 34, 60)
+	wheelFrame.BorderSizePixel = 0
+	wheelFrame.Parent = wheelArea
+	addCorner(wheelFrame, UDim.new(1, 0))
+	addStroke(wheelFrame, Color3.fromRGB(255, 205, 70), 4, 0.15)
+	local wheelGradient = Instance.new("UIGradient")
+	wheelGradient.Name = "WheelGradient"
+	wheelGradient.Rotation = 45
+	wheelGradient.Color = ColorSequence.new(Color3.fromRGB(72, 62, 134), Color3.fromRGB(22, 26, 48))
+	wheelGradient.Parent = wheelFrame
+	gachaUI.WheelFrame = wheelFrame
+
+	-- 8칸 보상 슬롯 (45도 간격 원형 배치 — 1번 칸 = 12시 방향)
+	local wheelSlots = {}
+	for index = 1, 8 do
+		local slot = Instance.new("TextLabel")
+		slot.Name = "WheelSlot_" .. index
+		local angle = math.rad((index - 1) * 45)
+		slot.AnchorPoint = Vector2.new(0.5, 0.5)
+		slot.Position = UDim2.fromOffset(180 + math.sin(angle) * 136, 180 - math.cos(angle) * 136)
+		slot.Size = UDim2.fromOffset(84, 64)
+		slot.BackgroundColor3 = SHOP_RARITY_COLORS.common
+		slot.BorderSizePixel = 0
+		slot.Font = Enum.Font.GothamBold
+		slot.TextScaled = true
+		slot.TextWrapped = true
+		slot.TextColor3 = Color3.fromRGB(18, 22, 34)
+		slot.Text = ""
+		slot.Parent = wheelFrame
+		addCorner(slot, UDim.new(0, 14))
+		addStroke(slot, Color3.fromRGB(255, 255, 255), 2, 0.2)
+		wheelSlots[index] = slot
+	end
+	gachaUI.WheelSlots = wheelSlots
+
+	local hub = Instance.new("Frame")
+	hub.Name = "WheelHub"
+	hub.AnchorPoint = Vector2.new(0.5, 0.5)
+	hub.Position = UDim2.new(0.5, 0, 0.5, 0)
+	hub.Size = UDim2.fromOffset(108, 108)
+	hub.BackgroundColor3 = Color3.fromRGB(26, 22, 40)
+	hub.BorderSizePixel = 0
+	hub.ZIndex = 3
+	hub.Parent = wheelFrame
+	addCorner(hub, UDim.new(1, 0))
+	addStroke(hub, Color3.fromRGB(255, 205, 70), 3, 0.15)
+	local hubLabel = makeTextLabel(hub, "🎰", 46, COLOR_GOLD)
+	hubLabel.Name = "WheelHubLabel"
+	hubLabel.Size = UDim2.fromScale(1, 1)
+	hubLabel.TextXAlignment = Enum.TextXAlignment.Center
+	hubLabel.ZIndex = 4
+
+	-- 휠 위 정중앙 포인터 핀 (▼)
+	local pointer = makeTextLabel(wheelArea, "▼", 48, Color3.fromRGB(255, 230, 120))
+	pointer.Name = "WheelPointer"
+	pointer.AnchorPoint = Vector2.new(0.5, 1)
+	pointer.Position = UDim2.new(0.5, 0, 0, 106)
+	pointer.Size = UDim2.fromOffset(56, 50)
+	pointer.TextXAlignment = Enum.TextXAlignment.Center
+	pointer.TextStrokeTransparency = 0.15
+	pointer.ZIndex = 6
+
+	-- ② 오른쪽 PRIZES 패널 (8가지 보상 이름 · 아이콘 · 등급 색상 · 확률%)
+	local prizePanel = Instance.new("Frame")
+	prizePanel.Name = "GachaPrizePanel"
+	prizePanel.Position = UDim2.new(0.545, 0, 0, 0)
+	prizePanel.Size = UDim2.new(0.455, 0, 1, 0)
+	prizePanel.BackgroundColor3 = Color3.fromRGB(22, 27, 46)
+	prizePanel.BorderSizePixel = 0
+	prizePanel.Parent = gachaRows
+	addCorner(prizePanel, UDim.new(0, 18))
+	addStroke(prizePanel, Color3.fromRGB(140, 170, 255), 1.5, 0.5)
+	local prizeGradient = Instance.new("UIGradient")
+	prizeGradient.Name = "CardGradient"
+	prizeGradient.Rotation = 90
+	prizeGradient.Color = ColorSequence.new(Color3.fromRGB(40, 48, 82), Color3.fromRGB(16, 20, 36))
+	prizeGradient.Parent = prizePanel
+
+	local prizeHeader = makeTextLabel(prizePanel, T("gachaPrizeHeader"), 18, COLOR_GOLD)
+	prizeHeader.Name = "GachaPrizeHeader"
+	prizeHeader.Position = UDim2.fromOffset(16, 8)
+	prizeHeader.Size = UDim2.new(1, -32, 0, 26)
+	prizeHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+	local prizeScroll = Instance.new("ScrollingFrame")
+	prizeScroll.Name = "GachaPrizeScroll"
+	prizeScroll.Position = UDim2.fromOffset(10, 40)
+	prizeScroll.Size = UDim2.new(1, -20, 1, -40 - 70)
+	prizeScroll.BackgroundTransparency = 1
+	prizeScroll.BorderSizePixel = 0
+	prizeScroll.ScrollingEnabled = true
+	prizeScroll.ScrollBarThickness = 4
+	prizeScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	prizeScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	prizeScroll.Parent = prizePanel
+
+	local prizeLayout = Instance.new("UIListLayout")
+	prizeLayout.Name = "PrizeList"
+	prizeLayout.FillDirection = Enum.FillDirection.Vertical
+	prizeLayout.Padding = UDim.new(0, 6)
+	prizeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	prizeLayout.Parent = prizeScroll
+
+	local prizeRows = {}
+	for index = 1, 8 do
+		local row = Instance.new("Frame")
+		row.Name = "PrizeRow_" .. index
+		row.LayoutOrder = index
+		row.Size = UDim2.new(1, -8, 0, 48)
+		row.BackgroundColor3 = Color3.fromRGB(30, 36, 60)
+		row.BackgroundTransparency = 0.1
+		row.BorderSizePixel = 0
+		row.Parent = prizeScroll
+		addCorner(row, UDim.new(0, 12))
+		local rowStroke = addStroke(row, COLOR_GOLD, 1.5, 0.45)
+
+		local iconBadge = Instance.new("Frame")
+		iconBadge.Name = "PrizeIconBadge"
+		iconBadge.Position = UDim2.fromOffset(6, 6)
+		iconBadge.Size = UDim2.fromOffset(36, 36)
+		iconBadge.BackgroundColor3 = Color3.fromRGB(48, 56, 88)
+		iconBadge.BorderSizePixel = 0
+		iconBadge.Parent = row
+		addCorner(iconBadge, UDim.new(0, 10))
+		local iconLabel = makeTextLabel(iconBadge, "", 20, COLOR_TEXT)
+		iconLabel.Name = "PrizeIcon"
+		iconLabel.Size = UDim2.fromScale(1, 1)
+		iconLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+		local nameLabel = makeTextLabel(row, "", 13.5, COLOR_TEXT)
+		nameLabel.Name = "PrizeName"
+		nameLabel.Position = UDim2.fromOffset(48, 4)
+		nameLabel.Size = UDim2.new(1, -142, 0, 20)
+		nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+		nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+
+		local rarityLabel = makeTextLabel(row, "", 12, COLOR_GOLD)
+		rarityLabel.Name = "PrizeRarity"
+		rarityLabel.Position = UDim2.fromOffset(48, 24)
+		rarityLabel.Size = UDim2.new(1, -142, 0, 18)
+		rarityLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+		local oddsLabel = makeTextLabel(row, "", 15, Color3.fromRGB(220, 230, 250))
+		oddsLabel.Name = "PrizeOdds"
+		oddsLabel.AnchorPoint = Vector2.new(1, 0.5)
+		oddsLabel.Position = UDim2.new(1, -8, 0.5, 0)
+		oddsLabel.Size = UDim2.fromOffset(84, 24)
+		oddsLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+		prizeRows[index] = { Row = row, Stroke = rowStroke, Icon = iconLabel, Name = nameLabel, Rarity = rarityLabel, Odds = oddsLabel }
+	end
+	gachaUI.PrizeRows = prizeRows
+
+	-- ③ 하단 대형 스핀 버튼 2개 (🪙 코인 뽑기 · 300 코인 / 💎 보석 뽑기 · 15💎)
+	local function makeSpinButton(name, xScale, widthOffset, backgroundColor)
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Position = UDim2.new(xScale, 8, 1, -62)
+		button.Size = UDim2.new(0.5, widthOffset, 0, 54)
+		button.BackgroundColor3 = backgroundColor
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamBold
+		button.TextSize = 17
+		button.TextColor3 = Color3.fromRGB(10, 14, 24)
+		button.Text = ""
+		button.Parent = prizePanel
+		addCorner(button, UDim.new(0, 14))
+		return button
+	end
+	local spinCoinButton = makeSpinButton("SpinButtonCoin", 0, -12, Color3.fromRGB(255, 205, 70))
+	local spinGemButton = makeSpinButton("SpinButtonGem", 0.5, -10, Color3.fromRGB(120, 235, 255))
+	gachaUI.SpinCoin = spinCoinButton
+	gachaUI.SpinGem = spinGemButton
+
+	local gachaInfo = makeTextLabel(wheelArea, T("gachaInfo"), 13, Color3.fromRGB(170, 184, 210), Enum.Font.Gotham)
+	gachaInfo.Name = "GachaInfo"
+	gachaInfo.AnchorPoint = Vector2.new(0.5, 0)
+	gachaInfo.Position = UDim2.new(0.5, 0, 1, -58)
+	gachaInfo.Size = UDim2.new(1, -20, 0, 46)
+	gachaInfo.TextXAlignment = Enum.TextXAlignment.Center
+	gachaInfo.TextWrapped = true
+	gachaInfo.TextYAlignment = Enum.TextYAlignment.Top
+
+	-- ④ 🎉 당첨 팝업 (당첨 등급 색상 + 결과)
+	local popup = Instance.new("Frame")
+	popup.Name = "GachaPopup"
+	popup.AnchorPoint = Vector2.new(0.5, 0.5)
+	popup.Position = UDim2.new(0.5, 0, 0.5, 0)
+	popup.Size = UDim2.fromOffset(480, 380)
+	popup.BackgroundColor3 = Color3.fromRGB(22, 26, 46)
+	popup.BorderSizePixel = 0
+	popup.Visible = false
+	popup.Active = true
+	popup.ZIndex = 40
+	popup.Parent = gui
+	addCorner(popup, UDim.new(0, 26))
+	local popupStroke = addStroke(popup, COLOR_GOLD, 3, 0.1)
+	popupStroke.ZIndex = 41
+	local popupGradient = Instance.new("UIGradient")
+	popupGradient.Name = "PopupGradient"
+	popupGradient.Rotation = 90
+	popupGradient.Color = ColorSequence.new(Color3.fromRGB(44, 40, 80), Color3.fromRGB(14, 16, 30))
+	popupGradient.Parent = popup
+
+	local popupTitle = makeTextLabel(popup, T("gachaPopupTitle"), 26, COLOR_GOLD)
+	popupTitle.Name = "GachaPopupTitle"
+	popupTitle.AnchorPoint = Vector2.new(0.5, 0)
+	popupTitle.Position = UDim2.new(0.5, 0, 0, 18)
+	popupTitle.Size = UDim2.fromOffset(420, 36)
+	popupTitle.TextXAlignment = Enum.TextXAlignment.Center
+	popupTitle.ZIndex = 42
+
+	local popupRarity = makeTextLabel(popup, "", 22, COLOR_GOLD)
+	popupRarity.Name = "GachaPopupRarity"
+	popupRarity.AnchorPoint = Vector2.new(0.5, 0)
+	popupRarity.Position = UDim2.new(0.5, 0, 0, 62)
+	popupRarity.Size = UDim2.fromOffset(420, 30)
+	popupRarity.TextXAlignment = Enum.TextXAlignment.Center
+	popupRarity.ZIndex = 42
+
+	local popupIcon = makeTextLabel(popup, "🎁", 84, COLOR_TEXT)
+	popupIcon.Name = "GachaPopupIcon"
+	popupIcon.AnchorPoint = Vector2.new(0.5, 0)
+	popupIcon.Position = UDim2.new(0.5, 0, 0, 100)
+	popupIcon.Size = UDim2.fromOffset(140, 110)
+	popupIcon.TextXAlignment = Enum.TextXAlignment.Center
+	popupIcon.ZIndex = 42
+
+	local popupReward = makeTextLabel(popup, "", 20, COLOR_TEXT)
+	popupReward.Name = "GachaPopupReward"
+	popupReward.AnchorPoint = Vector2.new(0.5, 0)
+	popupReward.Position = UDim2.new(0.5, 0, 0, 220)
+	popupReward.Size = UDim2.fromOffset(440, 60)
+	popupReward.TextXAlignment = Enum.TextXAlignment.Center
+	popupReward.TextWrapped = true
+	popupReward.ZIndex = 42
+
+	local popupClose = Instance.new("TextButton")
+	popupClose.Name = "GachaPopupClose"
+	popupClose.Position = UDim2.new(0.5, -90, 1, -66)
+	popupClose.Size = UDim2.fromOffset(180, 46)
+	popupClose.BackgroundColor3 = COLOR_GOLD
+	popupClose.BorderSizePixel = 0
+	popupClose.Font = Enum.Font.GothamBold
+	popupClose.TextSize = 18
+	popupClose.TextColor3 = Color3.fromRGB(30, 20, 0)
+	popupClose.Text = T("gachaPopupClose")
+	popupClose.ZIndex = 42
+	popupClose.Parent = popup
+	addCorner(popupClose, UDim.new(0, 14))
+	popupClose.Activated:Connect(function()
+		popup.Visible = false
+	end)
+	gachaUI.Popup = popup
+	gachaUI.PopupRarity = popupRarity
+	gachaUI.PopupIcon = popupIcon
+	gachaUI.PopupReward = popupReward
+	gachaUI.PopupStroke = popupStroke
+
+	-- ⑤ 확률표 데이터 파싱 (서버 DZ_ShopConfig.gacha_* 의 Odds 속성)
+	local gachaConfigs = {}
+	local function parseOdds(key)
+		local config = ShopConfig:FindFirstChild("gacha_" .. key)
+		local entries = {}
+		if config then
+			local oddsText = tostring(config:GetAttribute("Odds") or "")
+			for rawRow in string.gmatch(oddsText, "[^;]+") do
+				local fields = {}
+				for field in string.gmatch(rawRow .. "|", "([^|]*)%|") do
+					table.insert(fields, field)
+				end
+				if #fields >= 8 then
+					table.insert(entries, {
+						Slot = tonumber(fields[1]) or (#entries + 1),
+						Rarity = fields[2],
+						RarityKo = fields[3],
+						RarityEn = fields[4],
+						Weight = tonumber(fields[5]) or 0,
+						Icon = fields[6],
+						DescKo = fields[7],
+						DescEn = fields[8],
+					})
+				end
+			end
+		end
+		return config, entries
+	end
+	gachaConfigs.coin = { parseOdds("coin") }
+	gachaConfigs.gem = { parseOdds("gem") }
+
+	gachaUI.wheelKey = "coin"
+	gachaUI.spinBase = 0
+
+	local function rarityText(rarity)
+		local key = "gachaRarity_" .. tostring(rarity or "common")
+		return T(key)
+	end
+
+	local function paintWheelTabs()
+		local function paint(button, active)
+			if active then
+				button.BackgroundColor3 = COLOR_GOLD
+				button.TextColor3 = Color3.fromRGB(36, 24, 0)
+			else
+				button.BackgroundColor3 = Color3.fromRGB(40, 46, 70)
+				button.TextColor3 = COLOR_MUTED
+			end
+		end
+		paint(wheelTabCoin, gachaUI.wheelKey == "coin")
+		paint(wheelTabGem, gachaUI.wheelKey == "gem")
+	end
+
+	gachaUI.BuildWheel = function(key)
+		gachaUI.wheelKey = key
+		local entries = gachaConfigs[key][2]
+		wheelTitle.Text = (key == "coin") and T("gachaWheelCoinTitle") or T("gachaWheelGemTitle")
+		for index = 1, 8 do
+			local entry = entries[index]
+			local slot = wheelSlots[index]
+			if entry then
+				local desc = (LANG == "ko") and entry.DescKo or entry.DescEn
+				slot.Text = entry.Icon .. "\n" .. string.sub(desc, 1, 11)
+				slot.BackgroundColor3 = SHOP_RARITY_COLORS[entry.Rarity] or SHOP_RARITY_COLORS.common
+				slot.TextColor3 = Color3.fromRGB(16, 20, 30)
+			else
+				slot.Text = "?"
+			end
+			local row = prizeRows[index]
+			if entry then
+				local color = SHOP_RARITY_COLORS[entry.Rarity] or COLOR_GOLD
+				row.Icon.Text = entry.Icon
+				row.Name.Text = (LANG == "ko") and entry.DescKo or entry.DescEn
+				row.Rarity.Text = rarityText(entry.Rarity)
+				row.Rarity.TextColor3 = color
+				row.Odds.Text = tostring(entry.Weight) .. "%"
+				row.Stroke.Color = color
+			end
+		end
+		paintWheelTabs()
+		gachaUI.Refresh()
+	end
+
+	gachaUI.Refresh = function()
+		local cash = tonumber(player:GetAttribute("Cash") or 0) or 0
+		local gems = tonumber(player:GetAttribute("Gems") or 0) or 0
+		local coinCost = 300
+		local gemCost = 15
+		local coinConfig = gachaConfigs.coin[1]
+		local gemConfig = gachaConfigs.gem[1]
+		if coinConfig then coinCost = tonumber(coinConfig:GetAttribute("Cost")) or coinCost end
+		if gemConfig then gemCost = tonumber(gemConfig:GetAttribute("Cost")) or gemCost end
+		if cash >= coinCost then
+			spinCoinButton.Text = T("gachaSpin", formatNumber(coinCost) .. " " .. T("coinUnit"))
+			spinCoinButton.BackgroundColor3 = Color3.fromRGB(255, 205, 70)
+			spinCoinButton.TextColor3 = Color3.fromRGB(36, 24, 0)
+		else
+			spinCoinButton.Text = T("gachaSpinShort", formatNumber(coinCost) .. " " .. T("coinUnit"))
+			spinCoinButton.BackgroundColor3 = Color3.fromRGB(96, 76, 42)
+			spinCoinButton.TextColor3 = Color3.fromRGB(255, 226, 160)
+		end
+		if gems >= gemCost then
+			spinGemButton.Text = T("gachaSpin", gemCost .. "💎")
+			spinGemButton.BackgroundColor3 = Color3.fromRGB(120, 235, 255)
+			spinGemButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+		else
+			spinGemButton.Text = T("gachaSpinShort", gemCost .. "💎")
+			spinGemButton.BackgroundColor3 = Color3.fromRGB(56, 66, 84)
+			spinGemButton.TextColor3 = Color3.fromRGB(210, 225, 238)
+		end
+	end
+
+	-- 🎰 스핀! — 서버에 뽑기 요청 → 서버가 당첨 슬롯(slotIndex)을 알려주면 정확한 각도에 멈춤
+	gachaUI.Spin = function(key)
+		if not isShopOpen then return end
+		if not isSafeZone() then
+			showToast(T("shopSafeOnly"), "warn")
+			return
+		end
+		if gachaUI.spinning then return end
+		gachaUI.spinning = true
+		if gachaUI.wheelKey ~= key then
+			gachaUI.BuildWheel(key)
+		end
+		showToast(T("gachaSpinning"), "info")
+		ShopRemote:FireServer("gacha", key)
+	end
+
+	spinCoinButton.Activated:Connect(function()
+		gachaUI.Spin("coin")
+	end)
+	spinGemButton.Activated:Connect(function()
+		gachaUI.Spin("gem")
+	end)
+	wheelTabCoin.Activated:Connect(function()
+		gachaUI.BuildWheel("coin")
+	end)
+	wheelTabGem.Activated:Connect(function()
+		gachaUI.BuildWheel("gem")
+	end)
+
+	gachaUI.ShowResult = function(gachaKey, rarity, icon, rewardKo, rewardEn, slotIndex)
+		gachaUI.spinning = false
+		if (gachaKey == "coin" or gachaKey == "gem") and gachaUI.wheelKey ~= gachaKey then
+			gachaUI.BuildWheel(gachaKey)
+		end
+		local idx = math.clamp(math.floor(tonumber(slotIndex) or 1), 1, 8)
+		local desired = (360 - ((idx - 1) * 45) % 360) % 360
+		local base = gachaUI.spinBase or 0
+		local delta = (desired - (base % 360)) % 360
+		local target = base + 360 * 4 + delta
+		gachaUI.spinBase = target
+		wheelFrame:SetAttribute("LastSlot", idx)
+		wheelFrame:SetAttribute("LastTargetRotation", target)
+		local spinTween = TweenService:Create(wheelFrame, TweenInfo.new(3.0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Rotation = target })
+		if spinTween then
+			spinTween:Play()
+		end
+		local color = SHOP_RARITY_COLORS[rarity] or COLOR_GOLD
+		popupRarity.Text = rarityText(rarity)
+		popupRarity.TextColor3 = color
+		popupStroke.Color = color
+		popupIcon.Text = icon or "🎁"
+		popupReward.Text = (LANG == "ko") and tostring(rewardKo or "") or tostring(rewardEn or rewardKo or "")
+		popup.Visible = true
+	end
+
+	gachaUI.BuildWheel("coin")
+	baseUI.showGachaResult = gachaUI.ShowResult
+	baseUI.gacha = gachaUI
+end
 
 -- ══════════════════════════════════════════════════════════════════════
 -- 🏰 2-3. [2차] 내 기지 관리 창 — 업그레이드(Lv1~3) · 금고 예치/출금/이자 · 방어 시설
@@ -1391,33 +2069,50 @@ do
 	baseWindow.Name = "BaseWindow"
 	baseWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 	baseWindow.Position = UDim2.new(0.5, 0, 0.5, 0)
-	baseWindow.Size = UDim2.new(1, -32, 1, -80)
+	baseWindow.Size = UDim2.new(0.80, 0, 0.80, 0)
 	baseWindow.BackgroundColor3 = COLOR_PANEL
-	baseWindow.BackgroundTransparency = 0.03
+	baseWindow.BackgroundTransparency = 0.02
 	baseWindow.BorderSizePixel = 0
 	baseWindow.Visible = false
 	baseWindow.Active = true
 	baseWindow.ZIndex = 20
 	baseWindow.Parent = gui
-	addCorner(baseWindow, UDim.new(0, 22))
-	addStroke(baseWindow, Color3.fromRGB(120, 235, 255), 1.6, 0.5)
+	addCorner(baseWindow, UDim.new(0, 24))
+	addStroke(baseWindow, Color3.fromRGB(120, 235, 255), 2, 0.35)
 	local baseSizeConstraint = Instance.new("UISizeConstraint")
-	baseSizeConstraint.MaxSize = Vector2.new(620, 560)
+	baseSizeConstraint.MaxSize = Vector2.new(960, 680)
 	baseSizeConstraint.Parent = baseWindow
 	baseUI.Window = baseWindow
 
-	local baseTitle = makeTextLabel(baseWindow, T("baseTitle"), 22, Color3.fromRGB(150, 240, 255))
-	baseTitle.Name = "BaseTitle"
-	baseTitle.Position = UDim2.fromOffset(22, 14)
-	baseTitle.Size = UDim2.fromOffset(300, 32)
-	baseTitle.TextXAlignment = Enum.TextXAlignment.Left
+	-- 🏰 [v8] 상단 헤더 — 어두운 그라데이션 + 큰 제목
+	local baseHeader = Instance.new("Frame")
+	baseHeader.Name = "BaseHeader"
+	baseHeader.Size = UDim2.new(1, 0, 0, 86)
+	baseHeader.BackgroundColor3 = Color3.fromRGB(18, 40, 56)
+	baseHeader.BorderSizePixel = 0
+	baseHeader.ZIndex = 21
+	baseHeader.Parent = baseWindow
+	addCorner(baseHeader, UDim.new(0, 24))
+	local baseHeaderGradient = Instance.new("UIGradient")
+	baseHeaderGradient.Name = "HeaderGradient"
+	baseHeaderGradient.Rotation = 90
+	baseHeaderGradient.Color = ColorSequence.new(Color3.fromRGB(10, 62, 82), Color3.fromRGB(10, 14, 26))
+	baseHeaderGradient.Parent = baseHeader
 
-	local baseCash = makeTextLabel(baseWindow, T("shopCash", "0", "0"), 15, COLOR_GOLD)
+	local baseTitle = makeTextLabel(baseWindow, T("baseTitle"), 26, Color3.fromRGB(150, 240, 255))
+	baseTitle.Name = "BaseTitle"
+	baseTitle.Position = UDim2.fromOffset(24, 10)
+	baseTitle.Size = UDim2.fromOffset(420, 36)
+	baseTitle.TextXAlignment = Enum.TextXAlignment.Left
+	baseTitle.ZIndex = 22
+
+	local baseCash = makeTextLabel(baseWindow, T("shopCash", "0", "0"), 17, COLOR_GOLD)
 	baseCash.Name = "BaseCash"
 	baseCash.AnchorPoint = Vector2.new(1, 0)
-	baseCash.Position = UDim2.new(1, -70, 0, 18)
-	baseCash.Size = UDim2.fromOffset(250, 26)
+	baseCash.Position = UDim2.new(1, -76, 0, 50)
+	baseCash.Size = UDim2.fromOffset(310, 28)
 	baseCash.TextXAlignment = Enum.TextXAlignment.Right
+	baseCash.ZIndex = 22
 	baseUI.Cash = baseCash
 
 	-- 상단 닫기 버튼 (× — Gotham 폰트에 확실히 있는 문자 · ZIndex 25 로 탭·토스트보다 위)
@@ -1426,22 +2121,22 @@ do
 	baseCloseButton.AnchorPoint = Vector2.new(1, 0)
 	baseCloseButton.Position = UDim2.new(1, -14, 0, 12)
 	baseCloseButton.Size = UDim2.fromOffset(44, 44)
-	baseCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
-	baseCloseButton.BackgroundTransparency = 0.1
+	baseCloseButton.BackgroundColor3 = Color3.fromRGB(190, 48, 60)
+	baseCloseButton.BackgroundTransparency = 0
 	baseCloseButton.BorderSizePixel = 0
 	baseCloseButton.Font = Enum.Font.GothamBold
-	baseCloseButton.TextSize = 24
+	baseCloseButton.TextSize = 26
 	baseCloseButton.TextColor3 = COLOR_TEXT
 	baseCloseButton.Text = "×"
 	baseCloseButton.ZIndex = 25
 	baseCloseButton.Parent = baseWindow
-	addCorner(baseCloseButton, UDim.new(0, 12))
-	addStroke(baseCloseButton, Color3.fromRGB(255, 255, 255), 1, 0.7)
+	addCorner(baseCloseButton, UDim.new(1, 0))
+	addStroke(baseCloseButton, Color3.fromRGB(255, 160, 170), 1.5, 0.4)
 
 	local baseScroll = Instance.new("ScrollingFrame")
 	baseScroll.Name = "BaseScroll"
-	baseScroll.Position = UDim2.fromOffset(14, 62)
-	baseScroll.Size = UDim2.new(1, -28, 1, -76)
+	baseScroll.Position = UDim2.fromOffset(18, 98)
+	baseScroll.Size = UDim2.new(1, -36, 1, -110)
 	baseScroll.BackgroundTransparency = 1
 	baseScroll.BorderSizePixel = 0
 	baseScroll.ScrollingEnabled = true
@@ -1455,7 +2150,7 @@ do
 	baseLayout.FillDirection = Enum.FillDirection.Vertical
 	baseLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	baseLayout.VerticalAlignment = Enum.VerticalAlignment.Top
-	baseLayout.Padding = UDim.new(0, 8)
+	baseLayout.Padding = UDim.new(0, 10)
 	baseLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	baseLayout.Parent = baseScroll
 
@@ -1482,21 +2177,21 @@ do
 	end
 
 	-- ① 기지 정보 카드
-	local baseInfoCard = addBaseCard("BaseInfoCard", 100)
-	local baseInfoTitle = makeTextLabel(baseInfoCard, "", 17, COLOR_TEXT)
+	local baseInfoCard = addBaseCard("BaseInfoCard", 134)
+	local baseInfoTitle = makeTextLabel(baseInfoCard, "", 20, COLOR_TEXT)
 	baseInfoTitle.Name = "BaseInfoTitle"
-	baseInfoTitle.Position = UDim2.fromOffset(14, 8)
-	baseInfoTitle.Size = UDim2.new(1, -28, 0, 24)
+	baseInfoTitle.Position = UDim2.fromOffset(16, 10)
+	baseInfoTitle.Size = UDim2.new(1, -32, 0, 28)
 	baseInfoTitle.TextXAlignment = Enum.TextXAlignment.Left
-	local baseInfoVault = makeTextLabel(baseInfoCard, "", 13.5, COLOR_GOLD, Enum.Font.Gotham)
+	local baseInfoVault = makeTextLabel(baseInfoCard, "", 15, COLOR_GOLD, Enum.Font.Gotham)
 	baseInfoVault.Name = "BaseInfoVault"
-	baseInfoVault.Position = UDim2.fromOffset(14, 34)
-	baseInfoVault.Size = UDim2.new(1, -28, 0, 18)
+	baseInfoVault.Position = UDim2.fromOffset(16, 42)
+	baseInfoVault.Size = UDim2.new(1, -32, 0, 22)
 	baseInfoVault.TextXAlignment = Enum.TextXAlignment.Left
-	local baseInfoStats = makeTextLabel(baseInfoCard, "", 13, COLOR_MUTED, Enum.Font.Gotham)
+	local baseInfoStats = makeTextLabel(baseInfoCard, "", 14.5, Color3.fromRGB(190, 200, 222), Enum.Font.Gotham)
 	baseInfoStats.Name = "BaseInfoStats"
-	baseInfoStats.Position = UDim2.fromOffset(14, 56)
-	baseInfoStats.Size = UDim2.new(1, -28, 0, 38)
+	baseInfoStats.Position = UDim2.fromOffset(16, 68)
+	baseInfoStats.Size = UDim2.new(1, -32, 0, 56)
 	baseInfoStats.TextXAlignment = Enum.TextXAlignment.Left
 	baseInfoStats.TextYAlignment = Enum.TextYAlignment.Top
 	baseInfoStats.TextWrapped = true
@@ -1505,16 +2200,16 @@ do
 	baseUI.InfoStats = baseInfoStats
 
 	-- ② 기지 업그레이드 카드
-	local baseUpgradeCard = addBaseCard("BaseUpgradeCard", 148)
-	local baseUpgradeHeader = makeTextLabel(baseUpgradeCard, T("baseUpgradeHeader"), 15, COLOR_GOLD)
+	local baseUpgradeCard = addBaseCard("BaseUpgradeCard", 196)
+	local baseUpgradeHeader = makeTextLabel(baseUpgradeCard, T("baseUpgradeHeader"), 18, COLOR_GOLD)
 	baseUpgradeHeader.Name = "BaseUpgradeHeader"
-	baseUpgradeHeader.Position = UDim2.fromOffset(14, 8)
-	baseUpgradeHeader.Size = UDim2.new(1, -28, 0, 22)
+	baseUpgradeHeader.Position = UDim2.fromOffset(16, 10)
+	baseUpgradeHeader.Size = UDim2.new(1, -32, 0, 26)
 	baseUpgradeHeader.TextXAlignment = Enum.TextXAlignment.Left
-	local baseUpgradeDesc = makeTextLabel(baseUpgradeCard, "", 13, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
+	local baseUpgradeDesc = makeTextLabel(baseUpgradeCard, "", 15, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
 	baseUpgradeDesc.Name = "BaseUpgradeDesc"
-	baseUpgradeDesc.Position = UDim2.fromOffset(14, 32)
-	baseUpgradeDesc.Size = UDim2.new(1, -28, 0, 40)
+	baseUpgradeDesc.Position = UDim2.fromOffset(16, 40)
+	baseUpgradeDesc.Size = UDim2.new(1, -32, 0, 48)
 	baseUpgradeDesc.TextXAlignment = Enum.TextXAlignment.Left
 	baseUpgradeDesc.TextYAlignment = Enum.TextYAlignment.Top
 	baseUpgradeDesc.TextWrapped = true
@@ -1522,11 +2217,11 @@ do
 
 	local upgradeCoinButton = Instance.new("TextButton")
 	upgradeCoinButton.Name = "UpgradeCoinButton"
-	upgradeCoinButton.Position = UDim2.new(0, 12, 0, 88)
-	upgradeCoinButton.Size = UDim2.new(0.5, -18, 0, 46)
+	upgradeCoinButton.Position = UDim2.new(0, 14, 0, 126)
+	upgradeCoinButton.Size = UDim2.new(0.5, -22, 0, 54)
 	upgradeCoinButton.BorderSizePixel = 0
 	upgradeCoinButton.Font = Enum.Font.GothamBold
-	upgradeCoinButton.TextSize = 14
+	upgradeCoinButton.TextSize = 16
 	upgradeCoinButton.TextColor3 = Color3.fromRGB(6, 16, 31)
 	upgradeCoinButton.Text = ""
 	upgradeCoinButton.Parent = baseUpgradeCard
@@ -1535,11 +2230,11 @@ do
 
 	local upgradeGemButton = Instance.new("TextButton")
 	upgradeGemButton.Name = "UpgradeGemButton"
-	upgradeGemButton.Position = UDim2.new(0.5, 6, 0, 88)
-	upgradeGemButton.Size = UDim2.new(0.5, -18, 0, 46)
+	upgradeGemButton.Position = UDim2.new(0.5, 8, 0, 126)
+	upgradeGemButton.Size = UDim2.new(0.5, -22, 0, 54)
 	upgradeGemButton.BorderSizePixel = 0
 	upgradeGemButton.Font = Enum.Font.GothamBold
-	upgradeGemButton.TextSize = 14
+	upgradeGemButton.TextSize = 16
 	upgradeGemButton.TextColor3 = Color3.fromRGB(4, 22, 28)
 	upgradeGemButton.Text = ""
 	upgradeGemButton.Parent = baseUpgradeCard
@@ -1547,27 +2242,27 @@ do
 	baseUI.UpgradeGemButton = upgradeGemButton
 
 	-- ③ 금고 카드 (예치 · 출금)
-	local vaultCard = addBaseCard("VaultCard", 136)
-	local vaultHeader = makeTextLabel(vaultCard, T("vaultHeader"), 15, COLOR_GOLD)
+	local vaultCard = addBaseCard("VaultCard", 182)
+	local vaultHeader = makeTextLabel(vaultCard, T("vaultHeader"), 18, COLOR_GOLD)
 	vaultHeader.Name = "VaultHeader"
-	vaultHeader.Position = UDim2.fromOffset(14, 8)
-	vaultHeader.Size = UDim2.new(1, -28, 0, 22)
+	vaultHeader.Position = UDim2.fromOffset(16, 10)
+	vaultHeader.Size = UDim2.new(1, -32, 0, 26)
 	vaultHeader.TextXAlignment = Enum.TextXAlignment.Left
-	local vaultInfoLabel = makeTextLabel(vaultCard, "", 13, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
+	local vaultInfoLabel = makeTextLabel(vaultCard, "", 15, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
 	vaultInfoLabel.Name = "VaultInfoLabel"
-	vaultInfoLabel.Position = UDim2.fromOffset(14, 32)
-	vaultInfoLabel.Size = UDim2.new(1, -28, 0, 20)
+	vaultInfoLabel.Position = UDim2.fromOffset(16, 40)
+	vaultInfoLabel.Size = UDim2.new(1, -32, 0, 24)
 	vaultInfoLabel.TextXAlignment = Enum.TextXAlignment.Left
 	baseUI.VaultInfoLabel = vaultInfoLabel
 
 	local function makeVaultButton(name, text, xScale, xOffset, widthScale, widthOffset)
 		local button = Instance.new("TextButton")
 		button.Name = name
-		button.Position = UDim2.new(xScale, xOffset, 0, 76)
-		button.Size = UDim2.new(widthScale, widthOffset, 0, 44)
+		button.Position = UDim2.new(xScale, xOffset, 0, 110)
+		button.Size = UDim2.new(widthScale, widthOffset, 0, 54)
 		button.BorderSizePixel = 0
 		button.Font = Enum.Font.GothamBold
-		button.TextSize = 14
+		button.TextSize = 16
 		button.TextColor3 = COLOR_TEXT
 		button.Text = text
 		button.Parent = vaultCard
@@ -1590,9 +2285,9 @@ do
 	if baseUI.Config then
 		defenseOrder = splitList(baseUI.Config:GetAttribute("DefenseOrder"))
 	end
-	local defenseHeader = makeTextLabel(baseScroll, T("defHeader"), 15, COLOR_GOLD)
+	local defenseHeader = makeTextLabel(baseScroll, T("defHeader"), 18, COLOR_GOLD)
 	defenseHeader.Name = "DefenseHeader"
-	defenseHeader.Size = UDim2.new(1, -8, 0, 22)
+	defenseHeader.Size = UDim2.new(1, -8, 0, 26)
 	defenseHeader.TextXAlignment = Enum.TextXAlignment.Left
 	baseOrder = baseOrder + 1
 	defenseHeader.LayoutOrder = baseOrder
@@ -1601,37 +2296,37 @@ do
 	for index, key in ipairs(defenseOrder) do
 		local config = baseUI.Config:FindFirstChild("def_" .. key)
 		if config then
-			local card = addBaseCard("DefenseCard_" .. key, 102)
-			local icon = makeTextLabel(card, tostring(config:GetAttribute("Icon") or "🛡"), 26, COLOR_TEXT)
+			local card = addBaseCard("DefenseCard_" .. key, 134)
+			local icon = makeTextLabel(card, tostring(config:GetAttribute("Icon") or "🛡"), 32, COLOR_TEXT)
 			icon.Name = "IconLabel"
-			icon.Position = UDim2.fromOffset(10, 10)
-			icon.Size = UDim2.fromOffset(40, 40)
-			local nameLabel = makeTextLabel(card, cfgText(config, "Name"), 15, COLOR_TEXT)
+			icon.Position = UDim2.fromOffset(12, 12)
+			icon.Size = UDim2.fromOffset(44, 44)
+			local nameLabel = makeTextLabel(card, cfgText(config, "Name"), 18, COLOR_TEXT)
 			nameLabel.Name = "NameLabel"
-			nameLabel.Position = UDim2.fromOffset(56, 10)
-			nameLabel.Size = UDim2.new(1, -216, 0, 20)
+			nameLabel.Position = UDim2.fromOffset(64, 12)
+			nameLabel.Size = UDim2.new(1, -236, 0, 24)
 			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
 			nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
-			local levelLabel = makeTextLabel(card, "", 12, COLOR_GOLD)
+			local levelLabel = makeTextLabel(card, "", 14, COLOR_GOLD)
 			levelLabel.Name = "LevelLabel"
-			levelLabel.Position = UDim2.fromOffset(56, 31)
-			levelLabel.Size = UDim2.new(1, -216, 0, 16)
+			levelLabel.Position = UDim2.fromOffset(64, 40)
+			levelLabel.Size = UDim2.new(1, -236, 0, 18)
 			levelLabel.TextXAlignment = Enum.TextXAlignment.Left
-			local effectLabel = makeTextLabel(card, cfgText(config, "Desc"), 12, COLOR_MUTED, Enum.Font.Gotham)
+			local effectLabel = makeTextLabel(card, cfgText(config, "Desc"), 13.5, Color3.fromRGB(186, 196, 220), Enum.Font.Gotham)
 			effectLabel.Name = "EffectLabel"
-			effectLabel.Position = UDim2.fromOffset(10, 54)
-			effectLabel.Size = UDim2.new(1, -176, 0, 42)
+			effectLabel.Position = UDim2.fromOffset(12, 64)
+			effectLabel.Size = UDim2.new(1, -196, 0, 60)
 			effectLabel.TextXAlignment = Enum.TextXAlignment.Left
 			effectLabel.TextYAlignment = Enum.TextYAlignment.Top
 			effectLabel.TextWrapped = true
 			local buyButton = Instance.new("TextButton")
 			buyButton.Name = "BuyButton"
 			buyButton.AnchorPoint = Vector2.new(1, 0.5)
-			buyButton.Position = UDim2.new(1, -12, 0.5, 6)
-			buyButton.Size = UDim2.fromOffset(150, 42)
+			buyButton.Position = UDim2.new(1, -14, 0.5, 10)
+			buyButton.Size = UDim2.fromOffset(170, 52)
 			buyButton.BorderSizePixel = 0
 			buyButton.Font = Enum.Font.GothamBold
-			buyButton.TextSize = 13
+			buyButton.TextSize = 15
 			buyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
 			buyButton.Text = ""
 			buyButton.Parent = card
@@ -1774,7 +2469,11 @@ do
 			return
 		end
 		if inSlot ~= slot then
-			showToast(T("baseNotInBase"), "warn")
+			if isSafeZone() and slot > 0 then
+				showToast(T("baseMoveHint"), "info")
+			else
+				showToast(T("baseNotInBase"), "warn")
+			end
 			return
 		end
 		if isShopOpen then closeShop() end
@@ -1941,6 +2640,7 @@ local function updateZoneUI(showChangeBanner)
 	zoneLabel.Text = zoneText
 	zoneDot.BackgroundColor3 = zoneColor
 	zonePillStroke.Color = zoneColor
+	if baseUI.RefreshTeleportButton then baseUI.RefreshTeleportButton() end
 
 	if zone == "danger" then
 		TweenService:Create(vignetteStroke, TweenInfo.new(0.3), { Transparency = 0.35 }):Play()
@@ -2223,16 +2923,20 @@ function refreshShopUI()
 	refreshBoostersUI()
 	refreshProductsUI()
 	refreshPassesUI()
+	if baseUI.gacha then baseUI.gacha.Refresh() end
 end
 
 local function setShopTab(tabName)
 	upgradeRows.Visible = (tabName == "upgrades")
 	gemRows.Visible = (tabName == "gems")
 	passRows.Visible = (tabName == "passes")
+	if baseUI.gacha then baseUI.gacha.Rows.Visible = (tabName == "gacha") end
 	if tabName == "passes" then
 		shopInfo.Text = T("shopInfoPasses")
 	elseif tabName == "gems" then
 		shopInfo.Text = T("shopInfoGems")
+	elseif tabName == "gacha" then
+		shopInfo.Text = T("shopInfoGacha")
 	else
 		shopInfo.Text = T("shopInfoUpgrades")
 	end
@@ -2248,6 +2952,7 @@ local function setShopTab(tabName)
 	paintTab(tabUpgrades, tabName == "upgrades")
 	paintTab(tabGems, tabName == "gems")
 	paintTab(tabPasses, tabName == "passes")
+	paintTab(tabGacha, tabName == "gacha")
 	refreshShopUI()
 end
 
@@ -2260,7 +2965,7 @@ function openShop(tab)
 		showToast(T("shopSafeOnly"), "warn")
 		return
 	end
-	if tab == "upgrades" or tab == "gems" or tab == "passes" then
+	if tab == "upgrades" or tab == "gems" or tab == "passes" or tab == "gacha" then
 		openTab = tab
 	end
 	if isExchangeOpen then
@@ -2290,8 +2995,8 @@ function toggleShop()
 end
 
 function refreshExchangeUI()
-	if exchangeWindow then
-		exchangeWindow.Visible = isExchangeOpen
+	if baseUI.exchangeWindow then
+		baseUI.exchangeWindow.Visible = isExchangeOpen
 	end
 end
 
@@ -2307,13 +3012,16 @@ function openExchange()
 		baseUI.Close()
 	end
 	isExchangeOpen = true
-	exchangeWindow.Visible = true
+	baseUI.exchangeWindow.Visible = true
+	if baseUI.exchangeCash then
+		baseUI.exchangeCash.Text = T("shopCash", formatNumber(player:GetAttribute("Cash") or 0), formatNumber(player:GetAttribute("Gems") or 0))
+	end
 	baseUI.refreshToast()
 end
 
 function closeExchange()
 	isExchangeOpen = false
-	exchangeWindow.Visible = false
+	baseUI.exchangeWindow.Visible = false
 	baseUI.refreshToast()
 end
 
@@ -2335,6 +3043,20 @@ tabGems.Activated:Connect(function()
 end)
 tabPasses.Activated:Connect(function()
 	setShopTab("passes")
+end)
+tabGacha.Activated:Connect(function()
+	setShopTab("gacha")
+end)
+baseTeleportButton.Activated:Connect(function()
+	if not isSafeZone() then
+		showToast(T("baseTeleportSafeOnly"), "warn")
+		return
+	end
+	if tonumber(player:GetAttribute("BaseSlot") or 0) <= 0 then
+		showToast(T("baseNoSlot"), "warn")
+		return
+	end
+	baseUI.Remote:FireServer("goBase")
 end)
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -2676,20 +3398,69 @@ FxRemote.OnClientEvent:Connect(function(kind, a, b, c)
 				if blast.Parent then blast:Destroy() end
 			end)
 		end
+	elseif kind == "warp" then
+		-- 🌀 [v8] 붉은 포털 · 기지 이동 워프 이펙트 (출발지 · 도착지에 빛나는 구체 + 섬광)
+		local color = c or Color3.fromRGB(255, 70, 80)
+		for _, point in ipairs({ a, b }) do
+			if point ~= nil then
+				local orb = Instance.new("Part")
+				orb.Name = "DZ_WarpEffect"
+				orb.Shape = Enum.PartType.Ball
+				orb.Anchored = true
+				orb.CanCollide = false
+				orb.CanTouch = false
+				orb.CanQuery = false
+				orb.CastShadow = false
+				orb.Material = Enum.Material.Neon
+				orb.Color = color
+				orb.Transparency = 0.15
+				orb.Size = Vector3.new(2, 2, 2)
+				orb.CFrame = CFrame.new(point)
+				orb.Parent = workspace
+				local orbLight = Instance.new("PointLight")
+				orbLight.Color = color
+				orbLight.Brightness = 2.0
+				orbLight.Range = 22
+				orbLight.Parent = orb
+				local warpTween = TweenService:Create(orb, TweenInfo.new(0.45), { Size = Vector3.new(12, 12, 12), Transparency = 1 })
+				warpTween:Play()
+				task.delay(0.6, function()
+					if orb.Parent then orb:Destroy() end
+				end)
+			end
+		end
 	end
 end)
 
 -- 🖐 [1차 수정] ProximityPrompt(E 키/터치)로 서버가 보내는 '상점·거래소 열기' 신호
 UiRemote.OnClientEvent:Connect(function(action, payload)
 	if action == "openShop" then
-		openShop((payload == "gems") and "gems" or "upgrades")
+		if payload == "gems" then
+			openShop("gems")
+		elseif payload == "gacha" then
+			openShop("gacha")
+		else
+			openShop("upgrades")
+		end
 	elseif action == "openExchange" then
 		openExchange()
 	elseif action == "openBase" then
 		baseUI.Open()   -- 🏰 [2차] 기지 단말기(E) → 기지 관리 창
+	elseif action == "gacha" then
+		-- 🎰 [v8] 뽑기 결과: gachaKey|rarity|icon|rewardKo|rewardEn|slotIndex
+		local parts = {}
+		for piece in string.gmatch(tostring(payload or "") .. "|", "([^|]*)|") do
+			table.insert(parts, piece)
+		end
+		if baseUI.showGachaResult then
+			baseUI.showGachaResult(parts[1], parts[2], parts[3], parts[4], parts[5], tonumber(parts[6]) or 0)
+		end
 	end
 end)
 player:GetAttributeChangedSignal("BaseInSlot"):Connect(function()
+	updateZoneUI(false)
+end)
+player:GetAttributeChangedSignal("BaseSlot"):Connect(function()
 	updateZoneUI(false)
 end)
 player:GetAttributeChangedSignal("BagCount"):Connect(updateBagUI)
@@ -2742,7 +3513,7 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 🌐 7. 3D 안내 문구 · 랭킹판 · 전리품 이름표 · 머리 위 칭호를 내 언어로!
 -- ══════════════════════════════════════════════════════════════════════
-local WORLD_OFFSETS = { gate = 0, shop = 0, gemshop = 0, exchboard = 0, exchange = 0, exchangedesk = 1.8, freechest = 2.4, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6, baseslot = 0, basevault = 3.6, baseterminal = 1.7 }
+local WORLD_OFFSETS = { gate = 0, shop = 0, gemshop = 0, exchboard = 0, exchange = 0, exchangedesk = 1.8, freechest = 2.4, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6, baseslot = 0, basevault = 3.6, baseterminal = 1.7, maintrade = 0, portal = 0, gacha = 0, basesky = 0 }
 -- 3D 글자 크기는 픽셀(Offset)이 아니라 '스터드(Scale)' 단위! 멀리서는 자연스럽게 작아지고 가까이 가야 읽힘
 local WORLD_SIZES = {
 	gate = { 4.4, 1.4 },
@@ -2759,11 +3530,15 @@ local WORLD_SIZES = {
 	baseslot = { 6.0, 1.5 },
 	basevault = { 4.8, 1.4 },
 	baseterminal = { 2.8, 0.7 },
+	maintrade = { 12.0, 3.2 },
+	portal = { 9.0, 2.4 },
+	gacha = { 7.0, 1.8 },
+	basesky = { 34.0, 8.5 },
 }
 -- 이 거리(스터드)를 벗어나면 3D 글자를 아예 표시하지 않아 멀리서 글자가 겹쳐 보이지 않음
-local WORLD_MAX_DISTANCE = { gate = 32, shop = 24, gemshop = 24, exchange = 34, exchangedesk = 20, freechest = 24, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18, baseslot = 34, basevault = 26, baseterminal = 18 }
+local WORLD_MAX_DISTANCE = { gate = 32, shop = 24, gemshop = 24, exchange = 34, exchangedesk = 20, freechest = 24, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18, baseslot = 34, basevault = 26, baseterminal = 18, maintrade = 35, portal = 34, gacha = 28, basesky = 450 }
 -- 아주 가까이 붙어도 글자가 너무 커지지 않게 최대 폰트 크기(px) 제한
-local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 22, gemshop = 22, exchange = 26, exchangedesk = 20, freechest = 22, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18, baseslot = 24, basevault = 20, baseterminal = 18 }
+local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 22, gemshop = 22, exchange = 26, exchangedesk = 20, freechest = 22, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18, baseslot = 24, basevault = 20, baseterminal = 18, maintrade = 26, portal = 26, gacha = 22, basesky = 64 }
 local TITLE_SIZE_STUDS = { 2.8, 0.95 }
 local TITLE_MAX_DISTANCE = 24
 local TITLE_TEXT_MAX_SIZE = 20
@@ -2782,6 +3557,10 @@ local WORLD_COLORS  = {
 	baseslot = Color3.fromRGB(150, 240, 255),
 	basevault = Color3.fromRGB(255, 225, 150),
 	baseterminal = Color3.fromRGB(150, 240, 255),
+	maintrade = Color3.fromRGB(120, 235, 255),
+	portal = Color3.fromRGB(255, 120, 120),
+	gacha = Color3.fromRGB(255, 205, 90),
+	basesky = Color3.fromRGB(255, 225, 130),
 }
 
 local worldGuiCache = {}
@@ -2800,6 +3579,9 @@ local function ensureBillboardLabel(part, kind)
 	billboard.AlwaysOnTop = false                               -- 멀리서 벽·구조물에 가려지면 표시 안 함
 	billboard.Adornee = part
 	billboard.Parent = part
+	if kind == "basesky" then
+		billboard.Enabled = false   -- 🏠 빈 슬롯은 하늘 닉네임 숨김 (주인이 배정되면 표시)
+	end
 
 	local label = Instance.new("TextLabel")
 	label.Name = "LocalizedText"
@@ -2880,6 +3662,19 @@ local function getWorldSignText(part)
 		return table.concat(lines, "\n")
 	elseif kind == "baseterminal" then
 		return T("world_baseTerminal")
+	elseif kind == "maintrade" then
+		return T("world_maintrade")
+	elseif kind == "portal" then
+		return T("world_portal") .. "\n" .. T("world_portalSub")
+	elseif kind == "gacha" then
+		return T("world_gacha") .. "\n" .. T("world_gachaSub")
+	elseif kind == "basesky" then
+		-- 🏠 [v8] 기지 하늘 위 닉네임 표지판 — 주인이 있으면 '🏠 닉네임 기지', 빈 슬롯은 nil(숨김)
+		local ownerName = tostring(part:GetAttribute("OwnerName") or "")
+		if ownerName == "" then
+			return nil
+		end
+		return T("world_baseSky", ownerName)
 	end
 	return nil
 end
@@ -3059,6 +3854,13 @@ local function scanWorldText()
 				elseif kind ~= nil then
 					local entry = ensureBillboardLabel(child, kind)
 					local text = getWorldSignText(child)
+					if kind == "basesky" then
+						-- 🏠 빈 슬롯은 하늘 닉네임 숨김 · 주인이 있으면 그 주인 닉네임만!
+						local show = (text ~= nil and text ~= "")
+						if entry.gui.Enabled ~= show then
+							entry.gui.Enabled = show
+						end
+					end
 					if text and entry.label.Text ~= text then
 						entry.label.Text = text
 					end
