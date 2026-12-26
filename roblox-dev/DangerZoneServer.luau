@@ -1607,7 +1607,7 @@ function DZ.buildExchangeHall(base, hallX, topY, hallZ)
 	addPointLight(board, Color3.fromRGB(255, 232, 170), 1.5, 20)
 
 	-- ⑧ 큰 간판 🏛️ 중앙 거래소 (3D 글자는 클라이언트가 자기 언어로 채움)
-	local sign = newMapPart(hall, "ExchangeSign", Vector3.new(14, 2.6, 0.5), CFrame.new(cx, topY + 20.8, hallCz - 6.6), Color3.fromRGB(10, 14, 22), Enum.Material.Metal, opts)
+	local sign = newMapPart(hall, "ExchangeSign", Vector3.new(14, 2.6, 0.5), CFrame.new(cx, topY + 22.8, hallCz - 4.5), Color3.fromRGB(10, 14, 22), Enum.Material.Metal, opts)
 	sign:SetAttribute("DZ_WorldText", "exchange")
 	addPointLight(sign, cyan, 1.8, 26)
 end
@@ -1726,10 +1726,10 @@ function DZ.buildMainTradePlaza(base, cx, topY, cz)
 	addPointLight(npcHat, gold, 1.4, 14)
 
 	-- ⑧ 큰 간판 (DZ_WorldText = maintrade) + 서울 코너 파일런 4개
-	local sign = newMapPart(plaza, "MainTradeSign", Vector3.new(18, 3.2, 0.6), CFrame.new(cx, topY + 27.6, mainZ - 7.0), Color3.fromRGB(10, 12, 22), Enum.Material.Metal, opts)
+	local sign = newMapPart(plaza, "MainTradeSign", Vector3.new(18, 3.2, 0.6), CFrame.new(cx, topY + 30.2, mainZ - 3.5), Color3.fromRGB(10, 12, 22), Enum.Material.Metal, opts)
 	sign:SetAttribute("DZ_WorldText", "maintrade")
 	addPointLight(sign, cyan, 2.0, 30)
-	newMapPart(plaza, "MainTradeSignFrame", Vector3.new(19, 3.9, 0.34), CFrame.new(cx, topY + 27.6, mainZ - 7.45), cyan, Enum.Material.SmoothPlastic, opts).Transparency = 0.25
+	newMapPart(plaza, "MainTradeSignFrame", Vector3.new(19, 3.9, 0.34), CFrame.new(cx, topY + 30.2, mainZ - 3.95), cyan, Enum.Material.SmoothPlastic, opts).Transparency = 0.25
 	for index, corner in ipairs({ { -1, 1 }, { 1, 1 }, { -1, -1 }, { 1, -1 } }) do
 		local px = cx + corner[1] * 16.6
 		local pz = mainZ + corner[2] * 15.2
