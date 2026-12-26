@@ -2008,7 +2008,8 @@ function DZ.bindCustomBuildings(folder)
 				local prompt = DZ.bindCustomBuilding(child, kind)
 				if prompt and prompt.Parent then promptPart = prompt.Parent end
 			end)
-			if not bound[kind] then
+			-- 프롬프트를 실제로 달 수 있었던 건물만 '커스텀 건물 있음'으로 인정 (빈 모델이면 자동 건물 유지)
+			if promptPart and not bound[kind] then
 				bound[kind] = { Building = child, Part = promptPart }
 			end
 		end

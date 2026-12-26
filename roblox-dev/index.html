@@ -2547,7 +2547,8 @@ footer a:hover{color:var(--sky)}
 				<span class="k">local</span> prompt = <span class="t">DZ.bindCustomBuilding</span>(child, kind)
 				<span class="k">if</span> prompt <span class="k">and</span> prompt.Parent <span class="k">then</span> promptPart = prompt.Parent <span class="k">end</span>
 			<span class="k">end</span>)
-			<span class="k">if</span> <span class="k">not</span> bound[kind] <span class="k">then</span>
+			<span class="c">-- 프롬프트를 실제로 달 수 있었던 건물만 '커스텀 건물 있음'으로 인정 (빈 모델이면 자동 건물 유지)</span>
+			<span class="k">if</span> promptPart <span class="k">and</span> <span class="k">not</span> bound[kind] <span class="k">then</span>
 				bound[kind] = { Building = child, Part = promptPart }
 			<span class="k">end</span>
 		<span class="k">end</span>
@@ -7615,7 +7616,7 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 
 <span class="f">print</span>(<span class="s">"[위험구역] 서버 스크립트(2차 개인 기지·금고·포탑·레이저·경비 로봇) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요."</span>)
 </code></pre>
-  <div class="code-foot">서버 스크립트 · 7077줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">서버 스크립트 · 7078줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
       <div class="callout tip"><span class="ico">💡</span><div>이 코드 맨 위 <b>설정값</b> 블록에 상점 가격·업그레이드 효과·보급 상자·보스·미션 수치가 전부 모여 있어요. <b>게임패스 ID 4개</b>(<code>GAMEPASS_IDS</code>) · <b>보석 충전 상품 ID 3개</b>(<code>GEM_PRODUCT_IDS</code>) · 무기 표(<code>DZ.Weapons</code>) · 수배(<code>DZ.Wanted</code>) · 무료 상자(<code>DZ.FreeChest</code>)도 맨 위에 있어요!</div></div>
     </div>
