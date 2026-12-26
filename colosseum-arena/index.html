@@ -1,0 +1,3978 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>⚔️ 콜로세움 검투사 아레나 — 로블록스 스튜디오 원클릭 설치 가이드 (패링·강공·대시·궁극기) | SIAN STUDIO</title>
+<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나』 설치 가이드 — 스크립트 2개만 붙여넣으면 끝! 좌클릭 3연타 베기, 우클릭 강공(가드 브레이크), F 방패 막기/완벽 패링(80% 반사·1.3초 기절), Q/Shift 대시(무적 프레임), X 궁극기 황금 일섬, 연습용 검투사 봇 2기, 로마풍 HUD, 킬/연승/골드 자동 저장." />
+<meta name="theme-color" content="#120D0A" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23120D0A'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="preload" href="../fonts/pretendard-bold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face{font-family:"Pretendard";src:url("../fonts/pretendard-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("../fonts/pretendard-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("../fonts/pretendard-extrabold.woff2") format("woff2");font-weight:800;font-display:swap}
+:root{
+  --bg:#120D0A; --bg2:#1A130E; --panel:#211812; --panel2:#2B2018;
+  --ink:#F4E9D4; --ink2:#CDB994; --ink3:#9C8765;
+  --line:rgba(244,233,212,.12); --line2:rgba(212,175,55,.42);
+  --gold:#D4AF37; --gold2:#FFE27A; --red:#C0392B; --red2:#FF7B6B; --cyan:#5FD0EA; --orange:#FFA43C;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:"Garamond","Times New Roman",Georgia,"Pretendard",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%, #3A2618 0%, var(--bg) 60%),var(--bg);color:var(--ink);font-family:"Pretendard",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;font-size:16px;line-height:1.68;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--gold2)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(244,233,212,.08);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#FFE9B0;white-space:nowrap}
+kbd{font-family:var(--mono);font-size:.85em;background:linear-gradient(#3A2A1A,#241910);border:1px solid var(--line2);border-bottom-width:3px;border-radius:7px;padding:2px 8px;color:var(--gold2);white-space:nowrap;font-weight:700}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header.hero{padding:46px 0 26px;text-align:center;position:relative}
+.hero .badge{display:inline-block;font-size:13px;letter-spacing:.14em;color:var(--gold2);border:1px solid var(--line2);px;border-radius:999px;padding:4px 14px;background:rgba(212,175,55,.08);margin-bottom:14px}
+.hero h1{font-family:var(--serif);font-size:clamp(30px,6vw,52px);line-height:1.15;margin:0 0 10px;color:#FFF3D6;text-shadow:0 2px 0 #5b3a17, 0 0 30px rgba(212,175,55,.25)}
+.hero p.sub{margin:0 auto 18px;max-width:720px;color:var(--ink2);font-size:clamp(15px,2.5vw,18px)}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.chip{font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(33,24,18,.8);color:var(--ink2)}
+.chip b{color:var(--gold2)}
+nav.toc{position:sticky;top:0;z-index:30;background:rgba(18,13,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:0 0 auto;color:var(--ink2);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid transparent}
+nav.toc a:hover{color:var(--gold2);border-color:var(--line2);background:rgba(212,175,55,.08)}
+section{margin:34px 0}
+h2{font-family:var(--serif);font-size:clamp(24px,4vw,34px);margin:0 0 6px;color:#FFE9B8;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(#D4AF37,#8A6A1C);color:#231405;font-family:var(--serif);font-weight:800;font-size:20px;flex:0 0 auto}
+h3{font-size:19px;margin:22px 0 8px;color:var(--gold2)}
+p.lead{color:var(--ink2);margin:4px 0 14px}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.card + .card{margin-top:14px}
+.notice{border:1px solid rgba(212,175,55,.4);background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,.03));border-radius:14px;padding:14px 16px;margin:12px 0}
+.notice.good{border-color:rgba(120,200,120,.45);background:linear-gradient(180deg,rgba(120,200,120,.12),rgba(120,200,120,.03))}
+.notice b{color:var(--gold2)}
+.steps{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.step .num{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#3a2616,#23150c);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--gold2);font-weight:800}
+.step h4{margin:2px 0 4px;font-size:18px;color:#FFF0CC}
+.step p{margin:0;color:var(--ink2)}
+.step .tiny{font-size:14px;color:var(--ink3);margin-top:4px}
+.copyrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.copybtn{cursor:pointer;border:1px solid var(--line2);background:linear-gradient(180deg,#4a3316,#2a1b0c);color:var(--gold2);font-weight:700;font-size:15px;padding:12px 20px;border-radius:12px;font-family:inherit;transition:transform .08s ease, filter .15s ease;box-shadow:0 4px 0 #120b05}
+.copybtn:hover{filter:brightness(1.12)}
+.copybtn:active{transform:translateY(2px);box-shadow:0 2px 0 #120b05}
+.copybtn.done{background:linear-gradient(180deg,#1f5b2c,#123a1b);border-color:#6be08a;color:#c9ffd8}
+.copybtn.big{font-size:17px;padding:14px 26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+.codehead .fn{font-family:var(--mono);color:var(--gold2);font-size:15px;background:rgba(212,175,55,.1);border:1px solid var(--line2);border-radius:8px;padding:3px 10px}
+.codehead .meta{font-size:13px;color:var(--ink3)}
+pre.code{margin:10px 0 0;max-height:460px;overflow:auto;background:#0D0907;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:#E8DCC2;tab-size:2;white-space:pre}
+table.keys{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px;min-width:520px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table.keys th,table.keys td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.keys th{color:var(--gold2);font-weight:700;font-size:13px;letter-spacing:.04em}
+table.keys td:first-child{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.stat{background:rgba(20,14,10,.7);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .k{font-size:13px;color:var(--ink3);letter-spacing:.04em}
+.stat .v{font-family:var(--serif);font-size:30px;color:var(--gold2);line-height:1.2;margin:2px 0}
+.stat .d{font-size:14px;color:var(--ink2)}
+details{background:rgba(20,14,10,.55);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:10px}
+details summary{cursor:pointer;font-weight:700;color:#FFE9B8}
+details p,details ul{color:var(--ink2);margin:8px 0 2px}
+ul.check{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+ul.check li{display:flex;gap:10px;align-items:flex-start}
+ul.check input{width:20px;height:20px;margin-top:3px;accent-color:#D4AF37;flex:0 0 auto}
+ul.check label{cursor:pointer;color:var(--ink2)}
+ul.check input:checked + label{color:var(--ink3);text-decoration:line-through}
+footer{margin:44px 0 30px;text-align:center;color:var(--ink3);font-size:14px}
+footer a{color:var(--ink2)}
+.totop{position:fixed;right:16px;bottom:18px;z-index:40;display:none;border:1px solid var(--line2);background:rgba(33,24,18,.92);color:var(--gold2);border-radius:999px;padding:10px 14px;text-decoration:none;font-size:14px}
+@media (min-width:720px){ .totop{display:block} }
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f5b2c;color:#d9ffe4;border:1px solid #6be08a;border-radius:12px;padding:10px 18px;font-weight:700;opacity:0;pointer-events:none;transition:all .2s ease;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge">SIAN STUDIO · ROBLOX · NEW PROJECT</div>
+    <h1>⚔️ 콜로세움 검투사 아레나</h1>
+    <p class="sub">시안 님이 직접 만든 로마 콜로세움 맵 위에 <b>패링 · 강공 · 대시 · 궁극기</b> 정통 검투사 액션을 얹는 코드예요. <b>스크립트 딱 2개만</b> 붙여넣으면 끝!</p>
+    <div class="chips">
+      <span class="chip">🛡️ <b>맵·스카이박스·스폰 그대로 보존</b></span>
+      <span class="chip">🤖 <b>연습 봇 2기 자동 스폰</b></span>
+      <span class="chip">🇰🇷 <b>한국어 / English</b></span>
+      <span class="chip">💾 <b>킬·골드 자동 저장</b></span>
+    </div>
+    <div class="copyrow" style="justify-content:center">
+      <button class="copybtn big" data-copy="code-server" type="button">📋 ① 서버 코드 복사하기</button>
+      <button class="copybtn big" data-copy="code-client" type="button">📋 ② 클라이언트 코드 복사하기</button>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#prep">시작 전 체크</a>
+    <a href="#steps">1·2·3 설치</a>
+    <a href="#keys">조작키</a>
+    <a href="#numbers">데미지·수치</a>
+    <a href="#bot">연습 봇</a>
+    <a href="#tuning">밸런스 바꾸기</a>
+    <a href="#trouble">문제 해결</a>
+    <a href="#code">전체 코드</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2><span class="n">✓</span> 시작 전 10초 체크</h2>
+    <div class="notice good">
+      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> 이 코드는 건물·스카이박스·SpawnLocation 을 <b>새로 짓거나 덮어쓰지 않습니다.</b>
+      전투 · 무기(검+방패) · 패링 · 궁극기 · 연습 봇 · 킬/골드 저장 · 로마풍 HUD 만 붙여요.
+    </div>
+    <div class="card">
+      <ul class="check">
+        <li><input type="checkbox" id="c1" /><label for="c1">Studio 에서 새 <code>Baseplate</code> 프로젝트(시안 님 콜로세움 맵이 있는 그 파일)를 열었어요.</label></li>
+        <li><input type="checkbox" id="c2" /><label for="c2">콜로세움 모델을 클릭 → 위쪽 <b>고정(Anchored)</b> 이 켜져 있어요. (안 그러면 ▶ 눌렀을 때 무너져요!)</label></li>
+        <li><input type="checkbox" id="c3" /><label for="c3">탐색기(Explorer) 창이 안 보이면 위쪽 <b>보기(View) → 탐색기(Explorer)</b> 를 켜요.</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="steps">
+    <h2><span class="n">1</span> 설치 1·2·3단계 (딱 2분)</h2>
+    <p class="lead">탐색기에서 <b>파란 점이 붙은 폴더</b> 위치만 정확히 찾아 넣으면 돼요.</p>
+
+    <div class="card steps">
+      <div class="step">
+        <div class="num">1</div>
+        <div>
+          <h4>서버 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">ServerScriptService</span></h4>
+          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 기본 글자를 지운 뒤 <b>아래 ① 버튼으로 복사한 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</p>
+          <div class="copyrow"><button class="copybtn" data-copy="code-server" type="button">📋 ① 서버 코드 복사</button><span class="tiny">붙여넣은 뒤 <kbd>Ctrl</kbd>+<kbd>S</kbd> 로 저장!</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div>
+          <h4>클라이언트 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">StarterPlayer → StarterPlayerScripts</span></h4>
+          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 코드</b>를 통째로 붙여넣기.</p>
+          <div class="copyrow"><button class="copybtn" data-copy="code-client" type="button">📋 ② 클라이언트 코드 복사</button><span class="tiny">LocalScript 인지 꼭 확인! (Script 아님)</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div>
+          <h4>▶ 플레이!</h4>
+          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 아래에 로마풍 HUD 가 뜨고, 경기장 안에 <b>검투사 봇 2기</b>가 나타나요. 좌클릭으로 베고, 봇이 빨갛게 빛나며 공격해 올 때 <kbd>F</kbd> 를 타이밍 맞게 눌러 <b>⚡ 완벽 패링</b>을 터뜨려 보세요!</p>
+          <div class="copyrow"><span class="tiny">플레이를 멈추면(■ Stop) 코드가 만든 봇·무기는 자동으로 사라져요. 맵은 그대로!</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 <b>화면 아래 금테 HUD</b> + <b>상단 킬/연승/골드 바</b> + <b>머리 위에 “⚔ 검투사 봇 1” 이름표가 붙은 NPC 2기</b>가 보이면 성공이에요!
+    </div>
+  </section>
+
+  <section id="keys">
+    <h2><span class="n">2</span> 조작키 한눈에 보기</h2>
+    <div class="card">
+      <div class="tablewrap"><table class="keys">
+        <tr><th>키</th><th>동작</th><th>설명</th></tr>
+        <tr><td><kbd>좌클릭</kbd></td><td>⚔️ 일반 공격 (3연타 콤보)</td><td>빠른 3연타 베기 — <b>14 → 15 → 18</b> 데미지, 연타 간격 0.35초. 잠깐 쉬면 콤보가 1타부터 다시 시작돼요.</td></tr>
+        <tr><td><kbd>우클릭</kbd></td><td>💥 강공격 (가드 브레이크)</td><td>선딜 0.45초로 느리지만 <b>32 데미지 + 큰 넉백</b>. 상대가 방패를 들고 있으면 <b>방패를 부수고 1초 기절</b>시켜요!</td></tr>
+        <tr><td><kbd>F</kbd> 꾹</td><td>🛡️ 방패 막기</td><td>누르고 있는 동안 방패를 앞으로 들어 일반 공격 피해 <b>75% 경감</b> (느리게 이동).</td></tr>
+        <tr><td><kbd>F</kbd> 직후 0.28초</td><td>⚡ <b>완벽 패링 (PARRY!)</b></td><td><b>F 를 누른 직후 0.28초 안</b>에 상대 공격(좌·우클릭 모두)이 들어오면 발동! 내 피해 <b>0</b> → 상대에게 <b>공격력의 80% 반사</b> + <b>1.3초 기절</b> + 황금 충격파 + 궁극기 <b>+30%</b>.</td></tr>
+        <tr><td><kbd>Q</kbd> / <kbd>Shift</kbd></td><td>💨 대시</td><td>이동 방향(없으면 카메라 정면)으로 빠른 돌진. <b>0.25초 무적(회피) 프레임</b> + 반투명 잔상. 쿨타임 2.0초.</td></tr>
+        <tr><td><kbd>X</kbd></td><td>🌟 궁극기 「황금 일섬」</td><td>게이지 100% 를 채우고 발동! 반경 16스터드에 <b>5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지</b> + 넉백 + 카메라 쉐이크. 시전 중 0.9초 무적.</td></tr>
+      </table></div>
+      <p class="lead" style="margin-top:12px">화면 오른쪽 위 <b>🌐 EN</b> 버튼을 누르면 HUD·팝업이 영어로 바뀌어요. (다시 누르면 한국어)</p>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <h2><span class="n">3</span> 숫자로 보는 손맛</h2>
+    <div class="grid2">
+      <div class="stat"><div class="k">일반 3연타</div><div class="v">14 / 15 / 18</div><div class="d">0.35초 간격 · 선딜 0.10초 · 1.1초 쉬면 콤보 리셋</div></div>
+      <div class="stat"><div class="k">강공격</div><div class="v">32</div><div class="d">선딜 0.45초 · 큰 넉백 · 방패 막기 파괴(1초 기절)</div></div>
+      <div class="stat"><div class="k">방패 막기</div><div class="v">-75%</div><div class="d">이동속도 8 · 막은 공격은 25%만 들어요</div></div>
+      <div class="stat"><div class="k">완벽 패링</div><div class="v">80% 반사</div><div class="d">F 직후 0.28초 · 상대 1.3초 기절 · 궁 +30%</div></div>
+      <div class="stat"><div class="k">대시</div><div class="v">0.25초 무적</div><div class="d">쿨타임 2.0초 · 잔상 이펙트 · 공격/막기 취소</div></div>
+      <div class="stat"><div class="k">궁극기 황금 일섬</div><div class="v">55</div><div class="d">9×5 + 10 · 반경 16 · 넉백 70 · 시전 0.9초 무적</div></div>
+      <div class="stat"><div class="k">궁 게이지 충전</div><div class="v">+100%</div><div class="d">준 데미지 1당 +1% · 패링 +30 · 처치 +25 · 막기 +5</div></div>
+      <div class="stat"><div class="k">처치 보상</div><div class="v">+25~40 🪙</div><div class="d">킬 +1 · 연승 +1 · 궁 +25% · 5초 무피격 시 체력 회복</div></div>
+    </div>
+  </section>
+
+  <section id="bot">
+    <h2><span class="n">4</span> 혼자서도 바로 연습 — 검투사 봇 (GladiatorBot)</h2>
+    <div class="card">
+      <p class="lead" style="margin-top:0">▶ 를 누르면 스폰 근처에 <b>연습용 검투사 봇 2기</b>가 자동으로 서 있어요.</p>
+      <ul>
+        <li><b>다가와서 → 빨강/주황 글로우로 0.4초(강공은 0.55초 빨간색) 경고 → 공격!</b> 경고가 뜬 순간부터 <b>0.1~0.28초 사이</b>에 <kbd>F</kbd> 를 누르면 완벽 패링이 터져요.</li>
+        <li>봇 공격: 약공 <b>12</b> 데미지, 3번째마다 강공 <b>28</b> 데미지(방패 막으면 부숨).</li>
+        <li>봇은 가끔 <b>🛡 방어</b> 자세를 잡아요 → 그때 <kbd>우클릭</kbd> 강공으로 <b>가드 브레이크</b>를 연습하면 딱 좋아요.</li>
+        <li>처치하면 <b>킬 +1 · 골드 +25~40 · 궁 +25%</b> 를 주고 <b>3초 뒤 리스폰</b>. 체력 100.</li>
+        <li>머리 위에 이름 · 체력바 · 상태(⚠️ 공격! / ⚠️ 강공!! / 🛡 방어 중 / 💫 기절!)가 표시돼요.</li>
+        <li>봇과 다른 플레이어는 서로 칠 수 있고, <b>플레이어끼리도 서로 공격(PvP)</b> 돼요.</li>
+      </ul>
+    </div>
+    <div class="notice">
+      <b>🪨 내 콜로세움 맵은 그대로!</b> 봇·무기·HUD 는 전부 <code>workspace.ColosseumArenaSystem</code> 이라는 <b>우리 전용 폴더</b> 안에서만 만들어져요.
+      사용자가 둔 콜로세움 모델·바닥·SpawnLocation 은 이름만 읽고 <b>절대 고치지 않아요</b>. 맵에 SpawnLocation 이 없으면 우리 폴더 안에 투명한 <code>ArenaSpawn</code> 을 하나 만들어 경기장 바닥 위에 놓아요.
+    </div>
+  </section>
+
+  <section id="tuning">
+    <h2><span class="n">5</span> 밸런스 숫자 바꾸고 싶을 때</h2>
+    <div class="card">
+      <p style="margin-top:0">서버 코드 위쪽 <code>CONFIG = { ... }</code> 안의 숫자만 고치면 돼요. (예: <code>HEAVY_DAMAGE = 32</code> → <code>40</code>)</p>
+      <div class="tablewrap"><table class="keys">
+        <tr><th>바꾸고 싶은 것</th><th>고칠 이름</th></tr>
+        <tr><td>일반 3연타 데미지</td><td><code>LIGHT_DAMAGE = { 14, 15, 18 }</code></td></tr>
+        <tr><td>강공 데미지 · 선딜</td><td><code>HEAVY_DAMAGE</code> · <code>HEAVY_WINDUP</code></td></tr>
+        <tr><td>패링 판정 시간(초)</td><td><code>PARRY_WINDOW = 0.28</code></td></tr>
+        <tr><td>패링 반사 비율 · 기절</td><td><code>PARRY_REFLECT = 0.80</code> · <code>PARRY_STUN = 1.30</code></td></tr>
+        <tr><td>방패 막기 경감률</td><td><code>BLOCK_REDUCTION = 0.75</code></td></tr>
+        <tr><td>대시 쿨타임 · 무적 시간</td><td><code>DASH_COOLDOWN = 2.0</code> · <code>DASH_INVINCIBLE = 0.25</code></td></tr>
+        <tr><td>궁극기 데미지 · 반경</td><td><code>ULT_DAMAGE_FLURRY / ULT_DAMAGE_BURST</code> · <code>ULT_RADIUS = 16</code></td></tr>
+        <tr><td>봇 수 · 봇 체력 · 봇 데미지</td><td><code>BOT_COUNT = 2</code> · <code>BOT_HP</code> · <code>BOT_DAMAGE_LIGHT / HEAVY</code></td></tr>
+        <tr><td>봇 경고 시간</td><td><code>BOT_TELEGRAPH_LIGHT = 0.40</code> · <code>BOT_TELEGRAPH_HEAVY = 0.55</code></td></tr>
+      </table></div>
+      <p class="lead" style="margin-bottom:0">클라이언트 코드 위쪽 <code>T = { ... }</code> 는 <b>모션 타이밍(거의 안 바꿔도 됨)</b> 이에요. 서버 숫자를 바꿨다면 클라이언트에도 같은 이름의 타이밍이 있어 살짝 맞춰 주면 더 정확해요.</p>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2><span class="n">6</span> 문제 해결 (FAQ)</h2>
+    <details open>
+      <summary>❓ ▶ 눌렀는데 아무것도 안 보여요</summary>
+      <p>① 코드를 <b>Script</b>(ServerScriptService) 와 <b>LocalScript</b>(StarterPlayerScripts) 에 각각 하나씩 넣었는지 확인! ② 코드를 붙여넣은 뒤 <b>Ctrl+S</b> 저장했는지 확인! ③ 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있으면 그 내용을 알려주세요.</p>
+    </details>
+    <details>
+      <summary>❓ 콜로세움이 무너지거나 아래로 떨어져요</summary>
+      <p>콜로세움 모델을 클릭 → 위쪽 <b>고정(Anchored)</b> 을 켜두세요. 코드는 맵 파트를 건드리지 않으니 직접 프롭을 고정해 주면 끝이에요. (모델 안의 파트를 한 번에 고정하려면 모델 클릭 → 속성 → <code>Anchored</code> 켜기)</p>
+    </details>
+    <details>
+      <summary>❓ 봇이 안 보이거나 너무 멀리 있어요</summary>
+      <p>봇은 <b>(1) 사용자 SpawnLocation</b> 또는 <b>(2) 콜로세움 모델의 중심 바닥</b> 에서 경기장 중심 쪽으로 10스터드 지점에 서요. 콜로세움 모델 이름이 영어 <code>Colosseum</code>/<code>Arena</code> 나 한글 <code>콜로세움</code>/<code>경기장</code> 이면 자동으로 그 안에 배치돼요. 인벤토리(탐색기)의 <code>workspace → ColosseumArenaSystem → Bots</code> 에서 직접 끌어다 위치를 옮겨도 돼요.</p>
+    </details>
+    <details>
+      <summary>❓ 킬/골드가 저장이 안 돼요</summary>
+      <p>DataStore 저장은 <b>게임을 게시(Publish)한 뒤 실제 플레이</b>에서 동작해요. Studio 로컬 플레이(미게시)에서는 저장 없이 <b>에러 없이</b> 돌아가게 <code>pcall</code> 로 안전하게 막아 뒀어요. 게시 후엔 킬·골드가 자동 저장되고 다시 들어와도 유지돼요.</p>
+    </details>
+    <details>
+      <summary>❓ 패링이 잘 안 터져요</summary>
+      <p>패링은 <b>F 를 누른 순간부터 0.28초</b> 안에 공격이 “닿을 때” 발동해요. F 를 계속 누르고 있으면 패링이 안 열리고(방패 막기만 됨), <b>떼었다가 다시 눌러야</b> 패링 창이 열려요. 봇의 <b>⚠️ 경고 글로우가 보이는 순간</b>부터 0.1~0.2초 뒤에 <kbd>F</kbd> 를 콕 누르면 딱 좋아요!</p>
+    </details>
+    <details>
+      <summary>❓ 하트(체력)가 저절로 차요 / 한 대에 너무 아파요</summary>
+      <p>5초 동안 맞지 않으면 초당 7씩 회복돼요(연습 편의 기능). 너무 어려우면 <code>CONFIG.BOT_DAMAGE_LIGHT</code> 를 <code>8</code> 처럼 낮추면 돼요.</p>
+    </details>
+    <details>
+      <summary>❓ 예전 「위험구역」 게임 코드는 어디 있나요?</summary>
+      <p>예전 프로젝트는 그대로 <a href="../roblox-dev/">../roblox-dev/</a> 에 남아 있어요. 이 콜로세움 코드는 완전히 <b>새 폴더(colosseum-arena)</b> 로 분리돼서 서로 섞이지 않아요.</p>
+    </details>
+  </section>
+
+  <section id="code">
+    <h2><span class="n">7</span> 전체 코드 (복사용)</h2>
+    <p class="lead">아래 코드는 위 ①·② 버튼과 똑같아요. 길어서 접혀 보이지만 <b>복사 버튼</b>을 누르면 전체가 복사돼요.</p>
+
+    <div id="server">
+      <div class="codehead">
+        <div><span class="fn">① ColosseumServer</span> <span class="meta">→ ServerScriptService · Script · 1916줄 · 약 60KB</span></div>
+        <button class="copybtn" data-copy="code-server" type="button">📋 서버 코드 복사</button>
+      </div>
+      <pre class="code" tabindex="0"><code id="code-server">--[[
+	⚔️ COLOSSEUM ARENA — 콜로세움 검투사 아레나 (서버 스크립트)
+	──────────────────────────────────────────────────────────────────────────
+	설치: Roblox Studio → ServerScriptService 에 Script(스크립트) 1개 만들어서
+	      이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumServer&quot; 로 하면 끝.
+
+	■ 사용자가 직접 만든 콜로세움 맵 / 스카이박스 / SpawnLocation 은 절대 건드리지 않는다.
+	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 연습 봇 · 킬/골드 저장 · HUD 신호만 담당)
+	■ 조작: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
+	■ 궁극기: 황금 일섬 / 검투사의 분노 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지
+	■ 연습 봇(GladiatorBot) 2기 자동 스폰: 예비 동작(빨강/주황 글로우) 후 공격 → 패링 연습용
+	■ DataStore 는 전부 pcall 로 감싸 미게시(로컬) 스튜디오 플레이에서도 에러 0개
+--]]
+
+--==========================================================================
+-- 1. 서비스 &amp; 안전한 참조
+--==========================================================================
+local Players = game:GetService(&quot;Players&quot;)
+local ReplicatedStorage = game:GetService(&quot;ReplicatedStorage&quot;)
+local DataStoreService = game:GetService(&quot;DataStoreService&quot;)
+
+local okServer = pcall(function()
+	Players.RespawnTime = 3
+end)
+
+--==========================================================================
+-- 2. 설정값 (밸런스는 여기 숫자만 바꾸면 된다)
+--==========================================================================
+local CONFIG = {
+	MAX_HP = 100,
+	BASE_WALK_SPEED = 16,
+
+	-- 일반 공격 (좌클릭 3연타)
+	LIGHT_DAMAGE = { 14, 15, 18 },
+	LIGHT_WINDUP = 0.10,      -- 선딜 (스윙 시작 → 타격 판정)
+	LIGHT_RECOVER = 0.18,     -- 후딜
+	LIGHT_COOLDOWN = 0.35,    -- 연타 간격
+	COMBO_RESET = 1.10,       -- 이 시간 안에 다음 베기를 안 넣으면 콤보 초기화
+	LIGHT_RANGE = 10.5,
+	LIGHT_CONE_DOT = 0.40,    -- 전방 약 ±66° 부채꼴
+	LIGHT_KNOCKBACK = 16,
+
+	-- 강공격 (우클릭) — 느리지만 강하고, 방패 막기를 깨고 스턴!
+	HEAVY_DAMAGE = 32,
+	HEAVY_WINDUP = 0.45,      -- 차징/스윙 선딜
+	HEAVY_RECOVER = 0.45,
+	HEAVY_COOLDOWN = 1.10,
+	HEAVY_RANGE = 11.5,
+	HEAVY_CONE_DOT = 0.62,    -- 전방 약 ±52°
+	HEAVY_KNOCKBACK = 85,
+	HEAVY_GUARD_STUN = 1.0,   -- 가드 브레이크 스턴
+
+	-- 방패 막기 / 완벽 패링 (F)
+	BLOCK_REDUCTION = 0.75,   -- 막으면 일반 공격 데미지 75% 경감
+	BLOCK_MOVE_SPEED = 8,     -- 방패 든 채로는 느리게 이동
+	PARRY_WINDOW = 0.28,      -- F 누른 직후 0.28초 안에 공격을 받으면 완벽 패링
+	PARRY_REFLECT = 0.80,     -- 공격력의 80% 반사
+	PARRY_STUN = 1.30,        -- 상대 1.3초 기절
+
+	-- 대시 (Q / LeftShift)
+	DASH_SPEED = 78,
+	DASH_DURATION = 0.22,
+	DASH_INVINCIBLE = 0.25,   -- 0.25초 회피(무적) 프레임
+	DASH_COOLDOWN = 2.0,
+
+	-- 궁극기 (X) — 황금 일섬 / 검투사의 분노
+	ULT_COST = 100,
+	ULT_DAMAGE_FLURRY = 9,    -- 5회 × 9 = 45
+	ULT_FLURRY_TIMES = { 0.14, 0.26, 0.38, 0.50, 0.62 },
+	ULT_BURST_TIME = 0.80,    -- 마무리 폭발 시점
+	ULT_DAMAGE_BURST = 10,    -- + 10 = 총 55
+	ULT_RADIUS = 16,
+	ULT_DURATION = 1.0,
+	ULT_INVINCIBLE = 0.90,    -- 궁극기 시전 중 무적
+	ULT_KNOCKBACK = 70,
+
+	-- 궁극기 게이지 충전량
+	ULT_GAIN_PER_DMG = 1.0,   -- 준 데미지 1당 1%
+	ULT_GAIN_PARRY = 30,      -- 완벽 패링 성공
+	ULT_GAIN_KILL = 25,       -- 처치
+	ULT_GAIN_BLOCK = 5,       -- 방패로 막기
+	ULT_GAIN_BLOCK_ATTACKER = 2,
+
+	-- 처치 보상
+	GOLD_MIN = 25,
+	GOLD_MAX = 40,
+
+	-- 연습용 검투사 봇 (GladiatorBot)
+	BOT_COUNT = 2,
+	BOT_HP = 100,
+	BOT_DAMAGE_LIGHT = 12,
+	BOT_DAMAGE_HEAVY = 28,
+	BOT_TELEGRAPH_LIGHT = 0.40, -- 빨강/주황 글로우 경고 시간 (약공)
+	BOT_TELEGRAPH_HEAVY = 0.55, -- 강공 경고 (더 길고 더 진한 빨강)
+	BOT_RECOVER = 0.50,
+	BOT_COOLDOWN = 0.90,
+	BOT_ATTACK_RANGE = 8.0,
+	BOT_WALK_SPEED = 13,
+	BOT_AGGRO_RANGE = 95,
+	BOT_RESPAWN = 3.0,
+	BOT_BLOCK_CHANCE = 0.30,      -- 공격이 끝난 뒤 가끔 방패를 올린다 (강공 가드 브레이크 연습)
+	BOT_BLOCK_TIME = 1.5,
+	BOT_BLOCK_INTERVAL_MIN = 5.0,
+
+	HIT_MARGIN = 2.5,             -- 몸통 반지름 보정
+	REGEN_DELAY = 5.0,
+	REGEN_RATE = 7,
+	STATE_INTERVAL = 0.1,
+}
+
+local GOLD = Color3.fromRGB(212, 175, 55)
+local BRONZE = Color3.fromRGB(176, 118, 52)
+local STEEL = Color3.fromRGB(222, 228, 236)
+local LEATHER = Color3.fromRGB(92, 58, 34)
+local CRIMSON = Color3.fromRGB(139, 26, 26)
+local SKIN = Color3.fromRGB(224, 182, 140)
+local GLOW_GOLD = Color3.fromRGB(255, 215, 90)
+local GLOW_ORANGE = Color3.fromRGB(255, 160, 40)
+local GLOW_RED = Color3.fromRGB(255, 70, 40)
+
+local SYSTEM_NAME = &quot;ColosseumArenaSystem&quot;
+local BOT_PREFIX = &quot;검투사 봇&quot;
+
+local function now()
+	return os.clock()
+end
+
+local function flat(v)
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function flatUnit(v, fallback)
+	local f = flat(v)
+	if f.Magnitude &gt; 0.001 then
+		return f.Unit
+	end
+	return fallback or Vector3.new(0, 0, -1)
+end
+
+--==========================================================================
+-- 3. RemoteEvent 만들기 (ReplicatedStorage.ColosseumRemotes)
+--==========================================================================
+local remotesFolder = ReplicatedStorage:FindFirstChild(&quot;ColosseumRemotes&quot;)
+if remotesFolder then
+	remotesFolder:Destroy()
+end
+remotesFolder = Instance.new(&quot;Folder&quot;)
+remotesFolder.Name = &quot;ColosseumRemotes&quot;
+remotesFolder.Parent = ReplicatedStorage
+
+local function makeRemote(name)
+	local r = Instance.new(&quot;RemoteEvent&quot;)
+	r.Name = name
+	r.Parent = remotesFolder
+	return r
+end
+local ActionRemote = makeRemote(&quot;Action&quot;) -- 클라이언트 → 서버 (조작 입력)
+local StateRemote = makeRemote(&quot;State&quot;)   -- 서버 → 클라이언트 (내 HUD 상태 스냅샷)
+local FxRemote = makeRemote(&quot;Fx&quot;)         -- 서버 → 클라이언트 (이펙트/팝업/카메라 쉐이크)
+
+local function broadcast(payload)
+	FxRemote:FireAllClients(payload)
+end
+local function sendTo(c, payload)
+	if c and c.kind == &quot;player&quot; and c.player then
+		FxRemote:FireClient(c.player, payload)
+	end
+end
+
+--==========================================================================
+-- 4. 우리 전용 폴더 &amp; 경기장 바닥/스폰 위치 자동 감지 (사용자 맵은 절대 수정 X)
+--==========================================================================
+local systemFolder = workspace:FindFirstChild(SYSTEM_NAME)
+if systemFolder then
+	local old = {}
+	for _, ch in ipairs(systemFolder:GetChildren()) do
+		old[#old + 1] = ch
+	end
+	for _, ch in ipairs(old) do
+		pcall(function() ch:Destroy() end)
+	end
+else
+	systemFolder = Instance.new(&quot;Folder&quot;)
+	systemFolder.Name = SYSTEM_NAME
+	systemFolder.Parent = workspace
+end
+
+local botsFolder = Instance.new(&quot;Folder&quot;)
+botsFolder.Name = &quot;Bots&quot;
+botsFolder.Parent = systemFolder
+
+local function isInsideSystem(inst)
+	local p = inst
+	while p do
+		if p == systemFolder then return true end
+		p = p.Parent
+	end
+	return false
+end
+
+local ARENA_KEYWORDS = { &quot;colosseum&quot;, &quot;coliseum&quot;, &quot;arena&quot;, &quot;amphithe&quot;, &quot;콜로세움&quot;, &quot;경기장&quot;, &quot;원형&quot;, &quot;검투&quot;, &quot;글라디&quot; }
+
+local function isArenaName(name)
+	local lower = string.lower(tostring(name))
+	for _, kw in ipairs(ARENA_KEYWORDS) do
+		if string.find(lower, kw, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+local function rayFloor(x, z, startY)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { systemFolder }
+	local origin = Vector3.new(x, startY, z)
+	local res = workspace:Raycast(origin, Vector3.new(0, -800, 0), params)
+	if res then
+		return res.Position.Y
+	end
+	return nil
+end
+
+local function findArenaCenter()
+	local bestCenter, bestScore = nil, 0
+	local anyCenter, anyScore = nil, 0
+	local ok, all = pcall(function() return workspace:GetDescendants() end)
+	if not ok or not all then return nil end
+	for _, d in ipairs(all) do
+		if not isInsideSystem(d) and d:IsA(&quot;Model&quot;) then
+			local ok2, c, s = pcall(function() return d:GetBoundingBox() end)
+			if ok2 and c and s then
+				local diag = math.max(s.X, s.Z)
+				local isChar = d:FindFirstChild(&quot;Humanoid&quot;) ~= nil
+				if not isChar and diag &gt;= 8 and diag &lt;= 1500 then
+					if isArenaName(d.Name) then
+						if diag &gt; bestScore then
+							bestScore = diag
+							bestCenter = c.Position
+						end
+					elseif diag &gt;= 24 and diag &lt;= 800 and diag &gt; anyScore then
+						-- 이름이 뭐든(&#x27;Model&#x27; 등) 큰 원형 경기장 모델일 수 있으니 차선책으로 기억
+						anyScore = diag
+						anyCenter = c.Position
+					end
+				end
+			end
+		elseif not isInsideSystem(d) and d:IsA(&quot;BasePart&quot;) and isArenaName(d.Name) then
+			local diag = math.max(d.Size.X, d.Size.Z)
+			if diag &gt;= 8 and diag &lt;= 1500 and diag &gt; bestScore then
+				bestScore = diag
+				bestCenter = d.Position
+			end
+		end
+	end
+	if bestCenter then return bestCenter end
+	return anyCenter
+end
+
+local arenaCenter = Vector3.new(0, 0, 0)
+local arenaSpawnRootPos = Vector3.new(0, 3.5, 0)
+local createdArenaSpawn = false
+local botSpawns = {}
+
+local function setupArena()
+	-- 사용자가 직접 둔 SpawnLocation 이 있으면 그대로 존중
+	local userSpawn = nil
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d:IsA(&quot;SpawnLocation&quot;) and not isInsideSystem(d) then
+			userSpawn = d
+			break
+		end
+	end
+
+	local center = findArenaCenter()
+	local baseX, baseZ = 0, 0
+	local topY = 400
+	if center then
+		baseX, baseZ = center.X, center.Z
+		topY = center.Y + 300
+	elseif userSpawn then
+		baseX, baseZ = userSpawn.Position.X, userSpawn.Position.Z
+		topY = userSpawn.Position.Y + 200
+	end
+
+	-- 바닥 높이 탐색: 중심 + 주변 링 샘플
+	local centerY = rayFloor(baseX, baseZ, topY)
+	local ys = {}
+	local function probe(x, z)
+		local y = rayFloor(x, z, topY)
+		if y then ys[#ys + 1] = y end
+	end
+	probe(baseX, baseZ)
+	for _, r in ipairs({ 5, 9 }) do
+		for i = 0, 7 do
+			local a = (i / 8) * math.pi * 2
+			probe(baseX + math.cos(a) * r, baseZ + math.sin(a) * r)
+		end
+	end
+	if #ys == 0 then
+		centerY = rayFloor(baseX, baseZ, baseZ + 600) -- 최후의 수단 (아주 높은 곳에서)
+		if centerY then ys[1] = centerY end
+	end
+
+	local floorY = 0
+	if centerY then
+		local near = {}
+		for _, y in ipairs(ys) do
+			if math.abs(y - centerY) &lt;= 4 then near[#near + 1] = y end
+		end
+		table.sort(near)
+		floorY = near[math.ceil(#near / 2)] or centerY
+	elseif #ys &gt; 0 then
+		table.sort(ys)
+		floorY = ys[math.ceil(#ys / 2)]
+	end
+
+	arenaCenter = Vector3.new(baseX, floorY, baseZ)
+
+	if userSpawn then
+		createdArenaSpawn = false
+		arenaSpawnRootPos = userSpawn.Position + Vector3.new(0, 3.2, 0)
+	else
+		-- 사용자 맵에 SpawnLocation 이 없을 때만: 우리 폴더 안에 투명 스폰 위치를 하나 만든다.
+		-- (사용자 파트·콜로세움 모델은 절대 건드리지 않음)
+		local sp = Instance.new(&quot;SpawnLocation&quot;)
+		sp.Name = &quot;ArenaSpawn&quot;
+		sp.Size = Vector3.new(6, 0.5, 6)
+		sp.CFrame = CFrame.new(baseX, floorY + 0.25, baseZ)
+		sp.Anchored = true
+		sp.CanCollide = false
+		sp.CanTouch = false
+		sp.CanQuery = false
+		sp.Transparency = 1
+		sp.Neutral = true
+		sp.Duration = 0
+		sp.Enabled = true
+		sp.Parent = systemFolder
+		createdArenaSpawn = true
+		arenaSpawnRootPos = Vector3.new(baseX, floorY + 3.5, baseZ)
+	end
+
+	-- 연습 봇 스폰 지점 2곳 (스폰 지점에서 경기장 중앙 쪽으로 10스터드, 좌우 ±6)
+	local base = Vector3.new(arenaSpawnRootPos.X, floorY, arenaSpawnRootPos.Z)
+	local dirToCenter = flat(arenaCenter - base)
+	if dirToCenter.Magnitude &lt; 2 then
+		dirToCenter = Vector3.new(0, 0, -1)
+	else
+		dirToCenter = dirToCenter.Unit
+	end
+	local perp = Vector3.new(-dirToCenter.Z, 0, dirToCenter.X)
+	botSpawns = {}
+	local sideSigns = { 1, -1 }
+	for i = 1, CONFIG.BOT_COUNT do
+		local sign = sideSigns[((i - 1) % 2) + 1]
+		local cand = base + dirToCenter * 10 + perp * (6 * sign)
+		local fy = rayFloor(cand.X, cand.Z, floorY + 40)
+		local pos
+		if fy and math.abs(fy - floorY) &lt;= 6 then
+			pos = Vector3.new(cand.X, fy + 3.05, cand.Z)
+		else
+			pos = Vector3.new(base.X + 5 * sign, floorY + 3.05, base.Z + 5)
+		end
+		local facePos = Vector3.new(base.X, pos.Y, base.Z)
+		if flat(facePos - pos).Magnitude &lt; 0.5 then
+			facePos = pos + dirToCenter
+		end
+		botSpawns[i] = CFrame.lookAt(pos, facePos)
+	end
+end
+
+local okArena, arenaErr = pcall(setupArena)
+if not okArena then
+	warn(&quot;[Colosseum] 경기장 위치 감지 실패, 기본값 사용: &quot; .. tostring(arenaErr))
+	arenaCenter = Vector3.new(0, 0, 0)
+	arenaSpawnRootPos = Vector3.new(0, 3.5, 0)
+	botSpawns = {
+		CFrame.lookAt(Vector3.new(6, 3.05, 10), Vector3.new(0, 3.05, 0)),
+		CFrame.lookAt(Vector3.new(-6, 3.05, 10), Vector3.new(0, 3.05, 0)),
+	}
+end
+
+--==========================================================================
+-- 5. 무기(글라디우스 검 + 로마 방패) 부착 — R6 / R15 모두 호환
+--==========================================================================
+local function gearPart(name, size, cframe, color, material, parent, transparency)
+	local p = Instance.new(&quot;Part&quot;)
+	p.Name = name
+	p.Size = size
+	p.CFrame = cframe
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Color = color
+	p.Material = material
+	if transparency then p.Transparency = transparency end
+	p.Parent = parent
+	return p
+end
+
+local function weldTo(part, target)
+	local w = Instance.new(&quot;WeldConstraint&quot;)
+	w.Name = &quot;GearWeld_&quot; .. part.Name
+	w.Part0 = target
+	w.Part1 = part
+	w.Parent = part
+	return w
+end
+
+local function findLimb(character, rigType)
+	local right, left
+	if rigType == &quot;R15&quot; then
+		right = character:FindFirstChild(&quot;RightHand&quot;) or character:FindFirstChild(&quot;Right Lower Arm&quot;) or character:FindFirstChild(&quot;RightUpperArm&quot;)
+		left = character:FindFirstChild(&quot;LeftHand&quot;) or character:FindFirstChild(&quot;Left Lower Arm&quot;) or character:FindFirstChild(&quot;LeftUpperArm&quot;)
+	else
+		right = character:FindFirstChild(&quot;Right Arm&quot;) or character:FindFirstChild(&quot;RightHand&quot;)
+		left = character:FindFirstChild(&quot;Left Arm&quot;) or character:FindFirstChild(&quot;LeftHand&quot;)
+	end
+	return right, left
+end
+
+local function attachGear(character, humanoid)
+	if not character then return nil end
+	local existing = character:FindFirstChild(&quot;GladiatorGear&quot;)
+	if existing then existing:Destroy() end
+	if not character:FindFirstChild(&quot;RightHand&quot;) and not character:FindFirstChild(&quot;Right Arm&quot;) then
+		return nil
+	end
+	local rigType = &quot;R6&quot;
+	if (humanoid and humanoid.RigType == Enum.HumanoidRigType.R15) or character:FindFirstChild(&quot;UpperTorso&quot;) or character:FindFirstChild(&quot;RightHand&quot;) then
+		rigType = &quot;R15&quot;
+	end
+	local rightHand, leftHand = findLimb(character, rigType)
+	if not rightHand or not leftHand then
+		return nil
+	end
+
+	local gear = Instance.new(&quot;Model&quot;)
+	gear.Name = &quot;GladiatorGear&quot;
+	local handY = (rigType == &quot;R15&quot;) and -0.05 or -0.75
+
+	-- ── 글라디우스 검 (오른손) ── 검날 방향 = -Z
+	local S = rightHand.CFrame * CFrame.new(0, handY, -0.12)
+	local swordParts = {}
+	local grip = gearPart(&quot;Grip&quot;, Vector3.new(0.17, 0.17, 0.8), S * CFrame.new(0, 0, 0.12), LEATHER, Enum.Material.Leather, gear)
+	local pommel = gearPart(&quot;Pommel&quot;, Vector3.new(0.3, 0.3, 0.24), S * CFrame.new(0, 0, 0.62), GOLD, Enum.Material.Foil, gear)
+	local guard = gearPart(&quot;Guard&quot;, Vector3.new(0.74, 0.24, 0.16), S * CFrame.new(0, 0, -0.3), GOLD, Enum.Material.Foil, gear)
+	local blade = gearPart(&quot;Blade&quot;, Vector3.new(0.2, 0.09, 2.3), S * CFrame.new(0, 0, -1.52), STEEL, Enum.Material.Metal, gear)
+	local tip = gearPart(&quot;BladeTip&quot;, Vector3.new(0.14, 0.07, 0.42), S * CFrame.new(0, 0, -2.86), STEEL, Enum.Material.Metal, gear)
+	local rune = gearPart(&quot;GoldenFuller&quot;, Vector3.new(0.065, 0.11, 1.9), S * CFrame.new(0, 0, -1.5), GLOW_GOLD, Enum.Material.Neon, gear, 0.3)
+	swordParts = { grip, pommel, guard, blade, tip, rune }
+	for _, sp in ipairs(swordParts) do
+		weldTo(sp, rightHand)
+	end
+
+	-- ── 로마 방패 (왼손) ── 큰 사각 스쿠툼 + 금테 + 중앙 보스
+	local SH = leftHand.CFrame * CFrame.new(0, handY, -0.32) * CFrame.Angles(-0.85, 0, 0)
+	local board = gearPart(&quot;ShieldBoard&quot;, Vector3.new(1.8, 2.4, 0.16), SH, CRIMSON, Enum.Material.Plastic, gear)
+	local rimT = gearPart(&quot;ShieldRimTop&quot;, Vector3.new(2.0, 0.16, 0.22), SH * CFrame.new(0, 1.2, 0), GOLD, Enum.Material.Foil, gear)
+	local rimB = gearPart(&quot;ShieldRimBottom&quot;, Vector3.new(2.0, 0.16, 0.22), SH * CFrame.new(0, -1.2, 0), GOLD, Enum.Material.Foil, gear)
+	local rimL = gearPart(&quot;ShieldRimLeft&quot;, Vector3.new(0.16, 2.42, 0.22), SH * CFrame.new(-0.92, 0, 0), GOLD, Enum.Material.Foil, gear)
+	local rimR = gearPart(&quot;ShieldRimRight&quot;, Vector3.new(0.16, 2.42, 0.22), SH * CFrame.new(0.92, 0, 0), GOLD, Enum.Material.Foil, gear)
+	local stripeH = gearPart(&quot;ShieldStripeH&quot;, Vector3.new(1.8, 0.12, 0.05), SH * CFrame.new(0, 0, -0.1), GOLD, Enum.Material.Foil, gear, 0.15)
+	local stripeV = gearPart(&quot;ShieldStripeV&quot;, Vector3.new(0.12, 2.4, 0.05), SH * CFrame.new(0, 0, -0.1), GOLD, Enum.Material.Foil, gear, 0.15)
+	local boss = gearPart(&quot;ShieldBoss&quot;, Vector3.new(0.22, 0.56, 0.56), SH * CFrame.new(0, 0, -0.12) * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Foil, gear)
+	boss.Shape = Enum.PartType.Cylinder
+	local shieldParts = { board, rimT, rimB, rimL, rimR, stripeH, stripeV, boss }
+	for _, sp in ipairs(shieldParts) do
+		weldTo(sp, leftHand)
+	end
+
+	gear.Parent = character
+	return gear
+end
+
+--==========================================================================
+-- 6. 전투 상태(Combatant) 저장소
+--==========================================================================
+local allList = {}
+local playerCombatants = {}
+local botCombatants = {}
+
+local function addToAll(c)
+	allList[#allList + 1] = c
+end
+local function removeFromAll(c)
+	for i, o in ipairs(allList) do
+		if o == c then
+			table.remove(allList, i)
+			break
+		end
+	end
+end
+
+local function getEnemies(c)
+	local out = {}
+	for _, o in ipairs(allList) do
+		if o ~= c and o.alive and o.character and o.root and o.hp &gt; 0 then
+			if c.kind == &quot;bot&quot; then
+				if o.kind == &quot;player&quot; then out[#out + 1] = o end
+			else
+				out[#out + 1] = o -- 플레이어는 봇 + 다른 플레이어 모두 타격 가능 (PvP 아레나)
+			end
+		end
+	end
+	return out
+end
+
+local function refreshSpeed(c)
+	if not c.humanoid then return end
+	local t = now()
+	local speed
+	if not c.alive then
+		speed = 0
+	elseif t &lt; c.stunnedUntil then
+		speed = 0
+	elseif c.ultActive then
+		speed = 0
+	elseif c.blocking then
+		speed = CONFIG.BLOCK_MOVE_SPEED
+	elseif c.kind == &quot;bot&quot; then
+		speed = CONFIG.BOT_WALK_SPEED
+	else
+		speed = CONFIG.BASE_WALK_SPEED
+	end
+	c.humanoid.WalkSpeed = speed
+end
+
+local function buildSnapshot(c)
+	local t = now()
+	local dashCd = c.dashCdUntil - t
+	if dashCd &lt; 0 then dashCd = 0 end
+	local stunned = c.stunnedUntil - t
+	if stunned &lt; 0 then stunned = 0 end
+	local invuln = c.invincibleUntil - t
+	if invuln &lt; 0 then invuln = 0 end
+	local dashing = c.dashUntil - t
+	if dashing &lt; 0 then dashing = 0 end
+	return {
+		hp = c.hp,
+		maxHp = c.maxHp,
+		ult = c.ult,
+		ultMax = CONFIG.ULT_COST,
+		kills = c.kills or 0,
+		streak = c.streak or 0,
+		gold = c.gold or 0,
+		dashCd = dashCd,
+		dashCdMax = CONFIG.DASH_COOLDOWN,
+		stunned = stunned,
+		blocking = c.blocking == true,
+		invuln = invuln,
+		dashing = dashing,
+		ultActive = c.ultActive == true,
+		alive = c.alive == true,
+		comboStage = c.comboStage or 0,
+	}
+end
+
+local function fireState(c)
+	if c and c.kind == &quot;player&quot; and c.player then
+		StateRemote:FireClient(c.player, buildSnapshot(c))
+	end
+end
+
+local function addUlt(c, amount, force)
+	if c.ultActive and not force then return end
+	c.ult = math.clamp(c.ult + amount, 0, CONFIG.ULT_COST)
+end
+
+--==========================================================================
+-- 7. DataStore (전부 pcall — 미게시 스튜디오에서도 에러 0개)
+--==========================================================================
+local profileStore = nil
+do
+	local ok, store = pcall(function()
+		return DataStoreService:GetDataStore(&quot;ColosseumArena_v1&quot;)
+	end)
+	if ok and store then profileStore = store end
+end
+
+local saveDebounce = {}
+local lastSaveError = nil
+
+local function loadProfile(player)
+	local data = nil
+	if profileStore then
+		local ok, res = pcall(function()
+			return profileStore:GetAsync(&quot;p_&quot; .. tostring(player.UserId))
+		end)
+		if ok and type(res) == &quot;table&quot; then
+			data = res
+		end
+	end
+	data = data or {}
+	return {
+		kills = tonumber(data.kills) or 0,
+		gold = tonumber(data.gold) or 0,
+		bestStreak = tonumber(data.bestStreak) or 0,
+	}
+end
+
+local function saveProfile(player)
+	local c = playerCombatants[player]
+	if not c or not profileStore then return end
+	local payload = { kills = c.kills or 0, gold = c.gold or 0, bestStreak = c.bestStreak or 0 }
+	local ok, err = pcall(function()
+		profileStore:SetAsync(&quot;p_&quot; .. tostring(player.UserId), payload)
+	end)
+	if not ok then
+		lastSaveError = tostring(err)
+	end
+end
+
+local function scheduleSave(player)
+	if not player or saveDebounce[player] then return end
+	saveDebounce[player] = true
+	task.delay(6, function()
+		saveDebounce[player] = nil
+		saveProfile(player)
+	end)
+end
+
+--==========================================================================
+-- 8. 데미지 / 스턴 / 넉백 / 사망 처리
+--==========================================================================
+local handleDeath -- forward
+local applyStun
+local refreshBotTag
+
+local function applyKnockback(c, dir, power, upPower)
+	local d = flatUnit(dir, Vector3.new(0, 0, -1))
+	local vel = d * power + Vector3.new(0, upPower or 0, 0)
+	if c.kind == &quot;bot&quot; then
+		if c.root then
+			c.root.AssemblyLinearVelocity = vel
+		end
+	else
+		sendTo(c, { type = &quot;knockback&quot;, velocity = vel })
+	end
+end
+
+local function applyDamage(target, amount, meta)
+	local t = now()
+	if not target.alive then return 0, &quot;dead&quot; end
+	if t &lt; target.invincibleUntil then return 0, &quot;dodged&quot; end
+	if not amount or amount &lt;= 0 then return 0, &quot;none&quot; end
+	target.hp = math.max(0, target.hp - amount)
+	target.lastDamagedAt = t
+	if meta and meta.source and meta.source ~= target then
+		target.lastAttacker = meta.source
+		target.lastAttackAt = t
+	end
+	if target.kind == &quot;player&quot; then
+		sendTo(target, { type = &quot;hurt&quot;, amount = amount })
+	end
+	if target.kind == &quot;bot&quot; and target.hpFill then
+		target.hpFill.Size = UDim2.new(math.clamp(target.hp / target.maxHp, 0, 1), 0, 1, 0)
+	end
+	if target.hp &lt;= 0 then
+		handleDeath(target, meta and meta.source)
+		return amount, &quot;killed&quot;
+	end
+	if target.humanoid then
+		target.humanoid.Health = target.hp
+	end
+	fireState(target)
+	return amount, &quot;hit&quot;
+end
+
+applyStun = function(c, duration, reason)
+	local t = now()
+	c.stunnedUntil = t + duration
+	c.blocking = false
+	c.parryUntil = 0
+	c.attack = nil
+	c.comboStage = 0
+	c.dashUntil = 0
+	refreshSpeed(c)
+	if c.kind == &quot;bot&quot; then
+		if c.humanoid and c.root then
+			c.humanoid:MoveTo(c.root.Position)
+		end
+		if c.ai then c.ai.walking = false end
+		if c.glow then c.glow.Transparency = 1 end
+		refreshBotTag(c)
+	end
+	broadcast({ type = &quot;stun&quot;, caster = c.character, duration = duration, reason = reason })
+	fireState(c)
+end
+
+handleDeath = function(victim, killer)
+	if victim.deathHandled then return end
+	victim.deathHandled = true
+	local t = now()
+	victim.alive = false
+	victim.hp = 0
+	victim.attack = nil
+	victim.blocking = false
+	victim.parryUntil = 0
+	victim.dashUntil = 0
+	victim.stunnedUntil = 0
+	victim.ultActive = false
+	if victim.humanoid then
+		victim.humanoid.Health = 0
+	end
+	refreshSpeed(victim)
+	if victim.kind == &quot;bot&quot; and victim.hpFill then
+		victim.hpFill.Size = UDim2.new(0, 0, 1, 0)
+	end
+
+	if killer and killer ~= victim and killer.kind == &quot;player&quot; and killer.player then
+		local gold = math.random(CONFIG.GOLD_MIN, CONFIG.GOLD_MAX)
+		killer.kills = (killer.kills or 0) + 1
+		killer.streak = (killer.streak or 0) + 1
+		if killer.streak &gt; (killer.bestStreak or 0) then
+			killer.bestStreak = killer.streak
+		end
+		killer.gold = (killer.gold or 0) + gold
+		addUlt(killer, CONFIG.ULT_GAIN_KILL, true)
+		sendTo(killer, {
+			type = &quot;popup&quot;,
+			key = &quot;kill&quot;,
+			value = gold,
+			victimName = victim.displayName or victim.name,
+		})
+		broadcast({ type = &quot;kill&quot;, killer = killer.character, victim = victim.character, name = victim.displayName or victim.name })
+		fireState(killer)
+		scheduleSave(killer.player)
+	end
+
+	if victim.kind == &quot;player&quot; then
+		victim.streak = 0
+		sendTo(victim, { type = &quot;popup&quot;, key = &quot;death&quot; })
+		broadcast({ type = &quot;death&quot;, victim = victim.character, name = victim.displayName or victim.name })
+		fireState(victim)
+		scheduleSave(victim.player)
+	else
+		victim.pendingRespawnAt = t + CONFIG.BOT_RESPAWN
+		if victim.ai then victim.ai.walking = false end
+		if victim.glow then victim.glow.Transparency = 1 end
+		if victim.statusLabel then victim.statusLabel.Visible = false end
+		broadcast({ type = &quot;botDeath&quot;, caster = victim.character, index = victim.index })
+	end
+end
+
+local function onHumanoidDied(c)
+	if c.deathHandled then return end
+	local t = now()
+	local killer = nil
+	if c.lastAttacker and c.lastAttacker ~= c and (t - (c.lastAttackAt or 0)) &lt;= 6 then
+		killer = c.lastAttacker
+	end
+	handleDeath(c, killer)
+end
+
+--==========================================================================
+-- 9. 공격 판정 (패링 · 가드 브레이크 · 방패 막기 · 일반 피격)
+--==========================================================================
+local function applyHit(attacker, target, hit)
+	local t = now()
+	local dir = flatUnit(hit.dir or (target.root.Position - attacker.root.Position), Vector3.new(0, 0, -1))
+	local pos = target.root.Position + Vector3.new(0, 1.5, 0)
+
+	-- ① 대시 회피(무적) 프레임
+	if t &lt; target.invincibleUntil then
+		broadcast({ type = &quot;dodge&quot;, caster = target.character, pos = pos })
+		sendTo(target, { type = &quot;popup&quot;, key = &quot;dodged&quot; })
+		if attacker.kind == &quot;player&quot; then
+			sendTo(attacker, { type = &quot;popup&quot;, key = &quot;dodged_foe&quot; })
+		end
+		return &quot;dodged&quot;
+	end
+
+	if target.blocking and t &gt;= target.stunnedUntil then
+		-- ② 완벽 패링! (F 누른 직후 0.28초 이내)
+		if t &lt;= target.parryUntil then
+			target.parryUntil = 0
+			addUlt(target, CONFIG.ULT_GAIN_PARRY)
+			local reflect = hit.damage * CONFIG.PARRY_REFLECT
+			applyDamage(attacker, reflect, { source = target, isReflect = true })
+			applyStun(attacker, CONFIG.PARRY_STUN, &quot;parry&quot;)
+			sendTo(target, { type = &quot;popup&quot;, key = &quot;parry&quot;, reflect = reflect })
+			if attacker.kind == &quot;player&quot; then
+				sendTo(attacker, { type = &quot;popup&quot;, key = &quot;parried&quot;, reflect = reflect })
+			end
+			if attacker.root then
+				broadcast({ type = &quot;hit&quot;, pos = attacker.root.Position + Vector3.new(0, 1.5, 0), heavy = false, reflect = true, amount = reflect, caster = attacker.character })
+			end
+			broadcast({ type = &quot;parry&quot;, pos = pos, attacker = attacker.character, target = target.character })
+			broadcast({ type = &quot;shake&quot;, pos = pos, power = 0.6, duration = 0.22 })
+			fireState(target)
+			fireState(attacker)
+			return &quot;parried&quot;
+		end
+
+		-- ③ 강공격은 방패를 깨고 스턴! (가드 브레이크)
+		if hit.kind == &quot;heavy&quot; then
+			target.blocking = false
+			target.parryUntil = 0
+			applyDamage(target, hit.damage, { source = attacker })
+			if target.alive then
+				applyStun(target, CONFIG.HEAVY_GUARD_STUN, &quot;guardbreak&quot;)
+				applyKnockback(target, dir, CONFIG.HEAVY_KNOCKBACK, CONFIG.HEAVY_KNOCKBACK * 0.2)
+			end
+			if attacker.kind == &quot;player&quot; then
+				addUlt(attacker, hit.damage * CONFIG.ULT_GAIN_PER_DMG)
+				sendTo(attacker, { type = &quot;popup&quot;, key = &quot;guardbreak&quot; })
+			end
+			sendTo(target, { type = &quot;popup&quot;, key = &quot;guardbreak_self&quot; })
+			broadcast({ type = &quot;guardbreak&quot;, pos = pos, caster = target.character })
+			broadcast({ type = &quot;hit&quot;, pos = pos, heavy = true, amount = hit.damage, caster = target.character })
+			fireState(target)
+			fireState(attacker)
+			return &quot;guardbreak&quot;
+		end
+
+		-- ④ 일반 방패 막기: 일반 공격 데미지 75% 경감
+		local dmg = hit.damage * (1 - CONFIG.BLOCK_REDUCTION)
+		addUlt(target, CONFIG.ULT_GAIN_BLOCK)
+		applyDamage(target, dmg, { source = attacker })
+		if target.alive then
+			applyKnockback(target, dir, CONFIG.LIGHT_KNOCKBACK, 0)
+		end
+		if attacker.kind == &quot;player&quot; then
+			addUlt(attacker, CONFIG.ULT_GAIN_BLOCK_ATTACKER)
+		end
+		sendTo(target, { type = &quot;popup&quot;, key = &quot;blocked&quot; })
+		broadcast({ type = &quot;block&quot;, pos = pos, caster = target.character })
+		fireState(target)
+		fireState(attacker)
+		return &quot;blocked&quot;
+	end
+
+	-- ⑤ 그냥 맞았을 때
+	local dealt, res = applyDamage(target, hit.damage, { source = attacker })
+	if target.alive then
+		if hit.kind == &quot;heavy&quot; then
+			applyKnockback(target, dir, CONFIG.HEAVY_KNOCKBACK, CONFIG.HEAVY_KNOCKBACK * 0.2)
+		else
+			applyKnockback(target, dir, CONFIG.LIGHT_KNOCKBACK, 4)
+		end
+	end
+	if attacker.kind == &quot;player&quot; and attacker.alive then
+		addUlt(attacker, dealt * CONFIG.ULT_GAIN_PER_DMG)
+		sendTo(attacker, { type = &quot;hitConfirm&quot;, heavy = hit.kind == &quot;heavy&quot; })
+	end
+	if target.alive then
+		sendTo(target, { type = &quot;hitSelf&quot;, heavy = hit.kind == &quot;heavy&quot; })
+	end
+	broadcast({ type = &quot;hit&quot;, pos = pos, heavy = hit.kind == &quot;heavy&quot;, amount = hit.damage, caster = target.character })
+	fireState(target)
+	fireState(attacker)
+	if res == &quot;killed&quot; then return &quot;killed&quot; end
+	return &quot;hit&quot;
+end
+
+local function resolveAttackHit(c, kind, stage)
+	local t = now()
+	if not c.alive or not c.root or not c.character then return end
+	local isHeavy = (kind == &quot;heavy&quot;)
+	local damage, range, coneDot
+	if c.kind == &quot;bot&quot; then
+		damage = isHeavy and CONFIG.BOT_DAMAGE_HEAVY or CONFIG.BOT_DAMAGE_LIGHT
+	else
+		damage = isHeavy and CONFIG.HEAVY_DAMAGE or (CONFIG.LIGHT_DAMAGE[stage] or CONFIG.LIGHT_DAMAGE[1])
+	end
+	range = isHeavy and CONFIG.HEAVY_RANGE or CONFIG.LIGHT_RANGE
+	coneDot = isHeavy and CONFIG.HEAVY_CONE_DOT or CONFIG.LIGHT_CONE_DOT
+
+	local origin = c.root.Position
+	local facing = flatUnit(c.root.CFrame.LookVector, Vector3.new(0, 0, -1))
+	local hitCount = 0
+	for _, target in ipairs(getEnemies(c)) do
+		if target.alive and target.root then
+			local delta = flat(target.root.Position - origin)
+			local dist = delta.Magnitude
+			if dist &lt;= range + CONFIG.HIT_MARGIN then
+				local ok = dist &lt;= 3.2
+				if not ok then
+					local d = dist &gt; 0.01 and delta.Unit or facing
+					ok = facing:Dot(d) &gt;= coneDot
+				end
+				if ok then
+					local dir = dist &gt; 0.01 and delta.Unit or facing
+					applyHit(c, target, { kind = kind, stage = stage, damage = damage, dir = dir })
+					hitCount = hitCount + 1
+				end
+			end
+		end
+	end
+	broadcast({ type = &quot;slash&quot;, caster = c.character, kind = kind, stage = stage, hit = hitCount &gt; 0 })
+end
+
+--==========================================================================
+-- 10. 행동 시작 (일반 베기 / 강공 / 막기 / 대시 / 궁극기)
+--==========================================================================
+local function canAct(c, t)
+	if not c.alive or not c.character or not c.root or not c.humanoid then return false end
+	if t &lt; c.stunnedUntil then return false end
+	if c.ultActive then return false end
+	return true
+end
+
+local function startAttack(c, kind)
+	local t = now()
+	if not canAct(c, t) then return false end
+	if c.attack and t &lt; c.attack.endAt then return false end
+	if t &lt; c.dashUntil then return false end
+	if kind == &quot;light&quot; then
+		if t &lt; c.nextLightAt then return false end
+		if t &gt; c.comboExpireAt then c.comboStage = 0 end
+		c.comboStage = (c.comboStage % #CONFIG.LIGHT_DAMAGE) + 1
+		c.attack = {
+			kind = &quot;light&quot;,
+			stage = c.comboStage,
+			startedAt = t,
+			resolveAt = t + CONFIG.LIGHT_WINDUP,
+			endAt = t + CONFIG.LIGHT_WINDUP + CONFIG.LIGHT_RECOVER,
+			resolved = false,
+		}
+		c.nextLightAt = t + CONFIG.LIGHT_COOLDOWN
+		c.comboExpireAt = t + CONFIG.COMBO_RESET
+	elseif kind == &quot;heavy&quot; then
+		if t &lt; c.nextHeavyAt then return false end
+		c.attack = {
+			kind = &quot;heavy&quot;,
+			stage = 1,
+			startedAt = t,
+			resolveAt = t + CONFIG.HEAVY_WINDUP,
+			endAt = t + CONFIG.HEAVY_WINDUP + CONFIG.HEAVY_RECOVER,
+			resolved = false,
+		}
+		c.nextHeavyAt = t + CONFIG.HEAVY_COOLDOWN
+		c.comboStage = 0
+		c.comboExpireAt = 0
+	else
+		return false
+	end
+	c.blocking = false
+	c.parryUntil = 0
+	refreshSpeed(c)
+	broadcast({ type = &quot;swing&quot;, caster = c.character, kind = kind, stage = c.attack.stage })
+	fireState(c)
+	return true
+end
+
+local function setBlocking(c, on)
+	local t = now()
+	if not c.alive or not c.character then return end
+	if on then
+		if t &lt; c.stunnedUntil or c.ultActive then return end
+		if c.attack and t &lt; c.attack.endAt then return end
+		if t &lt; c.dashUntil then return end
+		if c.blocking then return end -- 계속 누르고 있어도 패링 판정은 다시 안 열린다 (떼었다 다시 눌러야 함)
+		c.blocking = true
+		c.parryUntil = (c.kind == &quot;bot&quot;) and 0 or (t + CONFIG.PARRY_WINDOW)
+		refreshSpeed(c)
+		if c.kind == &quot;bot&quot; then refreshBotTag(c) end
+		broadcast({ type = &quot;blockUp&quot;, caster = c.character })
+		fireState(c)
+	else
+		if c.blocking then
+			c.blocking = false
+			c.parryUntil = 0
+			refreshSpeed(c)
+			if c.kind == &quot;bot&quot; then refreshBotTag(c) end
+			fireState(c)
+		end
+	end
+end
+
+local function tryDash(c, dir)
+	local t = now()
+	if not c.alive or not c.character or not c.root or not c.humanoid then return false, &quot;dead&quot; end
+	if t &lt; c.stunnedUntil then return false, &quot;stunned&quot; end
+	if c.ultActive then return false, &quot;busy&quot; end
+	if t &lt; c.dashUntil then return false, &quot;dashing&quot; end
+	if t &lt; c.dashCdUntil then return false, &quot;cooldown&quot; end
+
+	local d = nil
+	if typeof(dir) == &quot;Vector3&quot; and dir.X == dir.X and dir.Z == dir.Z then
+		d = flat(dir)
+	end
+	if not d or d.Magnitude &lt; 0.05 then
+		d = flat(c.root.CFrame.LookVector)
+	end
+	if d.Magnitude &lt; 0.05 then
+		d = Vector3.new(0, 0, -1)
+	end
+	d = d.Unit
+
+	-- 대시는 공격/막기를 끊는다
+	c.attack = nil
+	c.blocking = false
+	c.parryUntil = 0
+	c.comboStage = 0
+	c.dashDir = d
+	c.dashUntil = t + CONFIG.DASH_DURATION
+	c.dashCdUntil = t + CONFIG.DASH_COOLDOWN
+	if t + CONFIG.DASH_INVINCIBLE &gt; c.invincibleUntil then
+		c.invincibleUntil = t + CONFIG.DASH_INVINCIBLE
+	end
+	refreshSpeed(c)
+	broadcast({ type = &quot;dash&quot;, caster = c.character, dir = d })
+	if c.kind == &quot;bot&quot; then
+		c.root.AssemblyLinearVelocity = d * CONFIG.DASH_SPEED + Vector3.new(0, 0, 0)
+		if c.ai then c.ai.walking = false end
+	else
+		sendTo(c, { type = &quot;dashGrant&quot;, dir = d, duration = CONFIG.DASH_DURATION, speed = CONFIG.DASH_SPEED })
+	end
+	fireState(c)
+	return true
+end
+
+local function tryUlt(c)
+	local t = now()
+	if not canAct(c, t) then
+		if c.kind == &quot;player&quot; then
+			sendTo(c, { type = &quot;popup&quot;, key = &quot;cant_act&quot; })
+		end
+		return false
+	end
+	if t &lt; c.dashUntil then return false end
+	if c.ult &lt; CONFIG.ULT_COST then
+		if c.kind == &quot;player&quot; then
+			sendTo(c, { type = &quot;popup&quot;, key = &quot;ult_not_ready&quot; })
+		end
+		return false
+	end
+	c.ult = 0
+	c.attack = nil
+	c.blocking = false
+	c.parryUntil = 0
+	c.comboStage = 0
+	c.ultActive = true
+	c.ultStart = t
+	c.ultEnd = t + CONFIG.ULT_DURATION
+	c.ultHitIndex = 0
+	c.ultBurstDone = false
+	if t + CONFIG.ULT_INVINCIBLE &gt; c.invincibleUntil then
+		c.invincibleUntil = t + CONFIG.ULT_INVINCIBLE
+	end
+	refreshSpeed(c)
+	if c.kind == &quot;bot&quot; and c.humanoid and c.root then
+		c.humanoid:MoveTo(c.root.Position)
+		if c.ai then c.ai.walking = false end
+	end
+	broadcast({ type = &quot;ult&quot;, caster = c.character })
+	broadcast({ type = &quot;shake&quot;, pos = c.root.Position, power = 0.85, duration = 0.5 })
+	sendTo(c, { type = &quot;popup&quot;, key = &quot;ult_cast&quot; })
+	fireState(c)
+	return true
+end
+
+local function applyUltDamage(caster, target, amount)
+	local t = now()
+	if not target.alive or not target.root then return end
+	if t &lt; target.invincibleUntil then
+		broadcast({ type = &quot;dodge&quot;, caster = target.character, pos = target.root.Position + Vector3.new(0, 1.5, 0) })
+		return
+	end
+	local pos = target.root.Position + Vector3.new(0, 1.5, 0)
+	applyDamage(target, amount, { source = caster, isUlt = true })
+	broadcast({ type = &quot;hit&quot;, pos = pos, heavy = true, ult = true, amount = amount, caster = target.character })
+end
+
+local function processUlt(c, t)
+	if not c.ultActive then return end
+	if not c.alive or not c.root then
+		c.ultActive = false
+		return
+	end
+	local origin = c.root.Position
+	-- 5연속 참격
+	while c.ultHitIndex &lt; #CONFIG.ULT_FLURRY_TIMES and t &gt;= c.ultStart + CONFIG.ULT_FLURRY_TIMES[c.ultHitIndex + 1] do
+		c.ultHitIndex = c.ultHitIndex + 1
+		broadcast({ type = &quot;ultSlash&quot;, caster = c.character, index = c.ultHitIndex })
+		for _, target in ipairs(getEnemies(c)) do
+			if target.alive and target.root then
+				local d = flat(target.root.Position - origin).Magnitude
+				if d &lt;= CONFIG.ULT_RADIUS then
+					applyUltDamage(c, target, CONFIG.ULT_DAMAGE_FLURRY)
+				end
+			end
+		end
+	end
+	-- 마무리 폭발
+	if not c.ultBurstDone and t &gt;= c.ultStart + CONFIG.ULT_BURST_TIME then
+		c.ultBurstDone = true
+		broadcast({ type = &quot;ultBurst&quot;, caster = c.character })
+		broadcast({ type = &quot;shake&quot;, pos = origin, power = 1.0, duration = 0.35 })
+		for _, target in ipairs(getEnemies(c)) do
+			if target.alive and target.root then
+				local delta = flat(target.root.Position - origin)
+				if delta.Magnitude &lt;= CONFIG.ULT_RADIUS then
+					applyUltDamage(c, target, CONFIG.ULT_DAMAGE_BURST)
+					if target.alive then
+						applyKnockback(target, flatUnit(delta, Vector3.new(0, 0, -1)), CONFIG.ULT_KNOCKBACK, CONFIG.ULT_KNOCKBACK * 0.25)
+					end
+				end
+			end
+		end
+	end
+	if t &gt;= c.ultEnd then
+		c.ultActive = false
+		c.ultBurstDone = false
+		refreshSpeed(c)
+		fireState(c)
+	end
+end
+
+--==========================================================================
+-- 11. 연습용 검투사 봇 (GladiatorBot) — 모델 제작 / AI / 리스폰
+--==========================================================================
+local function poseMotor(entry, rx, ry, rz)
+	if not entry then return end
+	local motor, base = entry.motor, entry.base
+	if rx == 0 and ry == 0 and rz == 0 then
+		motor.C0 = base
+	else
+		local p = base.Position
+		motor.C0 = CFrame.new(p) * CFrame.Angles(rx, ry, rz) * CFrame.new(-p) * base
+	end
+end
+
+local function findBotMotor(model, wanted)
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA(&quot;Motor6D&quot;) then
+			local n = string.lower(d.Name)
+			n = string.gsub(n, &quot;%s&quot;, &quot;&quot;)
+			if n == wanted then
+				return { motor = d, base = d.C0 }
+			end
+		end
+	end
+	return nil
+end
+
+local function botPart(model, name, size, cframe, color, material, canCollide)
+	local p = Instance.new(&quot;Part&quot;)
+	p.Name = name
+	p.Size = size
+	p.CFrame = cframe
+	p.Anchored = false
+	p.CanCollide = canCollide == true
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Massless = (name ~= &quot;HumanoidRootPart&quot;)
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.Parent = model
+	return p
+end
+
+local function botJoint(name, part0, part1, c0, parent)
+	local m = Instance.new(&quot;Motor6D&quot;)
+	m.Name = name
+	m.Part0 = part0
+	m.Part1 = part1
+	m.C0 = c0
+	m.C1 = CFrame.new(0, 0, 0)
+	m.Parent = parent
+	return m
+end
+
+local function buildBotTag(head, index)
+	local bb = Instance.new(&quot;BillboardGui&quot;)
+	bb.Name = &quot;BotTag&quot;
+	bb.Size = UDim2.new(0, 180, 0, 58)
+	bb.StudsOffset = Vector3.new(0, 2.7, 0)
+	bb.AlwaysOnTop = true
+	bb.MaxDistance = 120
+	bb.Parent = head
+
+	local status = Instance.new(&quot;TextLabel&quot;)
+	status.Name = &quot;Status&quot;
+	status.Size = UDim2.new(1, 0, 0, 20)
+	status.Position = UDim2.new(0, 0, 0, 0)
+	status.BackgroundTransparency = 1
+	status.Font = Enum.Font.Garamond
+	status.TextSize = 18
+	status.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+	status.TextStrokeTransparency = 0.2
+	status.TextColor3 = GLOW_ORANGE
+	status.Text = &quot;&quot;
+	status.Visible = false
+	status.Parent = bb
+
+	local nameLbl = Instance.new(&quot;TextLabel&quot;)
+	nameLbl.Name = &quot;NameLabel&quot;
+	nameLbl.Size = UDim2.new(1, 0, 0, 22)
+	nameLbl.Position = UDim2.new(0, 0, 0, 20)
+	nameLbl.BackgroundTransparency = 1
+	nameLbl.Font = Enum.Font.Garamond
+	nameLbl.TextSize = 17
+	nameLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+	nameLbl.TextStrokeTransparency = 0.25
+	nameLbl.TextColor3 = GOLD
+	nameLbl.Text = &quot;⚔ &quot; .. BOT_PREFIX .. &quot; &quot; .. tostring(index)
+	nameLbl.Parent = bb
+
+	local back = Instance.new(&quot;Frame&quot;)
+	back.Name = &quot;HpBack&quot;
+	back.Size = UDim2.new(1, 0, 0, 10)
+	back.Position = UDim2.new(0, 0, 0, 44)
+	back.BackgroundColor3 = Color3.fromRGB(40, 18, 14)
+	back.BackgroundTransparency = 0.15
+	back.BorderSizePixel = 0
+	back.Parent = bb
+	local backCorner = Instance.new(&quot;UICorner&quot;)
+	backCorner.CornerRadius = UDim.new(0, 3)
+	backCorner.Parent = back
+
+	local fill = Instance.new(&quot;Frame&quot;)
+	fill.Name = &quot;HpFill&quot;
+	fill.Size = UDim2.new(1, 0, 1, 0)
+	fill.BackgroundColor3 = Color3.fromRGB(214, 60, 48)
+	fill.BorderSizePixel = 0
+	fill.Parent = back
+	local fillCorner = Instance.new(&quot;UICorner&quot;)
+	fillCorner.CornerRadius = UDim.new(0, 3)
+	fillCorner.Parent = fill
+
+	return bb, status, fill
+end
+
+local function buildBotModel(bot, index, spawnCF)
+	local model = Instance.new(&quot;Model&quot;)
+	model.Name = &quot;GladiatorBot_&quot; .. tostring(index)
+	local cf = spawnCF or CFrame.new(0, 3.05, 0)
+	local rootCF = cf
+
+	local root = botPart(model, &quot;HumanoidRootPart&quot;, Vector3.new(2, 2, 1), rootCF, Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, false)
+	root.Transparency = 1
+	local torso = botPart(model, &quot;Torso&quot;, Vector3.new(2, 2, 1), rootCF, LEATHER, Enum.Material.Leather, true)
+	local head = botPart(model, &quot;Head&quot;, Vector3.new(1.5, 1.5, 1.5), rootCF * CFrame.new(0, 1.75, 0), SKIN, Enum.Material.SmoothPlastic, false)
+	local rArm = botPart(model, &quot;Right Arm&quot;, Vector3.new(1, 2, 1), rootCF * CFrame.new(1.5, 0, 0), SKIN, Enum.Material.SmoothPlastic, false)
+	local lArm = botPart(model, &quot;Left Arm&quot;, Vector3.new(1, 2, 1), rootCF * CFrame.new(-1.5, 0, 0), SKIN, Enum.Material.SmoothPlastic, false)
+	local rLeg = botPart(model, &quot;Right Leg&quot;, Vector3.new(1, 2, 1), rootCF * CFrame.new(0.5, -2, 0), Color3.fromRGB(70, 45, 30), Enum.Material.Leather, false)
+	local lLeg = botPart(model, &quot;Left Leg&quot;, Vector3.new(1, 2, 1), rootCF * CFrame.new(-0.5, -2, 0), Color3.fromRGB(70, 45, 30), Enum.Material.Leather, false)
+
+	botJoint(&quot;RootJoint&quot;, root, torso, CFrame.new(0, 0, 0), root)
+	botJoint(&quot;Neck&quot;, torso, head, CFrame.new(0, 1.75, 0), torso)
+	botJoint(&quot;Right Shoulder&quot;, torso, rArm, CFrame.new(1.5, 0, 0), torso)
+	botJoint(&quot;Left Shoulder&quot;, torso, lArm, CFrame.new(-1.5, 0, 0), torso)
+	botJoint(&quot;Right Hip&quot;, torso, rLeg, CFrame.new(0.5, -2, 0), torso)
+	botJoint(&quot;Left Hip&quot;, torso, lLeg, CFrame.new(-0.5, -2, 0), torso)
+
+	-- ── 로마 검투사 장식 (헬멧 · 크레스트 · 견갑 · 벨트 · 스커트)
+	local function cosmetic(name, size, relCF, parentPart, color, material)
+		local p = botPart(model, name, size, parentPart.CFrame * relCF, color or BRONZE, material or Enum.Material.Metal, false)
+		weldTo(p, parentPart)
+		return p
+	end
+	cosmetic(&quot;Helmet&quot;, Vector3.new(1.68, 0.78, 1.68), CFrame.new(0, 0.42, 0), head, BRONZE, Enum.Material.Metal)
+	cosmetic(&quot;FaceGuard&quot;, Vector3.new(1.1, 0.42, 0.22), CFrame.new(0, -0.12, -0.74), head, BRONZE, Enum.Material.Metal)
+	cosmetic(&quot;EyeSlit&quot;, Vector3.new(0.72, 0.1, 0.06), CFrame.new(0, 0.08, -0.86), head, Color3.fromRGB(20, 16, 12), Enum.Material.SmoothPlastic)
+	cosmetic(&quot;Crest&quot;, Vector3.new(0.24, 0.5, 1.7), CFrame.new(0, 0.98, 0.04), head, CRIMSON, Enum.Material.SmoothPlastic)
+	cosmetic(&quot;PauldronLeft&quot;, Vector3.new(1.3, 0.5, 1.3), CFrame.new(0, 0.8, 0), lArm, BRONZE, Enum.Material.Metal)
+	cosmetic(&quot;PauldronRight&quot;, Vector3.new(1.15, 0.42, 1.15), CFrame.new(0, 0.82, 0), rArm, BRONZE, Enum.Material.Metal)
+	cosmetic(&quot;ChestPlate&quot;, Vector3.new(1.3, 1.2, 0.1), CFrame.new(0, 0.15, -0.56), torso, GOLD, Enum.Material.Foil)
+	cosmetic(&quot;Belt&quot;, Vector3.new(2.08, 0.3, 1.08), CFrame.new(0, -0.85, 0), torso, GOLD, Enum.Material.Foil)
+	cosmetic(&quot;Skirt&quot;, Vector3.new(2.08, 0.85, 1.08), CFrame.new(0, -1.42, 0), torso, CRIMSON, Enum.Material.Plastic)
+
+	-- ── 경고 글로우 (공격 예비 동작: 주황/빨강 네온)
+	local glow = botPart(model, &quot;TelegraphGlow&quot;, Vector3.new(6.5, 6.5, 6.5), rootCF, GLOW_ORANGE, Enum.Material.Neon, false)
+	glow.Shape = Enum.PartType.Ball
+	glow.Transparency = 1
+	glow.CastShadow = false
+	weldTo(glow, torso)
+
+	-- ── Humanoid
+	local hum = Instance.new(&quot;Humanoid&quot;)
+	hum.Name = &quot;Humanoid&quot;
+	hum.RigType = Enum.HumanoidRigType.R6
+	hum.MaxHealth = CONFIG.BOT_HP
+	hum.Health = CONFIG.BOT_HP
+	hum.WalkSpeed = CONFIG.BOT_WALK_SPEED
+	hum.JumpPower = 0
+	hum.UseJumpPower = true
+	hum.AutoRotate = true
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.NameDisplayDistance = 0
+	hum.BreakJointsOnDeath = false
+	hum.Parent = model
+
+	model.PrimaryPart = root
+	model.Parent = botsFolder
+
+	-- ── 무기(검 + 방패) 부착
+	attachGear(model, hum)
+
+	-- ── 머리 위 이름/체력/상태표시
+	local bb, statusLabel, hpFill = buildBotTag(head, index)
+
+	-- ── 모터 저장 (서버 측 포즈 애니메이션용)
+	bot.motors = {
+		rs = findBotMotor(model, &quot;rightshoulder&quot;),
+		ls = findBotMotor(model, &quot;leftshoulder&quot;),
+		lh = findBotMotor(model, &quot;lefthip&quot;),
+		rh = findBotMotor(model, &quot;righthip&quot;),
+		nk = findBotMotor(model, &quot;neck&quot;),
+	}
+
+	bot.model = model
+	bot.character = model
+	bot.humanoid = hum
+	bot.root = root
+	bot.glow = glow
+	bot.tagGui = bb
+	bot.statusLabel = statusLabel
+	bot.hpFill = hpFill
+	bot.head = head
+	bot.torso = torso
+	return model, hum, root
+end
+
+refreshBotTag = function(bot)
+	if not bot or not bot.statusLabel then return end
+	local t = now()
+	local lbl = bot.statusLabel
+	if not bot.alive then
+		lbl.Visible = false
+		return
+	end
+	if t &lt; bot.stunnedUntil then
+		lbl.Visible = true
+		lbl.Text = &quot;💫 기절!&quot;
+		lbl.TextColor3 = Color3.fromRGB(160, 220, 255)
+	elseif bot.attack and not bot.attack.resolved then
+		lbl.Visible = true
+		if bot.attack.kind == &quot;heavy&quot; then
+			lbl.Text = &quot;⚠️ 강공!!&quot;
+			lbl.TextColor3 = GLOW_RED
+		else
+			lbl.Text = &quot;⚠️ 공격!&quot;
+			lbl.TextColor3 = GLOW_ORANGE
+		end
+	elseif bot.blocking then
+		lbl.Visible = true
+		lbl.Text = &quot;🛡 방어 중&quot;
+		lbl.TextColor3 = Color3.fromRGB(140, 200, 255)
+	else
+		lbl.Visible = false
+	end
+end
+
+local function newBotAI(t)
+	return {
+		nextAttackAt = t + 0.8 + math.random() * 0.8,
+		attackCount = 0,
+		moveAt = 0,
+		walking = false,
+		blockUntil = 0,
+		nextBlockAt = t + 3.0 + math.random() * 3.0,
+	}
+end
+
+local function showTelegraph(bot, heavy, dur)
+	local t = now()
+	if bot.glow then
+		bot.glow.Color = heavy and GLOW_RED or GLOW_ORANGE
+		bot.glow.Transparency = heavy and 0.35 or 0.5
+		bot.glow.Size = heavy and Vector3.new(8.5, 8.5, 8.5) or Vector3.new(6.5, 6.5, 6.5)
+		bot.glowOffAt = t + dur
+	end
+	if bot.statusLabel then
+		bot.statusLabel.Visible = true
+		bot.statusLabel.Text = heavy and &quot;⚠️ 강공!!&quot; or &quot;⚠️ 공격!&quot;
+		bot.statusLabel.TextColor3 = heavy and GLOW_RED or GLOW_ORANGE
+	end
+	broadcast({ type = &quot;telegraph&quot;, caster = bot.character, heavy = heavy, duration = dur })
+end
+
+local function hideTelegraph(bot)
+	if bot.glow then bot.glow.Transparency = 1 end
+	refreshBotTag(bot)
+end
+
+local function startBotAttack(bot, heavy, telegraph)
+	local t = now()
+	local kind = heavy and &quot;heavy&quot; or &quot;light&quot;
+	bot.attack = {
+		kind = kind,
+		stage = 1,
+		startedAt = t,
+		resolveAt = t + telegraph,
+		endAt = t + telegraph + CONFIG.BOT_RECOVER,
+		resolved = false,
+		bot = true,
+	}
+	bot.blocking = false
+	bot.parryUntil = 0
+	refreshSpeed(bot)
+	if bot.ai then bot.ai.walking = false end
+	showTelegraph(bot, heavy, telegraph)
+	broadcast({ type = &quot;swing&quot;, caster = bot.character, kind = kind, stage = 1 })
+end
+
+local function botAfterAttack(bot, t)
+	refreshBotTag(bot)
+	if not bot.alive or t &lt; bot.stunnedUntil then return end
+	local ai = bot.ai
+	if t &gt;= ai.nextBlockAt and math.random() &lt; CONFIG.BOT_BLOCK_CHANCE then
+		ai.blockUntil = t + CONFIG.BOT_BLOCK_TIME
+		ai.nextBlockAt = t + CONFIG.BOT_BLOCK_INTERVAL_MIN + math.random() * 4.0
+		if bot.root then bot.humanoid:MoveTo(bot.root.Position) end
+		setBlocking(bot, true)
+	end
+end
+
+local function findNearestPlayerTarget(bot)
+	local bp = bot.root and bot.root.Position
+	if not bp then return nil, math.huge end
+	local best, bestDist = nil, math.huge
+	for _, o in ipairs(allList) do
+		if o.kind == &quot;player&quot; and o.alive and o.root and o.root.Parent ~= nil then
+			local d = flat(o.root.Position - bp).Magnitude
+			if d &lt; bestDist then
+				bestDist = d
+				best = o
+			end
+		end
+	end
+	return best, bestDist
+end
+
+local function botAI(bot, t)
+	if not bot.alive or not bot.root or not bot.humanoid then return end
+	if t &lt; bot.stunnedUntil then return end
+	local ai = bot.ai
+	if bot.attack then
+		if not bot.attack.resolved then return end
+		return
+	end
+	local target, dist = findNearestPlayerTarget(bot)
+	local bp = bot.root.Position
+	if not target then
+		if ai.walking then
+			bot.humanoid:MoveTo(bp)
+			ai.walking = false
+		end
+		return
+	end
+	local tp = target.root.Position
+	local lookPos = Vector3.new(tp.X, bp.Y, tp.Z)
+	local toLook = lookPos - bp
+	if toLook.Magnitude &gt; 0.5 then
+		local curLook = bot.root.CFrame.LookVector
+		local wantLook = toLook.Unit
+		if flat(curLook):Dot(wantLook) &lt; 0.97 then
+			bot.model:PivotTo(CFrame.lookAt(bp, lookPos))
+		end
+	end
+
+	-- 방패 들고 있던 시간이 끝나면 내린다
+	if bot.blocking and t &gt;= ai.blockUntil then
+		setBlocking(bot, false)
+	end
+
+	if bot.blocking then
+		-- 방어 자세 유지 (제자리)
+		if ai.walking then
+			bot.humanoid:MoveTo(bp)
+			ai.walking = false
+		end
+		return
+	end
+
+	if dist &lt;= CONFIG.BOT_ATTACK_RANGE + 0.3 then
+		if ai.walking then
+			bot.humanoid:MoveTo(bp)
+			ai.walking = false
+		end
+		if t &gt;= ai.nextAttackAt then
+			local heavy = (ai.attackCount % 3 == 2) -- 1,2번째는 약공, 3번째마다 강공
+			ai.attackCount = ai.attackCount + 1
+			local tele = heavy and CONFIG.BOT_TELEGRAPH_HEAVY or CONFIG.BOT_TELEGRAPH_LIGHT
+			startBotAttack(bot, heavy, tele)
+			ai.nextAttackAt = t + tele + CONFIG.BOT_RECOVER + CONFIG.BOT_COOLDOWN + math.random() * 0.5
+		end
+	elseif dist &lt;= CONFIG.BOT_AGGRO_RANGE then
+		if t &gt;= ai.moveAt then
+			bot.humanoid:MoveTo(tp)
+			ai.moveAt = t + 0.2
+			ai.walking = true
+		end
+	end
+end
+
+local function animateBot(bot, t)
+	if not bot.alive or not bot.motors or not bot.humanoid then return end
+	local m = bot.motors
+	local rsx, rsy, rsz, lsx, lsy, lsz, lhx, rhx, nk = 0, 0, 0, 0, 0, 0, 0, 0, 0
+	if t &lt; bot.stunnedUntil then
+		rsx, rsz = -0.4, 0.5
+		lsx, lsz = -0.4, -0.5
+		nk = 0.35 + math.sin(t * 9) * 0.1
+	elseif bot.attack then
+		local atk = bot.attack
+		local tele = atk.resolveAt - atk.startedAt
+		local tp = math.clamp((t - atk.startedAt) / math.max(tele, 0.01), 0, 1)
+		local since = t - atk.resolveAt
+		if atk.kind == &quot;heavy&quot; then
+			if since &lt; 0 then
+				rsx = 0.2 + tp * 2.3
+				rsy = -0.6 * tp
+				rsz = -0.2 * tp
+				lsx = 0.5 * tp
+			else
+				local k = math.clamp(since / 0.4, 0, 1)
+				rsx = 2.5 - k * 2.3
+				rsy = -0.6 + k * 1.1
+				lsx = 0.5 * (1 - k)
+			end
+		else
+			if since &lt; 0 then
+				rsx = 0.2 + tp * 1.9
+				rsy = -0.5 * tp
+			else
+				local k = math.clamp(since / 0.25, 0, 1)
+				rsx = 2.1 - k * 1.75
+				rsy = -0.5 + k * 0.9
+			end
+		end
+	elseif bot.blocking then
+		lsx, lsy, lsz = 0.85, -0.22, -0.15
+		rsx, rsy = 0.3, 0.25
+	elseif bot.ai and bot.ai.walking and bot.humanoid.MoveDirection.Magnitude &gt; 0.1 then
+		local s = math.sin(t * 10)
+		lhx = s * 0.55
+		rhx = -s * 0.55
+		rsx = -s * 0.35 - 0.1
+		lsx = s * 0.35
+	else
+		rsx = math.sin(t * 1.7) * 0.05
+		lsx = 0.1 + math.sin(t * 1.7 + 0.6) * 0.05
+	end
+	poseMotor(m.rs, rsx, rsy, rsz)
+	poseMotor(m.ls, lsx, lsy, lsz)
+	poseMotor(m.lh, lhx, 0, 0)
+	poseMotor(m.rh, rhx, 0, 0)
+	poseMotor(m.nk, nk, 0, 0)
+end
+
+local function respawnBot(bot)
+	local spawnCF = botSpawns[bot.index] or CFrame.new(0, 3.05, 0)
+	if bot.model then
+		pcall(function() bot.model:Destroy() end)
+	end
+	bot.displayName = BOT_PREFIX .. &quot; &quot; .. tostring(bot.index) .. &quot; · GladiatorBot&quot;
+	buildBotModel(bot, bot.index, spawnCF)
+	bot.hp = CONFIG.BOT_HP
+	bot.maxHp = CONFIG.BOT_HP
+	bot.alive = true
+	bot.deathHandled = false
+	bot.processedDeath = false
+	bot.stunnedUntil = 0
+	bot.blocking = false
+	bot.parryUntil = 0
+	bot.invincibleUntil = 0
+	bot.dashUntil = 0
+	bot.dashCdUntil = 0
+	bot.attack = nil
+	bot.pendingRespawnAt = nil
+	bot.lastAttacker = nil
+	bot.lastAttackAt = 0
+	bot.ult = 0
+	bot.ai = newBotAI(now())
+	bot.model.Name = &quot;GladiatorBot_&quot; .. tostring(bot.index)
+	bot.humanoid.Died:Connect(function()
+		onHumanoidDied(bot)
+	end)
+	broadcast({ type = &quot;botSpawn&quot;, caster = bot.character, index = bot.index })
+end
+
+local function spawnAllBots()
+	for i = 1, CONFIG.BOT_COUNT do
+		local bot = {
+			kind = &quot;bot&quot;,
+			index = i,
+			id = &quot;bot_&quot; .. tostring(i),
+			name = BOT_PREFIX .. &quot; &quot; .. tostring(i),
+			displayName = BOT_PREFIX .. &quot; &quot; .. tostring(i) .. &quot; · GladiatorBot&quot;,
+			hp = CONFIG.BOT_HP,
+			maxHp = CONFIG.BOT_HP,
+			alive = false,
+			deathHandled = true,
+			blocking = false,
+			parryUntil = 0,
+			stunnedUntil = 0,
+			invincibleUntil = 0,
+			dashUntil = 0,
+			dashCdUntil = 0,
+			attack = nil,
+			comboStage = 0,
+			comboExpireAt = 0,
+			nextLightAt = 0,
+			nextHeavyAt = 0,
+			ult = 0,
+			ultActive = false,
+			lastDamagedAt = 0,
+			lastAttacker = nil,
+			lastAttackAt = 0,
+			ai = newBotAI(now()),
+		}
+		botCombatants[i] = bot
+		addToAll(bot)
+		respawnBot(bot)
+	end
+end
+
+--==========================================================================
+-- 12. 플레이어 연결 / 캐릭터 바인딩
+--==========================================================================
+local function bindPlayerCharacter(c, character)
+	local humanoid = character:WaitForChild(&quot;Humanoid&quot;, 10)
+	local root = character:WaitForChild(&quot;HumanoidRootPart&quot;, 10)
+	if not humanoid or not root then return end
+
+	c.character = character
+	c.humanoid = humanoid
+	c.root = root
+	c.alive = true
+	c.hp = CONFIG.MAX_HP
+	c.maxHp = CONFIG.MAX_HP
+	c.deathHandled = false
+	c.processedDeath = false
+	c.blocking = false
+	c.parryUntil = 0
+	c.stunnedUntil = 0
+	c.invincibleUntil = 0
+	c.attack = nil
+	c.comboStage = 0
+	c.comboExpireAt = 0
+	c.nextLightAt = 0
+	c.nextHeavyAt = 0
+	c.dashUntil = 0
+	c.dashCdUntil = 0
+	c.ultActive = false
+	c.lastDamagedAt = 0
+	c.lastAttacker = nil
+	c.lastAttackAt = 0
+
+	humanoid.MaxHealth = CONFIG.MAX_HP
+	humanoid.Health = CONFIG.MAX_HP
+	humanoid.WalkSpeed = CONFIG.BASE_WALK_SPEED
+
+	-- 우리가 스폰 위치를 만들었을 때만: 캐릭터가 너무 멀리 스폰되면 안전한 경기장 자리로 보정
+	if createdArenaSpawn and c.root then
+		local cur = c.root.Position
+		if flat(cur - arenaSpawnRootPos).Magnitude &gt; 30 then
+			pcall(function()
+				character:PivotTo(CFrame.new(arenaSpawnRootPos))
+			end)
+		end
+	end
+
+	attachGear(character, humanoid)
+
+	humanoid.Died:Connect(function()
+		onHumanoidDied(c)
+	end)
+
+	fireState(c)
+	sendTo(c, { type = &quot;welcome&quot; })
+end
+
+local function onCharacterAdded(c, character)
+	local ok, err = pcall(function()
+		bindPlayerCharacter(c, character)
+	end)
+	if not ok then
+		warn(&quot;[Colosseum] 캐릭터 바인딩 오류: &quot; .. tostring(err))
+	end
+end
+
+local function onPlayerAdded(player)
+	if playerCombatants[player] then return end
+	local profile = loadProfile(player)
+	local c = {
+		kind = &quot;player&quot;,
+		id = &quot;p_&quot; .. tostring(player.UserId),
+		player = player,
+		name = player.Name,
+		displayName = player.DisplayName or player.Name,
+		hp = CONFIG.MAX_HP,
+		maxHp = CONFIG.MAX_HP,
+		alive = false,
+		deathHandled = true,
+		blocking = false,
+		parryUntil = 0,
+		stunnedUntil = 0,
+		invincibleUntil = 0,
+		dashUntil = 0,
+		dashCdUntil = 0,
+		attack = nil,
+		comboStage = 0,
+		comboExpireAt = 0,
+		nextLightAt = 0,
+		nextHeavyAt = 0,
+		ult = 0,
+		kills = profile.kills or 0,
+		gold = profile.gold or 0,
+		streak = 0,
+		bestStreak = profile.bestStreak or 0,
+		ultActive = false,
+		lastDamagedAt = 0,
+		lastAttacker = nil,
+		lastAttackAt = 0,
+	}
+	playerCombatants[player] = c
+	addToAll(c)
+
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(c, character)
+	end)
+	player.CharacterRemoving:Connect(function(oldChar)
+		if c.character == oldChar then
+			c.blocking = false
+			c.parryUntil = 0
+			c.attack = nil
+		end
+	end)
+
+	if player.Character then
+		task.spawn(function()
+			onCharacterAdded(c, player.Character)
+		end)
+	end
+	-- 첫 스폰 전에도 HUD 가 기본값으로 뜨도록 한 번 보내둔다
+	task.spawn(function()
+		task.wait(0.5)
+		fireState(c)
+	end)
+end
+
+local function onPlayerRemoving(player)
+	local c = playerCombatants[player]
+	if not c then return end
+	saveProfile(player)
+	playerCombatants[player] = nil
+	removeFromAll(c)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(onPlayerRemoving)
+
+--==========================================================================
+-- 13. 클라이언트 입력 처리
+--==========================================================================
+local ACTION_HANDLERS = {
+	light = function(c) startAttack(c, &quot;light&quot;) end,
+	heavy = function(c) startAttack(c, &quot;heavy&quot;) end,
+	block = function(c) setBlocking(c, true) end,
+	unblock = function(c) setBlocking(c, false) end,
+	dash = function(c, a) tryDash(c, a) end,
+	ult = function(c) tryUlt(c) end,
+	hello = function(c) fireState(c) end,
+	ping = function(c) fireState(c) end,
+}
+
+ActionRemote.OnServerEvent:Connect(function(player, action, a)
+	local c = playerCombatants[player]
+	if not c then return end
+	if type(action) ~= &quot;string&quot; then return end
+	local handler = ACTION_HANDLERS[action]
+	if handler then
+		local ok, err = pcall(handler, c, a)
+		if not ok then
+			warn(&quot;[Colosseum] 액션 오류 (&quot; .. action .. &quot;): &quot; .. tostring(err))
+		end
+	end
+end)
+
+--==========================================================================
+-- 14. 메인 서버 루프 (전투 틱 · 봇 AI · 재생 · 상태 전송)
+--==========================================================================
+local lastBroadcastAt = 0
+local lastBotAnimAt = 0
+
+local function serverTick(dt)
+	local t = now()
+
+	-- ① 공격 판정 / 공격 종료
+	for _, c in ipairs(allList) do
+		if c.alive and c.attack then
+			local atk = c.attack
+			if not atk.resolved and t &gt;= atk.resolveAt then
+				atk.resolved = true
+				if c.kind == &quot;bot&quot; then
+					hideTelegraph(c)
+				end
+				resolveAttackHit(c, atk.kind, atk.stage)
+				refreshBotTag(c)
+			end
+			if c.attack == atk and t &gt;= atk.endAt then
+				c.attack = nil
+				if c.kind == &quot;bot&quot; then
+					refreshSpeed(c)
+					botAfterAttack(c, t)
+				end
+			end
+		end
+
+		-- ② 기절 종료 복구
+		if c.alive and c.stunWasActive and t &gt;= c.stunnedUntil then
+			c.stunWasActive = false
+			refreshSpeed(c)
+			if c.kind == &quot;bot&quot; then refreshBotTag(c) end
+			fireState(c)
+		end
+		if c.alive and t &lt; c.stunnedUntil then
+			c.stunWasActive = true
+		end
+
+		-- ③ 체력 자연 회복 (5초 동안 피격이 없으면 초당 7)
+		if c.alive and c.hp &gt; 0 and c.hp &lt; c.maxHp and (t - (c.lastDamagedAt or 0)) &gt;= CONFIG.REGEN_DELAY then
+			c.hp = math.min(c.maxHp, c.hp + CONFIG.REGEN_RATE * dt)
+			if c.humanoid then c.humanoid.Health = c.hp end
+			if c.kind == &quot;bot&quot; and c.hpFill then
+				c.hpFill.Size = UDim2.new(math.clamp(c.hp / c.maxHp, 0, 1), 0, 1, 0)
+			end
+		end
+
+		-- ④ 궁극기 처리
+		if c.ultActive then
+			processUlt(c, t)
+		end
+	end
+
+	-- ⑤ 봇 AI / 경고 글로우 끄기 / 리스폰
+	for _, bot in ipairs(botCombatants) do
+		if bot.alive then
+			if bot.glow and bot.glowOffAt and t &gt;= bot.glowOffAt then
+				bot.glow.Transparency = 1
+				bot.glowOffAt = nil
+			end
+			botAI(bot, t)
+		elseif bot.pendingRespawnAt and t &gt;= bot.pendingRespawnAt then
+			respawnBot(bot)
+		end
+	end
+
+	-- ⑥ 상태 스냅샷 10Hz 전송 (플레이어)
+	if t - (lastBroadcastAt or 0) &gt;= CONFIG.STATE_INTERVAL then
+		lastBroadcastAt = t
+		for _, c in ipairs(allList) do
+			if c.kind == &quot;player&quot; and c.alive then
+				fireState(c)
+			end
+		end
+	end
+
+	-- ⑦ 봇 포즈 애니메이션 (약 20Hz)
+	if t - (lastBotAnimAt or 0) &gt;= 0.05 then
+		lastBotAnimAt = t
+		for _, bot in ipairs(botCombatants) do
+			if bot.alive then
+				animateBot(bot, t)
+			end
+		end
+	end
+end
+
+--==========================================================================
+-- 15. 시작!
+--==========================================================================
+for _, p in ipairs(Players:GetPlayers()) do
+	task.spawn(function()
+		onPlayerAdded(p)
+	end)
+end
+
+spawnAllBots()
+
+-- 자동 저장 (60초마다)
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for _, p in ipairs(Players:GetPlayers()) do
+			saveProfile(p)
+		end
+	end
+end)
+
+-- 메인 루프
+local tickErrors = 0
+task.spawn(function()
+	while true do
+		local dt = task.wait(0.02)
+		if type(dt) ~= &quot;number&quot; or dt &lt;= 0 or dt &gt; 0.5 then dt = 0.02 end
+		local ok, err = pcall(serverTick, dt)
+		if not ok then
+			tickErrors = tickErrors + 1
+			if tickErrors &lt;= 5 then
+				warn(&quot;[Colosseum] 서버 틱 오류: &quot; .. tostring(err))
+			end
+		end
+	end
+end)
+
+game:BindToClose(function()
+	for _, p in ipairs(Players:GetPlayers()) do
+		saveProfile(p)
+	end
+end)
+</code></pre>
+    </div>
+
+    <div id="client">
+      <div class="codehead">
+        <div><span class="fn">② ColosseumClient</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 1667줄 · 약 54KB</span></div>
+        <button class="copybtn" data-copy="code-client" type="button">📋 클라이언트 코드 복사</button>
+      </div>
+      <pre class="code" tabindex="0"><code id="code-client">--[[
+	⚔️ COLOSSEUM ARENA — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	──────────────────────────────────────────────────────────────────────────
+	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
+	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumClient&quot; 로 하면 끝.
+
+	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
+	■ 담당: 고대 로마풍 HUD (체력·대시 쿨·궁극기 게이지·킬/연승/골드·한/영 전환),
+	        검 휘두르기·방패 들기·기절 포즈(실시간), 3D 검기 호·패링 황금 충격파·피격 스파크·데미지 숫자,
+	        대시 잔상·궁극기 황금 일섬 연출·카메라 쉐이크·효과음
+--]]
+
+local Players = game:GetService(&quot;Players&quot;)
+local ReplicatedStorage = game:GetService(&quot;ReplicatedStorage&quot;)
+local RunService = game:GetService(&quot;RunService&quot;)
+local UserInputService = game:GetService(&quot;UserInputService&quot;)
+local TweenService = game:GetService(&quot;TweenService&quot;)
+
+local player = Players.LocalPlayer
+if not player then return end
+
+local remotes = ReplicatedStorage:WaitForChild(&quot;ColosseumRemotes&quot;, 30)
+if not remotes then return end
+local ActionRemote = remotes:WaitForChild(&quot;Action&quot;, 15)
+local StateRemote = remotes:WaitForChild(&quot;State&quot;, 15)
+local FxRemote = remotes:WaitForChild(&quot;Fx&quot;, 15)
+if not ActionRemote or not StateRemote or not FxRemote then return end
+
+local playerGui = player:WaitForChild(&quot;PlayerGui&quot;, 15)
+if not playerGui then return end
+
+--==========================================================================
+-- 1. 상수 (서버와 같은 타이밍)
+--==========================================================================
+local T = {
+	LIGHT_WINDUP = 0.10,
+	LIGHT_TOTAL = 0.28,
+	LIGHT_CD = 0.35,
+	COMBO_RESET = 1.10,
+	HEAVY_WINDUP = 0.45,
+	HEAVY_TOTAL = 0.90,
+	HEAVY_CD = 1.10,
+	DASH_CD = 2.0,
+	DASH_DURATION = 0.22,
+	DASH_SPEED = 78,
+	ULT_DURATION = 1.0,
+	ULT_CD = 0,
+	PARRY_WINDOW = 0.28,
+}
+
+local GOLD = Color3.fromRGB(212, 175, 55)
+local GOLD_BRIGHT = Color3.fromRGB(255, 226, 120)
+local PARCHMENT = Color3.fromRGB(245, 232, 205)
+local PANEL_BG = Color3.fromRGB(26, 19, 14)
+local PANEL_BG2 = Color3.fromRGB(44, 32, 22)
+local CRIMSON = Color3.fromRGB(160, 34, 30)
+local CYAN = Color3.fromRGB(70, 200, 235)
+local DARK_TEXT = Color3.fromRGB(30, 20, 12)
+local BLACK = Color3.fromRGB(0, 0, 0)
+
+--==========================================================================
+-- 2. 한국어 / English 문자열
+--==========================================================================
+local STR = {
+	ko = {
+		title = &quot;⚔ 콜로세움 검투사&quot;,
+		kills = &quot;⚔ 킬&quot;,
+		streak = &quot;🔥 연승&quot;,
+		gold = &quot;🪙 골드&quot;,
+		hp_fmt = &quot;❤ %d / %d&quot;,
+		dash_name = &quot;⚡ 대시 [Q/Shift]&quot;,
+		dash_ready = &quot;⚡ 대시 준비 완료! [Q/Shift]&quot;,
+		dash_cd_fmt = &quot;⚡ 대시 %.1f초&quot;,
+		ult_name = &quot;궁극기&quot;,
+		ult_fmt = &quot;[X] 궁극기 %d%%&quot;,
+		ult_ready = &quot;⚡ [X] 궁극기 준비 완료!! ⚡&quot;,
+		guide = &quot;좌클릭 베기  ·  우클릭 강공  ·  F 막기/패링  ·  Q/Shift 대시  ·  X 궁극기&quot;,
+		lang_btn = &quot;🌐 EN&quot;,
+		combo_fmt = &quot;연타 ×%d&quot;,
+		status_stun = &quot;💫 기절 %.1f초&quot;,
+		status_block = &quot;🛡 방어 중&quot;,
+		status_invuln = &quot;✨ 무적&quot;,
+		status_ult = &quot;⚔ 궁극기 시전!&quot;,
+		death_title = &quot;☠ 쓰러졌다...&quot;,
+		death_sub = &quot;잠시 후 콜로세움으로 부활합니다&quot;,
+		-- 팝업
+		parry = &quot;⚡ 완벽 패링!&quot;,
+		parry_sub = &quot;반사 %.1f · 상대 1.3초 기절 · 궁극기 +30%%&quot;,
+		parried = &quot;⚡ 패링당했다!&quot;,
+		parried_sub = &quot;반사 피해 %.1f · 1.3초 기절&quot;,
+		guardbreak = &quot;🛡💥 가드 브레이크!&quot;,
+		guardbreak_sub = &quot;강공격으로 방패를 부쉈다!&quot;,
+		guardbreak_self = &quot;💥 방패가 깨졌다!&quot;,
+		guardbreak_self_sub = &quot;강공격에 1초 기절!&quot;,
+		blocked = &quot;🛡 방패로 막음 (-75%)&quot;,
+		dodged = &quot;✨ 회피!&quot;,
+		dodged_foe = &quot;💨 상대가 회피했다&quot;,
+		kill_fmt = &quot;⚔ 처치!  +%s 🪙&quot;,
+		death = &quot;☠ 쓰러졌다...&quot;,
+		ult_cast = &quot;⚔ 황금 일섬!&quot;,
+		ult_cast_sub = &quot;검투사의 분노 — 총 55 피해&quot;,
+		ult_not_ready = &quot;궁극기 게이지가 부족합니다&quot;,
+		cant_act = &quot;지금은 행동할 수 없습니다&quot;,
+		welcome = &quot;⚔ 콜로세움 아레나에 입장!&quot;,
+		stunned = &quot;💫 기절!&quot;,
+	},
+	en = {
+		title = &quot;⚔ COLOSSEUM GLADIATOR&quot;,
+		kills = &quot;⚔ KILLS&quot;,
+		streak = &quot;🔥 STREAK&quot;,
+		gold = &quot;🪙 GOLD&quot;,
+		hp_fmt = &quot;❤ %d / %d&quot;,
+		dash_name = &quot;⚡ DASH [Q/Shift]&quot;,
+		dash_ready = &quot;⚡ DASH READY! [Q/Shift]&quot;,
+		dash_cd_fmt = &quot;⚡ DASH %.1fs&quot;,
+		ult_name = &quot;ULT&quot;,
+		ult_fmt = &quot;[X] ULT %d%%&quot;,
+		ult_ready = &quot;⚡ [X] ULT READY!! ⚡&quot;,
+		guide = &quot;L-Click Slash  ·  R-Click Heavy  ·  F Block/Parry  ·  Q/Shift Dash  ·  X Ultimate&quot;,
+		lang_btn = &quot;🌐 한&quot;,
+		combo_fmt = &quot;COMBO ×%d&quot;,
+		status_stun = &quot;💫 STUNNED %.1fs&quot;,
+		status_block = &quot;🛡 BLOCKING&quot;,
+		status_invuln = &quot;✨ INVINCIBLE&quot;,
+		status_ult = &quot;⚔ ULTIMATE!&quot;,
+		death_title = &quot;☠ YOU FELL...&quot;,
+		death_sub = &quot;Respawning in the Colosseum...&quot;,
+		parry = &quot;⚡ PERFECT PARRY!&quot;,
+		parry_sub = &quot;Reflect %.1f · Foe stunned 1.3s · ULT +30%%&quot;,
+		parried = &quot;⚡ PARRIED!&quot;,
+		parried_sub = &quot;Reflected %.1f · Stunned 1.3s&quot;,
+		guardbreak = &quot;🛡💥 GUARD BREAK!&quot;,
+		guardbreak_sub = &quot;Heavy blow shattered the shield!&quot;,
+		guardbreak_self = &quot;💥 SHIELD BROKEN!&quot;,
+		guardbreak_self_sub = &quot;Stunned for 1s by a heavy blow!&quot;,
+		blocked = &quot;🛡 Blocked (-75%)&quot;,
+		dodged = &quot;✨ DODGE!&quot;,
+		dodged_foe = &quot;💨 Foe dodged&quot;,
+		kill_fmt = &quot;⚔ KILL!  +%s 🪙&quot;,
+		death = &quot;☠ YOU FELL...&quot;,
+		ult_cast = &quot;⚔ GOLDEN FLASH!&quot;,
+		ult_cast_sub = &quot;Gladiator&#x27;s Wrath — 55 damage&quot;,
+		ult_not_ready = &quot;Ultimate gauge is not full&quot;,
+		cant_act = &quot;You cannot act right now&quot;,
+		welcome = &quot;⚔ Welcome to the Colosseum Arena!&quot;,
+		stunned = &quot;💫 STUNNED!&quot;,
+	},
+}
+
+local lang = &quot;ko&quot;
+local function L(key)
+	local t = STR[lang]
+	if t then
+		local v = t[key]
+		if v ~= nil then return v end
+	end
+	local k = STR.ko
+	return (k and k[key]) or tostring(key)
+end
+
+local BIG_KEYS = {
+	parry = true, parried = true, guardbreak = true, guardbreak_self = true,
+	ult_cast = true, death = true, ult_not_ready = true, cant_act = true,
+}
+local POPUP_COLORS = {
+	parry = GOLD_BRIGHT, parried = Color3.fromRGB(255, 130, 110),
+	guardbreak = Color3.fromRGB(255, 170, 60), guardbreak_self = Color3.fromRGB(255, 110, 70),
+	blocked = Color3.fromRGB(140, 200, 255), dodged = Color3.fromRGB(170, 240, 255),
+	dodged_foe = Color3.fromRGB(200, 220, 230), parried = Color3.fromRGB(255, 130, 110),
+	kill = GOLD_BRIGHT, death = Color3.fromRGB(255, 90, 80), ult_cast = GOLD_BRIGHT,
+	ult_not_ready = Color3.fromRGB(200, 190, 170), cant_act = Color3.fromRGB(200, 190, 170),
+	welcome = GOLD_BRIGHT, stunned = Color3.fromRGB(160, 220, 255),
+}
+
+--==========================================================================
+-- 3. HUD 만들기 (고대 로마풍 — 대리석/금테/진홍)
+--==========================================================================
+local gui = Instance.new(&quot;ScreenGui&quot;)
+gui.Name = &quot;ColosseumHUD&quot;
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.DisplayOrder = 20
+if Enum.ZIndexBehavior and Enum.ZIndexBehavior.Sibling then
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+end
+gui.Parent = playerGui
+
+local function new(className, props, parent)
+	local inst = Instance.new(className)
+	if props then
+		for k, v in pairs(props) do
+			if k ~= &quot;Parent&quot; then
+				inst[k] = v
+			end
+		end
+	end
+	if parent then inst.Parent = parent end
+	return inst
+end
+
+local function addStroke(inst, color, thickness, transparency)
+	local st = Instance.new(&quot;UIStroke&quot;)
+	st.Color = color or GOLD
+	st.Thickness = thickness or 2
+	st.Transparency = transparency or 0.1
+	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	st.Parent = inst
+	return st
+end
+local function addCorner(inst, radius)
+	local c = Instance.new(&quot;UICorner&quot;)
+	c.CornerRadius = UDim.new(0, radius or 10)
+	c.Parent = inst
+	return c
+end
+
+-- ── 상단 바: 킬 / 연승 / 골드 + 언어 버튼 ────────────────────────────────
+local topBar = new(&quot;Frame&quot;, {
+	Name = &quot;TopBar&quot;,
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 10),
+	Size = UDim2.new(0, 600, 0, 72),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.12,
+	BorderSizePixel = 0,
+	ZIndex = 10,
+}, gui)
+addStroke(topBar, GOLD, 2.5, 0.12)
+addCorner(topBar, 12)
+
+local function makeStat(idx, captionKey, accent)
+	local stat = new(&quot;Frame&quot;, {
+		Name = &quot;Stat&quot; .. idx,
+		Position = UDim2.new(0, 16 + (idx - 1) * 168, 0, 6),
+		Size = UDim2.new(0, 160, 0, 60),
+		BackgroundTransparency = 1,
+	}, topBar)
+	local cap = new(&quot;TextLabel&quot;, {
+		Name = &quot;Caption&quot;,
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 16,
+		TextColor3 = accent or GOLD,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = L(captionKey),
+	}, stat)
+	local val = new(&quot;TextLabel&quot;, {
+		Name = &quot;Value&quot;,
+		Position = UDim2.new(0, 0, 0, 18),
+		Size = UDim2.new(1, 0, 0, 38),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 32,
+		TextColor3 = PARCHMENT,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = &quot;0&quot;,
+	}, stat)
+	return stat, cap, val
+end
+local _, killsCap, killsValue = makeStat(1, &quot;kills&quot;, Color3.fromRGB(255, 150, 130))
+local _, streakCap, streakValue = makeStat(2, &quot;streak&quot;, Color3.fromRGB(255, 190, 90))
+local _, goldCap, goldValue = makeStat(3, &quot;gold&quot;, GOLD_BRIGHT)
+
+-- 세로 구분선
+for i = 1, 2 do
+	new(&quot;Frame&quot;, {
+		Name = &quot;Divider&quot; .. i,
+		Position = UDim2.new(0, 14 + i * 168, 0, 12),
+		Size = UDim2.new(0, 1, 0, 48),
+		BackgroundColor3 = GOLD,
+		BackgroundTransparency = 0.65,
+		BorderSizePixel = 0,
+	}, topBar)
+end
+
+local langButton = new(&quot;TextButton&quot;, {
+	Name = &quot;LangButton&quot;,
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -12, 0.5, 0),
+	Size = UDim2.new(0, 80, 0, 40),
+	BackgroundColor3 = PANEL_BG2,
+	BorderSizePixel = 0,
+	Font = Enum.Font.Garamond,
+	TextSize = 18,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L(&quot;lang_btn&quot;),
+	AutoButtonColor = true,
+	ZIndex = 11,
+}, topBar)
+addStroke(langButton, GOLD, 2, 0.15)
+addCorner(langButton, 8)
+
+-- ── 하단 패널: 체력 · 대시 · 궁극기 · 조작키 안내 ─────────────────────────
+local bottom = new(&quot;Frame&quot;, {
+	Name = &quot;BottomPanel&quot;,
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -14),
+	Size = UDim2.new(0, 600, 0, 142),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.1,
+	BorderSizePixel = 0,
+	ZIndex = 10,
+}, gui)
+addStroke(bottom, GOLD, 2.5, 0.12)
+addCorner(bottom, 14)
+
+-- 체력 바
+local hpWrap = new(&quot;Frame&quot;, {
+	Name = &quot;HPWrap&quot;,
+	Position = UDim2.new(0, 16, 0, 10),
+	Size = UDim2.new(1, -32, 0, 26),
+	BackgroundColor3 = Color3.fromRGB(62, 16, 14),
+	BorderSizePixel = 0,
+	ZIndex = 11,
+}, bottom)
+addCorner(hpWrap, 7)
+local hpFill = new(&quot;Frame&quot;, {
+	Name = &quot;HPFill&quot;,
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(210, 48, 42),
+	BorderSizePixel = 0,
+	ZIndex = 12,
+}, hpWrap)
+addCorner(hpFill, 7)
+local hpGrad = new(&quot;UIGradient&quot;, {
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 24, 24)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 86, 64)),
+	}),
+	Rotation = 0,
+}, hpFill)
+local hpText = new(&quot;TextLabel&quot;, {
+	Name = &quot;HPText&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.5, 0),
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 18,
+	TextColor3 = Color3.fromRGB(255, 246, 230),
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.25,
+	Text = &quot;❤ 100 / 100&quot;,
+	ZIndex = 13,
+}, hpWrap)
+
+-- 대시 바 (왼쪽)
+local dashWrap = new(&quot;Frame&quot;, {
+	Name = &quot;DashWrap&quot;,
+	Position = UDim2.new(0, 16, 0, 42),
+	Size = UDim2.new(0.44, -6, 0, 28),
+	BackgroundColor3 = Color3.fromRGB(18, 32, 50),
+	BorderSizePixel = 0,
+	ZIndex = 11,
+}, bottom)
+addCorner(dashWrap, 7)
+local dashFill = new(&quot;Frame&quot;, {
+	Name = &quot;DashFill&quot;,
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundColor3 = CYAN,
+	BorderSizePixel = 0,
+	ZIndex = 12,
+}, dashWrap)
+addCorner(dashFill, 7)
+new(&quot;UIGradient&quot;, {
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 120, 170)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 225, 255)),
+	}),
+}, dashFill)
+local dashText = new(&quot;TextLabel&quot;, {
+	Name = &quot;DashText&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.5, 0),
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 16,
+	TextColor3 = Color3.fromRGB(240, 250, 255),
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.25,
+	Text = L(&quot;dash_ready&quot;),
+	ZIndex = 13,
+}, dashWrap)
+
+-- 궁극기 바 (오른쪽)
+local ultWrap = new(&quot;Frame&quot;, {
+	Name = &quot;UltWrap&quot;,
+	Position = UDim2.new(1, -16, 0, 42),
+	AnchorPoint = Vector2.new(1, 0),
+	Size = UDim2.new(0.56, -16, 0, 28),
+	BackgroundColor3 = Color3.fromRGB(48, 32, 12),
+	BorderSizePixel = 0,
+	ZIndex = 11,
+}, bottom)
+local ultStroke = addStroke(ultWrap, GOLD, 1.5, 0.3)
+addCorner(ultWrap, 7)
+local ultFill = new(&quot;Frame&quot;, {
+	Name = &quot;UltFill&quot;,
+	Size = UDim2.new(0, 0, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 200, 60),
+	BorderSizePixel = 0,
+	ZIndex = 12,
+}, ultWrap)
+addCorner(ultFill, 7)
+new(&quot;UIGradient&quot;, {
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(212, 150, 30)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 240, 150)),
+	}),
+}, ultFill)
+local ultText = new(&quot;TextLabel&quot;, {
+	Name = &quot;UltText&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.5, 0),
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 16,
+	TextColor3 = PARCHMENT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.2,
+	Text = &quot;[X] 궁극기 0%&quot;,
+	ZIndex = 13,
+}, ultWrap)
+
+-- 조작키 미니 가이드
+local keyGuide = new(&quot;TextLabel&quot;, {
+	Name = &quot;KeyGuide&quot;,
+	Position = UDim2.new(0, 8, 0, 77),
+	Size = UDim2.new(1, -16, 0, 22),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 15,
+	TextColor3 = Color3.fromRGB(222, 202, 158),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Text = L(&quot;guide&quot;),
+	ZIndex = 12,
+}, bottom)
+
+-- 상태 표시 (기절 / 방어 / 무적 / 궁)
+local statusLabel = new(&quot;TextLabel&quot;, {
+	Name = &quot;StatusLabel&quot;,
+	Position = UDim2.new(0, 8, 0, 100),
+	Size = UDim2.new(1, -16, 0, 24),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 18,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.3,
+	Text = &quot;&quot;,
+	ZIndex = 12,
+}, bottom)
+
+-- ── 연타 표시 ──
+local comboLabel = new(&quot;TextLabel&quot;, {
+	Name = &quot;ComboLabel&quot;,
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -26, 1, -164),
+	Size = UDim2.new(0, 260, 0, 42),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 28,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.3,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	Text = &quot;&quot;,
+	ZIndex = 14,
+}, gui)
+
+-- ── 토스트 (작은 알림: 처치/막음/회피 등) ──
+local toastLabel = new(&quot;TextLabel&quot;, {
+	Name = &quot;Toast&quot;,
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 90),
+	Size = UDim2.new(0, 640, 0, 30),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 22,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.2,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Text = &quot;&quot;,
+	Visible = false,
+	ZIndex = 40,
+}, gui)
+
+-- ── 큼직한 중앙 팝업 (패링! / 가드 브레이크! / 궁극기!) ──
+local bigPopup = new(&quot;TextLabel&quot;, {
+	Name = &quot;BigPopup&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.40, 0),
+	Size = UDim2.new(0, 980, 0, 118),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 72,
+	TextScaled = true,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.15,
+	Text = &quot;&quot;,
+	Visible = false,
+	ZIndex = 60,
+}, gui)
+local subPopup = new(&quot;TextLabel&quot;, {
+	Name = &quot;SubPopup&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.40, 0),
+	Size = UDim2.new(0, 820, 0, 38),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 24,
+	TextColor3 = PARCHMENT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.2,
+	Text = &quot;&quot;,
+	Visible = false,
+	ZIndex = 60,
+}, gui)
+
+-- ── 화면 플래시 (패링 황금 섬광 / 피격 붉은 섬광) ──
+local flash = new(&quot;Frame&quot;, {
+	Name = &quot;Flash&quot;,
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundColor3 = GOLD_BRIGHT,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 70,
+}, gui)
+
+-- ── 사망 오버레이 ──
+local deathOverlay = new(&quot;Frame&quot;, {
+	Name = &quot;DeathOverlay&quot;,
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(8, 4, 4),
+	BackgroundTransparency = 0.45,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 55,
+}, gui)
+local deathTitle = new(&quot;TextLabel&quot;, {
+	Name = &quot;DeathTitle&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.42, 0),
+	Size = UDim2.new(0, 700, 0, 70),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 54,
+	TextColor3 = Color3.fromRGB(255, 96, 80),
+	Text = &quot;☠&quot;,
+	ZIndex = 56,
+}, deathOverlay)
+local deathSub = new(&quot;TextLabel&quot;, {
+	Name = &quot;DeathSub&quot;,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.42, 0),
+	Size = UDim2.new(0, 700, 0, 36),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 24,
+	TextColor3 = PARCHMENT,
+	Text = &quot;&quot;,
+	ZIndex = 56,
+}, deathOverlay)
+
+--==========================================================================
+-- 4. 효과음 (Roblox 기본 내장 사운드 + pcall 폴백)
+--==========================================================================
+local fxFolder = workspace:FindFirstChild(&quot;ColosseumFxLocal&quot;)
+if not fxFolder then
+	fxFolder = Instance.new(&quot;Folder&quot;)
+	fxFolder.Name = &quot;ColosseumFxLocal&quot;
+	fxFolder.Parent = workspace
+end
+
+local SFX = {
+	slash = &quot;rbxasset://sounds/swordslash.wav&quot;,
+	heavy = &quot;rbxasset://sounds/swordlunge.wav&quot;,
+	metal = &quot;rbxasset://sounds/metal.ogg&quot;,
+	unseath = &quot;rbxasset://sounds/unsheath.wav&quot;,
+	ping = &quot;rbxasset://sounds/electronicpingshort.wav&quot;,
+}
+
+local function playSound(soundId, pos, volume, pitch)
+	pcall(function()
+		local host = nil
+		if pos then
+			host = Instance.new(&quot;Part&quot;)
+			host.Name = &quot;SfxHost&quot;
+			host.Size = Vector3.new(0.2, 0.2, 0.2)
+			host.Transparency = 1
+			host.Anchored = true
+			host.CanCollide = false
+			host.CanQuery = false
+			host.CanTouch = false
+			host.CastShadow = false
+			host.CFrame = CFrame.new(pos)
+			host.Parent = fxFolder
+		end
+		local s = Instance.new(&quot;Sound&quot;)
+		s.Name = &quot;GladiatorSfx&quot;
+		s.SoundId = soundId
+		s.Volume = volume or 0.6
+		s.PlaybackSpeed = pitch or 1
+		s.RollOffMaxDistance = 130
+		s.RollOffMinDistance = 10
+		s.Parent = host or (workspace.CurrentCamera or fxFolder)
+		s:Play()
+		task.delay(4, function()
+			if s then pcall(function() s:Destroy() end) end
+			if host then pcall(function() host:Destroy() end) end
+		end)
+	end)
+end
+
+--==========================================================================
+-- 5. 3D 이펙트 도우미
+--==========================================================================
+local function fxPart(name, size, cframe, color, material, transparency)
+	local p = Instance.new(&quot;Part&quot;)
+	p.Name = name
+	p.Size = size
+	p.CFrame = cframe
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Color = color or GOLD_BRIGHT
+	p.Material = material or Enum.Material.Neon
+	p.Transparency = transparency or 0.1
+	p.Parent = fxFolder
+	return p
+end
+
+local function destroyLater(inst, delayT)
+	task.delay(delayT, function()
+		if inst and inst.Parent then
+			pcall(function() inst:Destroy() end)
+		end
+	end)
+end
+
+local function tween(inst, timeT, props, style, dir)
+	local ok = pcall(function()
+		local ti = TweenInfo.new(timeT, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out)
+		local tw = TweenService:Create(inst, ti, props)
+		tw:Play()
+	end)
+	return ok
+end
+
+local function getRoot(character)
+	if character then
+		return character:FindFirstChild(&quot;HumanoidRootPart&quot;)
+	end
+	return nil
+end
+local function getRootPos(character)
+	local r = getRoot(character)
+	if r then return r.Position end
+	return nil
+end
+
+-- 3D 검기 호 (여러 조각이 순서대로 번쩍이며 부채꼴을 그린다)
+local function spawnSlashArc(caster, kind, stage)
+	local root = getRoot(caster)
+	if not root then return end
+	local heavy = (kind == &quot;heavy&quot;)
+	local ult = (kind == &quot;ult&quot;)
+	local look = root.CFrame.LookVector
+	local f = Vector3.new(look.X, 0, look.Z)
+	if f.Magnitude &lt; 0.01 then f = Vector3.new(0, 0, -1) else f = f.Unit end
+	local base = root.CFrame.Position
+	local origin = base + Vector3.new(0, 1.2, 0) + f * 0.8
+	local baseCF = CFrame.lookAt(origin, origin + f)
+
+	local radius = 3.7
+	local segs = 8
+	local arcDeg = 125
+	local color = Color3.fromRGB(255, 240, 200)
+	local thick = 0.3
+	if heavy then
+		radius = 4.8; segs = 12; arcDeg = 155
+		color = Color3.fromRGB(255, 165, 60); thick = 0.42
+	elseif ult then
+		radius = 6.2; segs = 16; arcDeg = 360
+		color = GOLD_BRIGHT; thick = 0.5
+	end
+	local sgn = 1
+	if kind == &quot;light&quot; and stage == 2 then sgn = -1 end
+
+	local segLen = (2 * math.pi * radius * (arcDeg / 360)) / segs * 1.25
+	for i = 1, segs do
+		local p = (i - 1) / math.max(segs - 1, 1)
+		local a = -math.rad(arcDeg / 2) * sgn + sgn * p * math.rad(arcDeg)
+		local px = math.sin(a) * radius
+		local py = math.cos(a) * radius * 0.92
+		local segCF = baseCF * CFrame.new(px, py, -0.5 + math.sin(a) * 0.25) * CFrame.Angles(0, 0, -a * sgn)
+		local part = fxPart(&quot;SlashArc&quot;, Vector3.new(segLen, thick, 0.2), segCF, color, Enum.Material.Neon, 0.1)
+		local d = (i - 1) * 0.012
+		task.delay(d, function()
+			if part and part.Parent then
+				tween(part, heavy and 0.32 or 0.24, { Transparency = 1, Size = Vector3.new(segLen * 1.15, thick * 0.6, 0.2) })
+			end
+		end)
+		destroyLater(part, d + (heavy and 0.4 or 0.3))
+	end
+end
+
+-- 피격 스파크 + 별가루
+local function spawnHitSpark(pos, scale)
+	if not pos then return end
+	local n = 6
+	for i = 1, n do
+		local ang = (i / n) * math.pi * 2 + math.random() * 0.5
+		local el = (math.random() - 0.3) * 1.4
+		local dir = Vector3.new(math.cos(ang), el, math.sin(ang)).Unit
+		local part = fxPart(&quot;HitSpark&quot;, Vector3.new(0.22, 0.22, 0.85 * (scale or 1)), CFrame.lookAt(pos, pos + dir), Color3.fromRGB(255, 235, 170), Enum.Material.Neon, 0.05)
+		tween(part, 0.28, { CFrame = CFrame.lookAt(pos + dir * 3.6 * (scale or 1), pos + dir * 4.6), Transparency = 1 })
+		destroyLater(part, 0.32)
+	end
+	local flashBall = fxPart(&quot;HitFlash&quot;, Vector3.new(1.8, 1.8, 1.8) * (scale or 1), CFrame.new(pos), Color3.fromRGB(255, 250, 220), Enum.Material.Neon, 0.15)
+	flashBall.Shape = Enum.PartType.Ball
+	tween(flashBall, 0.18, { Size = Vector3.new(3.4, 3.4, 3.4) * (scale or 1), Transparency = 1 })
+	destroyLater(flashBall, 0.22)
+end
+
+-- 방패로 막았을 때: 푸른 스파크
+local function spawnBlockSpark(pos)
+	if not pos then return end
+	for i = 1, 5 do
+		local ang = (i / 5) * math.pi * 2
+		local dir = Vector3.new(math.cos(ang), 0.5 + math.sin(ang * 2) * 0.4, math.sin(ang)).Unit
+		local part = fxPart(&quot;BlockSpark&quot;, Vector3.new(0.2, 0.2, 0.7), CFrame.lookAt(pos, pos + dir), Color3.fromRGB(150, 215, 255), Enum.Material.Neon, 0.05)
+		tween(part, 0.25, { CFrame = CFrame.lookAt(pos + dir * 2.8, pos + dir * 3.6), Transparency = 1 })
+		destroyLater(part, 0.3)
+	end
+end
+
+-- 완벽 패링: 황금 충격파 링 2겹 + 별 모양 스파크
+local function spawnParryFx(pos)
+	if not pos then return end
+	for ring = 1, 2 do
+		local p = fxPart(&quot;ParryRing&quot;, Vector3.new(0.3, 2.2, 2.2), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), GOLD_BRIGHT, Enum.Material.Neon, 0.05)
+		p.Shape = Enum.PartType.Cylinder
+		local d = (ring - 1) * 0.07
+		task.delay(d, function()
+			if p and p.Parent then
+				tween(p, 0.45, { Size = Vector3.new(0.18, 15 + ring * 7, 15 + ring * 7), Transparency = 1 })
+			end
+		end)
+		destroyLater(p, d + 0.5)
+	end
+	for i = 1, 10 do
+		local ang = (i / 10) * math.pi * 2
+		local dir = Vector3.new(math.cos(ang), 0.15 + math.abs(math.sin(ang)), math.sin(ang)).Unit
+		local part = fxPart(&quot;ParrySpark&quot;, Vector3.new(0.3, 0.3, 1.1), CFrame.lookAt(pos, pos + dir), GOLD_BRIGHT, Enum.Material.Neon, 0.02)
+		tween(part, 0.34, { CFrame = CFrame.lookAt(pos + dir * 6, pos + dir * 7.5), Transparency = 1 })
+		destroyLater(part, 0.4)
+	end
+	local ball = fxPart(&quot;ParryFlash&quot;, Vector3.new(2.4, 2.4, 2.4), CFrame.new(pos), Color3.fromRGB(255, 248, 200), Enum.Material.Neon, 0.05)
+	ball.Shape = Enum.PartType.Ball
+	tween(ball, 0.2, { Size = Vector3.new(7, 7, 7), Transparency = 1 })
+	destroyLater(ball, 0.25)
+end
+
+-- 가드 브레이크: 주황 충격파 + 부서진 방패 파편
+local function spawnGuardBreakFx(pos)
+	if not pos then return end
+	local ring = fxPart(&quot;GuardBreakRing&quot;, Vector3.new(0.3, 2.4, 2.4), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 130, 50), Enum.Material.Neon, 0.05)
+	ring.Shape = Enum.PartType.Cylinder
+	tween(ring, 0.38, { Size = Vector3.new(0.2, 12, 12), Transparency = 1 })
+	destroyLater(ring, 0.42)
+	for i = 1, 8 do
+		local ang = (i / 8) * math.pi * 2
+		local dir = Vector3.new(math.cos(ang), 0.35 + math.random() * 0.5, math.sin(ang)).Unit
+		local part = fxPart(&quot;ShieldShard&quot;, Vector3.new(0.5, 0.14, 0.5), CFrame.new(pos) * CFrame.Angles(ang, ang * 1.3, ang * 0.7), Color3.fromRGB(190, 50, 40), Enum.Material.Plastic, 0.05)
+		tween(part, 0.45, { CFrame = CFrame.new(pos + dir * 4.5) * CFrame.Angles(ang * 3, ang * 2, ang * 4), Transparency = 1 })
+		destroyLater(part, 0.5)
+	end
+end
+
+-- 회피: 하늘색 물결
+local function spawnDodgeFx(pos)
+	if not pos then return end
+	local ring = fxPart(&quot;DodgeRing&quot;, Vector3.new(0.2, 2, 2), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 230, 255), Enum.Material.Neon, 0.15)
+	ring.Shape = Enum.PartType.Cylinder
+	tween(ring, 0.28, { Size = Vector3.new(0.15, 7, 7), Transparency = 1 })
+	destroyLater(ring, 0.3)
+end
+
+-- 기절: 머리 위 별
+local function spawnStunFx(caster)
+	local root = getRoot(caster)
+	if not root then return end
+	local pos = root.Position + Vector3.new(0, 2.8, 0)
+	local host = fxPart(&quot;StunStarsHost&quot;, Vector3.new(0.1, 0.1, 0.1), CFrame.new(pos), GOLD_BRIGHT, Enum.Material.Neon, 1)
+	local bb = Instance.new(&quot;BillboardGui&quot;)
+	bb.Name = &quot;StunStars&quot;
+	bb.Size = UDim2.new(0, 140, 0, 50)
+	bb.AlwaysOnTop = true
+	bb.Parent = host
+	local lbl = Instance.new(&quot;TextLabel&quot;)
+	lbl.Size = UDim2.new(1, 0, 1, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Font = Enum.Font.Garamond
+	lbl.TextSize = 34
+	lbl.Text = &quot;💫 ✨ 💫&quot;
+	lbl.TextColor3 = Color3.fromRGB(170, 230, 255)
+	lbl.Parent = bb
+	destroyLater(host, 1.4)
+end
+
+-- 궁극기 시작: 거대한 황금 원 + 기둥 광선
+local function spawnUltFx(caster, pos)
+	local ring = fxPart(&quot;UltRing&quot;, Vector3.new(0.4, 4, 4), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), GOLD_BRIGHT, Enum.Material.Neon, 0.05)
+	ring.Shape = Enum.PartType.Cylinder
+	tween(ring, 0.65, { Size = Vector3.new(0.3, 34, 34), Transparency = 1 })
+	destroyLater(ring, 0.7)
+	local beam = fxPart(&quot;UltBeam&quot;, Vector3.new(2.2, 26, 2.2), CFrame.new(pos + Vector3.new(0, 12, 0)), Color3.fromRGB(255, 230, 140), Enum.Material.Neon, 0.25)
+	tween(beam, 0.75, { Transparency = 1, Size = Vector3.new(5, 30, 5) })
+	destroyLater(beam, 0.8)
+	-- 황금 검 5자루가 주위에 원을 그리며 떠오른다
+	for i = 1, 5 do
+		local ang = (i / 5) * math.pi * 2
+		local off = Vector3.new(math.cos(ang) * 5, 3.5, math.sin(ang) * 5)
+		local sword = fxPart(&quot;UltSword&quot;, Vector3.new(0.28, 4.2, 0.28), CFrame.lookAt(pos + off, pos + off + Vector3.new(0, 1, 0)), GOLD_BRIGHT, Enum.Material.Neon, 0.1)
+		tween(sword, 0.8, { CFrame = CFrame.lookAt(pos + off * 1.1 + Vector3.new(0, 3, 0), pos + off * 1.1 + Vector3.new(0, 4, 0)) * CFrame.Angles(math.rad(90), 0, 0), Transparency = 1 })
+		destroyLater(sword, 0.9)
+	end
+end
+
+-- 궁극기 연속 참격: 사방으로 뻗는 황금 칼자국
+local function spawnUltSlashFx(pos, index)
+	local center = pos + Vector3.new(0, 1.4, 0)
+	local baseAng = index * 0.7
+	for i = 1, 3 do
+		local ang = baseAng + i * (math.pi * 2 / 3)
+		local elev = (i - 2) * 0.5 + (index % 2) * 0.4
+		local dir = Vector3.new(math.cos(ang), elev, math.sin(ang)).Unit
+		local start = center - dir * 7
+		local mid = center + dir * 0.5
+		local part = fxPart(&quot;UltSlash&quot;, Vector3.new(0.45, 0.35, 14), CFrame.lookAt(start, start + dir), GOLD_BRIGHT, Enum.Material.Neon, 0.02)
+		part.CFrame = CFrame.lookAt(mid, mid + dir)
+		tween(part, 0.28, { Transparency = 1, Size = Vector3.new(0.45, 0.2, 20) })
+		destroyLater(part, 0.32)
+	end
+end
+
+-- 궁극기 마무리 폭발
+local function spawnUltBurstFx(pos)
+	for ring = 1, 3 do
+		local p = fxPart(&quot;UltBurstRing&quot;, Vector3.new(0.35, 3, 3), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), GOLD_BRIGHT, Enum.Material.Neon, 0.03)
+		p.Shape = Enum.PartType.Cylinder
+		local d = (ring - 1) * 0.08
+		task.delay(d, function()
+			if p and p.Parent then
+				tween(p, 0.55, { Size = Vector3.new(0.25, 30 + ring * 8, 30 + ring * 8), Transparency = 1 })
+			end
+		end)
+		destroyLater(p, d + 0.6)
+	end
+	local ball = fxPart(&quot;UltBurstBall&quot;, Vector3.new(4, 4, 4), CFrame.new(pos + Vector3.new(0, 1.5, 0)), Color3.fromRGB(255, 245, 200), Enum.Material.Neon, 0.05)
+	ball.Shape = Enum.PartType.Ball
+	tween(ball, 0.3, { Size = Vector3.new(20, 20, 20), Transparency = 1 })
+	destroyLater(ball, 0.35)
+end
+
+-- 데미지 숫자 (월드 빌보드)
+local function spawnDamageNumber(pos, amount, isUlt, isReflect)
+	if not pos then return end
+	local rnd = Vector3.new((math.random() - 0.5) * 1.6, math.random() * 0.6 + 0.4, (math.random() - 0.5) * 1.6)
+	local host = fxPart(&quot;DmgHost&quot;, Vector3.new(0.1, 0.1, 0.1), CFrame.new(pos + rnd), GOLD_BRIGHT, Enum.Material.Neon, 1)
+	local bb = Instance.new(&quot;BillboardGui&quot;)
+	bb.Name = &quot;DmgGui&quot;
+	bb.Size = UDim2.new(0, 130, 0, 46)
+	bb.AlwaysOnTop = true
+	bb.Parent = host
+	local lbl = Instance.new(&quot;TextLabel&quot;)
+	lbl.Name = &quot;DmgLabel&quot;
+	lbl.Size = UDim2.new(1, 0, 1, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Font = Enum.Font.Garamond
+	lbl.TextSize = isUlt and 36 or 28
+	lbl.TextColor3 = isReflect and Color3.fromRGB(255, 235, 150) or (isUlt and GOLD_BRIGHT or Color3.fromRGB(255, 246, 225))
+	lbl.TextStrokeColor3 = BLACK
+	lbl.TextStrokeTransparency = 0.15
+	local rounded = math.floor((amount or 0) * 10 + 0.5) / 10
+	local txt
+	if math.abs(rounded - math.floor(rounded + 0.5)) &lt; 0.01 then
+		txt = string.format(&quot;-%d&quot;, math.floor(rounded + 0.5))
+	else
+		txt = string.format(&quot;-%.1f&quot;, rounded)
+	end
+	if isReflect then txt = &quot;⚡ &quot; .. txt end
+	lbl.Text = txt
+	lbl.Parent = bb
+	tween(host, 0.65, { CFrame = CFrame.new(pos + rnd + Vector3.new(0, 2.4, 0)) })
+	destroyLater(host, 0.75)
+end
+
+-- 반투명 대시 잔상
+local function spawnAfterimage(character, color)
+	if not character then return end
+	local parts = character:GetDescendants()
+	local count = 0
+	for _, d in ipairs(parts) do
+		if count &gt; 26 then break end
+		if d:IsA(&quot;BasePart&quot;) and d.Name ~= &quot;HumanoidRootPart&quot; then
+			local tr = d.Transparency
+			if tr &lt; 0.9 then
+				count = count + 1
+				local g = Instance.new(&quot;Part&quot;)
+				g.Name = &quot;Afterimage&quot;
+				g.Size = d.Size
+				g.CFrame = d.CFrame
+				g.Shape = d.Shape
+				g.Anchored = true
+				g.CanCollide = false
+				g.CanQuery = false
+				g.CanTouch = false
+				g.CastShadow = false
+				g.Material = Enum.Material.Neon
+				g.Color = color or Color3.fromRGB(120, 205, 255)
+				g.Transparency = 0.55
+				g.Parent = fxFolder
+				tween(g, 0.3, { Transparency = 1 })
+				destroyLater(g, 0.34)
+			end
+		end
+	end
+end
+
+--==========================================================================
+-- 6. 카메라 쉐이크 / 화면 플래시 / 팝업
+--==========================================================================
+local shake = { active = false, base = nil, power = 0, untilT = 0 }
+local function triggerShake(power, duration)
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local t = os.clock()
+	if not shake.active then
+		shake.base = cam.CFrame
+		shake.active = true
+	end
+	if power &gt; shake.power then shake.power = power end
+	local untilT = t + (duration or 0.2)
+	if untilT &gt; shake.untilT then shake.untilT = untilT end
+end
+
+local function flashScreen(color, startTransparency, duration)
+	flash.BackgroundColor3 = color
+	flash.BackgroundTransparency = startTransparency
+	tween(flash, duration or 0.3, { BackgroundTransparency = 1 })
+end
+
+local bigPopupUntil = 0
+local toastUntil = 0
+
+local function showBigPopup(text, sub, color, duration)
+	bigPopup.Text = text
+	bigPopup.TextColor3 = color or GOLD_BRIGHT
+	bigPopup.TextTransparency = 0
+	bigPopup.Visible = true
+	subPopup.Text = sub or &quot;&quot;
+	subPopup.Visible = (sub ~= nil and sub ~= &quot;&quot;)
+	subPopup.TextTransparency = 0
+	bigPopupUntil = os.clock() + (duration or 1.15)
+end
+
+local function showToast(text, color)
+	toastLabel.Text = text
+	toastLabel.TextColor3 = color or GOLD_BRIGHT
+	toastLabel.TextTransparency = 0
+	toastLabel.Visible = true
+	toastUntil = os.clock() + 1.5
+end
+
+local function handlePopup(fx)
+	local key = fx.key
+	if not key then return end
+	local color = POPUP_COLORS[key] or GOLD_BRIGHT
+	local text = L(key)
+	local sub = nil
+	if key == &quot;parry&quot; then
+		text = L(&quot;parry&quot;)
+		if fx.reflect then
+			sub = string.format(L(&quot;parry_sub&quot;), fx.reflect)
+		end
+	elseif key == &quot;parried&quot; then
+		text = L(&quot;parried&quot;)
+		if fx.reflect then
+			sub = string.format(L(&quot;parried_sub&quot;), fx.reflect)
+		end
+	elseif key == &quot;guardbreak&quot; then
+		text = L(&quot;guardbreak&quot;)
+		sub = L(&quot;guardbreak_sub&quot;)
+	elseif key == &quot;guardbreak_self&quot; then
+		text = L(&quot;guardbreak_self&quot;)
+		sub = L(&quot;guardbreak_self_sub&quot;)
+	elseif key == &quot;ult_cast&quot; then
+		text = L(&quot;ult_cast&quot;)
+		sub = L(&quot;ult_cast_sub&quot;)
+	elseif key == &quot;death&quot; then
+		text = L(&quot;death&quot;)
+		sub = L(&quot;death_sub&quot;)
+	elseif key == &quot;kill&quot; then
+		text = string.format(L(&quot;kill_fmt&quot;), tostring(fx.value or 0))
+	end
+
+	if key == &quot;death&quot; then
+		-- 사망 오버레이로 대신 표시
+		showBigPopup(text, sub, color, 1.6)
+		return
+	end
+	if BIG_KEYS[key] then
+		local dur = 1.15
+		if key == &quot;parry&quot; then dur = 1.05 end
+		if key == &quot;ult_cast&quot; then dur = 1.3 end
+		if key == &quot;ult_not_ready&quot; or key == &quot;cant_act&quot; then dur = 0.9 end
+		showBigPopup(text, sub, color, dur)
+	else
+		showToast(text, color)
+	end
+end
+
+--==========================================================================
+-- 7. 클라이언트 상태 &amp; HUD 갱신
+--==========================================================================
+local state = {
+	hp = 100, maxHp = 100, ult = 0, ultMax = 100, kills = 0, streak = 0, gold = 0,
+	dashCd = 0, dashCdMax = T.DASH_CD, stunned = 0, blocking = false, invuln = 0,
+	dashing = 0, ultActive = false, alive = true, comboStage = 0,
+}
+local dashReadyAt = 0
+local stunUntilLocal = 0
+local invulnUntilLocal = 0
+local comboExpireLocal = 0
+local keyDownF = false
+local character = player.Character
+local localAttack = nil
+local localUlt = nil
+local localDash = nil
+local dashPendingUntil = 0
+
+local function updateHUD(now)
+	-- 체력
+	local maxHp = math.max(state.maxHp or 100, 1)
+	local hpRatio = math.clamp((state.hp or 0) / maxHp, 0, 1)
+	hpFill.Size = UDim2.new(hpRatio, 0, 1, 0)
+	hpText.Text = string.format(L(&quot;hp_fmt&quot;), math.ceil(state.hp or 0), math.floor(maxHp))
+
+	-- 대시
+	local dashRemain = dashReadyAt - now
+	if dashRemain &lt; 0 then dashRemain = 0 end
+	local dashRatio = 1 - math.clamp(dashRemain / T.DASH_CD, 0, 1)
+	dashFill.Size = UDim2.new(dashRatio, 0, 1, 0)
+	if dashRatio &gt;= 0.999 then
+		dashText.Text = L(&quot;dash_ready&quot;)
+		dashFill.BackgroundColor3 = CYAN
+	else
+		dashText.Text = string.format(L(&quot;dash_cd_fmt&quot;), dashRemain)
+		dashFill.BackgroundColor3 = Color3.fromRGB(60, 110, 140)
+	end
+
+	-- 궁극기
+	local ultRatio = math.clamp((state.ult or 0) / 100, 0, 1)
+	ultFill.Size = UDim2.new(ultRatio, 0, 1, 0)
+	if (state.ult or 0) &gt;= 100 and not state.ultActive then
+		ultText.Text = L(&quot;ult_ready&quot;)
+		ultText.TextColor3 = GOLD_BRIGHT
+		ultStroke.Transparency = 0.05 + 0.2 * (0.5 + 0.5 * math.sin(now * 9))
+		ultStroke.Thickness = 3
+	else
+		ultText.Text = string.format(L(&quot;ult_fmt&quot;), math.floor((state.ult or 0) + 0.5))
+		ultText.TextColor3 = PARCHMENT
+		ultStroke.Transparency = 0.3
+		ultStroke.Thickness = 1.5
+	end
+
+	-- 킬 / 연승 / 골드
+	killsValue.Text = tostring(state.kills or 0)
+	streakValue.Text = tostring(state.streak or 0)
+	goldValue.Text = tostring(state.gold or 0)
+
+	-- 연타
+	if (state.comboStage or 0) &gt;= 2 and now &lt; (comboExpireLocal or 0) then
+		comboLabel.Text = string.format(L(&quot;combo_fmt&quot;), state.comboStage)
+	else
+		comboLabel.Text = &quot;&quot;
+	end
+
+	-- 상태 표시줄
+	local tags = {}
+	if now &lt; stunUntilLocal then
+		tags[#tags + 1] = string.format(L(&quot;status_stun&quot;), stunUntilLocal - now)
+	elseif state.ultActive then
+		tags[#tags + 1] = L(&quot;status_ult&quot;)
+	elseif state.blocking then
+		tags[#tags + 1] = L(&quot;status_block&quot;)
+	end
+	if invulnUntilLocal &gt; now then
+		tags[#tags + 1] = L(&quot;status_invuln&quot;)
+	end
+	statusLabel.Text = table.concat(tags, &quot;   ·   &quot;)
+
+	-- 사망 오버레이
+	local dead = (state.alive == false)
+	if deathOverlay.Visible ~= dead then
+		deathOverlay.Visible = dead
+		if dead then
+			deathTitle.Text = L(&quot;death_title&quot;)
+			deathSub.Text = L(&quot;death_sub&quot;)
+		end
+	end
+
+	-- 팝업 페이드
+	if bigPopup.Visible and now &gt; bigPopupUntil then
+		bigPopup.Visible = false
+	end
+	if subPopup.Visible and now &gt; bigPopupUntil then
+		subPopup.Visible = false
+	end
+	if toastLabel.Visible and now &gt; toastUntil then
+		toastLabel.Visible = false
+	end
+end
+
+local function applyLanguage()
+	killsCap.Text = L(&quot;kills&quot;)
+	streakCap.Text = L(&quot;streak&quot;)
+	goldCap.Text = L(&quot;gold&quot;)
+	keyGuide.Text = L(&quot;guide&quot;)
+	langButton.Text = L(&quot;lang_btn&quot;)
+	deathTitle.Text = L(&quot;death_title&quot;)
+	deathSub.Text = L(&quot;death_sub&quot;)
+	updateHUD(os.clock())
+end
+
+langButton.Activated:Connect(function()
+	lang = (lang == &quot;ko&quot;) and &quot;en&quot; or &quot;ko&quot;
+	applyLanguage()
+end)
+langButton.MouseButton1Click:Connect(function()
+	-- Activated 가 없는 환경(터치 등)을 위한 보조 연결
+end)
+
+--==========================================================================
+-- 8. 캐릭터 리그 포즈 (검 휘두르기 · 방패 들기 · 기절 · 대시 · 궁극기)
+--==========================================================================
+local rig = {}
+local smoothPose = { rsx = 0, rsy = 0.08, rsz = 0, lsx = 0.1, lsy = 0, lsz = -0.08, nk = 0, rex = 0, lex = 0 }
+
+local function setupRig(char)
+	rig = { rs = nil, ls = nil, re = nil, le = nil, nk = nil }
+	if not char then return rig end
+	local ok = pcall(function()
+		for _, d in ipairs(char:GetDescendants()) do
+			if d:IsA(&quot;Motor6D&quot;) then
+				local n = string.lower(d.Name)
+				n = string.gsub(n, &quot;%s&quot;, &quot;&quot;)
+				if n == &quot;rightshoulder&quot; then rig.rs = d; rig.rsBase = d.C0
+				elseif n == &quot;leftshoulder&quot; then rig.ls = d; rig.lsBase = d.C0
+				elseif n == &quot;rightelbow&quot; then rig.re = d; rig.reBase = d.C0
+				elseif n == &quot;leftelbow&quot; then rig.le = d; rig.leBase = d.C0
+				elseif n == &quot;neck&quot; then rig.nk = d; rig.nkBase = d.C0
+				end
+			end
+		end
+	end)
+	if not ok then rig = {} end
+	return rig
+end
+
+local function setJoint(motor, base, rx, ry, rz)
+	if not motor or not base then return end
+	if math.abs(rx) &lt; 1e-5 and math.abs(ry) &lt; 1e-5 and math.abs(rz) &lt; 1e-5 then
+		motor.C0 = base
+	else
+		local p = base.Position
+		motor.C0 = CFrame.new(p) * CFrame.Angles(rx, ry, rz) * CFrame.new(-p) * base
+	end
+end
+
+local function clamp01(v)
+	if v &lt; 0 then return 0 end
+	if v &gt; 1 then return 1 end
+	return v
+end
+local function lerp(a, b, t)
+	return a + (b - a) * t
+end
+local function easeOut(t)
+	return 1 - (1 - t) * (1 - t)
+end
+
+local function canActLocal(now)
+	if state.alive == false then return false end
+	if now &lt; stunUntilLocal then return false end
+	if state.ultActive then return false end
+	return true
+end
+
+local function updateRig(dt, now)
+	if not character then return end
+	local tgt = { rsx = 0, rsy = 0.08, rsz = 0, lsx = 0.1, lsy = 0, lsz = -0.08, nk = 0, rex = 0, lex = 0 }
+	local direct = false
+	local stunned = now &lt; stunUntilLocal
+
+	if stunned then
+		tgt.rsx = -0.4; tgt.rsz = 0.55
+		tgt.lsx = -0.4; tgt.lsz = -0.55
+		tgt.nk = 0.35 + math.sin(now * 9) * 0.1
+	elseif localUlt and (now - localUlt.startedAt) &lt; T.ULT_DURATION then
+		direct = true
+		local p = clamp01((now - localUlt.startedAt) / T.ULT_DURATION)
+		if p &lt; 0.5 then
+			local k = easeOut(p / 0.5)
+			tgt.rsx = lerp(0.1, 2.6, k); tgt.rsy = lerp(0.08, -0.5, k); tgt.rsz = lerp(0, -0.2, k)
+			tgt.lsx = lerp(0.1, 2.3, k); tgt.lsy = lerp(0, 0.5, k); tgt.lsz = lerp(0, 0.2, k)
+			tgt.nk = -0.15
+		else
+			local k = easeOut((p - 0.5) / 0.5)
+			tgt.rsx = lerp(2.6, 0.3, k); tgt.rsy = lerp(-0.5, 0.6, k)
+			tgt.lsx = lerp(2.3, 0.35, k); tgt.lsy = lerp(0.5, -0.6, k)
+		end
+	elseif localAttack and (now - localAttack.startedAt) &lt; localAttack.total then
+		direct = true
+		local a = localAttack
+		local el = now - a.startedAt
+		if a.kind == &quot;heavy&quot; then
+			if el &lt; T.HEAVY_WINDUP then
+				local k = el / T.HEAVY_WINDUP
+				tgt.rsx = lerp(0.1, 2.55, k); tgt.rsy = lerp(0.08, -0.75, k); tgt.rsz = lerp(0, -0.25, k)
+				tgt.rex = -0.4 * k; tgt.lsx = lerp(0.1, 0.55, k); tgt.lsz = -0.1
+				tgt.nk = -0.08 * k
+			elseif el &lt; T.HEAVY_WINDUP + 0.11 then
+				local k = easeOut((el - T.HEAVY_WINDUP) / 0.11)
+				tgt.rsx = lerp(2.55, 0.25, k); tgt.rsy = lerp(-0.75, 0.55, k); tgt.rsz = lerp(-0.25, 0.2, k)
+				tgt.rex = lerp(-0.4, 0.1, k); tgt.lsx = lerp(0.55, 0.25, k)
+			else
+				local k = clamp01((el - T.HEAVY_WINDUP - 0.11) / (T.HEAVY_TOTAL - T.HEAVY_WINDUP - 0.11))
+				tgt.rsx = lerp(0.25, 0.1, k); tgt.rsy = lerp(0.55, 0.08, k); tgt.rsz = lerp(0.2, 0, k)
+				tgt.rex = lerp(0.1, 0, k); tgt.lsx = lerp(0.25, 0.1, k)
+			end
+		else
+			local stage = a.stage or 1
+			local sgn = (stage == 2) and -1 or 1
+			local wind = T.LIGHT_WINDUP
+			local endRx, endRy, endRz
+			if stage == 3 then
+				endRx, endRy, endRz = 0.3, 0.08, 0
+			else
+				endRx, endRy, endRz = 0.55, 0.8 * sgn, 0.35 * sgn
+			end
+			if el &lt; wind then
+				local k = el / wind
+				tgt.rsx = lerp(0.1, 2.25, k); tgt.rsy = lerp(0.08, -0.55 * sgn, k); tgt.rsz = lerp(0, -0.25 * sgn, k)
+				tgt.rex = -0.3 * k
+			elseif el &lt; wind + 0.11 then
+				local k = easeOut((el - wind) / 0.11)
+				tgt.rsx = lerp(2.25, endRx, k)
+				tgt.rsy = lerp(-0.55 * sgn, endRy, k)
+				tgt.rsz = lerp(-0.25 * sgn, endRz, k)
+				tgt.rex = lerp(-0.3, 0.1, k)
+			else
+				local k = clamp01((el - wind - 0.11) / (T.LIGHT_TOTAL - wind - 0.11))
+				tgt.rsx = lerp(endRx, 0.1, k); tgt.rsy = lerp(endRy, 0.08, k); tgt.rsz = lerp(endRz, 0, k)
+				tgt.rex = lerp(0.1, 0, k)
+			end
+		end
+	elseif localDash and (now - localDash.startedAt) &lt; localDash.duration + 0.12 then
+		tgt.rsx = -0.7; tgt.rsy = 0.3
+		tgt.lsx = -0.45; tgt.lsz = 0.3
+		tgt.nk = -0.15
+	elseif state.blocking or (keyDownF and canActLocal(now)) then
+		tgt.lsx = 0.85; tgt.lsy = -0.22; tgt.lsz = -0.15
+		tgt.rsx = 0.3; tgt.rsy = 0.3
+		tgt.lex = -1.15; tgt.rex = -0.55
+		tgt.nk = 0.05
+	else
+		tgt.rsx = 0.06 + math.sin(now * 1.7) * 0.05
+		tgt.rsy = 0.08
+		tgt.lsx = 0.1 + math.sin(now * 1.7 + 0.6) * 0.05
+		tgt.lsz = -0.08
+	end
+
+	if direct then
+		smoothPose.rsx = tgt.rsx; smoothPose.rsy = tgt.rsy; smoothPose.rsz = tgt.rsz
+		smoothPose.lsx = tgt.lsx; smoothPose.lsy = tgt.lsy; smoothPose.lsz = tgt.lsz
+		smoothPose.nk = tgt.nk; smoothPose.rex = tgt.rex; smoothPose.lex = tgt.lex
+	else
+		local alpha = 1 - math.exp(-dt * 16)
+		for k, v in pairs(tgt) do
+			smoothPose[k] = (smoothPose[k] or 0) + (v - (smoothPose[k] or 0)) * alpha
+		end
+	end
+
+	setJoint(rig.rs, rig.rsBase, smoothPose.rsx, smoothPose.rsy, smoothPose.rsz)
+	setJoint(rig.ls, rig.lsBase, smoothPose.lsx, smoothPose.lsy, smoothPose.lsz)
+	setJoint(rig.re, rig.reBase, smoothPose.rex, 0, 0)
+	setJoint(rig.le, rig.leBase, smoothPose.lex, 0, 0)
+	setJoint(rig.nk, rig.nkBase, smoothPose.nk, 0, 0)
+end
+
+--==========================================================================
+-- 9. 입력 처리
+--==========================================================================
+local nextLightAtLocal = 0
+local nextHeavyAtLocal = 0
+local comboStageLocal = 0
+
+local function isTyping()
+	local ok, focused = pcall(function()
+		if UserInputService.GetFocusedTextBox then
+			return UserInputService:GetFocusedTextBox()
+		end
+		return nil
+	end)
+	if ok and focused then return true end
+	return false
+end
+
+local function onLight()
+	local now = os.clock()
+	if not canActLocal(now) then return end
+	if now &lt; nextLightAtLocal then return end
+	if localAttack and now &lt; localAttack.startedAt + localAttack.total then return end
+	if now &lt; dashPendingUntil then return end
+	if now &gt; comboExpireLocal then comboStageLocal = 0 end
+	comboStageLocal = (comboStageLocal % 3) + 1
+	comboExpireLocal = now + T.COMBO_RESET
+	nextLightAtLocal = now + T.LIGHT_CD
+	localAttack = { kind = &quot;light&quot;, stage = comboStageLocal, startedAt = now, total = T.LIGHT_TOTAL }
+	-- 콤보 표시용 로컬 값 (서버 스냅샷이 오기 전까지)
+	state.comboStage = comboStageLocal
+	ActionRemote:FireServer(&quot;light&quot;)
+	playSound(SFX.slash, nil, 0.5, 0.95 + math.random() * 0.15)
+end
+
+local function onHeavy()
+	local now = os.clock()
+	if not canActLocal(now) then return end
+	if now &lt; nextHeavyAtLocal then return end
+	if localAttack and now &lt; localAttack.startedAt + localAttack.total then return end
+	if now &lt; dashPendingUntil then return end
+	nextHeavyAtLocal = now + T.HEAVY_CD
+	comboStageLocal = 0
+	comboExpireLocal = 0
+	localAttack = { kind = &quot;heavy&quot;, stage = 1, startedAt = now, total = T.HEAVY_TOTAL }
+	ActionRemote:FireServer(&quot;heavy&quot;)
+	playSound(SFX.heavy, nil, 0.55, 1.0)
+end
+
+local function onDash()
+	local now = os.clock()
+	if not canActLocal(now) then return end
+	if now &lt; dashReadyAt then return end
+	if localDash and (now - localDash.startedAt) &lt; localDash.duration then return end
+	if now &lt; dashPendingUntil then return end
+	local dir = nil
+	local hum = character and character:FindFirstChildOfClass(&quot;Humanoid&quot;)
+	local move = hum and hum.MoveDirection
+	if move and move.Magnitude &gt; 0.1 then
+		dir = Vector3.new(move.X, 0, move.Z)
+	else
+		local cam = workspace.CurrentCamera
+		if cam then
+			local lv = cam.CFrame.LookVector
+			dir = Vector3.new(lv.X, 0, lv.Z)
+		end
+	end
+	if not dir or dir.Magnitude &lt; 0.05 then dir = Vector3.new(0, 0, -1) end
+	dashPendingUntil = now + 0.25
+	dashReadyAt = now + T.DASH_CD
+	localAttack = nil
+	ActionRemote:FireServer(&quot;dash&quot;, dir)
+end
+
+local function onUlt()
+	local now = os.clock()
+	if not canActLocal(now) then return end
+	if (state.ult or 0) &lt; 100 then
+		showToast(L(&quot;ult_not_ready&quot;), Color3.fromRGB(220, 205, 180))
+		ActionRemote:FireServer(&quot;ult&quot;)
+		return
+	end
+	if (localAttack and now &lt; localAttack.startedAt + localAttack.total) or (now &lt; dashPendingUntil) then
+		return
+	end
+	state.ult = 0
+	localUlt = { startedAt = now }
+	ActionRemote:FireServer(&quot;ult&quot;)
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	if isTyping() then return end
+	local key = input.KeyCode
+	local ut = input.UserInputType
+	if ut == Enum.UserInputType.MouseButton1 then
+		onLight()
+	elseif ut == Enum.UserInputType.MouseButton2 then
+		onHeavy()
+	elseif key == Enum.KeyCode.F then
+		keyDownF = true
+		if canActLocal(os.clock()) then
+			ActionRemote:FireServer(&quot;block&quot;)
+		end
+	elseif key == Enum.KeyCode.Q or key == Enum.KeyCode.LeftShift then
+		onDash()
+	elseif key == Enum.KeyCode.X then
+		onUlt()
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.F then
+		keyDownF = false
+		ActionRemote:FireServer(&quot;unblock&quot;)
+	end
+end)
+
+--==========================================================================
+-- 10. 서버 상태 수신
+--==========================================================================
+StateRemote.OnClientEvent:Connect(function(snap)
+	if type(snap) ~= &quot;table&quot; then return end
+	local now = os.clock()
+	for k, v in pairs(snap) do
+		state[k] = v
+	end
+	dashReadyAt = now + (snap.dashCd or 0)
+	if (snap.dashCd or 0) &lt;= 0 then dashReadyAt = now end
+	if (snap.stunned or 0) &gt; 0 then
+		stunUntilLocal = now + snap.stunned
+		localAttack = nil
+	else
+		stunUntilLocal = 0
+	end
+	if (snap.invuln or 0) &gt; 0 then
+		invulnUntilLocal = now + snap.invuln
+	end
+	-- 기절/공격이 끝나고 F 를 계속 누르고 있으면 다시 방패 들기
+	if keyDownF and snap.alive and (snap.stunned or 0) &lt;= 0 and not snap.blocking and not snap.dashing and not snap.ultActive then
+		ActionRemote:FireServer(&quot;block&quot;)
+	end
+	-- 연타 표시 만료
+	if (snap.comboStage or 0) &gt; 0 then
+		comboExpireLocal = now + 1.1
+	end
+end)
+
+--==========================================================================
+-- 11. 서버 이펙트 수신
+--==========================================================================
+FxRemote.OnClientEvent:Connect(function(fx)
+	if type(fx) ~= &quot;table&quot; then return end
+	local kind = fx.type
+	local now = os.clock()
+	local ok, err = pcall(function()
+		if kind == &quot;slash&quot; then
+			local caster = fx.caster
+			if caster then
+				spawnSlashArc(caster, fx.kind, fx.stage)
+				local pos = getRootPos(caster)
+				if pos then
+					if fx.kind == &quot;heavy&quot; then
+						playSound(SFX.heavy, pos, 0.7, 0.95)
+					elseif caster ~= character then
+						playSound(SFX.slash, pos, 0.55, 0.95 + math.random() * 0.15)
+					end
+				end
+				if fx.kind == &quot;heavy&quot; and caster == character then
+					triggerShake(0.22, 0.12)
+				end
+			end
+		elseif kind == &quot;hit&quot; then
+			local pos = fx.pos
+			spawnHitSpark(pos, fx.heavy and 1.5 or 1.0)
+			local dmgNum = fx.amount
+			if dmgNum == nil then
+				dmgNum = fx.heavy and 32 or 14
+			end
+			spawnDamageNumber(pos, dmgNum, fx.ult, fx.reflect)
+			playSound(SFX.metal, pos, 0.65, fx.heavy and 0.85 or 1.25)
+		elseif kind == &quot;hitConfirm&quot; then
+			triggerShake(fx.heavy and 0.36 or 0.14, fx.heavy and 0.18 or 0.1)
+		elseif kind == &quot;hitSelf&quot; then
+			triggerShake(fx.heavy and 0.6 or 0.28, 0.2)
+			flashScreen(Color3.fromRGB(255, 60, 50), 0.55, 0.3)
+		elseif kind == &quot;block&quot; then
+			spawnBlockSpark(fx.pos)
+			playSound(SFX.metal, fx.pos, 0.55, 0.7)
+		elseif kind == &quot;parry&quot; then
+			spawnParryFx(fx.pos)
+			playSound(SFX.metal, fx.pos, 1.0, 1.5)
+			playSound(SFX.ping, fx.pos, 0.55, 1.25)
+			if fx.target == character or fx.attacker == character then
+				triggerShake(0.5, 0.25)
+				flashScreen(Color3.fromRGB(255, 225, 120), 0.45, 0.32)
+			end
+		elseif kind == &quot;guardbreak&quot; then
+			spawnGuardBreakFx(fx.pos)
+			playSound(SFX.metal, fx.pos, 0.9, 0.55)
+			playSound(SFX.heavy, fx.pos, 0.6, 0.7)
+		elseif kind == &quot;dodge&quot; then
+			spawnDodgeFx(fx.pos)
+			playSound(SFX.slash, fx.pos, 0.35, 1.7)
+		elseif kind == &quot;stun&quot; then
+			spawnStunFx(fx.caster)
+		elseif kind == &quot;popup&quot; then
+			handlePopup(fx)
+		elseif kind == &quot;shake&quot; then
+			local cam = workspace.CurrentCamera
+			local okDist = true
+			if fx.pos and cam then
+				local d = (cam.CFrame.Position - fx.pos).Magnitude
+				if d &gt; 80 then okDist = false end
+			end
+			if okDist then triggerShake(fx.power or 0.3, fx.duration or 0.2) end
+		elseif kind == &quot;knockback&quot; then
+			local root = getRoot(character)
+			if root and fx.velocity then
+				root.AssemblyLinearVelocity = fx.velocity
+			end
+		elseif kind == &quot;dashGrant&quot; then
+			dashPendingUntil = 0
+			localDash = {
+				dir = fx.dir or Vector3.new(0, 0, -1),
+				startedAt = now,
+				duration = fx.duration or T.DASH_DURATION,
+				speed = fx.speed or T.DASH_SPEED,
+				lastGhostAt = -1,
+			}
+			dashReadyAt = now + T.DASH_CD
+			triggerShake(0.15, 0.1)
+			playSound(SFX.slash, getRootPos(character), 0.5, 1.85)
+		elseif kind == &quot;dash&quot; then
+			if fx.caster and fx.caster ~= character then
+				spawnAfterimage(fx.caster)
+				local target = fx.caster
+				task.delay(0.07, function()
+					if target and target.Parent then spawnAfterimage(target) end
+				end)
+			end
+		elseif kind == &quot;ult&quot; then
+			local pos = getRootPos(fx.caster)
+			if pos then spawnUltFx(fx.caster, pos) end
+			playSound(SFX.heavy, pos, 0.9, 0.6)
+			if fx.caster == character then
+				flashScreen(Color3.fromRGB(255, 225, 120), 0.55, 0.45)
+				triggerShake(0.7, 0.5)
+				localUlt = { startedAt = now }
+			end
+		elseif kind == &quot;ultSlash&quot; then
+			local pos = getRootPos(fx.caster)
+			if pos then spawnUltSlashFx(pos, fx.index or 1) end
+			playSound(SFX.slash, pos, 0.7, 0.8 + (fx.index or 1) * 0.07)
+		elseif kind == &quot;ultBurst&quot; then
+			local pos = getRootPos(fx.caster) or Vector3.new(0, 0, 0)
+			spawnUltBurstFx(pos)
+			playSound(SFX.metal, pos, 1.0, 0.5)
+			if fx.caster == character then triggerShake(0.9, 0.4) end
+		elseif kind == &quot;hurt&quot; then
+			flashScreen(Color3.fromRGB(160, 20, 20), 0.82, 0.35)
+		elseif kind == &quot;death&quot; then
+			if fx.victim == character then triggerShake(0.5, 0.3) end
+		elseif kind == &quot;welcome&quot; then
+			showToast(L(&quot;welcome&quot;), GOLD_BRIGHT)
+		end
+	end)
+	if not ok then
+		warn(&quot;[ColosseumClient] FX 오류 (&quot; .. tostring(kind) .. &quot;): &quot; .. tostring(err))
+	end
+end)
+
+--==========================================================================
+-- 12. 캐릭터 변경 감지
+--==========================================================================
+setupRig(character)
+
+player.CharacterAdded:Connect(function(char)
+	character = char
+	localAttack = nil
+	localUlt = nil
+	localDash = nil
+	keyDownF = false
+	stunUntilLocal = 0
+	invulnUntilLocal = 0
+	dashReadyAt = 0
+	comboStageLocal = 0
+	smoothPose = { rsx = 0, rsy = 0.08, rsz = 0, lsx = 0.1, lsy = 0, lsz = -0.08, nk = 0, rex = 0, lex = 0 }
+	setupRig(char)
+	ActionRemote:FireServer(&quot;hello&quot;)
+end)
+
+player.CharacterRemoving:Connect(function()
+	localAttack = nil
+	localUlt = nil
+	localDash = nil
+end)
+
+ActionRemote:FireServer(&quot;hello&quot;)
+
+--==========================================================================
+-- 13. 매 프레임 루프 (HUD · 포즈 · 대시 이동 · 카메라 쉐이크)
+--==========================================================================
+RunService.RenderStepped:Connect(function(dt)
+	local now = os.clock()
+	if not dt or dt &lt;= 0 then dt = 1 / 60 end
+
+	-- ① 로컬 대시 이동 + 잔상
+	if localDash then
+		local el = now - localDash.startedAt
+		if el &lt;= localDash.duration then
+			local root = getRoot(character)
+			if root then
+				local v = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = Vector3.new(localDash.dir.X * localDash.speed, v.Y, localDash.dir.Z * localDash.speed)
+			end
+			if now - (localDash.lastGhostAt or -1) &gt;= 0.045 then
+				localDash.lastGhostAt = now
+				spawnAfterimage(character)
+			end
+		else
+			localDash = nil
+		end
+	end
+
+	-- ② 포즈 애니메이션
+	updateRig(dt, now)
+
+	-- ③ HUD
+	updateHUD(now)
+
+	-- ④ 카메라 쉐이크
+	if shake.active then
+		local cam = workspace.CurrentCamera
+		if cam and shake.base then
+			if now &lt; shake.untilT then
+				local remain = shake.untilT - now
+				local k = math.min(remain * 10, 1)
+				local mag = shake.power * k
+				local tt = now * 70
+				local off = CFrame.Angles(math.sin(tt * 1.3) * mag * 0.05, math.sin(tt * 1.7 + 1) * mag * 0.05, math.sin(tt * 2.1 + 2) * mag * 0.035)
+				cam.CFrame = shake.base * off
+			else
+				cam.CFrame = shake.base
+				shake.active = false
+				shake.base = nil
+				shake.power = 0
+			end
+		else
+			shake.active = false
+		end
+	end
+end)
+
+-- 초기 HUD 표시
+applyLanguage()
+</code></pre>
+    </div>
+  </section>
+
+  <section id="next">
+    <h2><span class="n">★</span> 다음에 추가하고 싶은 것 (말해주면 붙여드려요)</h2>
+    <div class="card">
+      <ul>
+        <li>🏆 <b>콜로세움 랭킹판</b> (서버 전체 킬 1~3위 명패를 입구에 세우기)</li>
+        <li>🎺 <b>웨이브 모드</b> — 관중 함성 + 점점 강해지는 검투사 봇 무리</li>
+        <li>🛒 <b>골드 상점</b> — 골드로 검·방패 스킨, 체력 물약, 궁극기 강화</li>
+        <li>📱 <b>모바일 터치 버튼</b> (베기·강공·막기·대시·궁 버튼)</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v1) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
+    <p>맵·스카이박스는 시안 님이 직접, 코딩은 꼬미가. 맵은 건드리지 않아요 🛡️</p>
+  </div>
+</footer>
+
+<a class="totop" href="#prep">↑ 위로</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 1700);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyFrom(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var text = el.textContent || '';
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(id); }, function () {
+        if (fallbackCopy(text)) done(id); else toast('복사 실패 — 코드 영역을 길게 눌러 전체 선택해 복사해 주세요');
+      });
+    } else if (fallbackCopy(text)) {
+      done(id);
+    } else {
+      toast('복사 실패 — 코드 영역을 길게 눌러 전체 선택해 복사해 주세요');
+    }
+  }
+  function done(id) {
+    var btns = document.querySelectorAll('[data-copy="' + id + '"]');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        var old = b.getAttribute('data-old') || b.textContent;
+        b.setAttribute('data-old', old);
+        b.textContent = '✅ 복사 완료!';
+        b.classList.add('done');
+        setTimeout(function () { b.textContent = old; b.classList.remove('done'); }, 1800);
+      })(btns[i]);
+    }
+    toast(id === 'code-server' ? '① 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
+  }
+  var all = document.querySelectorAll('[data-copy]');
+  for (var i = 0; i < all.length; i++) {
+    all[i].addEventListener('click', function () { copyFrom(this.getAttribute('data-copy')); });
+  }
+  // 체크리스트 저장
+  try {
+    for (var k = 1; k <= 3; k++) {
+      (function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.checked = localStorage.getItem('colosseum_' + id) === '1';
+        el.addEventListener('change', function () { localStorage.setItem('colosseum_' + id, el.checked ? '1' : '0'); });
+      })('c' + k);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
