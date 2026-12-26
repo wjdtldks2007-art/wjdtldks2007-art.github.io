@@ -24,6 +24,11 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
+pcall(function()
+	local StarterGui = game:GetService("StarterGui")
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+end)
+
 local LocalizationService = nil
 local okLocalization, localizationOrErr = pcall(function()
 	return game:GetService("LocalizationService")

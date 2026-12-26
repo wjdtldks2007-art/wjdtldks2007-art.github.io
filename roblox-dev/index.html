@@ -8596,6 +8596,11 @@ task.<span class="f">spawn</span>(<span class="k">function</span>()
 <span class="k">local</span> UserInputService = game:<span class="f">GetService</span>(<span class="s">"UserInputService"</span>)
 <span class="k">local</span> RunService = game:<span class="f">GetService</span>(<span class="s">"RunService"</span>)
 
+<span class="f">pcall</span>(<span class="k">function</span>()
+	<span class="k">local</span> StarterGui = game:<span class="f">GetService</span>(<span class="s">"StarterGui"</span>)
+	StarterGui:<span class="f">SetCoreGuiEnabled</span>(<span class="t">Enum.CoreGuiType.PlayerList</span>, <span class="k">false</span>)
+<span class="k">end</span>)
+
 <span class="k">local</span> LocalizationService = <span class="k">nil</span>
 <span class="k">local</span> okLocalization, localizationOrErr = <span class="f">pcall</span>(<span class="k">function</span>()
 	<span class="k">return</span> game:<span class="f">GetService</span>(<span class="s">"LocalizationService"</span>)
@@ -13350,7 +13355,7 @@ baseUI.<span class="f">Refresh</span>()
 <span class="f">scanRankTitles</span>()
 <span class="f">showToast</span>(<span class="f">T</span>(<span class="s">"welcomeToast"</span>), <span class="s">"info"</span>)
 </code></pre>
-  <div class="code-foot">클라이언트 스크립트 · 4779줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+  <div class="code-foot">클라이언트 스크립트 · 4784줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
 </div>
       <div class="callout warn"><span class="ico">⚠️</span><div><b>서버 스크립트(5단계)와 클라이언트 스크립트(6단계)는 꼭 짝을 맞춰 새 버전으로!</b> 하나만 새로 바꾸면 상점이 안 열려요.</div></div>
     </div>
