@@ -1,16 +1,17 @@
 -- ╔══════════════════════════════════════════════════════════════════════╗
--- ║  위험구역 파밍 & 약탈전 — ② 클라이언트 스크립트 (2단계 + 3단계 + 한/영) ║
+-- ║  위험구역 파밍 & 약탈전 — ② 클라이언트 스크립트 (1차 광장·무기·보석·수배) ║
 -- ║  붙여넣는 곳 : Explorer → StarterPlayer → StarterPlayerScripts         ║
 -- ║              → LocalScript 하나 (종류는 꼭 LocalScript!)               ║
 -- ╚══════════════════════════════════════════════════════════════════════╝
 --
 --  [이 스크립트가 하는 일]
---   • 화면 HUD — 현재 구역 · 가방 · 보유 코인 · 실시간 미션 카드 · 공격/대시/상점 버튼
---   • 🛒 상점 창 — [코인 업그레이드] 탭 + [💎 VIP 패스 (로벅스)] 탭 (B 키 / 상점 부스에 가까이 가면 자동 열림)
---   • 위험구역에서 검을 들고 클릭(또는 F키 / '공격' 버튼) → 서버에 공격 요청
---   • 3D 안내 문구(게이트·상점·힐링 패드·랭킹판·전리품·보급 상자·보스)와 캐릭터 머리 위 칭호를
---     이 플레이어의 언어로 표시 (한국어 / English 자동)
---   • 서버가 보내 주는 메시지(정산 완료, 미션 완료, 보급 상자 등)를 화면에 토스트로 표시
+--   • 화면 HUD — 현재 구역 · 가방 · 보유 코인 · 💎 보석 · 실시간 미션 카드 · 공격/대시/상점 버튼
+--   • 🛒 중앙 광장 상점 창 — [🪙 코인 상점(업그레이드+무기)] / [💎 보석 상점(고급 무기·스킨·부스터·보석 충전)] / [VIP 패스] 탭
+--   • 🏛️ 중앙 거래소 창 — 오늘의 시스템 시세 · 안전거래 규칙 · 유저 경매 예고
+--   • 🔫 총기 사격 · 💣 수류탄 · ⚔️ 검 공격 — 총알 궤적 / 폭발 이펙트 표시
+--   • 🖐 상점·거래소·무료 보급 상자는 가까이 가서 E 키(모바일 터치)로 열기 (자동으로 열리지 않음!) · 상점은 B 키로도 언제든
+--   • 3D 안내 문구(거래소·상점·게이트·힐링 패드·랭킹판 2종·무료 상자·전리품·보급 상자·보스)와 머리 위 칭호+수배 별을 이 플레이어 언어로
+--   • 서버가 보내 주는 메시지(정산 완료, 미션 완료, 수배/현상금, 보급 상자 등)를 화면에 토스트로 표시
 --
 --  ※ 서버 스크립트(DangerZoneServer)를 먼저 넣어야 동작합니다.
 --     (서버가 DZ_Attack / DZ_Notify / DZ_Swing / DZ_Shop RemoteEvent 와 DZ_ShopConfig 를 자동으로 만들어요)
@@ -32,12 +33,15 @@ end
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- 서버 스크립트가 만들어 주는 RemoteEvent 4개를 기다림
+-- 서버 스크립트가 만들어 주는 RemoteEvent 들을 기다림
 local AttackRemote = ReplicatedStorage:WaitForChild("DZ_Attack", 20)
 local NotifyRemote = ReplicatedStorage:WaitForChild("DZ_Notify", 20)
 local SwingRemote  = ReplicatedStorage:WaitForChild("DZ_Swing", 20)
 local ShopRemote   = ReplicatedStorage:WaitForChild("DZ_Shop", 20)
-if not (AttackRemote and NotifyRemote and SwingRemote and ShopRemote) then
+local WeaponRemote = ReplicatedStorage:WaitForChild("DZ_Weapon", 20)
+local FxRemote     = ReplicatedStorage:WaitForChild("DZ_Fx", 20)
+local UiRemote     = ReplicatedStorage:WaitForChild("DZ_Ui", 20)
+if not (AttackRemote and NotifyRemote and SwingRemote and ShopRemote and WeaponRemote and FxRemote and UiRemote) then
 	warn("[위험구역] 서버 스크립트(DangerZoneServer)를 먼저 넣어 주세요. RemoteEvent 를 찾지 못했어요.")
 	return
 end
@@ -82,28 +86,34 @@ local TEXT = {
 	zoneOutside = { ko = "구역 밖", en = "Outside" },
 	zoneChecking = { ko = "확인 중...", en = "Loading..." },
 	cashTitle = { ko = "보유 코인", en = "Coins" },
+	gemTitle = { ko = "보석 (Gem)", en = "Gems" },
 	bagTitle = { ko = "가방 (미정산 전리품)", en = "Bag (unsettled loot)" },
 	bagWorth = { ko = "정산 예상: %s 코인", en = "Estimated: %s coins" },
 	shopButton = { ko = "🛒 상점  (B)", en = "🛒 Shop  (B)" },
 	attack = { ko = "공격", en = "Attack" },
 	dash = { ko = "대시", en = "Dash" },
 	attackHint = { ko = "클릭 · F", en = "Click · F" },
-	dashHint = { ko = "E 키", en = "E key" },
+	dashHint = { ko = "Q · Shift", en = "Q · Shift" },
 	dashSeconds = { ko = "%.1f초", en = "%.1fs" },
 	bannerDanger = { ko = "위험구역 진입! PvP 켜짐", en = "Danger Zone! PvP ON" },
 	bannerSafe = { ko = "안전구역 도착 — 자동 정산!", en = "Safe Zone — auto settled!" },
 	hitToast = { ko = "명중! %s 에게 %s 대미지", en = "Hit! %s for %s damage" },
 	welcomeToast = {
-		ko = "안전구역에서 시작! B(🛒 상점)로 업그레이드하고 빨간 위험구역에서 파밍하세요.",
-		en = "Start in the Safe Zone! Press B (🛒 Shop) to upgrade, then farm in the red Danger Zone.",
+		ko = "🏛️ 중앙 광장 도착! 상점·거래소·무료 상자는 가까이 가서 E 키(또는 터치)로 열고, 🛒 상점은 B 키로도 언제든 열 수 있어요. 대시는 Q/Shift!",
+		en = "🏛️ Welcome to the Central Plaza! Stand near the shop, exchange or free chest and press E (or tap). B opens the shop anytime. Dash is Q/Shift!",
 	},
-	shopTitle = { ko = "🛒 안전기지 상점", en = "🛒 Safe Base Shop" },
-	shopCash = { ko = "보유 코인: %s", en = "Coins: %s" },
-	tabUpgrades = { ko = "코인 업그레이드", en = "Coin Upgrades" },
-	tabPasses = { ko = "💎 VIP 패스 (로벅스)", en = "💎 VIP Passes (Robux)" },
+	shopTitle = { ko = "🛒 중앙 광장 상점", en = "🛒 Central Plaza Shop" },
+	shopCash = { ko = "🪙 %s   💎 %s", en = "🪙 %s   💎 %s" },
+	tabUpgrades = { ko = "🪙 코인 상점", en = "🪙 Coin Shop" },
+	tabGems = { ko = "💎 보석 상점", en = "💎 Gem Shop" },
+	tabPasses = { ko = "VIP 패스", en = "VIP Passes" },
 	shopInfoUpgrades = {
-		ko = "안전구역에서만 구매할 수 있어요 · 업그레이드는 자동 저장돼요",
-		en = "Buy in the Safe Zone only · Upgrades are saved automatically",
+		ko = "안전구역에서만 구매 가능 · 무기는 위험구역에서 바로 사용! · 자동 저장",
+		en = "Safe Zone only · weapons work right away in the Danger Zone · auto-saved",
+	},
+	shopInfoGems = {
+		ko = "💎 보석으로 사는 고급 무기 · 희귀 스킨 · 부스터, 그리고 로벅스로 보석 충전!",
+		en = "High-tier weapons, rare skins & boosters for gems — plus Robux gem top-ups!",
 	},
 	shopInfoPasses = {
 		ko = "로벅스(Robux)로 사는 영구 VIP 패스예요 · 보유 중이면 혜택이 바로 적용!",
@@ -126,24 +136,76 @@ local TEXT = {
 	mission_settle = { ko = "안전구역에 %s 코인 정산", en = "Settle %s coins in Safe Zone" },
 	mission_event = { ko = "보급 상자 열기 · 보스 처치", en = "Open a supply drop / beat the boss" },
 	missionValue = { ko = "Lv%d · %d/%d · +%s", en = "Lv%d · %d/%d · +%s" },
-	world_gate = { ko = "⚠ 위험구역 입구 ⚠", en = "⚠ DANGER ZONE ENTRANCE ⚠" },
-	world_shop = { ko = "🛒 상점 · 상점 주인", en = "🛒 SHOP · Shopkeeper" },
+	world_gate = { ko = "⚠ 위험구역 입구 ⚠\n⚔️ PvP · 약탈 · 보물 창고", en = "⚠ DANGER ZONE ENTRANCE ⚠\n⚔️ PvP · Looting · Treasure Vault" },
+	world_shop = { ko = "🪙 코인 상점 · 무기", en = "🪙 COIN SHOP · WEAPONS" },
+	world_gemshop = { ko = "💎 보석 상점", en = "💎 GEM SHOP" },
+	world_exchange = { ko = "🏛️ 중앙 거래소", en = "🏛️ EXCHANGE HALL" },
+	world_exchangeSub = { ko = "유저 경매장 · 오늘의 시세 보기", en = "Player Auction · Today's Prices" },
+	world_exchangedesk = { ko = "🏛️ 거래소 창 열기 (E)", en = "🏛️ Open Exchange (E)" },
+	world_freechest = { ko = "🎁 무료 보급 상자", en = "🎁 FREE SUPPLY CHEST" },
+	world_freechestReady = { ko = "지금 받을 수 있어요! (E · 터치)", en = "Ready to claim! (E · tap)" },
+	world_freechestWait = { ko = "다음 무료 보상까지 %s", en = "Next free reward in %s" },
 	world_heal = { ko = "💚 힐링 패드 · 서 있으면 체력 회복", en = "💚 HEAL PAD · Stand here to restore HP" },
 	world_supplyzone = { ko = "📦 보급 지대", en = "📦 SUPPLY ZONE" },
 	world_supplydrop = { ko = "📦 대박 보급 상자", en = "📦 MEGA SUPPLY DROP" },
 	world_supplydropHint = { ko = "다가가서 2초 기다리면 열려요! %d%%", en = "Stay close for 2s to open! %d%%" },
 	world_boss = { ko = "🤖 위험구역 순찰 보스", en = "🤖 Danger Zone Patrol Boss" },
 	world_bossHp = { ko = "체력 %d / %d", en = "HP %d / %d" },
-	world_rankHeader = { ko = "🏆 실시간 코인 랭킹 TOP 8", en = "🏆 LIVE COIN RANKING TOP 8" },
+	world_rankHeader = { ko = "🏆 부자 순위 · 보유 코인 TOP 8", en = "🏆 RICHEST · COINS TOP 8" },
 	world_rankEmpty = { ko = "아직 기록이 없어요 — 첫 정산의 주인공이 되어 보세요!", en = "No records yet — be the first to settle!" },
 	world_rankRow = { ko = "%d. %s — %s 코인 · %s", en = "%d. %s — %s coins · %s" },
+	world_bountyHeader = { ko = "🚨 수배 · 현상금 순위 TOP 8", en = "🚨 WANTED & BOUNTY TOP 8" },
+	world_bountyEmpty = { ko = "아직 수배자가 없어요 — 위험구역에서 범죄를 저지르면 올라가요!", en = "No wanted players yet — commit crimes in the Danger Zone!" },
+	world_bountyRow = { ko = "%d. %s — 현상금 %s · ★%d · 처치 %d", en = "%d. %s — Bounty %s · ★%d · Kills %d" },
+	world_exchboardHeader = { ko = "🏛️ 중앙 거래소 · 오늘의 시세", en = "🏛️ EXCHANGE HALL · TODAY'S PRICES" },
+	world_exchboardNote = { ko = "가격은 서버 기준가 · 유저 경매가 열리면 시세가 실시간으로 변해요!", en = "System base prices · live player-auction prices coming soon!" },
 	loot_coin = { ko = "코인", en = "Coin" },
-	loot_gem = { ko = "보석", en = "Gem" },
+	loot_gem = { ko = "수정", en = "Crystal" },
 	loot_relic = { ko = "황금 유물", en = "Golden Relic" },
 	rank1 = { ko = "초보 약탈자", en = "Rookie" },
 	rank2 = { ko = "숙련 사냥꾼", en = "Hunter" },
 	rank3 = { ko = "강철 전사", en = "Knight" },
 	rank4 = { ko = "위험구역 제왕", en = "Overlord" },
+	-- 💎🔫🚨 [1차] 보석 · 무기 · 거래소 · 수배
+	wantedLabel = { ko = "🚨 ★%d · 현상금 %s", en = "🚨 ★%d · Bounty %s" },
+	coinUnit = { ko = "코인", en = "coins" },
+	kindRanged = { ko = "총기", en = "Gun" },
+	kindThrown = { ko = "투척", en = "Thrown" },
+	weaponStats = { ko = "%d뎀 · 쿨 %s초 · 사거리 %d", en = "%d dmg · %s s cooldown · range %d" },
+	weaponStatsThrown = { ko = "%d뎀 폭발 · 반경 %d · 쿨 %s초", en = "%d dmg blast · radius %d · %s s cooldown" },
+	buyCoinPrice = { ko = "구매 · %s 코인", en = "Buy · %s coins" },
+	buyGemPrice = { ko = "구매 · %d💎", en = "Buy · %d💎" },
+	notEnoughGemBtn = { ko = "보석 부족 · %d💎", en = "Need %d💎" },
+	equipBtn = { ko = "장착", en = "Equip" },
+	equippedBtn = { ko = "장착 중 ✅", en = "Equipped ✅" },
+	skinApplyBtn = { ko = "적용", en = "Apply" },
+	skinActiveBtn = { ko = "사용 중 ✅", en = "Active ✅" },
+	boosterActiveBtn = { ko = "연장 · %d💎", en = "Extend · %d💎" },
+	boosterRemain = { ko = "적용 중 · 남은 시간 %s", en = "Active · %s left" },
+	productBtn = { ko = "💎 %d개 충전", en = "💎 Top up %d" },
+	productIdBtn = { ko = "상품 ID 설정 필요", en = "Product ID needed" },
+	productDesc = { ko = "로벅스로 보석 %d개 충전 · 바로 지급", en = "Top up %d gems with Robux · instant" },
+	swordRowName = { ko = "약탈용 검 (근접 무기)", en = "Loot Sword (Melee)" },
+	kindMelee = { ko = "근접", en = "Melee" },
+	skinTag = { ko = "희귀 스킨", en = "Rare skin" },
+	boosterTag = { ko = "부스터 · 10분", en = "Booster · 10 min" },
+	productTag = { ko = "로벅스 보석 충전", en = "Robux gem top-up" },
+	exchangeTitle = { ko = "🏛️ 중앙 거래소", en = "🏛️ Exchange Hall" },
+	exchangeSub = { ko = "🛡 안전거래 구역 — 거래소 이용 중에는 PvP 가 켜지지 않아요", en = "🛡 Safe-trade zone — PvP stays OFF while using the Exchange" },
+	exchangePriceHeader = { ko = "📈 오늘의 시스템 시세", en = "📈 Today's System Prices" },
+	exchangePriceNote = { ko = "지금은 서버 기준가예요. 유저 간 실시간 경매가 열리면 시세가 계속 변해요!", en = "These are system base prices. Live player auctions will make prices move!" },
+	exchangeListingHeader = { ko = "🏷 내 물품 등록 · 최근 거래 (준비 중)", en = "🏷 My listings · Recent trades (coming soon)" },
+	exchangeListingText = {
+		ko = "2차·3차 업데이트에서 유저 간 실시간 경매장이 열려요!\n· 거래 신청 및 수락   · 아이템 가격 등록\n· 사기 방지 확인창   · 최근 거래 가격 표시\n· 거래소 이용 중 PvP 불가능\n지금은 시스템 시세와 안전거래 규칙만 볼 수 있어요.",
+		en = "Player-to-player live auction opens in the next update!\n· Send & accept trade requests   · Set your own prices\n· Scam-guard confirm dialog   · Recent trade prices\n· No PvP while using the Exchange\nFor now you can view system prices and safe-trade rules only.",
+	},
+	exchangeListingBtn = { ko = "물품 등록 (준비 중)", en = "List an item (coming soon)" },
+	exchangeListingToast = { ko = "유저 간 실시간 경매는 다음 업데이트에서 열려요! 지금은 시세와 안전거래 규칙만 볼 수 있어요.", en = "Player-to-player auctions open in the next update! For now you can check prices and safe-trade rules." },
+	exchangeRulesHeader = { ko = "✅ 안전거래 규칙", en = "✅ Safe-trade Rules" },
+	exchangeRulesText = {
+		ko = "① 거래 신청·수락은 상대가 확인해야 성립해요\n② 가격은 판매자가 직접 등록해요\n③ 사기 방지 확인창을 한 번 더 확인!\n④ 최근 거래 가격을 보고 시세를 정해요\n⑤ 거래소 이용 중 PvP 불가능 (안전구역)",
+		en = "① A trade is only complete when both sides accept\n② The seller sets the price\n③ Double-check the scam-guard confirm dialog\n④ Use recent trade prices as a guide\n⑤ No PvP while using the Exchange (Safe Zone)",
+	},
 }
 
 local function T(key, ...)
@@ -313,11 +375,11 @@ zoneLabel.Position = UDim2.new(0, 46, 0, 0)
 zoneLabel.Size = UDim2.new(1, -58, 1, 0)
 zoneLabel.TextXAlignment = Enum.TextXAlignment.Left
 
--- ── 1-3. 왼쪽 위: 보유 코인 ──
+-- ── 1-3. 왼쪽 위: 보유 코인 + 💎 보석 (1차) ──
 local cashPanel = Instance.new("Frame")
 cashPanel.Name = "CashPanel"
 cashPanel.Position = UDim2.new(0, 18, 0, 16)
-cashPanel.Size = UDim2.fromOffset(196, 80)
+cashPanel.Size = UDim2.fromOffset(196, 116)
 cashPanel.BackgroundColor3 = COLOR_PANEL
 cashPanel.BackgroundTransparency = 0.08
 cashPanel.BorderSizePixel = 0
@@ -327,15 +389,27 @@ addStroke(cashPanel, Color3.fromRGB(255, 255, 255), 1, 0.85)
 
 local cashTitle = makeTextLabel(cashPanel, T("cashTitle"), 13, COLOR_MUTED)
 cashTitle.Name = "CashTitle"
-cashTitle.Position = UDim2.fromOffset(16, 10)
+cashTitle.Position = UDim2.fromOffset(16, 8)
 cashTitle.Size = UDim2.fromOffset(164, 18)
 cashTitle.TextXAlignment = Enum.TextXAlignment.Left
 
-local cashValue = makeTextLabel(cashPanel, "0", 30, COLOR_GOLD)
+local cashValue = makeTextLabel(cashPanel, "0", 28, COLOR_GOLD)
 cashValue.Name = "CashValue"
-cashValue.Position = UDim2.fromOffset(16, 30)
-cashValue.Size = UDim2.fromOffset(164, 40)
+cashValue.Position = UDim2.fromOffset(16, 26)
+cashValue.Size = UDim2.fromOffset(164, 36)
 cashValue.TextXAlignment = Enum.TextXAlignment.Left
+
+local gemTitle = makeTextLabel(cashPanel, T("gemTitle"), 12, COLOR_MUTED)
+gemTitle.Name = "GemTitle"
+gemTitle.Position = UDim2.fromOffset(16, 68)
+gemTitle.Size = UDim2.fromOffset(164, 16)
+gemTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local gemValue = makeTextLabel(cashPanel, "💎 0", 20, Color3.fromRGB(120, 235, 255))
+gemValue.Name = "GemValue"
+gemValue.Position = UDim2.fromOffset(16, 85)
+gemValue.Size = UDim2.fromOffset(164, 26)
+gemValue.TextXAlignment = Enum.TextXAlignment.Left
 
 -- ── 1-4. 오른쪽 위: 가방 (미정산 전리품) ──
 local bagPanel = Instance.new("Frame")
@@ -424,7 +498,7 @@ banner.Parent = gui
 -- ── 1-7. 왼쪽 위(보유 코인 아래): 🛒 상점 버튼 ──
 local shopButton = Instance.new("TextButton")
 shopButton.Name = "ShopButton"
-shopButton.Position = UDim2.new(0, 18, 0, 104)
+shopButton.Position = UDim2.new(0, 18, 0, 140)
 shopButton.Size = UDim2.fromOffset(196, 46)
 shopButton.BackgroundColor3 = Color3.fromRGB(54, 44, 104)
 shopButton.BackgroundTransparency = 0.06
@@ -441,7 +515,7 @@ addStroke(shopButton, COLOR_GOLD, 1.5, 0.35)
 -- ── 1-8. 왼쪽 위(상점 버튼 아래): 실시간 미션 카드 (3단계) ──
 local missionCard = Instance.new("Frame")
 missionCard.Name = "MissionCard"
-missionCard.Position = UDim2.new(0, 18, 0, 158)
+missionCard.Position = UDim2.new(0, 18, 0, 194)
 missionCard.Size = UDim2.fromOffset(238, 172)
 missionCard.BackgroundColor3 = COLOR_PANEL
 missionCard.BackgroundTransparency = 0.1
@@ -547,17 +621,55 @@ local attackBtn = makeCircleButton("AttackButton", 0, Color3.fromRGB(150, 55, 55
 local dashBtn = makeCircleButton("DashButton", 126, Color3.fromRGB(50, 95, 150), Color3.fromRGB(120, 190, 255), T("dash"), T("dashHint"))
 
 -- ══════════════════════════════════════════════════════════════════════
--- 🛒 2. 상점 창 — [코인 업그레이드] 탭 + [💎 VIP 패스 (로벅스)] 탭
+-- 🛒 2. 중앙 광장 상점 창 — [🪙 코인 상점] [💎 보석 상점] [VIP 패스] 3탭
+--        + 🏛️ 중앙 거래소 창 (시세 · 안전거래 규칙 · 유저 경매 예고) — [1차]
 -- ══════════════════════════════════════════════════════════════════════
 -- 아래에서 정의될 함수들을 먼저 선언 (상점 행 버튼이 참조하므로)
 local showToast
 local isShopOpen = false
+local isExchangeOpen = false
+local openTab = "upgrades"
 local isSafeZone
 local openShop
 local closeShop
 local toggleShop
+local openExchange
+local closeExchange
+local refreshShopUI
+local refreshExchangeUI
 
 local LEVEL_ATTRIBUTES = { bag = "BagLevel", sword = "SwordLevel", speed = "SpeedLevel", health = "HealthLevel" }
+
+-- [1차] 무기 희귀도 색
+local SHOP_RARITY_COLORS = {
+	common = Color3.fromRGB(185, 194, 210),
+	uncommon = Color3.fromRGB(110, 230, 160),
+	rare = Color3.fromRGB(110, 190, 255),
+	epic = Color3.fromRGB(195, 130, 255),
+	legendary = Color3.fromRGB(255, 200, 80),
+}
+
+-- 설정(Configuration) 에서 내 언어 문자열 뽑기 (예: Name → Name_ko / Name_en)
+local function cfgText(config, key)
+	local langSuffix = (LANG == "ko") and "_ko" or "_en"
+	local value = config:GetAttribute(key .. langSuffix)
+	if value == nil then
+		value = config:GetAttribute(key .. "_ko")
+	end
+	return tostring(value or "")
+end
+
+local function formatCooldownText(seconds)
+	local text = string.format("%.2f", tonumber(seconds) or 0)
+	text = string.gsub(text, "0+$", "")
+	text = string.gsub(text, "%.$", "")
+	return text
+end
+
+local function formatTimeText(seconds)
+	local total = math.max(0, math.floor(tonumber(seconds) or 0))
+	return string.format("%d:%02d", math.floor(total / 60), total % 60)
+end
 
 local shopWindow = Instance.new("Frame")
 shopWindow.Name = "ShopWindow"
@@ -577,17 +689,17 @@ local shopSizeConstraint = Instance.new("UISizeConstraint")
 shopSizeConstraint.MaxSize = Vector2.new(620, 560)
 shopSizeConstraint.Parent = shopWindow
 
-local shopTitle = makeTextLabel(shopWindow, T("shopTitle"), 24, COLOR_TEXT)
+local shopTitle = makeTextLabel(shopWindow, T("shopTitle"), 22, COLOR_TEXT)
 shopTitle.Name = "ShopTitle"
 shopTitle.Position = UDim2.fromOffset(22, 16)
-shopTitle.Size = UDim2.fromOffset(320, 34)
+shopTitle.Size = UDim2.fromOffset(300, 34)
 shopTitle.TextXAlignment = Enum.TextXAlignment.Left
 
-local shopCash = makeTextLabel(shopWindow, T("shopCash", "0"), 18, COLOR_GOLD)
+local shopCash = makeTextLabel(shopWindow, T("shopCash", "0", "0"), 15, COLOR_GOLD)
 shopCash.Name = "ShopCash"
 shopCash.AnchorPoint = Vector2.new(1, 0)
 shopCash.Position = UDim2.new(1, -66, 0, 20)
-shopCash.Size = UDim2.fromOffset(240, 28)
+shopCash.Size = UDim2.fromOffset(290, 28)
 shopCash.TextXAlignment = Enum.TextXAlignment.Right
 
 local shopCloseButton = Instance.new("TextButton")
@@ -608,37 +720,49 @@ addCorner(shopCloseButton, UDim.new(0, 12))
 local tabUpgrades = Instance.new("TextButton")
 tabUpgrades.Name = "TabUpgrades"
 tabUpgrades.Position = UDim2.fromOffset(18, 62)
-tabUpgrades.Size = UDim2.fromOffset(190, 40)
+tabUpgrades.Size = UDim2.fromOffset(140, 40)
 tabUpgrades.BorderSizePixel = 0
 tabUpgrades.Font = Enum.Font.GothamBold
-tabUpgrades.TextSize = 14.5
+tabUpgrades.TextSize = 14
 tabUpgrades.Text = T("tabUpgrades")
 tabUpgrades.Parent = shopWindow
 addCorner(tabUpgrades, UDim.new(0, 12))
 
+local tabGems = Instance.new("TextButton")
+tabGems.Name = "TabGems"
+tabGems.Position = UDim2.fromOffset(162, 62)
+tabGems.Size = UDim2.fromOffset(140, 40)
+tabGems.BorderSizePixel = 0
+tabGems.Font = Enum.Font.GothamBold
+tabGems.TextSize = 14
+tabGems.Text = T("tabGems")
+tabGems.Parent = shopWindow
+addCorner(tabGems, UDim.new(0, 12))
+
 local tabPasses = Instance.new("TextButton")
 tabPasses.Name = "TabPasses"
-tabPasses.Position = UDim2.fromOffset(214, 62)
-tabPasses.Size = UDim2.fromOffset(230, 40)
+tabPasses.Position = UDim2.fromOffset(306, 62)
+tabPasses.Size = UDim2.fromOffset(150, 40)
 tabPasses.BorderSizePixel = 0
 tabPasses.Font = Enum.Font.GothamBold
-tabPasses.TextSize = 14.5
+tabPasses.TextSize = 14
 tabPasses.Text = T("tabPasses")
 tabPasses.Parent = shopWindow
 addCorner(tabPasses, UDim.new(0, 12))
 
-local shopInfo = makeTextLabel(shopWindow, T("shopInfoUpgrades"), 13, COLOR_MUTED, Enum.Font.Gotham)
+local shopInfo = makeTextLabel(shopWindow, T("shopInfoUpgrades"), 12.5, COLOR_MUTED, Enum.Font.Gotham)
 shopInfo.Name = "ShopInfo"
 shopInfo.Position = UDim2.fromOffset(22, 108)
-shopInfo.Size = UDim2.new(1, -44, 0, 22)
+shopInfo.Size = UDim2.new(1, -44, 0, 20)
 shopInfo.TextXAlignment = Enum.TextXAlignment.Left
+shopInfo.TextWrapped = true
 
-local function makeRowsContainer(name)
+local function makeRowsContainer(name, topOffset)
 	-- ScrollingFrame: 휴대폰처럼 화면이 작아도 상점 목록을 스크롤할 수 있어요!
 	local container = Instance.new("ScrollingFrame")
 	container.Name = name
-	container.Position = UDim2.fromOffset(14, 136)
-	container.Size = UDim2.new(1, -28, 1, -150)
+	container.Position = UDim2.fromOffset(14, topOffset or 136)
+	container.Size = UDim2.new(1, -28, 1, -(topOffset or 136) - 14)
 	container.BackgroundTransparency = 1
 	container.BorderSizePixel = 0
 	container.ScrollingEnabled = true
@@ -658,7 +782,9 @@ local function makeRowsContainer(name)
 end
 
 local upgradeRows = makeRowsContainer("UpgradeRows")
+local gemRows = makeRowsContainer("GemRows")
 local passRows = makeRowsContainer("PassRows")
+gemRows.Visible = false
 passRows.Visible = false
 
 local function makeShopRow(container, name, order, iconText)
@@ -687,7 +813,7 @@ local function makeShopRow(container, name, order, iconText)
 	local levelLabel = makeTextLabel(row, "", 12.5, COLOR_GOLD)
 	levelLabel.Name = "LevelLabel"
 	levelLabel.Position = UDim2.fromOffset(68, 29)
-	levelLabel.Size = UDim2.fromOffset(260, 18)
+	levelLabel.Size = UDim2.new(1, -236, 0, 18)
 	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
 
 	local effectLabel = makeTextLabel(row, "", 13, COLOR_MUTED, Enum.Font.Gotham)
@@ -713,7 +839,7 @@ local function makeShopRow(container, name, order, iconText)
 	return { Row = row, NameLabel = nameLabel, LevelLabel = levelLabel, EffectLabel = effectLabel, BuyButton = buyButton }
 end
 
--- 업그레이드 행 4개 만들기 (설정은 서버가 DZ_ShopConfig 로 보내 줘요)
+-- ── (A) 🪙 업그레이드 4종 (가방·검·이동속도·최대 체력) ──
 local upgradeRefs = {}
 local upgradeOrder = splitList(ShopConfig:GetAttribute("Order"))
 for index, key in ipairs(upgradeOrder) do
@@ -748,7 +874,160 @@ for index, key in ipairs(upgradeOrder) do
 	end
 end
 
--- VIP 패스 행 4개 만들기
+-- ── (B) 🔫 무기 행 만들기 (코인 상점: 권총·돌격소총·수류탄 / 보석 상점: 전설 무기) ──
+local weaponRefs = {}
+local function buildWeaponRow(container, config, order, namePrefix)
+	local key = tostring(config:GetAttribute("Key") or "")
+	local rarity = tostring(config:GetAttribute("Rarity") or "common")
+	local rarityLabel = tostring(config:GetAttribute("Rarity_" .. ((LANG == "ko") and "ko" or "en")) or rarity)
+	local kind = tostring(config:GetAttribute("Kind") or "ranged")
+	local row = makeShopRow(container, namePrefix .. key, order, tostring(config:GetAttribute("Icon") or "🔫"))
+	local displayName = cfgText(config, "Name")
+	row.NameLabel.Text = displayName
+	row.LevelLabel.Text = rarityLabel .. " · " .. (kind == "thrown" and T("kindThrown") or T("kindRanged"))
+	row.LevelLabel.TextColor3 = SHOP_RARITY_COLORS[rarity] or COLOR_GOLD
+	local damage = tonumber(config:GetAttribute("Damage")) or 0
+	local cooldown = tonumber(config:GetAttribute("Cooldown")) or 0
+	local range = tonumber(config:GetAttribute("Range")) or 0
+	local radius = tonumber(config:GetAttribute("Radius")) or 0
+	if kind == "thrown" then
+		row.EffectLabel.Text = T("weaponStatsThrown", damage, radius, formatCooldownText(cooldown))
+	else
+		row.EffectLabel.Text = T("weaponStats", damage, formatCooldownText(cooldown), range)
+	end
+	local refs = {
+		Key = key,
+		Row = row,
+		BuyButton = row.BuyButton,
+		LevelLabel = row.LevelLabel,
+		EffectLabel = row.EffectLabel,
+		DisplayName = displayName,
+		Desc = cfgText(config, "Desc"),
+		Rarity = rarity,
+		Currency = tostring(config:GetAttribute("Currency") or "coin"),
+		Price = tonumber(config:GetAttribute("Price")) or 0,
+	}
+	weaponRefs[key] = refs
+	row.BuyButton.Activated:Connect(function()
+		if not isShopOpen then return end
+		if not isSafeZone() then
+			showToast(T("shopSafeOnly"), "warn")
+			return
+		end
+		ShopRemote:FireServer("weapon", key)
+	end)
+	return refs
+end
+
+-- ⚔️ 검(기본 근접 무기) 행 — 총기를 쓰다가 언제든 검으로 다시 장착!
+local swordRow = makeShopRow(upgradeRows, "WeaponRow_sword", 9, "⚔️")
+swordRow.NameLabel.Text = T("swordRowName")
+swordRow.LevelLabel.TextColor3 = Color3.fromRGB(185, 194, 210)
+swordRow.BuyButton.Activated:Connect(function()
+	if not isShopOpen then return end
+	if not isSafeZone() then
+		showToast(T("shopSafeOnly"), "warn")
+		return
+	end
+	ShopRemote:FireServer("weapon", "sword")
+end)
+
+local weaponOrder = splitList(ShopConfig:GetAttribute("WeaponOrder"))
+for index, key in ipairs(weaponOrder) do
+	local config = ShopConfig:FindFirstChild("weapon_" .. key)
+	if config then
+		buildWeaponRow(upgradeRows, config, 10 + index, "WeaponRow_")
+	end
+end
+
+local gemWeaponOrder = splitList(ShopConfig:GetAttribute("GemWeaponOrder"))
+for index, key in ipairs(gemWeaponOrder) do
+	local config = ShopConfig:FindFirstChild("weapon_" .. key)
+	if config then
+		buildWeaponRow(gemRows, config, index, "GemWeaponRow_")
+	end
+end
+
+-- ── (C) 🎨 희귀 스킨 (보석) ──
+local skinRefs = {}
+local skinOrder = splitList(ShopConfig:GetAttribute("SkinOrder"))
+for index, key in ipairs(skinOrder) do
+	local config = ShopConfig:FindFirstChild("skin_" .. key)
+	if config then
+		local price = tonumber(config:GetAttribute("Price")) or 0
+		local row = makeShopRow(gemRows, "SkinRow_" .. key, 20 + index, tostring(config:GetAttribute("Icon") or "🎨"))
+		local displayName = cfgText(config, "Name")
+		row.NameLabel.Text = displayName
+		row.LevelLabel.Text = T("skinTag") .. " · " .. price .. "💎"
+		row.LevelLabel.TextColor3 = Color3.fromRGB(195, 130, 255)
+		row.EffectLabel.Text = cfgText(config, "Desc")
+		skinRefs[key] = {
+			Key = key, Row = row, BuyButton = row.BuyButton, LevelLabel = row.LevelLabel,
+			DisplayName = displayName, Price = price,
+		}
+		row.BuyButton.Activated:Connect(function()
+			if not isShopOpen then return end
+			if not isSafeZone() then
+				showToast(T("shopSafeOnly"), "warn")
+				return
+			end
+			ShopRemote:FireServer("skin", key)
+		end)
+	end
+end
+
+-- ── (D) 💰 부스터 (보석 · 10분) ──
+local boosterRefs = {}
+local boosterOrder = splitList(ShopConfig:GetAttribute("BoosterOrder"))
+for index, key in ipairs(boosterOrder) do
+	local config = ShopConfig:FindFirstChild("booster_" .. key)
+	if config then
+		local price = tonumber(config:GetAttribute("Price")) or 0
+		local row = makeShopRow(gemRows, "BoosterRow_" .. key, 30 + index, tostring(config:GetAttribute("Icon") or "💰"))
+		local displayName = cfgText(config, "Name")
+		row.NameLabel.Text = displayName
+		row.EffectLabel.Text = cfgText(config, "Desc")
+		boosterRefs[key] = {
+			Key = key, Row = row, BuyButton = row.BuyButton, LevelLabel = row.LevelLabel,
+			DisplayName = displayName, Price = price,
+			RemainAttribute = (key == "coin2x") and "CoinBoostRemain" or "SpeedBoostRemain",
+		}
+		row.BuyButton.Activated:Connect(function()
+			if not isShopOpen then return end
+			if not isSafeZone() then
+				showToast(T("shopSafeOnly"), "warn")
+				return
+			end
+			ShopRemote:FireServer("booster", key)
+		end)
+	end
+end
+
+-- ── (E) 💎 보석 충전 (Developer Product · 로벅스) ──
+local productRefs = {}
+local productOrder = splitList(ShopConfig:GetAttribute("GemProductOrder"))
+for index, key in ipairs(productOrder) do
+	local config = ShopConfig:FindFirstChild("product_" .. key)
+	if config then
+		local gems = tonumber(config:GetAttribute("Gems")) or 0
+		local row = makeShopRow(gemRows, "ProductRow_" .. key, 40 + index, tostring(config:GetAttribute("Icon") or "💎"))
+		local displayName = cfgText(config, "DisplayName")
+		row.NameLabel.Text = displayName
+		row.LevelLabel.Text = T("productTag")
+		row.LevelLabel.TextColor3 = Color3.fromRGB(120, 235, 255)
+		row.EffectLabel.Text = T("productDesc", gems)
+		productRefs[key] = {
+			Key = key, Row = row, BuyButton = row.BuyButton, LevelLabel = row.LevelLabel,
+			Gems = gems, ProductId = tonumber(config:GetAttribute("ProductId")) or 0,
+		}
+		row.BuyButton.Activated:Connect(function()
+			if not isShopOpen then return end
+			ShopRemote:FireServer("gemproduct", key)
+		end)
+	end
+end
+
+-- ── VIP 패스 행 4개 만들기 ──
 local passRefs = {}
 local passOrder = splitList(ShopConfig:GetAttribute("PassOrder"))
 for index, key in ipairs(passOrder) do
@@ -778,6 +1057,220 @@ for index, key in ipairs(passOrder) do
 		end)
 	end
 end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🏛️ 2-2. 중앙 거래소 창 — 오늘의 시스템 시세 · 안전거래 규칙 · 유저 경매 예고 [1차]
+-- ══════════════════════════════════════════════════════════════════════
+local ExchangeConfig = ReplicatedStorage:FindFirstChild("DZ_ExchangeConfig")
+
+local exchangeWindow = Instance.new("Frame")
+exchangeWindow.Name = "ExchangeWindow"
+exchangeWindow.AnchorPoint = Vector2.new(0.5, 0.5)
+exchangeWindow.Position = UDim2.new(0.5, 0, 0.5, 0)
+exchangeWindow.Size = UDim2.new(1, -32, 1, -80)
+exchangeWindow.BackgroundColor3 = COLOR_PANEL
+exchangeWindow.BackgroundTransparency = 0.03
+exchangeWindow.BorderSizePixel = 0
+exchangeWindow.Visible = false
+exchangeWindow.Active = true
+exchangeWindow.ZIndex = 20
+exchangeWindow.Parent = gui
+addCorner(exchangeWindow, UDim.new(0, 22))
+addStroke(exchangeWindow, Color3.fromRGB(0, 225, 235), 1.6, 0.5)
+local exchangeSizeConstraint = Instance.new("UISizeConstraint")
+exchangeSizeConstraint.MaxSize = Vector2.new(620, 560)
+exchangeSizeConstraint.Parent = exchangeWindow
+
+local exchangeTitle = makeTextLabel(exchangeWindow, T("exchangeTitle"), 22, Color3.fromRGB(120, 235, 255))
+exchangeTitle.Name = "ExchangeTitle"
+exchangeTitle.Position = UDim2.fromOffset(22, 14)
+exchangeTitle.Size = UDim2.fromOffset(320, 32)
+exchangeTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local exchangeSub = makeTextLabel(exchangeWindow, T("exchangeSub"), 12.5, COLOR_MUTED, Enum.Font.Gotham)
+exchangeSub.Name = "ExchangeSub"
+exchangeSub.Position = UDim2.fromOffset(22, 46)
+exchangeSub.Size = UDim2.new(1, -90, 0, 20)
+exchangeSub.TextXAlignment = Enum.TextXAlignment.Left
+
+local exchangeCloseButton = Instance.new("TextButton")
+exchangeCloseButton.Name = "ExchangeCloseButton"
+exchangeCloseButton.AnchorPoint = Vector2.new(1, 0)
+exchangeCloseButton.Position = UDim2.new(1, -14, 0, 12)
+exchangeCloseButton.Size = UDim2.fromOffset(40, 40)
+exchangeCloseButton.BackgroundColor3 = Color3.fromRGB(40, 46, 66)
+exchangeCloseButton.BackgroundTransparency = 0.1
+exchangeCloseButton.BorderSizePixel = 0
+exchangeCloseButton.Font = Enum.Font.GothamBold
+exchangeCloseButton.TextSize = 18
+exchangeCloseButton.TextColor3 = COLOR_TEXT
+exchangeCloseButton.Text = "✕"
+exchangeCloseButton.Parent = exchangeWindow
+addCorner(exchangeCloseButton, UDim.new(0, 12))
+
+local exchangeScroll = Instance.new("ScrollingFrame")
+exchangeScroll.Name = "ExchangeScroll"
+exchangeScroll.Position = UDim2.fromOffset(14, 76)
+exchangeScroll.Size = UDim2.new(1, -28, 1, -90)
+exchangeScroll.BackgroundTransparency = 1
+exchangeScroll.BorderSizePixel = 0
+exchangeScroll.ScrollingEnabled = true
+exchangeScroll.ScrollBarThickness = 4
+exchangeScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+exchangeScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+exchangeScroll.Parent = exchangeWindow
+
+local exchangeLayout = Instance.new("UIListLayout")
+exchangeLayout.FillDirection = Enum.FillDirection.Vertical
+exchangeLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+exchangeLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+exchangeLayout.Padding = UDim.new(0, 6)
+exchangeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+exchangeLayout.Parent = exchangeScroll
+
+local exchangeOrder = 0
+local function addExchangeElement(instance)
+	exchangeOrder = exchangeOrder + 1
+	instance.LayoutOrder = exchangeOrder
+	instance.Parent = exchangeScroll
+	return instance
+end
+
+local function makeExchangeLabel(text, textSize, color, height, font)
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 0, height)
+	label.BackgroundTransparency = 1
+	label.Font = font or Enum.Font.GothamBold
+	label.TextSize = textSize
+	label.TextColor3 = color or COLOR_TEXT
+	label.Text = text
+	label.TextWrapped = true
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextYAlignment = Enum.TextYAlignment.Top
+	return addExchangeElement(label)
+end
+
+local exchangePriceHeader = makeExchangeLabel(T("exchangePriceHeader"), 16, COLOR_GOLD, 24)
+exchangePriceHeader.Name = "ExchangePriceHeader"
+
+local function formatExchangePrice(amount, currency)
+	local text = tostring(amount)
+	local numeric = tonumber(amount)
+	if numeric then
+		text = formatNumber(numeric)
+	end
+	if currency == "coin" then
+		return text .. " " .. T("coinUnit")
+	elseif currency == "gem" then
+		return text .. " 💎"
+	end
+	return text
+end
+
+local exchangePriceCount = 0
+local function buildExchangePriceRows()
+	if not ExchangeConfig then return end
+	local rowsText = tostring(ExchangeConfig:GetAttribute("PriceRows") or "")
+	for rawRow in string.gmatch(rowsText, "[^;]+") do
+		local fields = {}
+		for field in string.gmatch(rawRow .. "|", "([^|]*)|") do
+			table.insert(fields, field)
+		end
+		if #fields >= 5 then
+			local icon = fields[1]
+			local name = (LANG == "ko") and fields[2] or fields[3]
+			local amount = fields[4]
+			local currency = fields[5]
+			local note = (LANG == "ko") and (fields[6] or "") or (fields[7] or fields[6] or "")
+			exchangePriceCount = exchangePriceCount + 1
+			local row = Instance.new("Frame")
+			row.Name = "ExchangePriceRow_" .. exchangePriceCount
+			row.Size = UDim2.new(1, 0, 0, 44)
+			row.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
+			row.BackgroundTransparency = 0.05
+			row.BorderSizePixel = 0
+			addExchangeElement(row)
+			addCorner(row, UDim.new(0, 12))
+			addStroke(row, Color3.fromRGB(255, 255, 255), 1, 0.88)
+
+			local iconLabel = makeTextLabel(row, icon, 22, COLOR_TEXT)
+			iconLabel.Name = "PriceIcon"
+			iconLabel.Position = UDim2.fromOffset(8, 7)
+			iconLabel.Size = UDim2.fromOffset(40, 30)
+
+			local nameLabel = makeTextLabel(row, name, 15, COLOR_TEXT)
+			nameLabel.Name = "PriceName"
+			nameLabel.Position = UDim2.fromOffset(52, 4)
+			nameLabel.Size = UDim2.new(1, -200, 0, 20)
+			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+			local noteLabel = makeTextLabel(row, note, 11.5, COLOR_MUTED, Enum.Font.Gotham)
+			noteLabel.Name = "PriceNote"
+			noteLabel.Position = UDim2.fromOffset(52, 23)
+			noteLabel.Size = UDim2.new(1, -200, 0, 16)
+			noteLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+			local valueLabel = makeTextLabel(row, formatExchangePrice(amount, currency), 15, COLOR_GOLD)
+			valueLabel.Name = "PriceValue"
+			valueLabel.AnchorPoint = Vector2.new(1, 0.5)
+			valueLabel.Position = UDim2.new(1, -12, 0.5, 0)
+			valueLabel.Size = UDim2.fromOffset(150, 24)
+			valueLabel.TextXAlignment = Enum.TextXAlignment.Right
+		end
+	end
+end
+buildExchangePriceRows()
+
+local exchangePriceNote = makeExchangeLabel(T("exchangePriceNote"), 12.5, COLOR_MUTED, 34, Enum.Font.Gotham)
+exchangePriceNote.Name = "ExchangePriceNote"
+
+local exchangeListingHeader = makeExchangeLabel(T("exchangeListingHeader"), 16, COLOR_GOLD, 24)
+exchangeListingHeader.Name = "ExchangeListingHeader"
+
+local exchangeListingBox = Instance.new("Frame")
+exchangeListingBox.Name = "ExchangeListingBox"
+exchangeListingBox.Size = UDim2.new(1, 0, 0, 158)
+exchangeListingBox.BackgroundColor3 = Color3.fromRGB(24, 29, 46)
+exchangeListingBox.BackgroundTransparency = 0.05
+exchangeListingBox.BorderSizePixel = 0
+addExchangeElement(exchangeListingBox)
+addCorner(exchangeListingBox, UDim.new(0, 12))
+addStroke(exchangeListingBox, Color3.fromRGB(255, 255, 255), 1, 0.88)
+
+local exchangeListingText = makeTextLabel(exchangeListingBox, T("exchangeListingText"), 12.5, Color3.fromRGB(215, 222, 240), Enum.Font.Gotham)
+exchangeListingText.Name = "ExchangeListingText"
+exchangeListingText.Position = UDim2.fromOffset(12, 8)
+exchangeListingText.Size = UDim2.new(1, -24, 0, 104)
+exchangeListingText.TextXAlignment = Enum.TextXAlignment.Left
+exchangeListingText.TextYAlignment = Enum.TextYAlignment.Top
+exchangeListingText.TextWrapped = true
+
+local exchangeListingButton = Instance.new("TextButton")
+exchangeListingButton.Name = "ExchangeListingButton"
+exchangeListingButton.Position = UDim2.fromOffset(12, 110)
+exchangeListingButton.Size = UDim2.new(1, -24, 0, 38)
+exchangeListingButton.BackgroundColor3 = Color3.fromRGB(60, 68, 90)
+exchangeListingButton.BackgroundTransparency = 0.05
+exchangeListingButton.BorderSizePixel = 0
+exchangeListingButton.Font = Enum.Font.GothamBold
+exchangeListingButton.TextSize = 14
+exchangeListingButton.TextColor3 = Color3.fromRGB(200, 208, 225)
+exchangeListingButton.Text = T("exchangeListingBtn")
+exchangeListingButton.Parent = exchangeListingBox
+addCorner(exchangeListingButton, UDim.new(0, 10))
+
+local exchangeRulesHeader = makeExchangeLabel(T("exchangeRulesHeader"), 16, COLOR_GOLD, 24)
+exchangeRulesHeader.Name = "ExchangeRulesHeader"
+
+local exchangeRulesText = makeExchangeLabel(T("exchangeRulesText"), 13, Color3.fromRGB(205, 214, 232), 112, Enum.Font.Gotham)
+exchangeRulesText.Name = "ExchangeRulesText"
+
+exchangeListingButton.Activated:Connect(function()
+	showToast(T("exchangeListingToast"), "info")
+end)
+exchangeCloseButton.Activated:Connect(function()
+	closeExchange()
+end)
 
 -- ══════════════════════════════════════════════════════════════════════
 -- 💬 3. 토스트 / 배너 보여 주기
@@ -924,6 +1417,9 @@ end
 
 local function updateCashUI()
 	cashValue.Text = formatNumber(player:GetAttribute("Cash") or 0)
+	if gemValue then
+		gemValue.Text = "💎 " .. formatNumber(player:GetAttribute("Gems") or 0)
+	end
 end
 
 -- 미션 카드 갱신 (3단계)
@@ -951,11 +1447,10 @@ local function updateMissionsUI()
 	end
 end
 
--- 상점 UI 갱신 (2·3단계)
+-- 상점 UI 갱신 (2·3단계 + [1차] 무기·스킨·부스터·보석 충전)
 
 local function refreshUpgradesUI()
 	local cash = player:GetAttribute("Cash") or 0
-	shopCash.Text = T("shopCash", formatNumber(cash))
 	for _, key in ipairs(upgradeOrder) do
 		local refs = upgradeRefs[key]
 		if refs then
@@ -987,6 +1482,147 @@ local function refreshUpgradesUI()
 	end
 end
 
+-- 🔫 [1차] 무기 행 갱신 — 미보유: 구매 버튼 / 보유: 장착 / 장착 중: ✅
+local function refreshWeaponsUI()
+	local cash = player:GetAttribute("Cash") or 0
+	local gems = player:GetAttribute("Gems") or 0
+	local equipped = tostring(player:GetAttribute("EquippedWeapon") or "sword")
+	if swordRow then
+		local swordLevel = player:GetAttribute("SwordLevel") or 1
+		swordRow.LevelLabel.Text = T("levelFmt", swordLevel, 4) .. " · " .. T("kindMelee")
+		swordRow.EffectLabel.Text = T("weaponStats", player:GetAttribute("AttackDamage") or 22, formatCooldownText(player:GetAttribute("AttackCooldown") or 0.6), player:GetAttribute("AttackRange") or 9)
+		if equipped == "sword" then
+			swordRow.BuyButton.Text = T("equippedBtn")
+			swordRow.BuyButton.Active = false
+			swordRow.BuyButton.BackgroundColor3 = Color3.fromRGB(46, 92, 70)
+			swordRow.BuyButton.TextColor3 = Color3.fromRGB(170, 255, 210)
+		else
+			swordRow.BuyButton.Text = T("equipBtn")
+			swordRow.BuyButton.Active = true
+			swordRow.BuyButton.BackgroundColor3 = Color3.fromRGB(90, 180, 255)
+			swordRow.BuyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+		end
+	end
+	for key, refs in pairs(weaponRefs) do
+		local owned = player:GetAttribute("Own_" .. key) == true
+		if owned then
+			if equipped == key then
+				refs.BuyButton.Text = T("equippedBtn")
+				refs.BuyButton.Active = false
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(46, 92, 70)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(170, 255, 210)
+			else
+				refs.BuyButton.Text = T("equipBtn")
+				refs.BuyButton.Active = true
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(90, 180, 255)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+			end
+		elseif refs.Currency == "gem" then
+			refs.BuyButton.Active = true
+			if gems >= refs.Price then
+				refs.BuyButton.Text = T("buyGemPrice", refs.Price)
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(120, 235, 255)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+			else
+				refs.BuyButton.Text = T("notEnoughGemBtn", refs.Price)
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(56, 66, 84)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(210, 225, 238)
+			end
+		else
+			refs.BuyButton.Active = true
+			if cash >= refs.Price then
+				refs.BuyButton.Text = T("buyCoinPrice", formatNumber(refs.Price))
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(90, 180, 255)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(6, 16, 31)
+			else
+				refs.BuyButton.Text = T("notEnoughBtn", formatNumber(refs.Price))
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(82, 54, 64)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(255, 200, 200)
+			end
+		end
+	end
+end
+
+-- 🎨 [1차] 스킨 행 갱신
+local function refreshSkinsUI()
+	local gems = player:GetAttribute("Gems") or 0
+	local activeSkin = tostring(player:GetAttribute("ActiveSkin") or "")
+	for key, refs in pairs(skinRefs) do
+		local owned = player:GetAttribute("Skin_" .. key) == true
+		if activeSkin == key then
+			refs.BuyButton.Text = T("skinActiveBtn")
+			refs.BuyButton.Active = false
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(46, 92, 70)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(170, 255, 210)
+		elseif owned then
+			refs.BuyButton.Text = T("skinApplyBtn")
+			refs.BuyButton.Active = true
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(160, 110, 255)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(14, 6, 30)
+		elseif gems >= refs.Price then
+			refs.BuyButton.Text = T("buyGemPrice", refs.Price)
+			refs.BuyButton.Active = true
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(120, 235, 255)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+		else
+			refs.BuyButton.Text = T("notEnoughGemBtn", refs.Price)
+			refs.BuyButton.Active = true
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(56, 66, 84)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(210, 225, 238)
+		end
+	end
+end
+
+-- 💰 [1차] 부스터 행 갱신 (남은 시간 표시)
+local function refreshBoostersUI()
+	local gems = player:GetAttribute("Gems") or 0
+	for key, refs in pairs(boosterRefs) do
+		local remain = tonumber(player:GetAttribute(refs.RemainAttribute) or 0) or 0
+		if remain > 0 then
+			refs.LevelLabel.Text = T("boosterRemain", formatTimeText(remain))
+			refs.LevelLabel.TextColor3 = COLOR_GOOD
+		else
+			refs.LevelLabel.Text = T("boosterTag") .. " · " .. refs.Price .. "💎"
+			refs.LevelLabel.TextColor3 = COLOR_GOLD
+		end
+		refs.BuyButton.Active = true
+		if remain > 0 then
+			refs.BuyButton.Text = T("boosterActiveBtn", refs.Price)
+			if gems >= refs.Price then
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(255, 205, 70)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(40, 24, 0)
+			else
+				refs.BuyButton.BackgroundColor3 = Color3.fromRGB(96, 76, 42)
+				refs.BuyButton.TextColor3 = Color3.fromRGB(255, 226, 160)
+			end
+		elseif gems >= refs.Price then
+			refs.BuyButton.Text = T("buyGemPrice", refs.Price)
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(120, 235, 255)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(4, 22, 28)
+		else
+			refs.BuyButton.Text = T("notEnoughGemBtn", refs.Price)
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(56, 66, 84)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(210, 225, 238)
+		end
+	end
+end
+
+-- 💎 [1차] 보석 충전 상품 행 갱신
+local function refreshProductsUI()
+	for key, refs in pairs(productRefs) do
+		refs.BuyButton.Active = true
+		if refs.ProductId <= 0 then
+			refs.BuyButton.Text = T("productIdBtn")
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(96, 76, 42)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(255, 226, 160)
+		else
+			refs.BuyButton.Text = T("productBtn", refs.Gems)
+			refs.BuyButton.BackgroundColor3 = Color3.fromRGB(255, 205, 70)
+			refs.BuyButton.TextColor3 = Color3.fromRGB(40, 24, 0)
+		end
+	end
+end
+
 local function refreshPassesUI()
 	for _, key in ipairs(passOrder) do
 		local refs = passRefs[key]
@@ -1014,29 +1650,41 @@ local function refreshPassesUI()
 	end
 end
 
-local function refreshShopUI()
+function refreshShopUI()
+	local cash = player:GetAttribute("Cash") or 0
+	local gems = player:GetAttribute("Gems") or 0
+	shopCash.Text = T("shopCash", formatNumber(cash), formatNumber(gems))
 	refreshUpgradesUI()
+	refreshWeaponsUI()
+	refreshSkinsUI()
+	refreshBoostersUI()
+	refreshProductsUI()
 	refreshPassesUI()
 end
 
 local function setShopTab(tabName)
+	upgradeRows.Visible = (tabName == "upgrades")
+	gemRows.Visible = (tabName == "gems")
+	passRows.Visible = (tabName == "passes")
 	if tabName == "passes" then
-		upgradeRows.Visible = false
-		passRows.Visible = true
 		shopInfo.Text = T("shopInfoPasses")
-		tabUpgrades.BackgroundColor3 = Color3.fromRGB(38, 44, 66)
-		tabUpgrades.TextColor3 = COLOR_MUTED
-		tabPasses.BackgroundColor3 = COLOR_GOLD
-		tabPasses.TextColor3 = Color3.fromRGB(40, 24, 0)
+	elseif tabName == "gems" then
+		shopInfo.Text = T("shopInfoGems")
 	else
-		upgradeRows.Visible = true
-		passRows.Visible = false
 		shopInfo.Text = T("shopInfoUpgrades")
-		tabUpgrades.BackgroundColor3 = COLOR_GOLD
-		tabUpgrades.TextColor3 = Color3.fromRGB(40, 24, 0)
-		tabPasses.BackgroundColor3 = Color3.fromRGB(38, 44, 66)
-		tabPasses.TextColor3 = COLOR_MUTED
 	end
+	local function paintTab(button, active)
+		if active then
+			button.BackgroundColor3 = COLOR_GOLD
+			button.TextColor3 = Color3.fromRGB(40, 24, 0)
+		else
+			button.BackgroundColor3 = Color3.fromRGB(38, 44, 66)
+			button.TextColor3 = COLOR_MUTED
+		end
+	end
+	paintTab(tabUpgrades, tabName == "upgrades")
+	paintTab(tabGems, tabName == "gems")
+	paintTab(tabPasses, tabName == "passes")
 	refreshShopUI()
 end
 
@@ -1044,14 +1692,20 @@ function isSafeZone()
 	return (player:GetAttribute("Zone") or "outside") == "safe"
 end
 
-function openShop()
+function openShop(tab)
 	if not isSafeZone() then
 		showToast(T("shopSafeOnly"), "warn")
 		return
 	end
+	if tab == "upgrades" or tab == "gems" or tab == "passes" then
+		openTab = tab
+	end
+	if isExchangeOpen then
+		closeExchange()
+	end
 	isShopOpen = true
 	shopWindow.Visible = true
-	refreshShopUI()
+	setShopTab(openTab)
 end
 
 function closeShop()
@@ -1063,8 +1717,31 @@ function toggleShop()
 	if isShopOpen then
 		closeShop()
 	else
-		openShop()
+		openShop(openTab)
 	end
+end
+
+function refreshExchangeUI()
+	if exchangeWindow then
+		exchangeWindow.Visible = isExchangeOpen
+	end
+end
+
+function openExchange()
+	if not isSafeZone() then
+		showToast(T("shopSafeOnly"), "warn")
+		return
+	end
+	if isShopOpen then
+		closeShop()
+	end
+	isExchangeOpen = true
+	exchangeWindow.Visible = true
+end
+
+function closeExchange()
+	isExchangeOpen = false
+	exchangeWindow.Visible = false
 end
 
 setShopTab("upgrades")
@@ -1073,15 +1750,39 @@ shopCloseButton.Activated:Connect(closeShop)
 tabUpgrades.Activated:Connect(function()
 	setShopTab("upgrades")
 end)
+tabGems.Activated:Connect(function()
+	setShopTab("gems")
+end)
 tabPasses.Activated:Connect(function()
 	setShopTab("passes")
 end)
 
 -- ══════════════════════════════════════════════════════════════════════
--- ⚔️ 5. 공격 / 대시
+-- ⚔️🔫 5. 공격 / 사격 / 수류탄 / 대시   ([1차 수정] 대시 키 = Q 또는 LeftShift)
 -- ══════════════════════════════════════════════════════════════════════
 local lastAttackRequest = -999
 local lastDash = -999
+local lastShotRequest = -999
+local lastThrowRequest = -999
+
+-- 카메라가 보는 방향 (조준 방향) — 카메라가 없으면 캐릭터가 보는 방향
+local function getAimVector()
+	local camera = workspace.CurrentCamera
+	if camera then
+		local ok, look = pcall(function()
+			return camera.CFrame.LookVector
+		end)
+		if ok and look ~= nil and look.Magnitude > 0.01 then
+			return look
+		end
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		return root.CFrame.LookVector
+	end
+	return Vector3.new(0, 0, -1)
+end
 
 -- 공격할 때 눈앞에 잠깐 번쩍이는 칼자국 효과 (내 화면에만 보임)
 local function playSlashEffect()
@@ -1115,13 +1816,50 @@ local function playSlashEffect()
 	end)
 end
 
+-- ⚔️ 검 공격 요청 (위험구역 + 검이 장착됐을 때만)
 local function requestAttack()
+	if (player:GetAttribute("Zone") or "outside") ~= "danger" then return end
+	if (player:GetAttribute("EquippedWeaponKind") or "melee") ~= "melee" then return end
 	local cooldown = player:GetAttribute("AttackCooldown") or 0.6
 	local now = os.clock()
 	if now - lastAttackRequest < cooldown then return end
 	lastAttackRequest = now
 	AttackRemote:FireServer()
 	playSlashEffect()
+end
+
+-- 🔫 총기 사격 요청 (서버가 레이캐스트로 판정 · 총알 궤적은 Fx 로 모두에게 보임)
+local function requestShoot()
+	if (player:GetAttribute("Zone") or "outside") ~= "danger" then return end
+	if (player:GetAttribute("EquippedWeaponKind") or "melee") ~= "ranged" then return end
+	local cooldown = player:GetAttribute("EquippedWeaponCooldown") or 0.45
+	local now = os.clock()
+	if now - lastShotRequest < cooldown then return end
+	lastShotRequest = now
+	WeaponRemote:FireServer("shoot", getAimVector())
+end
+
+-- 💣 수류탄 투척 요청 (서버가 포물선 계산 → 1.8초 뒤 폭발)
+local function requestThrow()
+	if (player:GetAttribute("Zone") or "outside") ~= "danger" then return end
+	if (player:GetAttribute("EquippedWeaponKind") or "melee") ~= "thrown" then return end
+	local cooldown = player:GetAttribute("EquippedWeaponCooldown") or 3.5
+	local now = os.clock()
+	if now - lastThrowRequest < cooldown then return end
+	lastThrowRequest = now
+	WeaponRemote:FireServer("throw", getAimVector())
+end
+
+-- F 키 / 공격 버튼 / 툴 클릭 → 지금 장착한 무기에 맞는 동작!
+local function performPrimaryAction()
+	local kind = player:GetAttribute("EquippedWeaponKind") or "melee"
+	if kind == "ranged" then
+		requestShoot()
+	elseif kind == "thrown" then
+		requestThrow()
+	else
+		requestAttack()
+	end
 end
 
 local function tryDash()
@@ -1153,31 +1891,34 @@ local function tryDash()
 	root.AssemblyLinearVelocity = Vector3.new(direction.X * dashSpeed, math.max(velocity.Y, 0), direction.Z * dashSpeed)
 end
 
--- 키보드 : E = 대시, F = 공격, B = 상점, Escape = 상점 닫기
+-- 키보드 : Q / LeftShift = 대시, F = 공격·사격·투척, B = 상점, E = 상호작용(프롬프트), Escape = 창 닫기
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then return end
-	if input.KeyCode == Enum.KeyCode.E then
+	if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.LeftShift then
 		tryDash()
 	elseif input.KeyCode == Enum.KeyCode.F then
-		requestAttack()
+		performPrimaryAction()
 	elseif input.KeyCode == Enum.KeyCode.B then
 		toggleShop()
 	elseif input.KeyCode == Enum.KeyCode.Escape then
 		if isShopOpen then closeShop() end
+		if isExchangeOpen then closeExchange() end
 	end
 end)
 
 -- 화면 버튼 : 대시 / 공격
 dashBtn.Activated:Connect(tryDash)
-attackBtn.Activated:Connect(requestAttack)
+attackBtn.Activated:Connect(performPrimaryAction)
 
--- 검을 들고 클릭하면 Tool.Activated 가 울림 → 공격! (검 이름이 아니라 속성 DZ_Sword 로 구분 → 어떤 레벨 검이든 OK)
+-- 툴(검·총기·수류탄)을 들고 클릭하면 Tool.Activated 가 울림 → 장착 무기에 맞는 동작!
 local boundTools = {}
 
 local function hookTool(child)
-	if child:IsA("Tool") and not boundTools[child] and (child:GetAttribute("DZ_Sword") == true or SWORD_NAMES[child.Name] == true) then
-		boundTools[child] = true
-		child.Activated:Connect(requestAttack)
+	if child:IsA("Tool") and not boundTools[child] then
+		if child:GetAttribute("DZ_Weapon") ~= nil or child:GetAttribute("DZ_WeaponKind") ~= nil or child:GetAttribute("DZ_Sword") == true or SWORD_NAMES[child.Name] == true then
+			boundTools[child] = true
+			child.Activated:Connect(performPrimaryAction)
+		end
 	end
 end
 
@@ -1199,7 +1940,7 @@ if player.Character then
 	hookToolContainer(player.Character)
 end
 
--- 버튼 위에 남은 대시 쿨다운 표시 (매 프레임 갱신)
+-- 버튼 위에 남은 대시·공격 쿨다운 표시 (매 프레임 갱신)
 RunService.RenderStepped:Connect(function()
 	local now = os.clock()
 
@@ -1213,8 +1954,17 @@ RunService.RenderStepped:Connect(function()
 		dashBtn.BackgroundTransparency = 0.15
 	end
 
+	local kind = player:GetAttribute("EquippedWeaponKind") or "melee"
 	local attackCooldown = player:GetAttribute("AttackCooldown") or 0.6
-	local attackRemaining = lastAttackRequest + attackCooldown - now
+	local lastRequest = lastAttackRequest
+	if kind == "ranged" then
+		attackCooldown = player:GetAttribute("EquippedWeaponCooldown") or 0.45
+		lastRequest = lastShotRequest
+	elseif kind == "thrown" then
+		attackCooldown = player:GetAttribute("EquippedWeaponCooldown") or 3.5
+		lastRequest = lastThrowRequest
+	end
+	local attackRemaining = lastRequest + attackCooldown - now
 	if attackRemaining > 0 then
 		attackBtn.BackgroundTransparency = 0.45
 	else
@@ -1237,9 +1987,92 @@ end)
 
 player:GetAttributeChangedSignal("Zone"):Connect(function()
 	updateZoneUI(true)
-	if not isSafeZone() and isShopOpen then
-		closeShop()
-		showToast(T("shopSafeOnly"), "warn")
+	if not isSafeZone() then
+		if isShopOpen then
+			closeShop()
+			showToast(T("shopSafeOnly"), "warn")
+		end
+		if isExchangeOpen then
+			closeExchange()
+		end
+	end
+end)
+
+-- 🔫💥 [1차] 서버가 보내는 이펙트: 총알 궤적(tracer) / 수류탄 폭발(explosion)
+local function makeBeamPart(fromPos, toPos, thickness, color, lifetime)
+	local delta = toPos - fromPos
+	local length = delta.Magnitude
+	if length < 0.5 then return nil end
+	local mid = fromPos + delta * 0.5
+	local horizontal = Vector3.new(delta.X, 0, delta.Z).Magnitude
+	local yaw = math.atan2(-delta.X, -delta.Z)
+	local pitch = math.atan2(delta.Y, math.max(horizontal, 0.001))
+	local beam = Instance.new("Part")
+	beam.Name = "DZ_Tracer"
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanTouch = false
+	beam.CanQuery = false
+	beam.CastShadow = false
+	beam.Material = Enum.Material.Neon
+	beam.Color = color
+	beam.Transparency = 0.15
+	beam.Size = Vector3.new(thickness, thickness, length)
+	beam.CFrame = CFrame.new(mid) * CFrame.Angles(pitch, yaw, 0)
+	beam.Parent = workspace
+	local tween = TweenService:Create(beam, TweenInfo.new(lifetime or 0.14), { Transparency = 1 })
+	tween:Play()
+	task.delay((lifetime or 0.14) + 0.05, function()
+		if beam.Parent then beam:Destroy() end
+	end)
+	return beam
+end
+
+FxRemote.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "tracer" then
+		if a ~= nil and b ~= nil then
+			makeBeamPart(a, b, 0.12, c or Color3.fromRGB(255, 235, 150), 0.14)
+		end
+	elseif kind == "explosion" then
+		local center = a
+		local radius = tonumber(b) or 12
+		local color = c or Color3.fromRGB(255, 150, 60)
+		if center ~= nil then
+			local blast = Instance.new("Part")
+			blast.Name = "DZ_Explosion"
+			blast.Shape = Enum.PartType.Ball
+			blast.Anchored = true
+			blast.CanCollide = false
+			blast.CanTouch = false
+			blast.CanQuery = false
+			blast.CastShadow = false
+			blast.Material = Enum.Material.Neon
+			blast.Color = color
+			blast.Transparency = 0.2
+			blast.Size = Vector3.new(2, 2, 2)
+			blast.CFrame = CFrame.new(center)
+			blast.Parent = workspace
+			local light = Instance.new("PointLight")
+			light.Name = "ExplosionGlow"
+			light.Color = color
+			light.Brightness = 2.0
+			light.Range = radius + 8
+			light.Parent = blast
+			local tween = TweenService:Create(blast, TweenInfo.new(0.35), { Size = Vector3.new(radius * 2, radius * 2, radius * 2), Transparency = 1 })
+			tween:Play()
+			task.delay(0.6, function()
+				if blast.Parent then blast:Destroy() end
+			end)
+		end
+	end
+end)
+
+-- 🖐 [1차 수정] ProximityPrompt(E 키/터치)로 서버가 보내는 '상점·거래소 열기' 신호
+UiRemote.OnClientEvent:Connect(function(action, payload)
+	if action == "openShop" then
+		openShop((payload == "gems") and "gems" or "upgrades")
+	elseif action == "openExchange" then
+		openExchange()
 	end
 end)
 player:GetAttributeChangedSignal("BagCount"):Connect(updateBagUI)
@@ -1252,8 +2085,23 @@ end)
 for _, attributeName in ipairs({
 	"BagLevel", "SwordLevel", "SpeedLevel", "HealthLevel",
 	"Pass_bag2x", "Pass_cash2x", "Pass_protect", "Pass_superDash",
+	"EquippedWeapon", "ActiveSkin", "CoinBoostRemain", "SpeedBoostRemain",
 }) do
 	player:GetAttributeChangedSignal(attributeName):Connect(function()
+		if isShopOpen then refreshShopUI() end
+	end)
+end
+player:GetAttributeChangedSignal("Gems"):Connect(function()
+	updateCashUI()
+	if isShopOpen then refreshShopUI() end
+end)
+for _, weaponKey in ipairs(weaponOrder) do
+	player:GetAttributeChangedSignal("Own_" .. weaponKey):Connect(function()
+		if isShopOpen then refreshShopUI() end
+	end)
+end
+for _, skinKey in ipairs(skinOrder) do
+	player:GetAttributeChangedSignal("Skin_" .. skinKey):Connect(function()
 		if isShopOpen then refreshShopUI() end
 	end)
 end
@@ -1266,11 +2114,15 @@ end
 -- ══════════════════════════════════════════════════════════════════════
 -- 🌐 7. 3D 안내 문구 · 랭킹판 · 전리품 이름표 · 머리 위 칭호를 내 언어로!
 -- ══════════════════════════════════════════════════════════════════════
-local WORLD_OFFSETS = { gate = 0, shop = 0, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6 }
+local WORLD_OFFSETS = { gate = 0, shop = 0, gemshop = 0, exchboard = 0, exchange = 0, exchangedesk = 1.8, freechest = 2.4, heal = 3.0, supplyzone = 3.4, supplydrop = 4.0, boss = 5.6, loot = 1.6 }
 -- 3D 글자 크기는 픽셀(Offset)이 아니라 '스터드(Scale)' 단위! 멀리서는 자연스럽게 작아지고 가까이 가야 읽힘
 local WORLD_SIZES = {
-	gate = { 4.2, 1.1 },
+	gate = { 4.4, 1.4 },
 	shop = { 3.4, 0.9 },
+	gemshop = { 3.4, 0.9 },
+	exchange = { 5.6, 1.6 },
+	exchangedesk = { 3.2, 0.8 },
+	freechest = { 3.6, 1.5 },
 	heal = { 3.0, 0.75 },
 	supplyzone = { 3.0, 0.75 },
 	supplydrop = { 3.8, 1.5 },
@@ -1278,15 +2130,19 @@ local WORLD_SIZES = {
 	loot = { 1.9, 0.55 },
 }
 -- 이 거리(스터드)를 벗어나면 3D 글자를 아예 표시하지 않아 멀리서 글자가 겹쳐 보이지 않음
-local WORLD_MAX_DISTANCE = { gate = 32, shop = 22, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18 }
+local WORLD_MAX_DISTANCE = { gate = 32, shop = 24, gemshop = 24, exchange = 34, exchangedesk = 20, freechest = 24, heal = 20, supplyzone = 24, supplydrop = 32, boss = 35, loot = 18 }
 -- 아주 가까이 붙어도 글자가 너무 커지지 않게 최대 폰트 크기(px) 제한
-local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 24, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18 }
-local TITLE_SIZE_STUDS = { 2.4, 0.6 }
+local WORLD_TEXT_MAX_SIZE = { gate = 26, shop = 22, gemshop = 22, exchange = 26, exchangedesk = 20, freechest = 22, heal = 22, supplyzone = 22, supplydrop = 24, boss = 24, loot = 18 }
+local TITLE_SIZE_STUDS = { 2.8, 0.95 }
 local TITLE_MAX_DISTANCE = 24
 local TITLE_TEXT_MAX_SIZE = 20
 local WORLD_COLORS  = {
 	gate = Color3.fromRGB(255, 220, 120),
 	shop = Color3.fromRGB(255, 225, 120),
+	gemshop = Color3.fromRGB(120, 235, 255),
+	exchange = Color3.fromRGB(120, 235, 255),
+	exchangedesk = Color3.fromRGB(255, 225, 120),
+	freechest = Color3.fromRGB(255, 220, 130),
 	heal = Color3.fromRGB(150, 255, 190),
 	supplyzone = Color3.fromRGB(255, 220, 130),
 	supplydrop = Color3.fromRGB(255, 240, 160),
@@ -1339,6 +2195,18 @@ local function getWorldSignText(part)
 		return T("world_gate")
 	elseif kind == "shop" then
 		return T("world_shop")
+	elseif kind == "gemshop" then
+		return T("world_gemshop")
+	elseif kind == "exchange" then
+		return T("world_exchange") .. "\n" .. T("world_exchangeSub")
+	elseif kind == "exchangedesk" then
+		return T("world_exchangedesk")
+	elseif kind == "freechest" then
+		local remain = tonumber(player:GetAttribute("FreeChestRemain") or 0) or 0
+		if remain <= 0 then
+			return T("world_freechest") .. "\n" .. T("world_freechestReady")
+		end
+		return T("world_freechest") .. "\n" .. T("world_freechestWait", formatTimeText(remain))
 	elseif kind == "heal" then
 		return T("world_heal")
 	elseif kind == "supplyzone" then
@@ -1358,8 +2226,27 @@ local function getWorldSignText(part)
 	return nil
 end
 
--- 랭킹판 SurfaceGui 에 내 언어로 랭킹 글자 채우기 (서버가 RankingRows 속성을 실시간 갱신)
+-- 랭킹판 SurfaceGui 에 내 언어로 글자 채우기
+--   · 부자 순위(cash)  : RankingRows "순위|이름|코인|칭호"
+--   · 수배 순위(bounty): BountyRows  "순위|이름|현상금|수배★|처치"
 local function buildRankingText(board)
+	local boardKind = tostring(board:GetAttribute("BoardKind") or "cash")
+	if boardKind == "bounty" then
+		local lines = { T("world_bountyHeader") }
+		local rows = tostring(board:GetAttribute("BountyRows") or "")
+		local rowCount = 0
+		for row in string.gmatch(rows, "[^;]+") do
+			local rank, name, bounty, wantedLevel, kills = string.match(row, "([^|]+)|([^|]+)|([^|]+)|([^|]+)|([^|]+)")
+			if rank then
+				rowCount = rowCount + 1
+				table.insert(lines, T("world_bountyRow", tonumber(rank) or rowCount, name, formatNumber(tonumber(bounty) or 0), tonumber(wantedLevel) or 0, tonumber(kills) or 0))
+			end
+		end
+		if rowCount == 0 then
+			table.insert(lines, T("world_bountyEmpty"))
+		end
+		return table.concat(lines, "\n")
+	end
 	local lines = { T("world_rankHeader") }
 	local rows = tostring(board:GetAttribute("RankingRows") or "")
 	local rowCount = 0
@@ -1397,7 +2284,7 @@ local function updateRankingBoard(board)
 		label.Position = UDim2.fromScale(0.03, 0.04)
 		label.BackgroundTransparency = 1
 		label.Font = Enum.Font.GothamBold
-		label.TextSize = 26
+		label.TextSize = 24
 		label.TextWrapped = true
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.TextYAlignment = Enum.TextYAlignment.Top
@@ -1412,6 +2299,95 @@ local function updateRankingBoard(board)
 	end
 end
 
+-- 🏛️ [1차] 거래소 안쪽 시세판 SurfaceGui 에 오늘의 시세를 내 언어로 채우기
+local function buildExchangeBoardText()
+	local lines = { T("world_exchboardHeader") }
+	local config = ReplicatedStorage:FindFirstChild("DZ_ExchangeConfig")
+	if config then
+		local rowsText = tostring(config:GetAttribute("PriceRows") or "")
+		local count = 0
+		for rawRow in string.gmatch(rowsText, "[^;]+") do
+			local fields = {}
+			for field in string.gmatch(rawRow .. "|", "([^|]*)|") do
+				table.insert(fields, field)
+			end
+			if #fields >= 5 then
+				local name = (LANG == "ko") and fields[2] or fields[3]
+				local amount = fields[4]
+				local currency = fields[5]
+				local text = tostring(amount)
+				local numeric = tonumber(amount)
+				if numeric then
+					text = formatNumber(numeric)
+				end
+				if currency == "coin" then
+					text = text .. " " .. T("coinUnit")
+				elseif currency == "gem" then
+					text = text .. "💎"
+				end
+				table.insert(lines, fields[1] .. " " .. name .. " — " .. text)
+				count = count + 1
+				if count >= 10 then
+					break
+				end
+			end
+		end
+	end
+	table.insert(lines, T("world_exchboardNote"))
+	return table.concat(lines, "\n")
+end
+
+local exchangeBoardLabels = {}
+
+local function updateExchangeBoard(board)
+	local surface = board:FindFirstChild("ExchangeBoardSurface")
+	if not surface then
+		surface = Instance.new("SurfaceGui")
+		surface.Name = "ExchangeBoardSurface"
+		surface.Face = Enum.NormalId.Back
+		surface.CanvasSize = Vector2.new(900, 400)
+		surface.Parent = board
+	end
+	local label = exchangeBoardLabels[surface]
+	if not label or not label.Parent then
+		label = Instance.new("TextLabel")
+		label.Name = "ExchangeBoardText"
+		label.Size = UDim2.fromScale(0.94, 0.92)
+		label.Position = UDim2.fromScale(0.03, 0.04)
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.GothamBold
+		label.TextSize = 21
+		label.TextWrapped = true
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextYAlignment = Enum.TextYAlignment.Top
+		label.TextColor3 = Color3.fromRGB(225, 244, 255)
+		label.Text = ""
+		label.Parent = surface
+		exchangeBoardLabels[surface] = label
+	end
+	local text = buildExchangeBoardText()
+	if label.Text ~= text then
+		label.Text = text
+	end
+end
+
+-- 🖐 [1차 수정] ProximityPrompt(E 키/터치) 문구를 내 언어로
+local function localizeProximityPrompts(map)
+	forEachDescendant(map, function(child)
+		if child:IsA("ProximityPrompt") and child:GetAttribute("DZ_PromptKind") ~= nil then
+			local suffix = (LANG == "ko") and "_ko" or "_en"
+			local actionText = tostring(child:GetAttribute("Action" .. suffix) or "")
+			local objectText = tostring(child:GetAttribute("Object" .. suffix) or "")
+			if actionText ~= "" and child.ActionText ~= actionText then
+				child.ActionText = actionText
+			end
+			if objectText ~= "" and child.ObjectText ~= objectText then
+				child.ObjectText = objectText
+			end
+		end
+	end)
+end
+
 local function scanWorldText()
 	local map = workspace:FindFirstChild("GeneratedMap")
 	if map then
@@ -1420,6 +2396,8 @@ local function scanWorldText()
 				local kind = child:GetAttribute("DZ_WorldText")
 				if kind == "ranking" then
 					updateRankingBoard(child)
+				elseif kind == "exchboard" then
+					updateExchangeBoard(child)
 				elseif kind ~= nil then
 					local entry = ensureBillboardLabel(child, kind)
 					local text = getWorldSignText(child)
@@ -1429,6 +2407,7 @@ local function scanWorldText()
 				end
 			end
 		end)
+		localizeProximityPrompts(map)
 	end
 
 	-- 전리품 이름표 (LootItems 폴더)
@@ -1470,7 +2449,7 @@ local function scanWorldText()
 	end
 end
 
--- 캐릭터 머리 위 칭호 (모든 플레이어에게 — 보는 사람의 언어로 표시!)
+-- 캐릭터 머리 위 칭호 + 🚨 수배 별·현상금 (모든 플레이어에게 — 보는 사람의 언어로 표시!)
 local titleGuis = {}
 
 local function scanRankTitles()
@@ -1492,7 +2471,8 @@ local function scanRankTitles()
 
 				local label = Instance.new("TextLabel")
 				label.Name = "DZ_TitleLabel"
-				label.Size = UDim2.fromScale(0.96, 0.94)
+				label.Size = UDim2.fromScale(0.96, 0.5)
+				label.Position = UDim2.fromScale(0.02, 0)
 				label.BackgroundTransparency = 1
 				label.Font = Enum.Font.GothamBold
 				label.TextScaled = true
@@ -1506,67 +2486,46 @@ local function scanRankTitles()
 				titleSizeLimit.Parent = label
 				label.Parent = guiLabel
 
-				entry = { gui = guiLabel, label = label }
+				local wantedLabel = Instance.new("TextLabel")
+				wantedLabel.Name = "DZ_WantedLabel"
+				wantedLabel.Size = UDim2.fromScale(0.96, 0.46)
+				wantedLabel.Position = UDim2.fromScale(0.02, 0.5)
+				wantedLabel.BackgroundTransparency = 1
+				wantedLabel.Font = Enum.Font.GothamBold
+				wantedLabel.TextScaled = true
+				wantedLabel.TextColor3 = Color3.fromRGB(255, 110, 110)
+				wantedLabel.TextStrokeTransparency = 0.2
+				wantedLabel.Text = ""
+				local wantedSizeLimit = Instance.new("UITextSizeConstraint")
+				wantedSizeLimit.Name = "TextSizeLimit"
+				wantedSizeLimit.MaxTextSize = 18
+				wantedSizeLimit.MinTextSize = 4
+				wantedSizeLimit.Parent = wantedLabel
+				wantedLabel.Parent = guiLabel
+
+				entry = { gui = guiLabel, label = label, wantedLabel = wantedLabel }
 				titleGuis[holder] = entry
 			end
 			local titleText = T("rank" .. tostring(math.clamp(tier, 1, 4)))
 			if entry.label.Text ~= titleText then
 				entry.label.Text = titleText
 			end
-		end
-	end
-end
-
--- 상점 부스 가까이 가면 자동으로 상점 열기 (B 키 / 상점 버튼으로도 열 수 있어요)
-local AUTO_OPEN_RADIUS = 9
-local AUTO_CLOSE_RADIUS = 13
-local nearShopBooth = false
-local cachedShopBooth = nil
-
-local function findShopBooth()
-	if cachedShopBooth and cachedShopBooth.Parent then
-		return cachedShopBooth
-	end
-	cachedShopBooth = nil
-	local map = workspace:FindFirstChild("GeneratedMap")
-	if not map then return nil end
-	forEachDescendant(map, function(child)
-		if not cachedShopBooth and child:IsA("BasePart") and child.Name == "ShopBooth" then
-			cachedShopBooth = child
-		end
-	end)
-	return cachedShopBooth
-end
-
-task.spawn(function()
-	while true do
-		task.wait(0.25)
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		local booth = root and findShopBooth()
-		if root and booth then
-			local offset = root.Position - booth.Position
-			local distance = Vector3.new(offset.X, 0, offset.Z).Magnitude
-			if distance <= AUTO_OPEN_RADIUS then
-				if not nearShopBooth then
-					nearShopBooth = true
-					if isSafeZone() and not isShopOpen then
-						openShop()
-					end
-				end
-			elseif distance > AUTO_CLOSE_RADIUS then
-				if nearShopBooth then
-					nearShopBooth = false
-					if isShopOpen then
-						closeShop()
-					end
-				end
+			local wantedLevel = math.clamp(tonumber(otherPlayer:GetAttribute("WantedLevel") or 0) or 0, 0, 5)
+			local wantedText = ""
+			if wantedLevel > 0 then
+				wantedText = T("wantedLabel", wantedLevel, formatNumber(otherPlayer:GetAttribute("Bounty") or 0))
+			end
+			if entry.wantedLabel.Text ~= wantedText then
+				entry.wantedLabel.Text = wantedText
 			end
 		end
 	end
-end)
+end
 
--- 3D 글자·랭킹판·전리품 이름표·머리 위 칭호 주기적으로 갱신 (0.4초마다)
+-- ※ [1차 수정] 가까이 가면 상점이 자동으로 열리던 기능은 없앴어요!
+--    이제 상점·거래소·무료 보급 상자는 ProximityPrompt(E 키/터치)로 직접 열고, 상점은 B 키(🛒 상점 버튼)로도 열 수 있어요.
+
+-- 3D 글자·시세판·랭킹판·전리품 이름표·머리 위 칭호 주기적으로 갱신 (0.4초마다)
 task.spawn(function()
 	while true do
 		local ok, err = pcall(scanWorldText)

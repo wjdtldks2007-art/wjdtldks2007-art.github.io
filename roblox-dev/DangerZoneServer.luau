@@ -1,5 +1,5 @@
 -- ╔══════════════════════════════════════════════════════════════════════╗
--- ║  위험구역 파밍 & 약탈전 — ① 서버 스크립트 (2단계 + 3단계 + 고퀄 맵)   ║
+-- ║  위험구역 파밍 & 약탈전 — ① 서버 스크립트 (1차 광장·무기·보석·수배)  ║
 -- ║  붙여넣는 곳 : Explorer → ServerScriptService → Script 하나            ║
 -- ║  (종류는 꼭 'Script' ! LocalScript 가 아니에요)                        ║
 -- ╚══════════════════════════════════════════════════════════════════════╝
@@ -23,6 +23,10 @@
 --   · 누적 정산 코인에 따라 칭호 승급 (초보 약탈자 → 숙련 사냥꾼 → 강철 전사 → 위험구역 제왕)
 --   · DataStore 저장 (보유 코인 + 업그레이드 레벨 + 누적 정산) — Studio 에서 저장이 꺼져 있어도 OK
 --   · 한국어 / English 자동 지원 — player.LocaleId 가 ko 로 시작하면 한국어, 아니면 English
+--   · 🏛️ [1차] 중앙 메인 거래소 광장 — 중앙 거래소(랜드마크)·코인/무기 상점·보석 상점·랭킹판 2종·무료 보급 상자·위험구역 게이트
+--   · 💎 [1차] 보석(Gem) 화폐 — 보스·보급 상자·미션·무료 상자·현상금에서 획득, 로벅스 충전(GEM_PRODUCT_IDS)
+--   · 🔫 [1차] 무기 상점 — 권총·돌격소총·수류탄 (+ 보석 전용 전설 무기) · 서버 레이캐스트 판정 · 총알 궤적·폭발 이펙트
+--   · 🚨 [1차] 수배(Wanted)·현상금(Bounty) — 범죄를 저지를수록 ★1~★5 상승, 수배자 처치 시 현상금 코인+보석 획득
 --
 --  [Workspace 에 필요한 것] — 이름은 대소문자·철자까지 똑같이, Workspace 바로 아래에!
 --   • SafeZone   (Part)   : 안전구역 바닥 (초록)
@@ -34,6 +38,10 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local Workspace = workspace
+
+-- [1차] 함수·설정(DZ)과 플레이어 상태(S)를 테이블 하나에 모음 — Luau 의 'local 변수 200개' 제한을 피하려고!
+local DZ = {}
+local S = {}
 
 local MarketplaceService = nil
 local okMarket, marketOrErr = pcall(function()
@@ -63,7 +71,7 @@ local RESPAWN_TIME          = 3     -- 죽은 뒤 다시 살아나기까지(초)
 -- 전리품 종류 (Value = 정산되는 코인, Weight = 나올 확률 가중치, Shape·Size = 생김새)
 local LOOT_TYPES = {
 	{ Key = "coin",  Name = "코인",      Name_en = "Coin",        Value = 10,  Weight = 60, Color = Color3.fromRGB(255, 200, 40),  Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 2.0, 2.0) },
-	{ Key = "gem",   Name = "보석",      Name_en = "Gem",         Value = 50,  Weight = 30, Color = Color3.fromRGB(80, 210, 255),  Shape = Enum.PartType.Ball,     Size = Vector3.new(1.6, 1.6, 1.6) },
+	{ Key = "gem",   Name = "수정",      Name_en = "Crystal",     Value = 50,  Weight = 30, Color = Color3.fromRGB(80, 210, 255),  Shape = Enum.PartType.Ball,     Size = Vector3.new(1.6, 1.6, 1.6) },  -- ※ 이름만 '수정' — 💎 보석(Gem) 화폐와 다른 코인용 전리품!
 	{ Key = "relic", Name = "황금 유물", Name_en = "Golden Relic", Value = 200, Weight = 10, Color = Color3.fromRGB(255, 90, 200),  Shape = Enum.PartType.Block,    Size = Vector3.new(1.8, 1.8, 1.8) },
 }
 local LOOT_TYPE_BY_KEY = {}
@@ -188,6 +196,147 @@ local GAMEPASS_INFO = {
 }
 
 -- ══════════════════════════════════════════════════════════════════════
+-- 💎 [1차] 보석(Gem) 충전 — 로벅스 Developer Product 숫자 ID
+--   create.roblox.com → Monetization → Developer Products 에서 상품을 만들고
+--   그 숫자 ID 를 아래 3곳에 넣으면 로벅스로 보석을 충전할 수 있어요.
+--   0 으로 두면 결제 대신 "ID 를 넣으면 열려요" 안내만 떠요.
+-- ══════════════════════════════════════════════════════════════════════
+local GEM_PRODUCT_IDS = {
+	gem100 = 0,   -- 💎 보석 100개 충전
+	gem300 = 0,   -- 💎 보석 300개 충전
+	gem800 = 0,   -- 💎 보석 800개 충전
+}
+DZ.GemProductOrder = { "gem100", "gem300", "gem800" }
+DZ.GemProducts = {
+	gem100 = { Icon = "💎", Amount = 100, DisplayName_ko = "보석 100개", DisplayName_en = "100 Gems" },
+	gem300 = { Icon = "💎", Amount = 300, DisplayName_ko = "보석 300개", DisplayName_en = "300 Gems" },
+	gem800 = { Icon = "💎", Amount = 800, DisplayName_ko = "보석 800개", DisplayName_en = "800 Gems" },
+}
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🔫 [1차] 무기 상점 — 근접(검) 외에 권총·돌격소총·수류탄 + 보석 전용 전설 무기
+--   Kind = "ranged"(총기 · 서버 레이캐스트) | "thrown"(수류탄 · 포물선 후 폭발)
+-- ══════════════════════════════════════════════════════════════════════
+DZ.RarityInfo = {
+	common    = { ko = "일반", en = "Common" },
+	uncommon  = { ko = "고급", en = "Uncommon" },
+	rare      = { ko = "희귀", en = "Rare" },
+	epic      = { ko = "영웅", en = "Epic" },
+	legendary = { ko = "전설", en = "Legendary" },
+}
+
+DZ.Weapons = {
+	pistol = {
+		Icon = "🔫", Kind = "ranged", Rarity = "uncommon", Currency = "coin", Price = 400,
+		Damage = 16, Cooldown = 0.45, Range = 60,
+		Name_ko = "권총", Name_en = "Pistol",
+		Desc_ko = "가볍고 빠른 기본 총기 · 중거리", Desc_en = "Light, quick starter sidearm · mid range",
+		Color = Color3.fromRGB(205, 215, 235), TracerColor = Color3.fromRGB(255, 235, 150),
+	},
+	rifle = {
+		Icon = "🔫", Kind = "ranged", Rarity = "epic", Currency = "coin", Price = 1400,
+		Damage = 11, Cooldown = 0.16, Range = 80,
+		Name_ko = "돌격소총", Name_en = "Assault Rifle",
+		Desc_ko = "연사형 장총 · 아주 긴 사거리", Desc_en = "Rapid-fire long gun · very long range",
+		Color = Color3.fromRGB(120, 140, 170), TracerColor = Color3.fromRGB(120, 220, 255),
+	},
+	grenade = {
+		Icon = "💣", Kind = "thrown", Rarity = "rare", Currency = "coin", Price = 700,
+		Damage = 70, Cooldown = 3.5, Range = 45, Radius = 14, Fuse = 1.8, ThrowSpeed = 28, ThrowLift = 22,
+		Name_ko = "수류탄", Name_en = "Grenade",
+		Desc_ko = "던지면 1.8초 뒤 폭발 · 반경 14 안의 모두에게 70뎀", Desc_en = "Explodes after 1.8s · 70 dmg to everyone within 14",
+		Color = Color3.fromRGB(120, 200, 110), TracerColor = Color3.fromRGB(255, 150, 60),
+	},
+	stormPistol = {
+		Icon = "🌩️", Kind = "ranged", Rarity = "legendary", Currency = "gem", Price = 40,
+		Damage = 28, Cooldown = 0.35, Range = 70,
+		Name_ko = "폭풍 권총", Name_en = "Storm Pistol",
+		Desc_ko = "💎 전설 무기 · 강력한 한 방", Desc_en = "💎 Legendary weapon · heavy hit",
+		Color = Color3.fromRGB(150, 200, 255), TracerColor = Color3.fromRGB(170, 220, 255),
+	},
+	laserRifle = {
+		Icon = "⚡", Kind = "ranged", Rarity = "legendary", Currency = "gem", Price = 90,
+		Damage = 20, Cooldown = 0.12, Range = 95,
+		Name_ko = "레이저 소총", Name_en = "Laser Rifle",
+		Desc_ko = "💎 전설 무기 · 초고속 연사 · 최장 사거리", Desc_en = "💎 Legendary weapon · ultra rapid fire · longest range",
+		Color = Color3.fromRGB(255, 140, 240), TracerColor = Color3.fromRGB(255, 120, 240),
+	},
+	thunderGrenade = {
+		Icon = "🌩️", Kind = "thrown", Rarity = "legendary", Currency = "gem", Price = 60,
+		Damage = 110, Cooldown = 3.5, Range = 45, Radius = 18, Fuse = 1.6, ThrowSpeed = 28, ThrowLift = 24,
+		Name_ko = "천둥 수류탄", Name_en = "Thunder Grenade",
+		Desc_ko = "💎 전설 무기 · 반경 18 안의 모두에게 110뎀", Desc_en = "💎 Legendary weapon · 110 dmg to everyone within 18",
+		Color = Color3.fromRGB(190, 160, 255), TracerColor = Color3.fromRGB(200, 170, 255),
+	},
+}
+DZ.WeaponOrder = { "pistol", "rifle", "grenade", "stormPistol", "laserRifle", "thunderGrenade" }
+DZ.ShopWeaponOrder = { "pistol", "rifle", "grenade" }              -- 🪙 코인 상점에 진열
+DZ.GemWeaponOrder = { "stormPistol", "laserRifle", "thunderGrenade" } -- 💎 보석 상점에 진열
+DZ.DefaultWeapon = "sword"
+
+DZ.GrenadeGravity = 60   -- 수류탄 낙하 가속도(스터드/초²)
+DZ.ShotHitRadius = 2.2  -- 총알 판정 반경 (플레이어)
+DZ.BossHitRadius = 3.4  -- 총알 판정 반경 (보스)
+
+-- 💎 보석 상점 — 희귀 스킨 (무기 색·발광 변경)
+DZ.SkinOrder = { "aurora", "shadow" }
+DZ.Skins = {
+	aurora = {
+		Icon = "🌌", Price = 25, Currency = "gem",
+		Name_ko = "오로라 스킨", Name_en = "Aurora Skin",
+		Desc_ko = "무기에 청록빛 오로라 발광이 흐르는 희귀 스킨", Desc_en = "Rare skin that gives your weapon an aurora glow",
+		Color = Color3.fromRGB(130, 245, 255), Glow = 2.4, GlowRange = 14,
+	},
+	shadow = {
+		Icon = "🖤", Price = 25, Currency = "gem",
+		Name_ko = "그림자 스킨", Name_en = "Shadow Skin",
+		Desc_ko = "검게 물든 무기 · 보랏빛 검기", Desc_en = "Darkened weapon with a violet glow",
+		Color = Color3.fromRGB(110, 60, 200), Glow = 2.0, GlowRange = 12,
+	},
+}
+
+-- 💎 보석 상점 — 부스터 (10분)
+DZ.BoosterOrder = { "coin2x", "speedBoost" }
+DZ.Boosters = {
+	coin2x = {
+		Icon = "💰", Price = 15, Currency = "gem", Duration = 600,
+		Name_ko = "코인 2배 부스트 (10분)", Name_en = "2x Coin Boost (10 min)",
+		Desc_ko = "10분 동안 안전구역 정산 코인이 2배!", Desc_en = "Double your settled coins for 10 minutes!",
+	},
+	speedBoost = {
+		Icon = "👟", Price = 10, Currency = "gem", Duration = 600,
+		Name_ko = "신속 부스트 (10분)", Name_en = "Speed Boost (10 min)",
+		Desc_ko = "10분 동안 이동속도 +4!", Desc_en = "+4 walk speed for 10 minutes!",
+	},
+}
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🚨 [1차] 수배(Wanted) · 현상금(Bounty) 설정
+-- ══════════════════════════════════════════════════════════════════════
+DZ.Wanted = {
+	MaxLevel = 5,          -- ★1 ~ ★5
+	BountyPerKill = 100,   -- 플레이어 처치 시 기본 현상금
+	BountyLootRate = 0.25, -- 쓰러뜨린 플레이어가 들고 있던 미정산 전리품 가치의 25% 추가
+	BountyBoss = 50,       -- 순찰 보스 처치 시 현상금
+	GemDivisor = 250,      -- 현상금 ÷ 250 = 보석 보상 (최소 1개)
+	DecayTime = 30,        -- 마지막 범죄 후 이 시간(초) 동안 조용하면 ★ -1
+	AttackMemory = 6,      -- 마지막 타격 후 이 초 안에 쓰러지면 그 공격자의 킬로 인정
+	BossGemReward = 3,     -- 순찰 보스 처치 시 보석 보상
+}
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🎁 [1차] 광장 무료 보급 상자 설정 (3분마다 무료 보상!)
+-- ══════════════════════════════════════════════════════════════════════
+DZ.FreeChest = {
+	Cooldown = 180,   -- 한 번 받고 다음 보상까지(초) = 3분
+	Radius = 6,       -- 이 거리(스터드) 안에서 E 프롬프트로 수령 가능 (자동 수령 아님 · 여유 +4)
+	CoinMin = 150,
+	CoinMax = 400,
+	GemMin = 1,
+	GemMax = 3,
+}
+
+-- ══════════════════════════════════════════════════════════════════════
 -- 📦 [2단계] 대박 보급 상자 설정
 -- ══════════════════════════════════════════════════════════════════════
 local SUPPLY_DROP_INTERVAL    = 45    -- 몇 초마다 대박 보급 상자가 떨어질지
@@ -218,9 +367,9 @@ local BOSS_LOOT_DROPS = { "relic", "relic", "relic", "relic", "gem", "gem", "gem
 -- 🎯 [3단계] 실시간 미션 3종 (반복·단계형 — 완료할수록 보상이 커져요!)
 -- ══════════════════════════════════════════════════════════════════════
 local MISSION_DEFS = {
-	{ Key = "loot",   BaseTarget = 5,   BaseReward = 150, RewardStep = 50 },   -- 전리품 5개 줍기
-	{ Key = "settle", BaseTarget = 300, BaseReward = 250, RewardStep = 100 },  -- 안전구역에 300 코인 정산
-	{ Key = "event",  BaseTarget = 1,   BaseReward = 500, RewardStep = 150 },  -- 보급 상자 열기 / 보스 처치
+	{ Key = "loot",   BaseTarget = 5,   BaseReward = 150, RewardStep = 50,  GemReward = 1 },  -- 전리품 5개 줍기
+	{ Key = "settle", BaseTarget = 300, BaseReward = 250, RewardStep = 100, GemReward = 1 },  -- 안전구역에 300 코인 정산
+	{ Key = "event",  BaseTarget = 1,   BaseReward = 500, RewardStep = 150, GemReward = 2 },  -- 보급 상자 열기 / 보스 처치
 }
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -236,6 +385,7 @@ local LocaleText = {
 	zoneDangerEnter   = { ko = "위험구역 진입! 이제 다른 플레이어를 공격할 수 있어요.", en = "Danger Zone entered! PvP is now ON." },
 	settleDone        = { ko = "정산 완료! 전리품 %d개 → +%s 코인", en = "Settled! %d items → +%s coins" },
 	settleDouble      = { ko = "정산 완료! 전리품 %d개 → +%s 코인 (💰 코인 2배 패스 적용!)", en = "Settled! %d items → +%s coins (💰 2x Coins Pass applied!)" },
+	settleDoubleBoost = { ko = "정산 완료! 전리품 %d개 → +%s 코인 (💰 코인 2배 부스트 적용!)", en = "Settled! %d items → +%s coins (💰 2x Coin Boost applied!)" },
 	bagFull           = { ko = "가방이 가득 찼어요! 안전구역으로 돌아가 정산하세요.", en = "Bag is full! Return to the Safe Zone to settle." },
 	deathDrop         = { ko = "쓰러졌어요! 가방의 전리품 %d개(%s 코인)를 바닥에 떨어뜨렸어요.", en = "You went down! Dropped %d items (%s coins) from your bag." },
 	deathProtected    = { ko = "🛡️ 전리품 보호권 패스로 가장 비싼 전리품 1개는 지켰어요!", en = "🛡️ Loot Shield Pass protected your most valuable item!" },
@@ -256,7 +406,7 @@ local LocaleText = {
 	supplyOpenedAll   = { ko = "📦 %s 님이 보급 상자를 열었어요! (+%s 코인)", en = "📦 %s opened the supply drop! (+%s coins)" },
 	supplyOpenedGems  = { ko = "📦 보급 상자 개방! +%s 코인 · 보석 %d개", en = "📦 Supply drop opened! +%s coins · %d gems" },
 	supplyOpenedFull  = { ko = "📦 보급 상자 개방! +%s 코인 (가방이 가득 차서 보석은 코인으로!)", en = "📦 Supply drop opened! +%s coins (bag was full, gems converted to coins!)" },
-	missionComplete   = { ko = "🎯 미션 완료! %s → +%s 코인", en = "🎯 Mission complete! %s → +%s coins" },
+	missionComplete   = { ko = "🎯 미션 완료! %s → +%s 코인 · +%d💎", en = "🎯 Mission complete! %s → +%s coins · +%d💎" },
 	mission_loot      = { ko = "전리품 %d개 모으기", en = "Collect %d loot items" },
 	mission_settle    = { ko = "안전구역에 %s 코인 정산하기", en = "Settle %s coins in the Safe Zone" },
 	mission_event     = { ko = "보급 상자 열기 · 보스 처치", en = "Open a supply drop or defeat the boss" },
@@ -269,6 +419,32 @@ local LocaleText = {
 	bossSpawn         = { ko = "🤖 위험구역 순찰 보스가 다시 나타났어요!", en = "🤖 The Danger Zone patrol boss is back!" },
 	bossKilled        = { ko = "🤖 %s 님이 순찰 보스를 처치했어요! 전리품이 바닥에 쏟아졌어요!", en = "🤖 %s defeated the patrol boss! Loot is scattered on the ground!" },
 	bossKilledMe      = { ko = "🤖 보스 처치! 주변에 떨어진 전리품을 주워 가세요!", en = "🤖 Boss defeated! Grab the loot scattered around you!" },
+	-- 💎🔫🚨 [1차] 보석 · 무기 · 무료 상자 · 수배/현상금
+	freeChestClaimed  = { ko = "🎁 무료 보급 상자! +%s 코인 · +%d💎 (3분 뒤에 또 받을 수 있어요)", en = "🎁 Free supply chest! +%s coins · +%d💎 (ready again in 3 min)" },
+	missionGems       = { ko = "💎 미션 보석 +%d (현재 %s💎)", en = "💎 Mission gems +%d (now %s💎)" },
+	bossGems          = { ko = "💎 보스 처치 보너스 +%d (현재 %s💎)", en = "💎 Boss kill bonus +%d gems (now %s💎)" },
+	supplyGems        = { ko = "💎 보급 상자 보너스 +%d (현재 %s💎)", en = "💎 Supply drop bonus +%d gems (now %s💎)" },
+	weaponBought      = { ko = "🔫 %s 구매 완료! 바로 장착했어요. (위험구역에서 사용!)", en = "🔫 %s purchased! Equipped — use it in the Danger Zone!" },
+	weaponNotEnough   = { ko = "코인이 부족해요! %s → %s 코인 필요 (보유 %s)", en = "Not enough coins! %s → %s coins needed (you have %s)" },
+	gemNotEnough      = { ko = "💎 보석이 부족해요! %s → %d💎 필요 (보유 %d💎)", en = "Not enough gems! %s → %d💎 needed (you have %d💎)" },
+	weaponEquipped    = { ko = "🔫 %s 장착!", en = "🔫 Equipped %s!" },
+	weaponEquipSame   = { ko = "이미 장착 중인 무기예요!", en = "That weapon is already equipped!" },
+	weaponSafeOnly    = { ko = "안전구역에서만 무기를 사고 장착할 수 있어요!", en = "Buy and equip weapons in the Safe Zone only!" },
+	skinBought        = { ko = "🎨 %s 구매 & 적용 완료! (-%d💎)", en = "🎨 %s purchased & applied! (-%d💎)" },
+	skinApplied       = { ko = "🎨 %s 적용!", en = "🎨 %s applied!" },
+	boostBought       = { ko = "%s 사용 시작! (-%d💎)", en = "%s activated! (-%d💎)" },
+	gemProductMissing = { ko = "보석 충전 상품 ID를 넣으면 로벅스 결제가 열려요! (서버 스크립트 맨 위 GEM_PRODUCT_IDS)", en = "Gem top-up product ID not set yet — Robux purchase opens once you add the ID! (GEM_PRODUCT_IDS at the top of the server script)" },
+	gemProductBought  = { ko = "💎 보석 %d개 충전 완료! (현재 %s💎)", en = "💎 %d gems added! (now %s💎)" },
+	gemProductPromptFail = { ko = "결제 창을 열지 못했어요. 잠시 후 다시 시도해 주세요.", en = "Couldn't open the purchase prompt. Please try again." },
+	wantedUp          = { ko = "🚨 수배 ★%d · 현상금 %s 코인!", en = "🚨 WANTED ★%d · Bounty %s coins!" },
+	wantedBroadcast   = { ko = "🚨 %s 님이 수배 ★%d 이(가) 되었어요! 위험구역에서 잡으면 현상금을 받아요!", en = "🚨 %s is now WANTED ★%d! Hunt them in the Danger Zone for the bounty!" },
+	wantedDown        = { ko = "🕊 수배 ★%d (조용히 지내니 열기가 식고 있어요)", en = "🕊 Wanted ★%d (your heat is cooling down)" },
+	wantedCleared     = { ko = "🕊 수배가 풀렸어요! 현상금도 사라졌어요.", en = "🕊 Your wanted status is cleared — and the bounty is gone." },
+	bountyClaimed     = { ko = "🚨 현상금 사냥 성공! %s 처치 → +%s 코인 · +%d💎", en = "🚨 Bounty claimed! Defeated %s → +%s coins · +%d💎" },
+	bountyClaimedAll  = { ko = "🚨 %s 님이 수배자 %s 님을 잡고 현상금 %s 코인을 받았어요!", en = "🚨 %s caught wanted %s and claimed %s coins!" },
+	bountyFled        = { ko = "🕊 %s 님의 수배가 풀렸어요 (현상금 소멸)", en = "🕊 %s's wanted status cleared (bounty gone)" },
+	freeChestCooldown = { ko = "🎁 무료 보급 상자는 아직 준비 중이에요 — %s 뒤에 다시 받을 수 있어요!", en = "🎁 The free supply chest is recharging — ready again in %s!" },
+	freeChestTooFar   = { ko = "🎁 무료 보급 상자 가까이에서 상호작용(E)해 주세요!", en = "🎁 Get closer to the free supply chest and interact (E)!" },
 }
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -330,6 +506,9 @@ local AttackRemote = getOrCreateRemote("DZ_Attack")
 local NotifyRemote = getOrCreateRemote("DZ_Notify")
 local SwingRemote  = getOrCreateRemote("DZ_Swing")
 local ShopRemote   = getOrCreateRemote("DZ_Shop")
+local WeaponRemote = getOrCreateRemote("DZ_Weapon")   -- [1차] 클라이언트 → 서버 (총 발사 / 수류탄 투척 요청)
+local FxRemote     = getOrCreateRemote("DZ_Fx")       -- [1차] 서버 → 전체 (총알 궤적 / 수류탄 폭발 이펙트)
+local UiRemote     = getOrCreateRemote("DZ_Ui")       -- [1차 수정] 서버 → 클라이언트 (E 키/터치 프롬프트로 상점·거래소 열기)
 
 -- ══════════════════════════════════════════════════════════════════════
 -- 🧰 3. 작은 도우미 함수들
@@ -367,6 +546,7 @@ end
 
 local Bags = {}             -- [player] = { { Key = "coin", Value = 10 }, ... } 가방 속 미정산 전리품
 local Cash = {}             -- [player] = 보유 코인 숫자
+S.Gems = {}             -- [player] = 💎 보석 숫자 (1차)
 local UpgradeLevels = {}    -- [player] = { bag = 1, sword = 1, speed = 1, health = 1 }  (2단계)
 local TotalEarned = {}      -- [player] = 지금까지 안전구역에서 정산한 누적 코인 (칭호용)
 local Missions = {}         -- [player] = { loot = { Progress, Tier }, ... } (3단계)
@@ -379,10 +559,32 @@ local LastBagFullWarn = {}  -- [player] = 마지막 "가방 가득" 안내 시�
 local ActiveLoot = {}       -- [Part] = { Type = lootType, BasePos = Vector3, Spin = number, ExpiresAt = number? }
 local ObstacleParts = {}    -- [Part] = true (전리품이 겹치지 않게 피해야 할 위험구역 장애물 목록)
 local GeneratedMap = nil    -- Workspace.GeneratedMap
-local RankingBoard = nil    -- 안전기지 3D 랭킹판 Part
+local RankingBoard = nil    -- 안전기지 3D 랭킹판 (부자 순위) Part
+S.BountyBoard = nil     -- [1차] 3D 수배·현상금 랭킹판 Part
+S.ExchangeBoard = nil   -- [1차] 중앙 거래소 시세판 (SurfaceGui) Part
 local HealPad = nil         -- 안전기지 힐링 패드 Part
 local SupplyPlatform = nil  -- 위험구역 중앙 보급 플랫폼 Part
-local ShopBoothPart = nil   -- 안전기지 상점 카운터 Part (클라이언트가 가까이 가면 상점을 열어요)
+S.GemShopBoothPart = nil -- 💎 보석 상점 카운터 Part
+S.ExchangeDeskPart = nil -- 🏛️ 중앙 거래소 카운터 Part (E 키/터치 ProximityPrompt → 거래소 창)
+S.FreeChestPart = nil   -- 🎁 광장 무료 보급 상자 Part
+
+-- [1차] 무기 · 보석 상점 · 수배/현상금 상태
+S.OwnedWeapons = {}     -- [player] = { pistol = true, ... }
+S.EquippedWeapon = {}   -- [player] = "sword" | "pistol" | ...
+S.OwnedSkins = {}       -- [player] = { aurora = true, ... }
+S.ActiveSkin = {}       -- [player] = "aurora" | nil
+S.CoinBoostUntil = {}   -- [player] = os.clock() 까지 코인 2배 부스트
+S.SpeedBoostUntil = {}  -- [player] = os.clock() 까지 이동속도 +4 부스트
+S.Heat = {}             -- [player] = 수배 열기 (0 ~ WANTED_MAX_LEVEL)
+S.Bounty = {}           -- [player] = 현상금 (코인)
+S.Kills = {}            -- [player] = 플레이어 처치 수
+S.BountyKills = {}      -- [player] = 수배자(현상금) 처치 수
+S.LastCrime = {}        -- [player] = 마지막 범죄 시각 (수배 자연 감소용)
+S.LastAttacker = {}     -- [player] = { Player = attacker, At = os.clock() }  마지막으로 나를 친 사람
+S.LastShot = {}         -- [player] = 마지막 총 발사 시각
+S.LastThrow = {}        -- [player] = 마지막 수류탄 투척 시각
+S.FreeChestNextAt = {}  -- [player] = 다음 무료 보상 수령 가능 시각
+S.ActiveGrenades = {}   -- [1차] 날아가는 수류탄 목록
 
 local function setupLeaderstats(player)
 	local leaderstats = Instance.new("Folder")
@@ -393,10 +595,20 @@ local function setupLeaderstats(player)
 	cashValue.Value = 0
 	cashValue.Parent = leaderstats
 
+	local gemValue = Instance.new("IntValue")
+	gemValue.Name = "Gems"
+	gemValue.Value = 0
+	gemValue.Parent = leaderstats
+
 	local rankValue = Instance.new("StringValue")
 	rankValue.Name = "Rank"
 	rankValue.Value = ""
 	rankValue.Parent = leaderstats
+
+	local wantedValue = Instance.new("StringValue")
+	wantedValue.Name = "Wanted"
+	wantedValue.Value = ""
+	wantedValue.Parent = leaderstats
 
 	leaderstats.Parent = player
 end
@@ -409,6 +621,17 @@ local function pushCash(player)
 	local cashValue = leaderstats and leaderstats:FindFirstChild("Cash")
 	if cashValue then
 		cashValue.Value = amount
+	end
+end
+
+-- 💎 보석을 HUD용 Attribute + leaderstats(Gems) 에 동시에 반영 (1차)
+local function pushGems(player)
+	local amount = S.Gems[player] or 0
+	player:SetAttribute("Gems", amount)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local gemValue = leaderstats and leaderstats:FindFirstChild("Gems")
+	if gemValue then
+		gemValue.Value = amount
 	end
 end
 
@@ -450,7 +673,45 @@ end
 
 local function getWalkSpeed(player)
 	local level = math.clamp(getUpgradeLevel(player, "speed"), 1, UPGRADES.speed.MaxLevel)
-	return UPGRADES.speed.Effects[level]
+	local speed = UPGRADES.speed.Effects[level]
+	if (S.SpeedBoostUntil[player] or 0) > os.clock() then
+		speed = speed + 4   -- 👟 신속 부스트 (보석 상점 · 10분)
+	end
+	return speed
+end
+
+-- 🚨 [1차] 수배 단계 (0 = 청정, 1~5 = ★) — Heat 가 곧 별 개수
+function DZ.getWantedLevel(player)
+	return math.clamp(math.floor(S.Heat[player] or 0), 0, DZ.Wanted.MaxLevel)
+end
+
+-- 수배 상태를 HUD·머리 위 칭호·랭킹판이 읽는 Attribute 로 올림
+function DZ.pushWanted(player)
+	local level = DZ.getWantedLevel(player)
+	player:SetAttribute("WantedLevel", level)
+	player:SetAttribute("Bounty", S.Bounty[player] or 0)
+	player:SetAttribute("Kills", S.Kills[player] or 0)
+	player:SetAttribute("BountyKills", S.BountyKills[player] or 0)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local wantedValue = leaderstats and leaderstats:FindFirstChild("Wanted")
+	if wantedValue then
+		wantedValue.Value = level > 0 and string.rep("★", level) or ""
+	end
+end
+
+-- 💎 보석 지급 (+ Attribute / leaderstats 갱신만; 안내 메시지는 부르는 쪽에서)
+function DZ.addGems(player, amount)
+	if amount <= 0 then return end
+	S.Gems[player] = (S.Gems[player] or 0) + amount
+	pushGems(player)
+end
+
+-- 💎 보석 차감 (부족하면 false)
+function DZ.spendGems(player, amount)
+	if (S.Gems[player] or 0) < amount then return false end
+	S.Gems[player] = (S.Gems[player] or 0) - amount
+	pushGems(player)
+	return true
 end
 
 local function getRankTier(totalEarned)
@@ -470,12 +731,18 @@ local function getLocalizedUpgradeName(player, key)
 	return def["DisplayName_" .. lang] or def.DisplayName_ko or def.DisplayName_en or key
 end
 
--- 보유 코인 + 업그레이드 레벨 + 누적 정산을 한 번에 저장 (2·3단계)
+-- 보유 코인 + 업그레이드 레벨 + 누적 정산을 한 번에 저장 (2·3단계 + 1차: 보석·무기·스킨·부스트·수배)
 local function savePlayerData(player)
 	if not saveStore or not DataLoaded[player] or not DataOk[player] then
 		return
 	end
 	local levels = UpgradeLevels[player] or defaultUpgradeLevels()
+	local owned = S.OwnedWeapons[player] or {}
+	local weapons = {}
+	for _, key in ipairs(DZ.WeaponOrder) do
+		weapons[key] = owned[key] == true
+	end
+	local skins = S.OwnedSkins[player] or {}
 	local data = {
 		Cash = Cash[player] or 0,
 		TotalEarned = TotalEarned[player] or 0,
@@ -485,6 +752,17 @@ local function savePlayerData(player)
 			speed = levels.speed or 1,
 			health = levels.health or 1,
 		},
+		Gems = S.Gems[player] or 0,
+		Weapons = weapons,
+		Equipped = S.EquippedWeapon[player] or DZ.DefaultWeapon,
+		Skins = { aurora = skins.aurora == true, shadow = skins.shadow == true },
+		ActiveSkin = S.ActiveSkin[player],
+		CoinBoostRemain = math.max(0, math.floor((S.CoinBoostUntil[player] or 0) - os.clock())),
+		SpeedBoostRemain = math.max(0, math.floor((S.SpeedBoostUntil[player] or 0) - os.clock())),
+		Heat = S.Heat[player] or 0,
+		Bounty = S.Bounty[player] or 0,
+		Kills = S.Kills[player] or 0,
+		BountyKills = S.BountyKills[player] or 0,
 	}
 	local ok, err = pcall(function()
 		saveStore:SetAsync("save_" .. tostring(player.UserId), data)
@@ -539,10 +817,14 @@ end
 
 -- ★★★ [게임패스 붙이는 곳 ②] 코인 2배 게임패스 ★★★
 local function getCashMultiplier(player)
+	local multiplier = 1
 	if playerOwnsPass(player, "cash2x") then
-		return 2
+		multiplier = multiplier * 2
 	end
-	return 1
+	if (S.CoinBoostUntil[player] or 0) > os.clock() then
+		multiplier = multiplier * 2   -- 💰 코인 2배 부스트 (보석 상점 · 10분)
+	end
+	return multiplier
 end
 
 -- ★★★ [게임패스 붙이는 곳 ③] 사망 시 아이템 보호권 ★★★
@@ -614,6 +896,45 @@ local function applyGamepassesToPlayer(player)
 	player:SetAttribute("DashCooldown", getDashCooldown(player))
 end
 
+-- 🔫 [1차] 지금 장착한 무기 키 (검 또는 보유 무기)
+function DZ.getEquippedWeaponKey(player)
+	local key = S.EquippedWeapon[player] or DZ.DefaultWeapon
+	if key == "sword" or DZ.Weapons[key] then
+		return key
+	end
+	return DZ.DefaultWeapon
+end
+
+-- 🔫 [1차] 장착 무기·보유 무기·스킨·부스터 상태를 HUD/상점 UI 가 읽는 Attribute 로 올림
+function DZ.pushWeaponAttributes(player)
+	local key = DZ.getEquippedWeaponKey(player)
+	player:SetAttribute("EquippedWeapon", key)
+	if key == "sword" then
+		local stats = getSwordStats(player)
+		player:SetAttribute("EquippedWeaponKind", "melee")
+		player:SetAttribute("EquippedWeaponDamage", stats.Damage)
+		player:SetAttribute("EquippedWeaponCooldown", stats.Cooldown)
+		player:SetAttribute("EquippedWeaponRange", stats.Range)
+	else
+		local def = DZ.Weapons[key]
+		player:SetAttribute("EquippedWeaponKind", def.Kind)
+		player:SetAttribute("EquippedWeaponDamage", def.Damage)
+		player:SetAttribute("EquippedWeaponCooldown", def.Cooldown)
+		player:SetAttribute("EquippedWeaponRange", def.Range)
+	end
+	local owned = S.OwnedWeapons[player] or {}
+	for _, weaponKey in ipairs(DZ.WeaponOrder) do
+		player:SetAttribute("Own_" .. weaponKey, owned[weaponKey] == true)
+	end
+	local skins = S.OwnedSkins[player] or {}
+	for _, skinKey in ipairs(DZ.SkinOrder) do
+		player:SetAttribute("Skin_" .. skinKey, skins[skinKey] == true)
+	end
+	player:SetAttribute("ActiveSkin", S.ActiveSkin[player] or "")
+	player:SetAttribute("CoinBoostRemain", math.max(0, math.ceil((S.CoinBoostUntil[player] or 0) - os.clock())))
+	player:SetAttribute("SpeedBoostRemain", math.max(0, math.ceil((S.SpeedBoostUntil[player] or 0) - os.clock())))
+end
+
 -- ══════════════════════════════════════════════════════════════════════
 -- 🟩🟥 7. 구역 판정 — SafeZone / DangerZone 파트의 위치·크기를 그대로 사용
 --    ※ SafeZone 이 항상 DangerZone 보다 우선! (두 파트가 겹쳐 있어도 안전)
@@ -655,8 +976,9 @@ local function prepareZones()
 	local safeZone = getZonePart("SafeZone")
 	local dangerZone = getZonePart("DangerZone")
 	if safeZone then
-		safeZone.Material = Enum.Material.Grass
-		safeZone.Color = Color3.fromRGB(92, 158, 110)
+		-- [1차 수정] 초록 잔디 → 검은 금속 타일 (광장 느낌 + 청록 네온 라인과 어울리게)
+		safeZone.Material = Enum.Material.DiamondPlate
+		safeZone.Color = Color3.fromRGB(28, 32, 38)
 	end
 	if dangerZone then
 		dangerZone.Material = Enum.Material.CrackedLava
@@ -707,11 +1029,14 @@ local function newMapPart(parent, name, size, cframe, color, material, opts)
 	return part
 end
 
+-- [1차 수정] 빛 번짐(블룸·포인트라이트)을 25~30% 낮춰 구조물 디테일이 또렷하게 보이게!
+local LIGHT_DIMMER = 0.72
+
 local function addPointLight(parent, color, brightness, range)
 	local light = Instance.new("PointLight")
 	light.Name = "Glow"
 	light.Color = color
-	light.Brightness = brightness or 2
+	light.Brightness = (brightness or 2) * LIGHT_DIMMER
 	light.Range = range or 20
 	light.Parent = parent
 	return light
@@ -724,16 +1049,16 @@ local function applyLightingAtmosphere()
 	end)
 	if not ok or not Lighting then return end
 	pcall(function()
-		Lighting.Ambient = Color3.fromRGB(75, 78, 98)
-		Lighting.OutdoorAmbient = Color3.fromRGB(96, 100, 126)
-		Lighting.Brightness = 2.4
+		Lighting.Ambient = Color3.fromRGB(70, 74, 94)
+		Lighting.OutdoorAmbient = Color3.fromRGB(88, 92, 118)
+		Lighting.Brightness = 1.75   -- [1차 수정] 2.4 → 1.75 (약 27% 낮춤 — 눈부심 방지)
 		Lighting.ClockTime = 18.6
 		Lighting.GlobalShadows = true
 		-- 먼 산맥이 은은하게 안개에 어우러지도록 안개 시작·끝 거리 조절
 		Lighting.FogStart = 70
 		Lighting.FogEnd = 520
-		Lighting.EnvironmentDiffuseScale = 0.35
-		Lighting.EnvironmentSpecularScale = 0.6
+		Lighting.EnvironmentDiffuseScale = 0.32
+		Lighting.EnvironmentSpecularScale = 0.5
 	end)
 	local function ensureEffect(className, name, props)
 		local existing = Lighting:FindFirstChild(name)
@@ -748,16 +1073,167 @@ local function applyLightingAtmosphere()
 		effect.Parent = Lighting
 	end
 	ensureEffect("Atmosphere", "DZ_Atmosphere", {
-		Density = 0.27, Offset = 0.22, Color = Color3.fromRGB(150, 162, 190),
-		Decay = Color3.fromRGB(66, 76, 108), Glare = 0.12, Haze = 1.4,
+		Density = 0.25, Offset = 0.2, Color = Color3.fromRGB(142, 154, 182),
+		Decay = Color3.fromRGB(66, 76, 108), Glare = 0.08, Haze = 1.3,
 	})
-	ensureEffect("BloomEffect", "DZ_Bloom", { Intensity = 0.55, Size = 22, Threshold = 0.9 })
+	-- [1차 수정] 블룸을 대폭 낮춤 (0.55 → 0.3, Threshold 0.9 → 1.25) — 네온이 하얗게 번지지 않게
+	ensureEffect("BloomEffect", "DZ_Bloom", { Intensity = 0.3, Size = 18, Threshold = 1.25 })
 	ensureEffect("ColorCorrectionEffect", "DZ_ColorCorrection", {
-		Saturation = 0.18, Contrast = 0.08, Brightness = 0.02, TintColor = Color3.fromRGB(255, 248, 240),
+		Saturation = 0.1, Contrast = 0.05, Brightness = 0.0, TintColor = Color3.fromRGB(255, 250, 244),
 	})
 end
 
--- ── 안전기지( SafeZone ) 꾸미기: 펜스 · 네온 게이트 · 상점 부스 · 랭킹판 · 가로등 · 벤치 · 나무 · 힐링 패드 ──
+-- ══════════════════════════════════════════════════════════════════════
+-- 🖐 [1차 수정] ProximityPrompt — 상점·거래소·무료 상자는 가까이 가서 E 키(모바일 터치)로 직접 열기!
+--   ※ 걸어가기만 해도 자동으로 창이 뜨는 기능은 없어졌어요.
+-- ══════════════════════════════════════════════════════════════════════
+function DZ.addPrompt(part, kind, payload, actionKo, actionEn, objectKo, objectEn, maxDistance)
+	if not part then return nil end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "DZ_Prompt"
+	prompt.ActionText = actionKo
+	prompt.ObjectText = objectKo
+	prompt:SetAttribute("DZ_PromptKind", kind)
+	prompt:SetAttribute("DZ_PromptPayload", payload or "")
+	prompt:SetAttribute("Action_ko", actionKo)
+	prompt:SetAttribute("Action_en", actionEn or actionKo)
+	prompt:SetAttribute("Object_ko", objectKo)
+	prompt:SetAttribute("Object_en", objectEn or objectKo)
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = maxDistance or 8
+	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Default
+	prompt.Parent = part
+	prompt.Triggered:Connect(function(player)
+		if not player or not player.Parent then return end
+		if kind == "openShop" then
+			if ZoneStates[player] ~= "safe" then return end
+			UiRemote:FireClient(player, "openShop", payload)
+		elseif kind == "openExchange" then
+			if ZoneStates[player] ~= "safe" then return end
+			UiRemote:FireClient(player, "openExchange")
+		elseif kind == "freeChest" then
+			DZ.tryClaimFreeChest(player)
+		end
+	end)
+	return prompt
+end
+
+-- ── 🏛️ [1차] 안전구역 = 중앙 메인 거래소 광장 ──
+--    6대 시설: ① 중앙 거래소(랜드마크) ② 🪙 코인·무기 상점 ③ 💎 보석 상점
+--              ④ 🏆 랭킹판 2종(부자 순위 · 수배/현상금 순위) ⑤ 🎁 무료 보급 상자 ⑥ ⚔️ 위험구역 입구 네온 게이트
+--    + 힐링 패드 · 가로등 · 벤치 · 나무 · 스폰 링 · 장식 상자
+function DZ.buildShopBoothPlaza(base, prefix, x, z, topY, palette, worldText)
+	local booth = newMapPart(base, prefix .. "Booth", Vector3.new(8, 3.4, 2.4), CFrame.new(x, topY + 1.7, z + 3.5), palette.Body, Enum.Material.SmoothPlastic)
+	newMapPart(base, prefix .. "CounterTrim", Vector3.new(8.3, 0.3, 2.7), CFrame.new(x, topY + 3.55, z + 3.5), palette.Trim, Enum.Material.Neon, { canCollide = false, castShadow = false })
+	newMapPart(base, prefix .. "Roof", Vector3.new(9.8, 0.5, 6.6), CFrame.new(x, topY + 6.9, z + 2.3), palette.Roof, Enum.Material.SmoothPlastic)
+	newMapPart(base, prefix .. "PostL", Vector3.new(0.45, 6.9, 0.45), CFrame.new(x - 4.4, topY + 3.45, z + 4.9), palette.Post, Enum.Material.Metal)
+	newMapPart(base, prefix .. "PostR", Vector3.new(0.45, 6.9, 0.45), CFrame.new(x + 4.4, topY + 3.45, z + 4.9), palette.Post, Enum.Material.Metal)
+	local sign = newMapPart(base, prefix .. "Sign", Vector3.new(8.6, 1.8, 0.4), CFrame.new(x, topY + 8.3, z + 2.3), palette.SignBg, Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	sign:SetAttribute("DZ_WorldText", worldText)
+	addPointLight(sign, palette.Trim, 2.2, 22)
+	-- 상인 NPC (파트 조합 로봇 상인)
+	newMapPart(base, prefix .. "NPC_Body", Vector3.new(2.4, 3.4, 1.4), CFrame.new(x, topY + 2.7, z), palette.NpcBody, Enum.Material.SmoothPlastic)
+	newMapPart(base, prefix .. "NPC_Head", Vector3.new(1.6, 1.6, 1.6), CFrame.new(x, topY + 5.2, z), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
+	local hat = newMapPart(base, prefix .. "NPC_Hat", Vector3.new(2.0, 0.5, 2.0), CFrame.new(x, topY + 6.2, z), palette.Trim, Enum.Material.Neon, { castShadow = false })
+	addPointLight(hat, palette.Trim, 1.2, 12)
+	return booth, sign
+end
+
+function DZ.buildRankBoardPlaza(base, name, x, topY, z, width, height, kind)
+	local accent = Color3.fromRGB(255, 205, 70)
+	local glow = Color3.fromRGB(120, 200, 255)
+	if kind == "bounty" then
+		accent = Color3.fromRGB(255, 105, 105)
+		glow = Color3.fromRGB(255, 130, 130)
+	end
+	local board = newMapPart(base, name, Vector3.new(width, height, 0.8), CFrame.new(x, topY + 4.5, z), Color3.fromRGB(16, 20, 34), Enum.Material.SmoothPlastic)
+	board:SetAttribute("DZ_WorldText", "ranking")
+	board:SetAttribute("BoardKind", kind)
+	board:SetAttribute("RankingRows", "")
+	local surface = Instance.new("SurfaceGui")
+	surface.Name = "RankingSurface"
+	surface.Face = Enum.NormalId.Back
+	surface.CanvasSize = Vector2.new(900, 400)
+	surface.Parent = board
+	newMapPart(base, name .. "Frame", Vector3.new(width + 1.2, height + 1.2, 0.5), CFrame.new(x, topY + 4.5, z - 0.4), accent, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	addPointLight(board, glow, 1.8, 24)
+	newMapPart(base, name .. "Top", Vector3.new(width + 1.2, 0.8, 1.0), CFrame.new(x, topY + 4.5 + height * 0.5 + 0.55, z), accent, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	return board
+end
+
+function DZ.buildExchangeHall(base, cx, topY, cz)
+	local hallCz = cz - 14            -- 거래소 중심 (스폰 광장 바로 뒤)
+	local hallW, hallD = 26, 14
+	local frontZ = hallCz + hallD * 0.5   -- 광장 쪽 앞면
+	local backZ = hallCz - hallD * 0.5    -- 뒤쪽 안쪽 벽
+	local columnH = 12
+	local steel = Color3.fromRGB(52, 60, 78)        -- 어두운 금속 프레임
+	local cyan = Color3.fromRGB(0, 225, 235)        -- 은은한 청록 네온
+	local deepMetal = Color3.fromRGB(24, 28, 38)
+	local hall = Instance.new("Folder")
+	hall.Name = "ExchangeHall"
+	hall.Parent = base
+
+	-- 바닥 · 계단 · 테두리
+	newMapPart(hall, "ExchangeFloor", Vector3.new(hallW, 0.4, hallD), CFrame.new(cx, topY + 0.2, hallCz), Color3.fromRGB(26, 30, 38), Enum.Material.DiamondPlate)
+	newMapPart(hall, "ExchangeStep", Vector3.new(14, 0.25, 2.4), CFrame.new(cx, topY + 0.125, frontZ + 1.4), Color3.fromRGB(36, 42, 54), Enum.Material.DiamondPlate)
+	newMapPart(hall, "ExchangeFloorTrim", Vector3.new(hallW + 0.4, 0.16, 0.6), CFrame.new(cx, topY + 0.42, frontZ + 0.05), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(hall, "ExchangeFloorTrimCenter", Vector3.new(0.5, 0.16, hallD), CFrame.new(cx, topY + 0.42, hallCz), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+
+	-- 기둥 (앞 4 · 뒤 4) + 네온 기둥
+	local columnXs = { -10.5, -5.5, 5.5, 10.5 }
+	for index, offsetX in ipairs(columnXs) do
+		newMapPart(hall, "ExchangeColumnFront_" .. index, Vector3.new(1.5, columnH, 1.5), CFrame.new(cx + offsetX, topY + columnH * 0.5, frontZ - 0.7), ivory, Enum.Material.Metal)
+		newMapPart(hall, "ExchangeColumnBack_" .. index, Vector3.new(1.5, columnH, 1.5), CFrame.new(cx + offsetX, topY + columnH * 0.5, backZ + 0.7), ivory, Enum.Material.Metal)
+		local neon = newMapPart(hall, "ExchangeNeonFront_" .. index, Vector3.new(0.42, columnH - 0.6, 0.42), CFrame.new(cx + offsetX, topY + columnH * 0.5, frontZ + 0.15), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+		if index == 2 or index == 3 then
+			addPointLight(neon, cyan, 1.8, 18)
+		end
+	end
+	-- 옆 벽
+	newMapPart(hall, "ExchangeWallLeft", Vector3.new(0.8, columnH, hallD), CFrame.new(cx - hallW * 0.5 + 0.4, topY + columnH * 0.5, hallCz), deepMetal, Enum.Material.Metal)
+	newMapPart(hall, "ExchangeWallRight", Vector3.new(0.8, columnH, hallD), CFrame.new(cx + hallW * 0.5 - 0.4, topY + columnH * 0.5, hallCz), deepMetal, Enum.Material.Metal)
+
+	-- 지붕 2단 + 앞 아치(금빛 네온) + 꼭대기 보주
+	newMapPart(hall, "ExchangeRoof", Vector3.new(hallW + 2, 1.2, hallD + 2), CFrame.new(cx, topY + columnH + 0.6, hallCz), Color3.fromRGB(22, 26, 36), Enum.Material.Metal, { castShadow = false })
+	newMapPart(hall, "ExchangeRoofTop", Vector3.new(hallW - 6, 1.0, hallD - 2), CFrame.new(cx, topY + columnH + 1.7, hallCz), Color3.fromRGB(30, 36, 50), Enum.Material.Metal, { castShadow = false })
+	local arch = newMapPart(hall, "ExchangeArch", Vector3.new(hallW + 1.6, 1.0, 0.9), CFrame.new(cx, topY + columnH - 0.1, frontZ - 0.1), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	addPointLight(arch, cyan, 2.4, 30)
+	local orb = newMapPart(hall, "ExchangeOrb", Vector3.new(2.6, 2.6, 2.6), CFrame.new(cx, topY + columnH + 3.4, hallCz), cyan, Enum.Material.Neon, { shape = Enum.PartType.Ball, canCollide = false, castShadow = false })
+	addPointLight(orb, cyan, 2.6, 34)
+
+	-- 큰 간판 🏛️ 중앙 거래소 (3D 글자는 클라이언트가 자기 언어로 채움)
+	local sign = newMapPart(hall, "ExchangeSign", Vector3.new(15, 2.8, 0.5), CFrame.new(cx, topY + columnH + 1.9, frontZ - 0.1), Color3.fromRGB(10, 14, 22), Enum.Material.Metal, { canCollide = false, canQuery = false, castShadow = false })
+	sign:SetAttribute("DZ_WorldText", "exchange")
+	addPointLight(sign, cyan, 1.6, 26)
+
+	-- 거래소 카운터 (ExchangeDesk = E 키/터치 ProximityPrompt 로 거래소 창을 여는 곳!)
+	local desk = newMapPart(hall, "ExchangeDesk", Vector3.new(8, 1.1, 1.6), CFrame.new(cx, topY + 0.95, frontZ - 1.4), Color3.fromRGB(30, 38, 54), Enum.Material.Metal)
+	desk:SetAttribute("DZ_WorldText", "exchangedesk")
+	S.ExchangeDeskPart = desk
+	DZ.addPrompt(S.ExchangeDeskPart, "openExchange", "", "거래소 열기", "Open Exchange", "🏛️ 중앙 거래소", "🏛️ Exchange Hall", 9)
+	newMapPart(hall, "ExchangeDeskTrim", Vector3.new(8.3, 0.22, 1.9), CFrame.new(cx, topY + 1.56, frontZ - 1.4), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	-- 거래소 상인 NPC (카운터 뒤)
+	newMapPart(hall, "ExchangeNPC_Body", Vector3.new(2.2, 3.2, 1.2), CFrame.new(cx, topY + 2.1, frontZ - 2.7), Color3.fromRGB(54, 68, 96), Enum.Material.Metal)
+	newMapPart(hall, "ExchangeNPC_Head", Vector3.new(1.5, 1.5, 1.5), CFrame.new(cx, topY + 4.4, frontZ - 2.7), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
+	local npcHat = newMapPart(hall, "ExchangeNPC_Hat", Vector3.new(1.9, 0.45, 1.9), CFrame.new(cx, topY + 5.3, frontZ - 2.7), cyan, Enum.Material.Neon, { castShadow = false })
+	addPointLight(npcHat, cyan, 1.2, 12)
+
+	-- 거래소 안쪽 벽면 시세판 (SurfaceGui — 클라이언트가 오늘의 시세를 채움)
+	local board = newMapPart(hall, "ExchangeBoard", Vector3.new(13, 5.6, 0.4), CFrame.new(cx, topY + 7.0, backZ + 0.45), Color3.fromRGB(14, 18, 30), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	board:SetAttribute("DZ_WorldText", "exchboard")
+	S.ExchangeBoard = board
+	local surface = Instance.new("SurfaceGui")
+	surface.Name = "ExchangeBoardSurface"
+	surface.Face = Enum.NormalId.Back
+	surface.CanvasSize = Vector2.new(900, 400)
+	surface.Parent = board
+	newMapPart(hall, "ExchangeBoardFrame", Vector3.new(13.6, 6.2, 0.3), CFrame.new(cx, topY + 7.0, backZ + 0.2), cyan, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	addPointLight(board, Color3.fromRGB(255, 232, 170), 1.5, 20)
+end
+
 local function buildSafeBase(mapFolder, safeZone)
 	local base = Instance.new("Folder")
 	base.Name = "SafeBase"
@@ -791,7 +1267,7 @@ local function buildSafeBase(mapFolder, safeZone)
 	newMapPart(base, "Trim_FrontLeft", Vector3.new(frontSegment, 0.32, wallT + 0.15), CFrame.new(cx - frontOffset, trimY, cz + halfZ), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
 	newMapPart(base, "Trim_FrontRight", Vector3.new(frontSegment, 0.32, wallT + 0.15), CFrame.new(cx + frontOffset, trimY, cz + halfZ), trimColor, Enum.Material.Neon, { canCollide = false, castShadow = false })
 
-	-- 2) 위험구역 방향 출입구: 네온 아치형 게이트 + "위험구역 입구" 표지판
+	-- 2) ⚔️ 위험구역 입구 네온 아치 게이트 (PvP · 약탈 · 보물 창고 지역으로!)
 	local gateZ = cz + halfZ
 	local gateColor = Color3.fromRGB(80, 210, 255)
 	newMapPart(base, "GatePostL", Vector3.new(1.4, 11, 1.4), CFrame.new(cx - gateHalf, topY + 5.5, gateZ), gateColor, Enum.Material.Neon, { castShadow = false })
@@ -808,55 +1284,57 @@ local function buildSafeBase(mapFolder, safeZone)
 		newMapPart(base, "PathArrow_" .. index, Vector3.new(4.0, 0.2, 1.6), CFrame.new(cx, 0.15, arrowZ), arrowColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	end
 
-	-- 3) 상점 부스 + 상인 NPC 조형물 (SafeZone 오른쪽 뒤편)
-	local shopX = cx + halfX * 0.6
-	local shopZ = cz - halfZ * 0.55
-	local booth = newMapPart(base, "ShopBooth", Vector3.new(8, 3.4, 2.4), CFrame.new(shopX, topY + 1.7, shopZ + 3.5), Color3.fromRGB(70, 60, 140), Enum.Material.SmoothPlastic)
-	ShopBoothPart = booth
-	newMapPart(base, "ShopCounterTrim", Vector3.new(8.3, 0.3, 2.7), CFrame.new(shopX, topY + 3.55, shopZ + 3.5), Color3.fromRGB(255, 205, 70), Enum.Material.Neon, { canCollide = false, castShadow = false })
-	newMapPart(base, "ShopRoof", Vector3.new(9.8, 0.5, 6.6), CFrame.new(shopX, topY + 6.9, shopZ + 2.3), Color3.fromRGB(45, 38, 95), Enum.Material.SmoothPlastic)
-	newMapPart(base, "ShopPostL", Vector3.new(0.45, 6.9, 0.45), CFrame.new(shopX - 4.4, topY + 3.45, shopZ + 4.9), Color3.fromRGB(210, 180, 90), Enum.Material.Metal)
-	newMapPart(base, "ShopPostR", Vector3.new(0.45, 6.9, 0.45), CFrame.new(shopX + 4.4, topY + 3.45, shopZ + 4.9), Color3.fromRGB(210, 180, 90), Enum.Material.Metal)
-	local shopSign = newMapPart(base, "ShopSign", Vector3.new(8.6, 1.8, 0.4), CFrame.new(shopX, topY + 8.3, shopZ + 2.3), Color3.fromRGB(25, 22, 55), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
-	shopSign:SetAttribute("DZ_WorldText", "shop")
-	addPointLight(shopSign, Color3.fromRGB(255, 205, 70), 2.2, 22)
-	-- 상인 NPC (간단한 파트 조합 로봇 상인)
-	newMapPart(base, "ShopNPC_Body", Vector3.new(2.4, 3.4, 1.4), CFrame.new(shopX, topY + 2.7, shopZ), Color3.fromRGB(120, 90, 230), Enum.Material.SmoothPlastic)
-	newMapPart(base, "ShopNPC_Head", Vector3.new(1.6, 1.6, 1.6), CFrame.new(shopX, topY + 5.2, shopZ), Color3.fromRGB(255, 215, 160), Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
-	local npcHat = newMapPart(base, "ShopNPC_Hat", Vector3.new(2.0, 0.5, 2.0), CFrame.new(shopX, topY + 6.2, shopZ), Color3.fromRGB(255, 205, 70), Enum.Material.Neon, { castShadow = false })
-	addPointLight(npcHat, Color3.fromRGB(255, 205, 70), 1.2, 12)
+	-- 3) 🏛️ 중앙 거래소 (Exchange Hall) — 광장 뒤 중앙의 가장 크고 화려한 랜드마크
+	DZ.buildExchangeHall(base, cx, topY, cz)
 
-	-- 4) 3D 실시간 랭킹판 (뒤쪽 펜스 벽에 세움 — SurfaceGui 는 코드가 자동 생성)
-	local boardX = cx - halfX * 0.42
+	-- 4) 🪙 코인·무기 상점 (왼쪽) / 💎 보석 상점 (오른쪽)
+	local shopX, shopZ = cx - 19, cz - 8
+	S.ShopBoothPart = DZ.buildShopBoothPlaza(base, "Shop", shopX, shopZ, topY, {
+		Body = Color3.fromRGB(70, 60, 140), Trim = Color3.fromRGB(255, 205, 70), Roof = Color3.fromRGB(45, 38, 95),
+		Post = Color3.fromRGB(210, 180, 90), SignBg = Color3.fromRGB(25, 22, 55), NpcBody = Color3.fromRGB(120, 90, 230),
+	}, "shop")
+
+	local gemShopX, gemShopZ = cx + 19, cz - 8
+	S.GemShopBoothPart = DZ.buildShopBoothPlaza(base, "GemShop", gemShopX, gemShopZ, topY, {
+		Body = Color3.fromRGB(24, 92, 124), Trim = Color3.fromRGB(120, 235, 255), Roof = Color3.fromRGB(16, 58, 86),
+		Post = Color3.fromRGB(150, 210, 230), SignBg = Color3.fromRGB(10, 30, 46), NpcBody = Color3.fromRGB(60, 190, 220),
+	}, "gemshop")
+
+	-- [1차 수정] 가까이 가서 E 키(터치)를 눌러야 상점이 열려요 (자동으로 열리지 않음!)
+	DZ.addPrompt(S.ShopBoothPart, "openShop", "upgrades", "상점 열기", "Open Shop", "🪙 코인 · 무기 상점", "🪙 Coin & Weapon Shop", 8)
+	DZ.addPrompt(S.GemShopBoothPart, "openShop", "gems", "상점 열기", "Open Shop", "💎 보석 상점", "💎 Gem Shop", 8)
+
+	-- 5) 🏆 랭킹판 2종 — 뒤쪽 펜스 벽 좌우 (왼쪽: 부자 순위 · 오른쪽: 수배/현상금 순위)
 	local boardZ = cz - halfZ + 1.6
-	local board = newMapPart(base, "RankingBoard", Vector3.new(20, 8.6, 0.8), CFrame.new(boardX, topY + 4.9, boardZ), Color3.fromRGB(16, 20, 34), Enum.Material.SmoothPlastic)
-	RankingBoard = board
-	board:SetAttribute("DZ_WorldText", "ranking")
-	board:SetAttribute("RankingRows", "")
-	local surface = Instance.new("SurfaceGui")
-	surface.Name = "RankingSurface"
-	surface.Face = Enum.NormalId.Back
-	surface.CanvasSize = Vector2.new(900, 400)
-	surface.Parent = board
-	local boardFrame = newMapPart(base, "RankingBoardFrame", Vector3.new(21.2, 9.8, 0.5), CFrame.new(boardX, topY + 4.9, boardZ - 0.4), Color3.fromRGB(255, 205, 70), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
-	addPointLight(board, Color3.fromRGB(120, 200, 255), 1.8, 24)
-	-- 랭킹판 위 간판 띠
-	newMapPart(base, "RankingBoardTop", Vector3.new(21.2, 0.8, 1.0), CFrame.new(boardX, topY + 9.9, boardZ), Color3.fromRGB(255, 205, 70), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	RankingBoard = DZ.buildRankBoardPlaza(base, "RankingBoard", cx - 21, topY, boardZ, 15, 7.6, "cash")
+	S.BountyBoard = DZ.buildRankBoardPlaza(base, "BountyBoard", cx + 21, topY, boardZ, 15, 7.6, "bounty")
 
-	-- 5) 힐링 패드 (올라서 있으면 체력이 서서히 회복!)
-	local healX = cx - halfX * 0.6
-	local healZ = cz
+	-- 6) 💚 힐링 패드 (올라서 있으면 체력이 서서히 회복!)
+	local healX = cx - 24
+	local healZ = cz + 6
 	HealPad = newMapPart(base, "HealPad", Vector3.new(5, 0.2, 5), CFrame.new(healX, topY + 0.1, healZ), Color3.fromRGB(80, 255, 160), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	HealPad:SetAttribute("DZ_WorldText", "heal")
 	addPointLight(HealPad, Color3.fromRGB(80, 255, 160), 2.0, 16)
 	newMapPart(base, "HealPadRim", Vector3.new(5.8, 0.12, 5.8), CFrame.new(healX, topY + 0.05, healZ), Color3.fromRGB(20, 90, 55), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 
-	-- 6) 가로등 4개 (포인트라이트)
+	-- 7) 🎁 무료 보급 상자 (3분 쿨다운 · 가까이 가서 E 키/터치(ProximityPrompt)로 직접 받기! 자동 수령 아님)
+	local chestX, chestZ = cx, cz + 13
+	newMapPart(base, "FreeChestPedestal", Vector3.new(4.4, 0.5, 4.4), CFrame.new(chestX, topY + 0.25, chestZ), Color3.fromRGB(60, 54, 96), Enum.Material.Slate)
+	newMapPart(base, "FreeChestPedestalTrim", Vector3.new(4.9, 0.14, 4.9), CFrame.new(chestX, topY + 0.5, chestZ), Color3.fromRGB(255, 205, 70), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	local chest = newMapPart(base, "FreeChest", Vector3.new(2.6, 2.0, 2.0), CFrame.new(chestX, topY + 1.55, chestZ), Color3.fromRGB(255, 190, 60), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	chest:SetAttribute("DZ_WorldText", "freechest")
+	S.FreeChestPart = chest
+	newMapPart(base, "FreeChestLid", Vector3.new(2.8, 0.5, 2.2), CFrame.new(chestX, topY + 2.75, chestZ), Color3.fromRGB(120, 60, 20), Enum.Material.SmoothPlastic, { canCollide = false, canQuery = false, castShadow = false })
+	newMapPart(base, "FreeChestBand", Vector3.new(0.5, 2.1, 2.1), CFrame.new(chestX, topY + 1.55, chestZ), Color3.fromRGB(255, 240, 150), Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
+	addPointLight(chest, Color3.fromRGB(255, 205, 80), 2.6, 20)
+	DZ.addPrompt(S.FreeChestPart, "freeChest", "", "무료 보상 받기", "Claim Free Reward", "🎁 무료 보급 상자", "🎁 Free Supply Chest", 8)
+
+	-- 8) 가로등 4개 (포인트라이트)
 	local lampPositions = {
-		{ x = cx - halfX * 0.8, z = cz + halfZ * 0.7 },
-		{ x = cx + halfX * 0.8, z = cz + halfZ * 0.7 },
-		{ x = cx - halfX * 0.8, z = cz - halfZ * 0.8 },
-		{ x = cx + halfX * 0.15, z = cz - halfZ * 0.78 },
+		{ x = cx - 26, z = cz + 20 },
+		{ x = cx + 26, z = cz + 20 },
+		{ x = cx - 26, z = cz - 20 },
+		{ x = cx + 26, z = cz - 20 },
 	}
 	for index, lamp in ipairs(lampPositions) do
 		newMapPart(base, "LampPole_" .. index, Vector3.new(0.45, 8, 0.45), CFrame.new(lamp.x, topY + 4, lamp.z), Color3.fromRGB(30, 36, 52), Enum.Material.Metal)
@@ -864,34 +1342,71 @@ local function buildSafeBase(mapFolder, safeZone)
 		addPointLight(head, Color3.fromRGB(255, 232, 170), 2.4, 24)
 	end
 
-	-- 7) 벤치 2개
+	-- 9) 벤치 2개 (게이트로 가는 길 양옆)
 	local benchSeatColor = Color3.fromRGB(120, 86, 58)
-	newMapPart(base, "Bench1_Seat", Vector3.new(1.8, 0.4, 5.2), CFrame.new(cx - halfX * 0.78, topY + 1.2, cz - halfZ * 0.27), benchSeatColor, Enum.Material.WoodPlanks)
-	newMapPart(base, "Bench1_Back", Vector3.new(0.4, 1.5, 5.2), CFrame.new(cx - halfX * 0.82, topY + 1.9, cz - halfZ * 0.27), benchSeatColor, Enum.Material.WoodPlanks)
-	newMapPart(base, "Bench2_Seat", Vector3.new(1.8, 0.4, 5.2), CFrame.new(cx + halfX * 0.78, topY + 1.2, cz + halfZ * 0.2), benchSeatColor, Enum.Material.WoodPlanks)
-	newMapPart(base, "Bench2_Back", Vector3.new(0.4, 1.5, 5.2), CFrame.new(cx + halfX * 0.82, topY + 1.9, cz + halfZ * 0.2), benchSeatColor, Enum.Material.WoodPlanks)
+	newMapPart(base, "Bench1_Seat", Vector3.new(1.8, 0.4, 5.2), CFrame.new(cx - 9, topY + 1.2, cz + 22), benchSeatColor, Enum.Material.WoodPlanks)
+	newMapPart(base, "Bench1_Back", Vector3.new(0.4, 1.5, 5.2), CFrame.new(cx - 9.6, topY + 1.9, cz + 22), benchSeatColor, Enum.Material.WoodPlanks)
+	newMapPart(base, "Bench2_Seat", Vector3.new(1.8, 0.4, 5.2), CFrame.new(cx + 9, topY + 1.2, cz + 22), benchSeatColor, Enum.Material.WoodPlanks)
+	newMapPart(base, "Bench2_Back", Vector3.new(0.4, 1.5, 5.2), CFrame.new(cx + 9.6, topY + 1.9, cz + 22), benchSeatColor, Enum.Material.WoodPlanks)
 
-	-- 8) 나무 2그루 (안전기지 분위기)
+	-- 10) 나무 2그루 (앞쪽 모서리)
 	local treePositions = {
-		{ x = cx - halfX * 0.8, z = cz + halfZ * 0.85 },
-		{ x = cx + halfX * 0.83, z = cz - halfZ * 0.82 },
+		{ x = cx - 25, z = cz + 26 },
+		{ x = cx + 25, z = cz + 26 },
 	}
 	for index, tree in ipairs(treePositions) do
 		newMapPart(base, "TreeTrunk_" .. index, Vector3.new(5, 1.1, 1.1), CFrame.new(tree.x, topY + 2.5, tree.z), Color3.fromRGB(110, 76, 48), Enum.Material.Wood, { shape = Enum.PartType.Cylinder, tiltZ = 90 })
 		newMapPart(base, "TreeLeaves_" .. index, Vector3.new(4.4, 4.4, 4.4), CFrame.new(tree.x, topY + 6.4, tree.z), Color3.fromRGB(58, 150, 84), Enum.Material.Grass, { shape = Enum.PartType.Ball })
 	end
 
-	-- 9) 스폰 자리 네온 링 장식
+	-- 10-2) [1차 수정] 광장 바닥 청록 네온 라인 — 바닥 외곽 테두리 + 십자 + 대각선 + 타일 그리드
+	local lineColor = Color3.fromRGB(0, 225, 235)
+	local lineY = topY + 0.05
+	local lineOpts = { canCollide = false, canQuery = false, canTouch = false, castShadow = false }
+	local inset = 1.6
+	local innerHalfX = halfX - inset
+	local innerHalfZ = halfZ - inset
+	-- ① 바닥 외곽 테두리 (앞쪽 게이트 자리는 살짝 비움)
+	newMapPart(base, "PlazaLine_BorderBack", Vector3.new(innerHalfX * 2, 0.08, 0.6), CFrame.new(cx, lineY, cz - innerHalfZ), lineColor, Enum.Material.Neon, lineOpts)
+	newMapPart(base, "PlazaLine_BorderLeft", Vector3.new(0.6, 0.08, innerHalfZ * 2), CFrame.new(cx - innerHalfX, lineY, cz), lineColor, Enum.Material.Neon, lineOpts)
+	newMapPart(base, "PlazaLine_BorderRight", Vector3.new(0.6, 0.08, innerHalfZ * 2), CFrame.new(cx + innerHalfX, lineY, cz), lineColor, Enum.Material.Neon, lineOpts)
+	local frontLineLength = innerHalfX - gateHalf - 1
+	newMapPart(base, "PlazaLine_BorderFrontL", Vector3.new(frontLineLength, 0.08, 0.6), CFrame.new(cx - (gateHalf + 1 + frontLineLength * 0.5), lineY, cz + innerHalfZ), lineColor, Enum.Material.Neon, lineOpts)
+	newMapPart(base, "PlazaLine_BorderFrontR", Vector3.new(frontLineLength, 0.08, 0.6), CFrame.new(cx + (gateHalf + 1 + frontLineLength * 0.5), lineY, cz + innerHalfZ), lineColor, Enum.Material.Neon, lineOpts)
+	-- ② 중앙으로 모이는 십자 라인 (두꺼운 주 라인)
+	newMapPart(base, "PlazaLine_CrossX", Vector3.new(innerHalfX * 2, 0.08, 0.5), CFrame.new(cx, lineY, cz), lineColor, Enum.Material.Neon, lineOpts)
+	newMapPart(base, "PlazaLine_CrossZ_Hall", Vector3.new(0.5, 0.08, innerHalfZ - 16), CFrame.new(cx, lineY, cz - 16 - (innerHalfZ - 16) * 0.5), lineColor, Enum.Material.Neon, lineOpts)
+	newMapPart(base, "PlazaLine_CrossZ_Front", Vector3.new(0.5, 0.08, innerHalfZ - 4), CFrame.new(cx, lineY, cz + 4 + (innerHalfZ - 4) * 0.5), lineColor, Enum.Material.Neon, lineOpts)
+	-- ③ 중앙에서 네 모서리로 뻗는 대각선 (X자)
+	local diagOffsets = { { sx = 1, sz = 1 }, { sx = 1, sz = -1 }, { sx = -1, sz = 1 }, { sx = -1, sz = -1 } }
+	for index, diag in ipairs(diagOffsets) do
+		local reach = 22
+		local offsetX = diag.sx * reach * 0.5
+		local offsetZ = diag.sz * reach * 0.5
+		local rotation = -diag.sx * diag.sz * 45
+		newMapPart(base, "PlazaLine_Diag_" .. index, Vector3.new(reach * 1.4142, 0.08, 0.28), CFrame.new(cx + offsetX, lineY, cz + offsetZ), lineColor, Enum.Material.Neon, { rotation = rotation, canCollide = false, canQuery = false, canTouch = false, castShadow = false })
+	end
+	-- ④ 타일 그리드 라인 (10스터드 간격, 가는 선)
+	local gridColor = Color3.fromRGB(0, 170, 185)
+	for step = 1, 2 do
+		local dist = step * 10
+		newMapPart(base, "PlazaLine_GridX_" .. step, Vector3.new(0.24, 0.07, innerHalfZ * 2), CFrame.new(cx - dist, topY + 0.045, cz), gridColor, Enum.Material.Neon, lineOpts)
+		newMapPart(base, "PlazaLine_GridX2_" .. step, Vector3.new(0.24, 0.07, innerHalfZ * 2), CFrame.new(cx + dist, topY + 0.045, cz), gridColor, Enum.Material.Neon, lineOpts)
+		newMapPart(base, "PlazaLine_GridZ_" .. step, Vector3.new(innerHalfX * 2, 0.07, 0.24), CFrame.new(cx, topY + 0.045, cz - dist), gridColor, Enum.Material.Neon, lineOpts)
+		newMapPart(base, "PlazaLine_GridZ2_" .. step, Vector3.new(innerHalfX * 2, 0.07, 0.24), CFrame.new(cx, topY + 0.045, cz + dist), gridColor, Enum.Material.Neon, lineOpts)
+	end
+
+	-- 11) 스폰 자리 네온 링 장식 (광장 한가운데 = 스폰 위치)
 	local ringColor = Color3.fromRGB(90, 220, 255)
 	newMapPart(base, "SpawnRing_N", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, topY + 0.07, cz + 3.6), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	newMapPart(base, "SpawnRing_S", Vector3.new(7.6, 0.12, 0.5), CFrame.new(cx, topY + 0.07, cz - 3.6), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	newMapPart(base, "SpawnRing_W", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx - 3.6, topY + 0.07, cz), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 	newMapPart(base, "SpawnRing_E", Vector3.new(0.5, 0.12, 7.6), CFrame.new(cx + 3.6, topY + 0.07, cz), ringColor, Enum.Material.Neon, { canCollide = false, canQuery = false, castShadow = false })
 
-	-- 10) 상점 옆 장식 상자 더미
+	-- 12) 장식 상자 더미 (보석 상점 옆)
 	local crateColor = Color3.fromRGB(150, 108, 66)
-	newMapPart(base, "DecorCrate_1", Vector3.new(2.4, 2.4, 2.4), CFrame.new(cx + halfX * 0.28, topY + 1.2, cz - halfZ * 0.78), crateColor, Enum.Material.WoodPlanks)
-	newMapPart(base, "DecorCrate_2", Vector3.new(1.8, 1.8, 1.8), CFrame.new(cx + halfX * 0.28, topY + 3.3, cz - halfZ * 0.78), crateColor, Enum.Material.WoodPlanks)
+	newMapPart(base, "DecorCrate_1", Vector3.new(2.4, 2.4, 2.4), CFrame.new(cx + 25, topY + 1.2, cz + 2), crateColor, Enum.Material.WoodPlanks)
+	newMapPart(base, "DecorCrate_2", Vector3.new(1.8, 1.8, 1.8), CFrame.new(cx + 25, topY + 3.3, cz + 2), crateColor, Enum.Material.WoodPlanks)
 end
 
 -- ── 위험구역 장애물 배치 목록 (전리품 마커·중앙 보급소·입구 길은 자동으로 비워 둠!) ──
@@ -1302,9 +1817,14 @@ local function buildGeneratedMap()
 		ObstacleParts = {}
 		GeneratedMap = nil
 		RankingBoard = nil
+		S.BountyBoard = nil
+		S.ExchangeBoard = nil
 		HealPad = nil
 		SupplyPlatform = nil
-		ShopBoothPart = nil
+		S.ShopBoothPart = nil
+		S.GemShopBoothPart = nil
+		S.ExchangeDeskPart = nil
+		S.FreeChestPart = nil
 		if not safeZone and not dangerZone then
 			warn("[위험구역] SafeZone / DangerZone 파트가 없어 자동 맵 건축을 건너뜁니다.")
 			return
@@ -1348,7 +1868,9 @@ local function isPointInObstacle(position, margin)
 end
 
 -- ══════════════════════════════════════════════════════════════════════
--- ⚔️ 8. 검 — 위험구역에 들어가면 지급, 나가면 회수 (레벨 4단계, 2단계)
+-- ⚔️🔫 8. 무기 — 위험구역에 들어가면 '장착 무기' 지급, 나가면 회수
+--    · 검 4단계(약탈용 검 → 강철 검 → 사이버 블레이드 → 황금 대검)
+--    · [1차] 권총 · 돌격소총 · 수류탄 + 💎 보석 전용 전설 무기 (폭풍 권총 · 레이저 소총 · 천둥 수류탄)
 -- ══════════════════════════════════════════════════════════════════════
 local function isSwordTool(instance)
 	if not instance or not instance:IsA("Tool") then
@@ -1366,7 +1888,46 @@ local function isSwordTool(instance)
 	return false
 end
 
-local function buildSword(player, stats)
+-- 검 + 총기 + 수류탄 툴을 모두 "무기 툴" 로 취급
+local function isWeaponTool(instance)
+	if isSwordTool(instance) then
+		return true
+	end
+	if instance and instance:IsA("Tool") and instance:GetAttribute("DZ_Weapon") ~= nil then
+		return true
+	end
+	return false
+end
+
+-- 🔧 [1차 수정] 무기 조립 도우미 — 여러 파트를 WeldConstraint 로 Handle 에 결합
+--   (조명(Neon)막대가 아니라 손잡이+코등이+금속 칼날 모양의 진짜 무기!)
+function DZ.addToolPart(tool, handle, name, size, offset, color, material, opts)
+	opts = opts or {}
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.Material = material or Enum.Material.Metal
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Anchored = false
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	if opts.shape then part.Shape = opts.shape end
+	part.CFrame = handle.CFrame * offset
+	if opts.rotZ then part.CFrame = part.CFrame * CFrame.Angles(0, 0, math.rad(opts.rotZ)) end
+	part.Parent = tool
+	local weld = Instance.new("WeldConstraint")
+	weld.Name = "Weld_" .. name
+	weld.Part0 = handle
+	weld.Part1 = part
+	weld.Parent = part
+	return part
+end
+
+function DZ.buildSword(player, stats)
 	local tool = Instance.new("Tool")
 	tool.Name = stats.Name
 	tool.RequiresHandle = true
@@ -1375,16 +1936,35 @@ local function buildSword(player, stats)
 		and ("위험구역 전용 · 클릭(또는 F)으로 공격 · " .. stats.Damage .. "뎀")
 		or ("Danger Zone only · Click (or F) to attack · " .. stats.Damage .. " dmg")
 	tool:SetAttribute("DZ_Sword", true)
+	tool:SetAttribute("DZ_Weapon", "sword")
+	tool:SetAttribute("DZ_WeaponKind", "melee")
 
+	local skin = DZ.Skins[S.ActiveSkin[player] or ""]
+	local level = stats.Level
+
+	-- 등급별 금속 칼날 색 (Neon 아님! 전부 Metal 재질)
+	local bladeColor = Color3.fromRGB(196, 202, 214)   -- Lv1 철검
+	local accentColor = Color3.fromRGB(170, 160, 130)  -- 코등이·폼멜
+	if level == 2 then
+		bladeColor = Color3.fromRGB(214, 226, 240)
+		accentColor = Color3.fromRGB(190, 200, 215)
+	elseif level == 3 then
+		bladeColor = Color3.fromRGB(150, 222, 242)
+		accentColor = Color3.fromRGB(110, 190, 225)
+	elseif level == 4 then
+		bladeColor = Color3.fromRGB(255, 206, 92)
+		accentColor = Color3.fromRGB(255, 190, 60)
+	end
+	if skin then
+		bladeColor = skin.Color
+	end
+
+	-- 손잡이 (어두운 가죽 느낌)
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
-	handle.Size = Vector3.new(stats.Thickness, 3.4 + (stats.Level - 1) * 0.5, stats.Thickness)
-	handle.Color = stats.Color
-	if stats.Level == 2 then
-		handle.Material = Enum.Material.Metal
-	else
-		handle.Material = Enum.Material.Neon
-	end
+	handle.Size = Vector3.new(0.36, 1.15, 0.36)
+	handle.Color = Color3.fromRGB(82, 56, 38)
+	handle.Material = Enum.Material.SmoothPlastic
 	handle.TopSurface = Enum.SurfaceType.Smooth
 	handle.BottomSurface = Enum.SurfaceType.Smooth
 	handle.Anchored = false
@@ -1393,47 +1973,136 @@ local function buildSword(player, stats)
 	handle.Massless = true
 	handle.Parent = tool
 
-	if stats.Level >= 3 then
-		-- 사이버 블레이드 / 황금 대검: 빛나는 포인트라이트
-		local light = Instance.new("PointLight")
-		light.Name = "BladeGlow"
-		light.Color = stats.Color
-		light.Brightness = (stats.Level >= 4) and 2.2 or 1.5
-		light.Range = (stats.Level >= 4) and 14 or 10
-		light.Parent = handle
+	-- ① 손잡이 끝 장식(폼멜) · ② 가로 코등이 · ③ 금속 칼날 · ④ 뾰족한 칼끝
+	DZ.addToolPart(tool, handle, "Pommel", Vector3.new(0.5, 0.26, 0.5), CFrame.new(0, -0.68, 0), accentColor, Enum.Material.Metal)
+	DZ.addToolPart(tool, handle, "Crossguard", Vector3.new(1.5 + (level - 1) * 0.12, 0.22, 0.42), CFrame.new(0, 0.62, 0), accentColor, Enum.Material.Metal)
+	local bladeLength = 2.9 + (level - 1) * 0.35
+	local bladeWidth = 0.72 + (level - 1) * 0.08
+	local blade = DZ.addToolPart(tool, handle, "Blade", Vector3.new(bladeWidth, bladeLength, 0.16), CFrame.new(0, 0.72 + bladeLength * 0.5, 0), bladeColor, Enum.Material.Metal)
+	DZ.addToolPart(tool, handle, "BladeTip", Vector3.new(bladeWidth, bladeWidth, 0.16), CFrame.new(0, 0.72 + bladeLength + bladeWidth * 0.42, 0), bladeColor, Enum.Material.Metal, { rotZ = 45 })
+
+	-- 사이버 블레이드(Lv3) / 황금 대검(Lv4) / 스킨: 칼날 '테두리' 에만 얇은 포인트 (본체는 Metal, 조명 아님!)
+	if level >= 3 or skin then
+		local edgeColor = skin and skin.Color or accentColor
+		DZ.addToolPart(tool, handle, "BladeEdge", Vector3.new(0.07, bladeLength * 0.96, 0.185), CFrame.new(bladeWidth * 0.5 - 0.02, 0.72 + bladeLength * 0.5, 0), edgeColor, Enum.Material.Neon)
+		DZ.addToolPart(tool, handle, "BladeEdge2", Vector3.new(0.07, bladeLength * 0.96, 0.185), CFrame.new(-(bladeWidth * 0.5 - 0.02), 0.72 + bladeLength * 0.5, 0), edgeColor, Enum.Material.Neon)
+		local glow = Instance.new("PointLight")
+		glow.Name = "BladeGlow"
+		glow.Color = edgeColor
+		glow.Brightness = (level >= 4) and 0.85 or 0.5   -- 은은하게만 (조명처럼 번지지 않게)
+		glow.Range = (level >= 4) and 7 or 5
+		glow.Parent = blade
 	end
 
-	tool.Grip = CFrame.new(0, -0.9, 0)   -- 손에 잡히는 위치 (모양은 나중에 바꿔도 돼요)
+	tool.Grip = CFrame.new(0, -0.35, 0)
 	return tool
 end
 
-local function removeSwordFrom(container)
+-- 🔫 [1차 수정] 총기 / 수류탄 툴 — Metal · SmoothPlastic 다중 파트 + WeldConstraint
+local function buildWeaponTool(player, key, def)
+	local lang = getLocale(player)
+	local tool = Instance.new("Tool")
+	tool.Name = (lang == "ko") and def.Name_ko or def.Name_en
+	tool.RequiresHandle = true
+	tool.CanBeDropped = false
+	if def.Kind == "thrown" then
+		tool.ToolTip = (lang == "ko")
+			and ("위험구역 전용 · 클릭(또는 F)으로 던지기 · 폭발 " .. def.Damage .. "뎀")
+			or ("Danger Zone only · Click (or F) to throw · " .. def.Damage .. " dmg blast")
+	else
+		tool.ToolTip = (lang == "ko")
+			and ("위험구역 전용 · 클릭(또는 F)으로 사격 · " .. def.Damage .. "뎀")
+			or ("Danger Zone only · Click (or F) to shoot · " .. def.Damage .. " dmg")
+	end
+	tool:SetAttribute("DZ_Weapon", key)
+	tool:SetAttribute("DZ_WeaponKind", def.Kind)
+
+	local skin = DZ.Skins[S.ActiveSkin[player] or ""]
+	local bodyColor = def.Color
+	if skin then bodyColor = skin.Color end
+	local darkMetal = Color3.fromRGB(42, 46, 56)
+
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.TopSurface = Enum.SurfaceType.Smooth
+	handle.BottomSurface = Enum.SurfaceType.Smooth
+	handle.Anchored = false
+	handle.CanCollide = false
+	handle.CanTouch = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	if def.Kind == "thrown" then
+		-- 💣 수류탄: 둥근 본체 + 위쪽 신관 캡 + 안전핀 고리
+		handle.Shape = Enum.PartType.Ball
+		handle.Size = Vector3.new(1.15, 1.15, 1.15)
+		handle.Color = bodyColor
+		handle.Material = Enum.Material.Metal
+		DZ.addToolPart(tool, handle, "Cap", Vector3.new(0.36, 0.3, 0.36), CFrame.new(0, 0.62, 0), darkMetal, Enum.Material.Metal)
+		DZ.addToolPart(tool, handle, "Lever", Vector3.new(0.12, 0.55, 0.2), CFrame.new(0.24, 0.52, 0), Color3.fromRGB(150, 156, 170), Enum.Material.Metal)
+		if def.Rarity == "legendary" or skin then
+			DZ.addToolPart(tool, handle, "Band", Vector3.new(1.17, 0.12, 1.17), CFrame.new(0, 0, 0), def.TracerColor or def.Color, Enum.Material.Neon)
+		end
+		tool.Grip = CFrame.new(0, 0, 0)
+		return tool
+	end
+
+	-- 🔫 총기: 손잡이(그립) + 몸통(슬라이드) + 총열 + 탄창 (+ 소총은 개머리판)
+	local isRifle = (key == "rifle" or key == "laserRifle")
+	local isLegendary = (def.Rarity == "legendary") or skin ~= nil
+	handle.Size = Vector3.new(0.36, 0.85, 0.5)
+	handle.Color = Color3.fromRGB(52, 40, 36)    -- 어두운 그립
+	handle.Material = Enum.Material.SmoothPlastic
+
+	if isRifle then
+		DZ.addToolPart(tool, handle, "Body", Vector3.new(0.42, 0.6, 1.9), CFrame.new(0, 0.55, -0.35), bodyColor, Enum.Material.Metal)
+		DZ.addToolPart(tool, handle, "Barrel", Vector3.new(0.16, 0.16, 1.6), CFrame.new(0, 0.58, -1.95), darkMetal, Enum.Material.Metal)
+		DZ.addToolPart(tool, handle, "Stock", Vector3.new(0.32, 0.5, 0.95), CFrame.new(0, 0.5, 0.95), darkMetal, Enum.Material.SmoothPlastic)
+		DZ.addToolPart(tool, handle, "Magazine", Vector3.new(0.28, 0.62, 0.32), CFrame.new(0, -0.08, -0.25), darkMetal, Enum.Material.Metal)
+		DZ.addToolPart(tool, handle, "Sight", Vector3.new(0.12, 0.16, 0.6), CFrame.new(0, 0.92, -0.5), darkMetal, Enum.Material.Metal)
+	else
+		DZ.addToolPart(tool, handle, "Slide", Vector3.new(0.42, 0.5, 1.45), CFrame.new(0, 0.52, -0.25), bodyColor, Enum.Material.Metal)
+		DZ.addToolPart(tool, handle, "Barrel", Vector3.new(0.16, 0.16, 0.7), CFrame.new(0, 0.54, -1.2), darkMetal, Enum.Material.Metal)
+		DZ.addToolPart(tool, handle, "Magazine", Vector3.new(0.27, 0.5, 0.32), CFrame.new(0, -0.06, -0.12), darkMetal, Enum.Material.Metal)
+	end
+	if isLegendary then
+		-- 전설 무기/스킨: 몸통 옆면에 얇은 포인트 라인만 살짝
+		DZ.addToolPart(tool, handle, "AccentLine", Vector3.new(0.44, 0.07, isRifle and 1.5 or 1.1), CFrame.new(0, 0.8, isRifle and -0.4 or -0.3), def.TracerColor or def.Color, Enum.Material.Neon)
+	end
+	tool.Grip = CFrame.new(0, -0.1, 0.2)
+	return tool
+end
+
+local function removeWeaponToolsFrom(container)
 	if not container then return end
 	for _, child in ipairs(container:GetChildren()) do
-		if isSwordTool(child) then
+		if isWeaponTool(child) then
 			child:Destroy()
 		end
 	end
 end
 
-local function removeSword(player)
-	removeSwordFrom(player.Character)
-	removeSwordFrom(player:FindFirstChild("Backpack"))
+local function removeWeaponTools(player)
+	removeWeaponToolsFrom(player.Character)
+	removeWeaponToolsFrom(player:FindFirstChild("Backpack"))
 end
 
-local function giveSword(player)
+-- 지금 장착한 무기(검 or 총기 or 수류탄) 툴을 백팩에 넣고 바로 손에 쥐어 줌
+local function giveEquippedWeapon(player)
 	local character = player.Character
 	local backpack = player:FindFirstChild("Backpack")
 	if not character or not backpack then return end
-	local stats = getSwordStats(player)
-	local existing = character:FindFirstChild(stats.Name) or backpack:FindFirstChild(stats.Name)
-	if existing and isSwordTool(existing) then
-		return
+	removeWeaponTools(player)
+	local key = DZ.getEquippedWeaponKey(player)
+	local def = DZ.Weapons[key]
+	local tool
+	if key == "sword" or not def then
+		tool = DZ.buildSword(player, getSwordStats(player))
+	else
+		tool = buildWeaponTool(player, key, def)
 	end
-	removeSword(player)   -- 다른 레벨의 검 정리
-	local tool = buildSword(player, stats)
 	tool.Parent = backpack
-	-- 바로 손에 들려 주기 → 들어가자마자 클릭 한 번이면 공격!
+	-- 바로 손에 들려 주기 → 들어가자마자 클릭 한 번이면 공격/사격!
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		pcall(function()
@@ -1459,11 +2128,12 @@ local function applyUpgradeToCharacter(player, upgradeKey)
 			humanoid.Health = math.clamp(humanoid.Health + bonus, 1, newMax)
 		end
 	elseif upgradeKey == "sword" then
-		if ZoneStates[player] == "danger" then
-			removeSword(player)
-			giveSword(player)
+		if ZoneStates[player] == "danger" and DZ.getEquippedWeaponKey(player) == "sword" then
+			removeWeaponTools(player)
+			giveEquippedWeapon(player)
 		end
 	end
+	DZ.pushWeaponAttributes(player)
 end
 
 -- DataStore 불러오기 직후 등, 캐릭터 스탯을 한꺼번에 다시 적용
@@ -1480,9 +2150,10 @@ local function applyAllUpgradesToCharacter(player)
 		humanoid.WalkSpeed = getWalkSpeed(player)
 	end
 	if ZoneStates[player] == "danger" then
-		removeSword(player)
-		giveSword(player)
+		removeWeaponTools(player)
+		giveEquippedWeapon(player)
 	end
+	DZ.pushWeaponAttributes(player)
 end
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -1554,6 +2225,142 @@ local function refreshRankingBoard()
 	RankingBoard:SetAttribute("RankingRows", table.concat(rows, ";"))
 end
 
+-- 🚨 [1차] 수배 · 현상금 랭킹판 (현상금 TOP 8 — 이름|현상금|수배★|처치 수)
+local function refreshBountyBoard()
+	if not S.BountyBoard or not S.BountyBoard.Parent then return end
+	local entries = {}
+	for _, player in ipairs(Players:GetPlayers()) do
+		local level = DZ.getWantedLevel(player)
+		if level > 0 or (S.BountyKills[player] or 0) > 0 then
+			table.insert(entries, {
+				Name = player.DisplayName,
+				Bounty = S.Bounty[player] or 0,
+				Level = level,
+				Kills = (S.BountyKills[player] or 0) + (S.Kills[player] or 0),
+			})
+		end
+	end
+	table.sort(entries, function(a, b)
+		if a.Bounty == b.Bounty then
+			if a.Kills == b.Kills then
+				return a.Name < b.Name
+			end
+			return a.Kills > b.Kills
+		end
+		return a.Bounty > b.Bounty
+	end)
+	local rows = {}
+	local limit = math.min(#entries, RANKING_TOP)
+	for index = 1, limit do
+		local entry = entries[index]
+		table.insert(rows, tostring(index) .. "|" .. entry.Name .. "|" .. tostring(entry.Bounty) .. "|" .. tostring(entry.Level) .. "|" .. tostring(entry.Kills))
+	end
+	S.BountyBoard:SetAttribute("BountyRows", table.concat(rows, ";"))
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🚨 [1차] 수배(Wanted) · 현상금(Bounty) 시스템
+--   · 위험구역에서 다른 플레이어를 쓰러뜨리면 수배 ★+1 · 현상금 상승
+--   · 순찰 보스를 처치해도 ★+1 · 현상금 +WANTED_BOUNTY_BOSS
+--   · 수배자를 쓰러뜨린 플레이어는 그 현상금을 코인 + 보석으로 획득! (현상금 사냥)
+--   · 조용히 지내면 WANTED_DECAY_TIME 초마다 ★-1, 0이 되면 현상금도 사라짐
+-- ══════════════════════════════════════════════════════════════════════
+-- 현상금을 걸고 수배 상태로 만드는 공통 함수
+function DZ.addWanted(player, heatDelta, bountyDelta)
+	if not player or not player.Parent then return end
+	local oldLevel = DZ.getWantedLevel(player)
+	S.Heat[player] = math.clamp((S.Heat[player] or 0) + (heatDelta or 1), 0, DZ.Wanted.MaxLevel)
+	S.Bounty[player] = (S.Bounty[player] or 0) + (bountyDelta or 0)
+	S.LastCrime[player] = os.clock()
+	local newLevel = DZ.getWantedLevel(player)
+	DZ.pushWanted(player)
+	notify(player, T(player, "wantedUp", newLevel, formatNumber(S.Bounty[player] or 0)), "warn")
+	if newLevel > oldLevel then
+		notifyAll("wantedBroadcast", "event", player.DisplayName, newLevel)
+	end
+	refreshBountyBoard()
+end
+
+-- 수배자를 잡은 경우: 현상금을 코인 + 보석으로 지급하고 그 수배를 풀어 줌
+function DZ.claimBounty(hunter, criminal)
+	local coins = S.Bounty[criminal] or 0
+	local gems = math.max(1, math.floor(coins / DZ.Wanted.GemDivisor))
+	Cash[hunter] = (Cash[hunter] or 0) + coins
+	S.Gems[hunter] = (S.Gems[hunter] or 0) + gems
+	S.BountyKills[hunter] = (S.BountyKills[hunter] or 0) + 1
+	S.Bounty[criminal] = 0
+	S.Heat[criminal] = 0
+	S.LastCrime[criminal] = nil
+	pushCash(hunter)
+	pushGems(hunter)
+	DZ.pushWanted(hunter)
+	DZ.pushWanted(criminal)
+	savePlayerData(hunter)
+	savePlayerData(criminal)
+	notify(hunter, T(hunter, "bountyClaimed", criminal.DisplayName, formatNumber(coins), gems), "good")
+	notifyAll("bountyClaimedAll", "event", hunter.DisplayName, criminal.DisplayName, formatNumber(coins))
+	refreshRankingBoard()
+	refreshBountyBoard()
+end
+
+-- 위험구역 PvP 킬 처리 (쓰러진 순간 호출됨)
+function DZ.handlePvPKill(attacker, victim, victimBagValue)
+	if not attacker or not victim or attacker == victim then return end
+	S.Kills[attacker] = (S.Kills[attacker] or 0) + 1
+	local victimLevel = DZ.getWantedLevel(victim)
+	local victimBounty = S.Bounty[victim] or 0
+	if victimLevel >= 1 and victimBounty > 0 then
+		DZ.claimBounty(attacker, victim)   -- 수배자 처치 = 현상금 사냥 (법집행이라 수배가 붙지 않음)
+	else
+		local bonus = math.floor(math.max(0, victimBagValue or 0) * DZ.Wanted.BountyLootRate)
+		DZ.addWanted(attacker, 1, DZ.Wanted.BountyPerKill + bonus)
+	end
+	DZ.pushWanted(attacker)
+	savePlayerData(attacker)
+	refreshBountyBoard()
+end
+
+-- 타격 기록(누가 때렸는지) + 데미지 적용 — 킬 귀속(수배/현상금)에 사용
+function DZ.applyPlayerDamage(attacker, victim, amount, weaponKey)
+	local character = victim and victim.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then return end
+	if attacker and attacker ~= victim then
+		S.LastAttacker[victim] = { Player = attacker, At = os.clock(), Weapon = weaponKey }
+	end
+	pcall(function()
+		humanoid:TakeDamage(amount)
+	end)
+end
+
+-- 수배 자연 감소 (1초마다 호출) — 조용히 지내면 30초마다 ★-1
+function DZ.updateWantedDecay()
+	local now = os.clock()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local heat = S.Heat[player] or 0
+		if heat > 0 and now - (S.LastCrime[player] or 0) >= DZ.Wanted.DecayTime then
+			local oldLevel = DZ.getWantedLevel(player)
+			S.Heat[player] = math.max(0, heat - 1)
+			S.LastCrime[player] = now
+			local newLevel = DZ.getWantedLevel(player)
+			if newLevel == 0 then
+				S.Bounty[player] = 0
+			end
+			DZ.pushWanted(player)
+			savePlayerData(player)   -- [1차] 수배·현상금 변화 즉시 저장
+			if newLevel < oldLevel then
+				if newLevel == 0 then
+					notify(player, T(player, "wantedCleared"), "info")
+					notifyAll("bountyFled", "info", player.DisplayName)
+				else
+					notify(player, T(player, "wantedDown", newLevel), "info")
+				end
+				refreshBountyBoard()
+			end
+		end
+	end
+end
+
 -- 미션 진행도 올리기 — 목표를 넘기면 자동으로 보상 지급 + 다음 단계(Tier+1)로!
 local function addMissionProgress(player, key, amount)
 	local state = Missions[player]
@@ -1566,13 +2373,18 @@ local function addMissionProgress(player, key, amount)
 	while slot.Progress >= def.BaseTarget do
 		slot.Progress = slot.Progress - def.BaseTarget
 		local reward = def.BaseReward + (slot.Tier - 1) * def.RewardStep
+		local gemReward = def.GemReward or 0
 		slot.Tier = slot.Tier + 1
 		Cash[player] = (Cash[player] or 0) + reward
+		if gemReward > 0 then
+			S.Gems[player] = (S.Gems[player] or 0) + gemReward
+		end
 		completedCount = completedCount + 1
-		notify(player, T(player, "missionComplete", getMissionTitle(player, def), formatNumber(reward)), "good")
+		notify(player, T(player, "missionComplete", getMissionTitle(player, def), formatNumber(reward), gemReward), "good")
 	end
 	if completedCount > 0 then
 		pushCash(player)
+		pushGems(player)
 		savePlayerData(player)
 		refreshRankingBoard()
 	end
@@ -1602,7 +2414,13 @@ local function settleBag(player)
 	savePlayerData(player)
 
 	if multiplier > 1 then
-		notify(player, T(player, "settleDouble", itemCount, formatNumber(gained)), "good")
+		local boostActive = (S.CoinBoostUntil[player] or 0) > os.clock()
+		local passActive = playerOwnsPass(player, "cash2x")
+		if boostActive and not passActive then
+			notify(player, T(player, "settleDoubleBoost", itemCount, formatNumber(gained)), "good")
+		else
+			notify(player, T(player, "settleDouble", itemCount, formatNumber(gained)), "good")
+		end
 	else
 		notify(player, T(player, "settleDone", itemCount, formatNumber(gained)), "good")
 	end
@@ -1656,7 +2474,7 @@ local function spawnLootPart(lootType, spawnPosition, expiresAt)
 
 	local light = Instance.new("PointLight")
 	light.Color = lootType.Color
-	light.Brightness = 1.3
+	light.Brightness = 0.9   -- [1차 수정] 빛 번짐 완화
 	light.Range = 8
 	light.Parent = part
 
@@ -1912,6 +2730,11 @@ local function killBoss(killer)
 	if killer then
 		notify(killer, T(killer, "bossKilledMe"), "good")
 		addMissionProgress(killer, "event", 1)
+		-- 💎 [1차] 보스 처치 보상: 보석 + 수배 열기/현상금
+		DZ.addGems(killer, DZ.Wanted.BossGemReward)
+		notify(killer, T(killer, "bossGems", DZ.Wanted.BossGemReward, formatNumber(S.Gems[killer] or 0)), "good")
+		DZ.addWanted(killer, 1, DZ.Wanted.BountyBoss)
+		savePlayerData(killer)
 	end
 end
 
@@ -2087,10 +2910,10 @@ local function updateZones()
 				player:SetAttribute("Zone", newZone)
 
 				if newZone == "danger" then
-					giveSword(player)
+					giveEquippedWeapon(player)   -- 장착한 무기(검·총기·수류탄) 지급
 					notify(player, T(player, "zoneDangerEnter"), "warn")
 				else
-					removeSword(player)
+					removeWeaponTools(player)
 					if newZone == "safe" then
 						settleBag(player)   -- 가방이 비어 있으면 아무 일도 안 함
 					end
@@ -2119,6 +2942,8 @@ local function onAttackRequest(player)
 
 	-- 위험구역 안에서만 PvP 가능!
 	if ZoneStates[player] ~= "danger" then return end
+	-- [1차] 근접 공격은 '검'을 장착했을 때만 (총기 장착 중에는 총을 쏴야 해요)
+	if DZ.getEquippedWeaponKey(player) ~= "sword" then return end
 
 	local stats = getSwordStats(player)
 	local now = os.clock()
@@ -2153,7 +2978,7 @@ local function onAttackRequest(player)
 						isInFront = flatOffset.Unit:Dot(lookFlat) > 0
 					end
 					if isInFront then
-						otherHumanoid:TakeDamage(stats.Damage)
+						DZ.applyPlayerDamage(player, other, stats.Damage, "sword")
 						hitCount = hitCount + 1
 						hitName = other.DisplayName
 					end
@@ -2188,6 +3013,311 @@ local function onAttackRequest(player)
 	if hitCount > 0 then
 		-- [나중에 확장] 킬 보상, 처치 수 기록 등을 붙이고 싶으면 여기에!
 	end
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🔫 15-2. [1차] 총기 사격 · 수류탄 투척 — 서버가 거리·방향·쿨다운·구역을 직접 검사!
+-- ══════════════════════════════════════════════════════════════════════
+function DZ.toUnitVector(value)
+	if value == nil then return nil end
+	local ok, x, y, z = pcall(function()
+		return value.X, value.Y, value.Z
+	end)
+	if not ok or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then
+		return nil
+	end
+	local vector = Vector3.new(x, y, z)
+	if vector.Magnitude < 0.001 then
+		return nil
+	end
+	return vector.Unit
+end
+
+-- 점과 '원점에서 direction 방향으로 뻗은 선' 사이의 거리 + 선 위 진행 거리
+function DZ.distanceToRay(origin, direction, point)
+	local offset = point - origin
+	local along = offset:Dot(direction)
+	local clamped = math.max(along, 0)
+	local closest = origin + direction * clamped
+	return (point - closest).Magnitude, along
+end
+
+-- 총알이 장애물(컨테이너·상자·기둥·바위)에 막히는지 — 2스터드 간격으로 샘플링
+function DZ.getWallDistanceAlongRay(origin, direction, maxRange)
+	local distance = 3
+	while distance <= maxRange do
+		if isPointInObstacle(origin + direction * distance, 0.4) then
+			return distance
+		end
+		distance = distance + 2
+	end
+	return maxRange
+end
+
+-- ray 상에서 가장 먼저 맞는 대상 찾기 (다른 플레이어 또는 순찰 보스)
+function DZ.findShotTarget(shooter, origin, direction, maxRange)
+	local limit = math.min(maxRange, DZ.getWallDistanceAlongRay(origin, direction, maxRange))
+	local best = nil
+
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= shooter and ZoneStates[other] == "danger" then
+			local otherCharacter = other.Character
+			local otherHumanoid = otherCharacter and otherCharacter:FindFirstChildOfClass("Humanoid")
+			local otherRoot = otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart")
+			if otherHumanoid and otherRoot and otherHumanoid.Health > 0 then
+				local gap, along = DZ.distanceToRay(origin, direction, otherRoot.Position)
+				if along >= 0.5 and along <= limit and gap <= DZ.ShotHitRadius then
+					if not best or along < best.Distance then
+						best = { Kind = "player", Player = other, Distance = along, Point = otherRoot.Position }
+					end
+				end
+			end
+		end
+	end
+
+	if BossAlive and BossBody and BossBody.Parent then
+		local bossTarget = BossPos + Vector3.new(0, 0.2, 0)
+		local gap, along = DZ.distanceToRay(origin, direction, bossTarget)
+		if along >= 0.5 and along <= limit and gap <= DZ.BossHitRadius then
+			if not best or along < best.Distance then
+				best = { Kind = "boss", Distance = along, Point = bossTarget }
+			end
+		end
+	end
+
+	return best, limit
+end
+
+-- 🔫 총 발사 요청
+function DZ.onShootRequest(player, aimVector)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return end
+	if ZoneStates[player] ~= "danger" then return end
+
+	local key = DZ.getEquippedWeaponKey(player)
+	local def = DZ.Weapons[key]
+	if not def or def.Kind ~= "ranged" then return end
+
+	local now = os.clock()
+	if now - (S.LastShot[player] or 0) < def.Cooldown then return end
+	S.LastShot[player] = now
+
+	local direction = DZ.toUnitVector(aimVector) or DZ.toUnitVector(root.CFrame.LookVector) or Vector3.new(0, 0, -1)
+	local origin = root.Position + Vector3.new(0, 0.4, 0)
+	local target, limit = DZ.findShotTarget(player, origin, direction, def.Range)
+	local endPoint = origin + direction * (target and target.Distance or limit)
+
+	local hitName = nil
+	if target then
+		if target.Kind == "player" then
+			DZ.applyPlayerDamage(player, target.Player, def.Damage, key)
+			hitName = target.Player.DisplayName
+		elseif target.Kind == "boss" then
+			damageBoss(player, def.Damage)
+			hitName = T(player, "bossName")
+		end
+	end
+
+	SwingRemote:FireClient(player, hitName, def.Damage)
+	FxRemote:FireAllClients("tracer", origin, endPoint, def.TracerColor or def.Color)
+end
+
+-- 💣 수류탄 폭발 처리 (반경 안의 모든 상대 + 보스에게 데미지)
+function DZ.explodeGrenade(entry)
+	local def = entry.Def
+	local center = entry.LandPos
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= entry.Owner and ZoneStates[other] == "danger" then
+			local otherCharacter = other.Character
+			local otherHumanoid = otherCharacter and otherCharacter:FindFirstChildOfClass("Humanoid")
+			local otherRoot = otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart")
+			if otherHumanoid and otherRoot and otherHumanoid.Health > 0 then
+				local offset = otherRoot.Position - center
+				local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
+				if flat <= def.Radius and math.abs(offset.Y) <= 8 then
+					DZ.applyPlayerDamage(entry.Owner, other, def.Damage, entry.Key)
+				end
+			end
+		end
+	end
+
+	if BossAlive and BossBody and BossBody.Parent then
+		local offset = BossPos - center
+		local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
+		if flat <= def.Radius + 2 then
+			damageBoss(entry.Owner, def.Damage)
+		end
+	end
+
+	FxRemote:FireAllClients("explosion", center, def.Radius, def.TracerColor or def.Color)
+	if entry.Part and entry.Part.Parent then
+		entry.Part:Destroy()
+	end
+end
+
+-- 💣 수류탄 투척 요청 — 서버가 포물선을 계산해 '떨어지는 자리'에 Fuse 초 뒤 폭발!
+function DZ.onThrowRequest(player, aimVector)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return end
+	if ZoneStates[player] ~= "danger" then return end
+
+	local key = DZ.getEquippedWeaponKey(player)
+	local def = DZ.Weapons[key]
+	if not def or def.Kind ~= "thrown" then return end
+
+	local now = os.clock()
+	if now - (S.LastThrow[player] or 0) < def.Cooldown then return end
+	S.LastThrow[player] = now
+
+	local look = DZ.toUnitVector(aimVector) or DZ.toUnitVector(root.CFrame.LookVector) or Vector3.new(0, 0, -1)
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 0.01 then
+		flatLook = Vector3.new(0, 0, -1)
+	else
+		flatLook = flatLook.Unit
+	end
+
+	local dangerZone = getZonePart("DangerZone")
+	local groundY = 1.5
+	if dangerZone then
+		groundY = dangerZone.Position.Y + dangerZone.Size.Y * 0.5 + 0.6
+	end
+
+	local startPos = root.Position + flatLook * 1.6 + Vector3.new(0, 1.2, 0)
+	local velocity = flatLook * def.ThrowSpeed + Vector3.new(0, def.ThrowLift, 0)
+
+	-- 포물선 낙하 지점 계산 (0.05초 간격 시뮬레이션)
+	local pos = startPos
+	local vel = velocity
+	local elapsed = 0
+	local landed = false
+	while elapsed < 4 do
+		local step = 0.05
+		local nextPos = pos + vel * step
+		vel = vel + Vector3.new(0, -DZ.GrenadeGravity * step, 0)
+		elapsed = elapsed + step
+		if nextPos.Y <= groundY or isPointInObstacle(nextPos, 0.3) then
+			pos = Vector3.new(nextPos.X, groundY, nextPos.Z)
+			landed = true
+			break
+		end
+		pos = nextPos
+	end
+	if not landed then
+		pos = Vector3.new(pos.X, groundY, pos.Z)
+	end
+
+	local part = Instance.new("Part")
+	part.Name = "DZ_Grenade"
+	part.Shape = Enum.PartType.Ball
+	part.Size = Vector3.new(1.1, 1.1, 1.1)
+	part.Color = def.TracerColor or def.Color
+	part.Material = Enum.Material.Neon
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.CFrame = CFrame.new(startPos)
+	part.Parent = Workspace
+	local light = Instance.new("PointLight")
+	light.Color = def.TracerColor or def.Color
+	light.Brightness = 1.3   -- [1차 수정] 빛 번짐 완화
+	light.Range = 10
+	light.Parent = part
+
+	table.insert(S.ActiveGrenades, {
+		Owner = player,
+		Key = key,
+		Def = def,
+		Part = part,
+		StartPos = startPos,
+		StartVel = velocity,
+		StartTime = now,
+		FlightTime = elapsed,
+		LandPos = pos,
+		ExplodeAt = now + def.Fuse,
+	})
+end
+
+-- 수류탄 비행·폭발 처리 (0.1초마다 호출)
+function DZ.updateGrenades(dt)
+	local now = os.clock()
+	for index = #S.ActiveGrenades, 1, -1 do
+		local entry = S.ActiveGrenades[index]
+		local part = entry.Part
+		if not part or not part.Parent then
+			table.remove(S.ActiveGrenades, index)
+		elseif now >= entry.ExplodeAt then
+			table.remove(S.ActiveGrenades, index)
+			DZ.explodeGrenade(entry)
+		else
+			local t = math.min(now - entry.StartTime, entry.FlightTime)
+			local pos = entry.StartPos + entry.StartVel * t + Vector3.new(0, -0.5 * DZ.GrenadeGravity * t * t, 0)
+			if t >= entry.FlightTime then
+				pos = entry.LandPos
+			end
+			part.CFrame = CFrame.new(pos) * CFrame.Angles(t * 6, t * 4, 0)
+		end
+	end
+end
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 🎁 15-3. [1차 수정] 광장 무료 보급 상자 — 3분 쿨다운 · ProximityPrompt(E/터치)로 직접 수령! (자동 수령 없음)
+-- ══════════════════════════════════════════════════════════════════════
+function DZ.claimFreeChest(player)
+	local coins = math.random(DZ.FreeChest.CoinMin, DZ.FreeChest.CoinMax)
+	local gems = math.random(DZ.FreeChest.GemMin, DZ.FreeChest.GemMax)
+	Cash[player] = (Cash[player] or 0) + coins
+	S.FreeChestNextAt[player] = os.clock() + DZ.FreeChest.Cooldown
+	pushCash(player)
+	DZ.addGems(player, gems)
+	savePlayerData(player)
+	refreshRankingBoard()
+	notify(player, T(player, "freeChestClaimed", formatNumber(coins), gems), "good")
+end
+
+function DZ.updateFreeChest()
+	-- [1차 수정] 걸어오기만 하면 자동으로 받아지던 기능 제거 — 쿨다운(남은 시간) 표시만 갱신!
+	local now = os.clock()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local nextAt = S.FreeChestNextAt[player] or 0
+		local remain = math.max(0, math.ceil(nextAt - now))
+		if player:GetAttribute("FreeChestRemain") ~= remain then
+			player:SetAttribute("FreeChestRemain", remain)
+		end
+	end
+end
+
+-- 🎁 [1차 수정] 무료 보급 상자 받기 — 상자에 붙은 ProximityPrompt(E 키/터치)로만 받을 수 있어요!
+function DZ.tryClaimFreeChest(player)
+	if not player or not player.Parent then return end
+	if ZoneStates[player] ~= "safe" then return end
+	local chestPos = S.FreeChestPart and S.FreeChestPart.Position
+	if not chestPos then return end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return end
+	local offset = root.Position - chestPos
+	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
+	if flat > DZ.FreeChest.Radius + 4 then
+		notify(player, T(player, "freeChestTooFar"), "warn")
+		return
+	end
+	local now = os.clock()
+	local waitTime = (S.FreeChestNextAt[player] or 0) - now
+	if waitTime > 0 then
+		local seconds = math.ceil(waitTime)
+		local timeText = string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+		notify(player, T(player, "freeChestCooldown", timeText), "info")
+		return
+	end
+	DZ.claimFreeChest(player)
 end
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -2327,7 +3457,7 @@ local function spawnSupplyDrop()
 	local light = Instance.new("PointLight")
 	light.Name = "Glow"
 	light.Color = Color3.fromRGB(255, 205, 60)
-	light.Brightness = 3
+	light.Brightness = 2.1   -- [1차 수정] 빛 번짐 완화
 	light.Range = 26
 	light.Parent = part
 
@@ -2345,30 +3475,16 @@ local function openSupplyDrop(player)
 	SupplyDropInfo = nil
 	clearSupplyDrop()
 
-	local bag = getBag(player)
-	local capacity = getBagCapacity(player)
-	local gemsAdded = 0
-	local overflowCoins = 0
-	for _ = 1, SUPPLY_DROP_GEMS do
-		if #bag < capacity then
-			table.insert(bag, { Key = "gem", Value = 50 })
-			gemsAdded = gemsAdded + 1
-		else
-			overflowCoins = overflowCoins + 50
-		end
-	end
-	local totalCoins = SUPPLY_DROP_COINS + overflowCoins
+	-- [1차] 보급 상자의 보석은 '가방 속 수정'이 아니라 진짜 💎 보석(Gem) 화페로 바로 지급!
+	local totalCoins = SUPPLY_DROP_COINS
 	Cash[player] = (Cash[player] or 0) + totalCoins
+	DZ.addGems(player, SUPPLY_DROP_GEMS)
 	pushCash(player)
 	pushBag(player)
 	savePlayerData(player)
 
 	notifyAll("supplyOpenedAll", "event", player.DisplayName, formatNumber(SUPPLY_DROP_COINS))
-	if gemsAdded > 0 then
-		notify(player, T(player, "supplyOpenedGems", formatNumber(totalCoins), gemsAdded), "good")
-	else
-		notify(player, T(player, "supplyOpenedFull", formatNumber(totalCoins)), "good")
-	end
+	notify(player, T(player, "supplyOpenedGems", formatNumber(totalCoins), SUPPLY_DROP_GEMS), "good")
 	addMissionProgress(player, "event", 1)
 	refreshRankingBoard()
 end
@@ -2453,6 +3569,12 @@ local function publishShopConfig()
 	folder.Parent = ReplicatedStorage
 	folder:SetAttribute("Order", table.concat(UPGRADE_ORDER, ","))
 	folder:SetAttribute("PassOrder", table.concat(GAMEPASS_ORDER, ","))
+	-- [1차] 무기 · 스킨 · 부스터 · 보석 충전 목록
+	folder:SetAttribute("WeaponOrder", table.concat(DZ.ShopWeaponOrder, ","))
+	folder:SetAttribute("GemWeaponOrder", table.concat(DZ.GemWeaponOrder, ","))
+	folder:SetAttribute("SkinOrder", table.concat(DZ.SkinOrder, ","))
+	folder:SetAttribute("BoosterOrder", table.concat(DZ.BoosterOrder, ","))
+	folder:SetAttribute("GemProductOrder", table.concat(DZ.GemProductOrder, ","))
 
 	local function joinNumbers(list)
 		local out = {}
@@ -2493,6 +3615,107 @@ local function publishShopConfig()
 		config:SetAttribute("GamepassId", GAMEPASS_IDS[key] or 0)
 		config.Parent = folder
 	end
+
+	-- 🔫 [1차] 무기 설정 (코인 상점 + 보석 상점)
+	for _, key in ipairs(DZ.WeaponOrder) do
+		local def = DZ.Weapons[key]
+		local config = Instance.new("Configuration")
+		config.Name = "weapon_" .. key
+		config:SetAttribute("Key", key)
+		config:SetAttribute("Icon", def.Icon)
+		config:SetAttribute("Kind", def.Kind)
+		config:SetAttribute("Rarity", def.Rarity)
+		local rarityInfo = DZ.RarityInfo[def.Rarity] or { ko = def.Rarity, en = def.Rarity }
+		config:SetAttribute("Rarity_ko", rarityInfo.ko)
+		config:SetAttribute("Rarity_en", rarityInfo.en)
+		config:SetAttribute("Currency", def.Currency)
+		config:SetAttribute("Price", def.Price)
+		config:SetAttribute("Damage", def.Damage)
+		config:SetAttribute("Cooldown", def.Cooldown)
+		config:SetAttribute("Range", def.Range)
+		config:SetAttribute("Radius", def.Radius or 0)
+		config:SetAttribute("Name_ko", def.Name_ko)
+		config:SetAttribute("Name_en", def.Name_en)
+		config:SetAttribute("Desc_ko", def.Desc_ko)
+		config:SetAttribute("Desc_en", def.Desc_en)
+		config.Parent = folder
+	end
+
+	-- 🎨 [1차] 희귀 스킨 설정
+	for _, key in ipairs(DZ.SkinOrder) do
+		local skin = DZ.Skins[key]
+		local config = Instance.new("Configuration")
+		config.Name = "skin_" .. key
+		config:SetAttribute("Key", key)
+		config:SetAttribute("Icon", skin.Icon)
+		config:SetAttribute("Price", skin.Price)
+		config:SetAttribute("Currency", skin.Currency)
+		config:SetAttribute("Name_ko", skin.Name_ko)
+		config:SetAttribute("Name_en", skin.Name_en)
+		config:SetAttribute("Desc_ko", skin.Desc_ko)
+		config:SetAttribute("Desc_en", skin.Desc_en)
+		config.Parent = folder
+	end
+
+	-- 💰 [1차] 부스터 설정
+	for _, key in ipairs(DZ.BoosterOrder) do
+		local booster = DZ.Boosters[key]
+		local config = Instance.new("Configuration")
+		config.Name = "booster_" .. key
+		config:SetAttribute("Key", key)
+		config:SetAttribute("Icon", booster.Icon)
+		config:SetAttribute("Price", booster.Price)
+		config:SetAttribute("Currency", booster.Currency)
+		config:SetAttribute("Duration", booster.Duration)
+		config:SetAttribute("Name_ko", booster.Name_ko)
+		config:SetAttribute("Name_en", booster.Name_en)
+		config:SetAttribute("Desc_ko", booster.Desc_ko)
+		config:SetAttribute("Desc_en", booster.Desc_en)
+		config.Parent = folder
+	end
+
+	-- 💎 [1차] 보석 충전 상품 (Developer Product · 로벅스)
+	for _, key in ipairs(DZ.GemProductOrder) do
+		local info = DZ.GemProducts[key]
+		local config = Instance.new("Configuration")
+		config.Name = "product_" .. key
+		config:SetAttribute("Key", key)
+		config:SetAttribute("Icon", info.Icon)
+		config:SetAttribute("Gems", info.Amount)
+		config:SetAttribute("DisplayName_ko", info.DisplayName_ko)
+		config:SetAttribute("DisplayName_en", info.DisplayName_en)
+		config:SetAttribute("ProductId", GEM_PRODUCT_IDS[key] or 0)
+		config.Parent = folder
+	end
+end
+
+-- 🏛️ [1차] 중앙 거래소 — 오늘의 시스템 시세표를 클라이언트로 보냄
+--   행 형식: 아이콘|이름_ko|이름_en|금액|화폐(coin|gem|)|비고_ko|비고_en
+function DZ.publishExchangeConfig()
+	local old = ReplicatedStorage:FindFirstChild("DZ_ExchangeConfig")
+	if old then old:Destroy() end
+	local folder = Instance.new("Folder")
+	folder.Name = "DZ_ExchangeConfig"
+	folder.Parent = ReplicatedStorage
+
+	local rows = {}
+	local function pushRow(icon, nameKo, nameEn, amount, currency, noteKo, noteEn)
+		table.insert(rows, table.concat({ icon, nameKo, nameEn, tostring(amount), currency, noteKo, noteEn }, "|"))
+	end
+	for _, key in ipairs(DZ.WeaponOrder) do
+		local def = DZ.Weapons[key]
+		local rarity = DZ.RarityInfo[def.Rarity] or { ko = "", en = "" }
+		pushRow(def.Icon, def.Name_ko, def.Name_en, def.Price, def.Currency,
+			rarity.ko .. (def.Currency == "coin" and " · 코인 상점" or " · 보석 상점"),
+			rarity.en .. (def.Currency == "coin" and " · Coin Shop" or " · Gem Shop"))
+	end
+	pushRow(DZ.Skins.aurora.Icon, DZ.Skins.aurora.Name_ko, DZ.Skins.aurora.Name_en, DZ.Skins.aurora.Price, "gem", "희귀 스킨", "Rare skin")
+	pushRow(DZ.Skins.shadow.Icon, DZ.Skins.shadow.Name_ko, DZ.Skins.shadow.Name_en, DZ.Skins.shadow.Price, "gem", "희귀 스킨", "Rare skin")
+	pushRow(DZ.Boosters.coin2x.Icon, DZ.Boosters.coin2x.Name_ko, DZ.Boosters.coin2x.Name_en, DZ.Boosters.coin2x.Price, "gem", "부스터 · 10분", "Booster · 10 min")
+	pushRow(DZ.Boosters.speedBoost.Icon, DZ.Boosters.speedBoost.Name_ko, DZ.Boosters.speedBoost.Name_en, DZ.Boosters.speedBoost.Price, "gem", "부스터 · 10분", "Booster · 10 min")
+	pushRow("💎", "보석 1개", "1 Gem", DZ.Wanted.GemDivisor, "coin", "현상금 환산 기준", "Bounty conversion value")
+	pushRow("🎁", "무료 보급 상자", "Free supply chest", DZ.FreeChest.CoinMin .. "~" .. DZ.FreeChest.CoinMax, "coin", "3분마다 · 보석 " .. DZ.FreeChest.GemMin .. "~" .. DZ.FreeChest.GemMax .. "개", "Every 3 min · " .. DZ.FreeChest.GemMin .. "~" .. DZ.FreeChest.GemMax .. " gems")
+	folder:SetAttribute("PriceRows", table.concat(rows, ";"))
 end
 
 local function onShopRequest(player, action, key)
@@ -2523,6 +3746,154 @@ local function onShopRequest(player, action, key)
 			warn("[위험구역] 게임패스 결제 창 열기 실패:", err)
 			notify(player, T(player, "passPromptFail"), "warn")
 		end
+		return
+	end
+
+	-- 💎 [1차] 보석 충전 (Developer Product · 로벅스)
+	if action == "gemproduct" then
+		local info = DZ.GemProducts[key]
+		if not info then return end
+		local productId = GEM_PRODUCT_IDS[key] or 0
+		if productId <= 0 then
+			notify(player, T(player, "gemProductMissing"), "warn")
+			return
+		end
+		if not MarketplaceService then
+			notify(player, T(player, "gemProductPromptFail"), "warn")
+			return
+		end
+		local ok, err = pcall(function()
+			MarketplaceService:PromptProductPurchase(player, productId)
+		end)
+		if not ok then
+			warn("[위험구역] 보석 충전 결제 창 열기 실패:", err)
+			notify(player, T(player, "gemProductPromptFail"), "warn")
+		end
+		return
+	end
+
+	-- 🔫 [1차] 무기 구매 / 장착 (코인 또는 보석)
+	if action == "weapon" then
+		if key == "sword" then
+			-- ⚔️ 기본 근접 무기(검)로 다시 장착 (항상 보유 중)
+			if ZoneStates[player] ~= "safe" then
+				notify(player, T(player, "weaponSafeOnly"), "warn")
+				return
+			end
+			if DZ.getEquippedWeaponKey(player) == "sword" then
+				notify(player, T(player, "weaponEquipSame"), "info")
+				return
+			end
+			S.EquippedWeapon[player] = "sword"
+			DZ.pushWeaponAttributes(player)
+			savePlayerData(player)
+			notify(player, T(player, "weaponEquipped", getSwordStats(player).Name), "good")
+			return
+		end
+		local def = DZ.Weapons[key]
+		if not def then return end
+		local owned = S.OwnedWeapons[player]
+		if not owned then return end
+		if ZoneStates[player] ~= "safe" then
+			notify(player, T(player, "weaponSafeOnly"), "warn")
+			return
+		end
+		local lang = getLocale(player)
+		local displayName = (lang == "ko") and def.Name_ko or def.Name_en
+		if owned[key] then
+			if DZ.getEquippedWeaponKey(player) == key then
+				notify(player, T(player, "weaponEquipSame"), "info")
+				return
+			end
+			S.EquippedWeapon[player] = key
+			DZ.pushWeaponAttributes(player)
+			savePlayerData(player)
+			notify(player, T(player, "weaponEquipped", displayName), "good")
+			return
+		end
+		if def.Currency == "gem" then
+			if (S.Gems[player] or 0) < def.Price then
+				notify(player, T(player, "gemNotEnough", displayName, def.Price, S.Gems[player] or 0), "bad")
+				return
+			end
+			DZ.spendGems(player, def.Price)
+		else
+			if (Cash[player] or 0) < def.Price then
+				notify(player, T(player, "weaponNotEnough", displayName, formatNumber(def.Price), formatNumber(Cash[player] or 0)), "bad")
+				return
+			end
+			Cash[player] = (Cash[player] or 0) - def.Price
+			pushCash(player)
+		end
+		owned[key] = true
+		S.EquippedWeapon[player] = key
+		DZ.pushWeaponAttributes(player)
+		savePlayerData(player)
+		refreshRankingBoard()
+		notify(player, T(player, "weaponBought", displayName), "good")
+		return
+	end
+
+	-- 🎨 [1차] 희귀 스킨 구매 / 적용 (보석)
+	if action == "skin" then
+		local skin = DZ.Skins[key]
+		if not skin then return end
+		local owned = S.OwnedSkins[player]
+		if not owned then return end
+		if ZoneStates[player] ~= "safe" then
+			notify(player, T(player, "weaponSafeOnly"), "warn")
+			return
+		end
+		local lang = getLocale(player)
+		local displayName = (lang == "ko") and skin.Name_ko or skin.Name_en
+		if owned[key] then
+			S.ActiveSkin[player] = key
+			DZ.pushWeaponAttributes(player)
+			if ZoneStates[player] == "danger" then
+				giveEquippedWeapon(player)
+			end
+			savePlayerData(player)
+			notify(player, T(player, "skinApplied", displayName), "good")
+			return
+		end
+		if (S.Gems[player] or 0) < skin.Price then
+			notify(player, T(player, "gemNotEnough", displayName, skin.Price, S.Gems[player] or 0), "bad")
+			return
+		end
+		DZ.spendGems(player, skin.Price)
+		owned[key] = true
+		S.ActiveSkin[player] = key
+		DZ.pushWeaponAttributes(player)
+		savePlayerData(player)
+		notify(player, T(player, "skinBought", displayName, skin.Price), "good")
+		return
+	end
+
+	-- 💰 [1차] 부스터 구매 (보석 · 10분)
+	if action == "booster" then
+		local booster = DZ.Boosters[key]
+		if not booster then return end
+		if ZoneStates[player] ~= "safe" then
+			notify(player, T(player, "weaponSafeOnly"), "warn")
+			return
+		end
+		local lang = getLocale(player)
+		local displayName = (lang == "ko") and booster.Name_ko or booster.Name_en
+		if (S.Gems[player] or 0) < booster.Price then
+			notify(player, T(player, "gemNotEnough", displayName, booster.Price, S.Gems[player] or 0), "bad")
+			return
+		end
+		DZ.spendGems(player, booster.Price)
+		local now = os.clock()
+		if key == "coin2x" then
+			S.CoinBoostUntil[player] = math.max(now, S.CoinBoostUntil[player] or 0) + booster.Duration
+		else
+			S.SpeedBoostUntil[player] = math.max(now, S.SpeedBoostUntil[player] or 0) + booster.Duration
+			applyUpgradeToCharacter(player, "speed")
+		end
+		DZ.pushWeaponAttributes(player)
+		savePlayerData(player)
+		notify(player, T(player, "boostBought", displayName, booster.Price), "good")
 		return
 	end
 
@@ -2576,9 +3947,20 @@ local function onCharacterSpawned(player, character)
 		humanoid.WalkSpeed = getWalkSpeed(player)
 
 		humanoid.Died:Connect(function()
+			-- 🚨 [1차] 누가 나를 쓰러뜨렸는지 확인 (수배/현상금 귀속)
+			local attacker = nil
+			local info = S.LastAttacker[player]
+			if info and info.Player and info.Player ~= player and (os.clock() - (info.At or 0)) <= DZ.Wanted.AttackMemory then
+				attacker = info.Player
+			end
+			local victimBagValue = getBagTotalValue(getBag(player))
 			dropBagOnDeath(player, character)
 			ZoneStates[player] = nil
 			player:SetAttribute("Zone", "outside")
+			S.LastAttacker[player] = nil
+			if attacker and attacker.Parent and ZoneStates[attacker] == "danger" then
+				DZ.handlePvPKill(attacker, player, victimBagValue)
+			end
 		end)
 	end
 
@@ -2602,6 +3984,7 @@ end
 local function onPlayerAdded(player)
 	Bags[player] = {}
 	Cash[player] = 0
+	S.Gems[player] = 0
 	UpgradeLevels[player] = defaultUpgradeLevels()
 	TotalEarned[player] = 0
 	Missions[player] = {
@@ -2613,6 +3996,22 @@ local function onPlayerAdded(player)
 	DataLoaded[player] = false
 	DataOk[player] = false
 	ZoneStates[player] = nil
+	-- [1차] 무기 · 스킨 · 부스터 · 수배/현상금 기본값
+	S.OwnedWeapons[player] = {}
+	S.EquippedWeapon[player] = DZ.DefaultWeapon
+	S.OwnedSkins[player] = {}
+	S.ActiveSkin[player] = nil
+	S.CoinBoostUntil[player] = 0
+	S.SpeedBoostUntil[player] = 0
+	S.Heat[player] = 0
+	S.Bounty[player] = 0
+	S.Kills[player] = 0
+	S.BountyKills[player] = 0
+	S.LastCrime[player] = nil
+	S.LastAttacker[player] = nil
+	S.LastShot[player] = 0
+	S.LastThrow[player] = 0
+	S.FreeChestNextAt[player] = 0
 
 	setupLeaderstats(player)
 
@@ -2621,9 +4020,13 @@ local function onPlayerAdded(player)
 	player:SetAttribute("BagCount", 0)
 	player:SetAttribute("BagValue", 0)
 	player:SetAttribute("Cash", 0)
+	player:SetAttribute("Gems", 0)
 	player:SetAttribute("DashCooldown", getDashCooldown(player))
+	player:SetAttribute("FreeChestRemain", 0)
 	pushBag(player)
 	pushUpgradeAttributes(player)
+	DZ.pushWeaponAttributes(player)
+	DZ.pushWanted(player)
 	pushMissions(player)
 	pushRank(player)
 	for _, key in ipairs(GAMEPASS_ORDER) do
@@ -2684,13 +4087,47 @@ local function onPlayerAdded(player)
 			for key, level in pairs(loadedLevels) do
 				UpgradeLevels[player][key] = level
 			end
+			-- 💎🔫🚨 [1차] 보석 · 무기 · 스킨 · 부스터 · 수배/현상금 불러오기
+			if type(result) == "table" then
+				S.Gems[player] = math.max(0, math.floor(tonumber(result.Gems) or 0))
+				if type(result.Weapons) == "table" then
+					for _, weaponKey in ipairs(DZ.WeaponOrder) do
+						S.OwnedWeapons[player][weaponKey] = result.Weapons[weaponKey] == true
+					end
+				end
+				local savedEquipped = result.Equipped
+				if savedEquipped == "sword" or (type(savedEquipped) == "string" and DZ.Weapons[savedEquipped] and S.OwnedWeapons[player][savedEquipped]) then
+					S.EquippedWeapon[player] = savedEquipped
+				end
+				if type(result.Skins) == "table" then
+					for _, skinKey in ipairs(DZ.SkinOrder) do
+						S.OwnedSkins[player][skinKey] = result.Skins[skinKey] == true
+					end
+				end
+				if type(result.ActiveSkin) == "string" and DZ.Skins[result.ActiveSkin] and S.OwnedSkins[player][result.ActiveSkin] then
+					S.ActiveSkin[player] = result.ActiveSkin
+				end
+				S.CoinBoostUntil[player] = os.clock() + math.max(0, tonumber(result.CoinBoostRemain) or 0)
+				S.SpeedBoostUntil[player] = os.clock() + math.max(0, tonumber(result.SpeedBoostRemain) or 0)
+				S.Heat[player] = math.clamp(math.floor(tonumber(result.Heat) or 0), 0, DZ.Wanted.MaxLevel)
+				S.Bounty[player] = math.max(0, math.floor(tonumber(result.Bounty) or 0))
+				S.Kills[player] = math.max(0, math.floor(tonumber(result.Kills) or 0))
+				S.BountyKills[player] = math.max(0, math.floor(tonumber(result.BountyKills) or 0))
+				if S.Heat[player] <= 0 then
+					S.Bounty[player] = 0
+				end
+			end
 			pushCash(player)
+			pushGems(player)
 			pushBag(player)
 			pushUpgradeAttributes(player)
+			DZ.pushWeaponAttributes(player)
+			DZ.pushWanted(player)
 			pushRank(player)
 			player:SetAttribute("DashCooldown", getDashCooldown(player))
 			applyAllUpgradesToCharacter(player)
 			refreshRankingBoard()
+			refreshBountyBoard()
 		else
 			warn("[위험구역] DataStore 를 불러오지 못했어요 (가이드 7단계: API 서비스 켜기):", result)
 		end
@@ -2725,6 +4162,7 @@ local function onPlayerRemoving(player)
 	savePlayerData(player)
 	Bags[player] = nil
 	Cash[player] = nil
+	S.Gems[player] = nil
 	UpgradeLevels[player] = nil
 	TotalEarned[player] = nil
 	Missions[player] = nil
@@ -2734,7 +4172,23 @@ local function onPlayerRemoving(player)
 	ZoneStates[player] = nil
 	LastAttack[player] = nil
 	LastBagFullWarn[player] = nil
+	S.OwnedWeapons[player] = nil
+	S.EquippedWeapon[player] = nil
+	S.OwnedSkins[player] = nil
+	S.ActiveSkin[player] = nil
+	S.CoinBoostUntil[player] = nil
+	S.SpeedBoostUntil[player] = nil
+	S.Heat[player] = nil
+	S.Bounty[player] = nil
+	S.Kills[player] = nil
+	S.BountyKills[player] = nil
+	S.LastCrime[player] = nil
+	S.LastAttacker[player] = nil
+	S.LastShot[player] = nil
+	S.LastThrow[player] = nil
+	S.FreeChestNextAt[player] = nil
 	refreshRankingBoard()
+	refreshBountyBoard()
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -2759,6 +4213,20 @@ ShopRemote.OnServerEvent:Connect(function(player, action, key)
 	local ok, err = pcall(onShopRequest, player, action, key)
 	if not ok then
 		warn("[위험구역] 상점 처리 중 오류:", err)
+	end
+end)
+
+-- 🔫 [1차] 무기(발사 / 수류탄 투척) 요청 연결
+WeaponRemote.OnServerEvent:Connect(function(player, action, aimVector)
+	local ok, err = pcall(function()
+		if action == "shoot" then
+			DZ.onShootRequest(player, aimVector)
+		elseif action == "throw" then
+			DZ.onThrowRequest(player, aimVector)
+		end
+	end)
+	if not ok then
+		warn("[위험구역] 무기 처리 중 오류:", err)
 	end
 end)
 
@@ -2792,6 +4260,51 @@ if MarketplaceService then
 	end
 end
 
+-- 💎 [1차] 보석 충전(Developer Product) 결제 완료 처리 — ProcessReceipt
+function DZ.processGemPurchase(receiptInfo)
+	local ok, result = pcall(function()
+		local player = nil
+		if type(Players.GetPlayerByUserId) == "function" then
+			player = Players:GetPlayerByUserId(receiptInfo.PlayerId)
+		elseif MarketplaceService and type(MarketplaceService.GetPlayerByUserId) == "function" then
+			player = MarketplaceService:GetPlayerByUserId(receiptInfo.PlayerId)
+		end
+		if not player then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local productId = tonumber(receiptInfo.ProductId)
+		local boughtKey = nil
+		for _, key in ipairs(DZ.GemProductOrder) do
+			if productId ~= nil and productId > 0 and (GEM_PRODUCT_IDS[key] or 0) == productId then
+				boughtKey = key
+				break
+			end
+		end
+		if not boughtKey then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local info = DZ.GemProducts[boughtKey]
+		DZ.addGems(player, info.Amount)
+		savePlayerData(player)
+		notify(player, T(player, "gemProductBought", info.Amount, formatNumber(S.Gems[player] or 0)), "good")
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end)
+	if ok then
+		return result
+	end
+	warn("[위험구역] 보석 충전 처리 오류:", result)
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+if MarketplaceService then
+	local okReceipt = pcall(function()
+		MarketplaceService.ProcessReceipt = DZ.processGemPurchase
+	end)
+	if not okReceipt then
+		warn("[위험구역] ProcessReceipt 연결 실패 (Studio 오프라인 테스트에서는 정상일 수 있어요)")
+	end
+end
+
 -- 서버가 꺼질 때도 저장
 game:BindToClose(function()
 	for _, player in ipairs(Players:GetPlayers()) do
@@ -2806,7 +4319,9 @@ applyLightingAtmosphere()
 prepareZones()
 buildGeneratedMap()
 publishShopConfig()
+DZ.publishExchangeConfig()
 refreshRankingBoard()
+refreshBountyBoard()
 spawnBoss()
 
 -- ══════════════════════════════════════════════════════════════════════
@@ -2905,4 +4420,50 @@ task.spawn(function()
 	end
 end)
 
-print("[위험구역] 서버 스크립트(2단계+3단계) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요.")
+-- ⑩ [1차] 수류탄 비행·폭발 (0.1초마다)
+task.spawn(function()
+	while true do
+		local ok, err = pcall(function()
+			DZ.updateGrenades(0.1)
+		end)
+		if not ok then warn("[위험구역] 수류탄 처리 중 오류:", err) end
+		task.wait(0.1)
+	end
+end)
+
+-- ⑪ [1차 수정] 광장 무료 보급 상자 (0.2초마다 쿨다운 남은 시간 표시만 — 수령은 E 프롬프트로!)
+task.spawn(function()
+	while true do
+		local ok, err = pcall(DZ.updateFreeChest)
+		if not ok then warn("[위험구역] 무료 보급 상자 처리 중 오류:", err) end
+		task.wait(0.2)
+	end
+end)
+
+-- ⑫ [1차] 수배 자연 감소 + 부스터 남은 시간 갱신 (1초마다)
+task.spawn(function()
+	while true do
+		local ok, err = pcall(DZ.updateWantedDecay)
+		if not ok then warn("[위험구역] 수배 감소 처리 중 오류:", err) end
+		for _, player in ipairs(Players:GetPlayers()) do
+			local coinRemain = math.max(0, math.ceil((S.CoinBoostUntil[player] or 0) - os.clock()))
+			local speedRemain = math.max(0, math.ceil((S.SpeedBoostUntil[player] or 0) - os.clock()))
+			if player:GetAttribute("CoinBoostRemain") ~= coinRemain then
+				player:SetAttribute("CoinBoostRemain", coinRemain)
+			end
+			if player:GetAttribute("SpeedBoostRemain") ~= speedRemain then
+				player:SetAttribute("SpeedBoostRemain", speedRemain)
+				if speedRemain == 0 then
+					local character = player.Character
+					local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+					if humanoid and humanoid.Health > 0 then
+						humanoid.WalkSpeed = getWalkSpeed(player)
+					end
+				end
+			end
+		end
+		task.wait(1)
+	end
+end)
+
+print("[위험구역] 서버 스크립트(1차 광장·무기·보석·수배) 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요.")
