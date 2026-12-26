@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>🎮 위험구역 파밍 &amp; 약탈전 — 로블록스 스튜디오 1단계 만들기 가이드 | SIAN STUDIO</title>
+<meta name="description" content="로블록스 스튜디오가 처음이어도 OK. 파트 2개와 마커 6개를 놓고, 복사 버튼으로 스크립트 2개를 붙여넣으면 바로 플레이되는 『위험구역 파밍 &amp; 약탈전』 1단계 프로토타입 제작 가이드." />
+<meta name="theme-color" content="#090B10" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23090B10'/%3E%3Crect x='12' y='18' width='34' height='64' rx='9' fill='%2334D399'/%3E%3Crect x='54' y='18' width='34' height='64' rx='9' fill='%23F87171'/%3E%3Ccircle cx='71' cy='50' r='8' fill='%23FDE047'/%3E%3C/svg%3E" />
+<link rel="preload" href="../fonts/pretendard-bold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face{font-family:"Pretendard";src:url("../fonts/pretendard-regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("../fonts/pretendard-bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("../fonts/pretendard-extrabold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{
+  --bg:#090B10; --bg-2:#0C0F17; --panel:#111524; --panel-2:#0E1220;
+  --ink:#EAEEF7; --ink-2:#A2AABF; --ink-3:#6B7488;
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --blue:#5B9DFF; --sky:#7DD3FC; --green:#34D399; --red:#F87171; --gold:#FDE047; --pink:#F472B6; --violet:#A78BFA;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;font-size:16px;line-height:1.68;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--sky)}
+code{font-family:var(--mono);font-size:.92em;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#DCE6FA;white-space:nowrap}
+kbd{font-family:var(--mono);font-size:.85em;background:#1A2032;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:#E7EDFB;white-space:nowrap}
+b{font-weight:700;color:#fff}
+.skip{position:absolute;left:-999px;top:8px;background:#111;padding:8px 12px;border-radius:8px;z-index:200}
+.skip:focus{left:8px}
+
+/* ── 히어로 ── */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(900px 420px at 12% -20%, rgba(91,157,255,.32), transparent 62%),
+  radial-gradient(760px 380px at 92% -10%, rgba(244,114,182,.20), transparent 60%),
+  radial-gradient(600px 320px at 60% 120%, rgba(52,211,153,.12), transparent 60%),
+  var(--bg-2)}
+.hero-inner{max-width:1000px;margin:0 auto;padding:30px 22px 44px}
+.crumbs{font-size:13.5px;color:var(--ink-3);margin-bottom:26px}
+.crumbs a{color:var(--ink-2);text-decoration:none}
+.crumbs a:hover{color:var(--sky)}
+.badge{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;color:#CFE0FF;background:rgba(91,157,255,.14);border:1px solid rgba(91,157,255,.38);border-radius:999px;padding:6px 14px}
+.hero h1{margin:16px 0 10px;font-size:clamp(34px,5.4vw,56px);line-height:1.12;font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 24px rgba(91,157,255,.25)}
+.hero .lead{margin:0;max-width:760px;font-size:clamp(16px,2vw,19px);color:#C7D0E2}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:22px 0 0}
+.chips li{font-size:13.5px;color:#D4DCEC;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+
+/* ── 진행률 바(스티키) ── */
+.progress-wrap{position:sticky;top:0;z-index:60;background:rgba(9,11,16,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.progress-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 22px}
+#progressText{font-size:13.5px;font-weight:700;color:#D5DEF2;white-space:nowrap}
+.progress-track{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;min-width:80px}
+.progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--sky),var(--green));transition:width .25s ease}
+.ghost-btn{font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);background:transparent;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.ghost-btn:hover{color:#fff;border-color:var(--sky)}
+
+/* ── 본문 ── */
+main{max-width:1000px;margin:0 auto;padding:26px 22px 90px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 28px;margin:0 0 22px;box-shadow:0 18px 40px -30px rgba(0,0,0,.8)}
+.panel h2{margin:0 0 14px;font-size:clamp(20px,2.4vw,24px);font-weight:800;letter-spacing:-.01em;color:#fff}
+.panel h3{margin:22px 0 8px;font-size:17px;font-weight:800;color:#fff}
+.panel p{margin:8px 0}
+.panel ol,.panel ul{margin:8px 0;padding-left:22px}
+.panel li{margin:6px 0}
+.muted{color:var(--ink-2)}
+
+.flow{list-style:none;padding:0!important;margin:0 0 18px!important;display:grid;gap:10px}
+.flow li{display:flex;gap:12px;align-items:flex-start;margin:0!important;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.flow-ico{flex:0 0 14px;width:14px;height:14px;border-radius:50%;margin-top:7px}
+.flow-ico.safe{background:var(--green);box-shadow:0 0 12px rgba(52,211,153,.7)}
+.flow-ico.danger{background:var(--red);box-shadow:0 0 12px rgba(248,113,113,.7)}
+.flow-ico.loot{background:var(--gold);box-shadow:0 0 12px rgba(253,224,71,.7)}
+.flow-ico.sword{background:var(--pink);box-shadow:0 0 12px rgba(244,114,182,.7)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:rgba(255,255,255,.04);font-weight:800;color:#DCE4F5;font-size:13.5px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.nowrap{white-space:nowrap}
+
+.callout{border-radius:14px;padding:12px 16px;margin:14px 0;font-size:14.5px;border:1px solid;display:flex;gap:10px;align-items:flex-start}
+.callout.tip{background:rgba(91,157,255,.09);border-color:rgba(91,157,255,.35);color:#D7E4FF}
+.callout.warn{background:rgba(253,224,71,.08);border-color:rgba(253,224,71,.35);color:#FBEFC0}
+.callout.ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.35);color:#C9F7E5}
+.callout .ico{flex:0 0 auto}
+
+.map{display:block;width:100%;height:auto;background:#0B0E17;border:1px solid var(--line);border-radius:18px;margin:12px 0 6px}
+.map text{font-family:"Pretendard",sans-serif}
+
+/* ── 단계 카드 ── */
+.steps{display:grid;gap:18px;margin:0 0 22px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px 26px 24px;box-shadow:0 18px 40px -30px rgba(0,0,0,.8);transition:border-color .2s ease}
+.step.done{border-color:rgba(52,211,153,.45)}
+.step-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.step-head input[type=checkbox]{width:24px;height:24px;accent-color:#34D399;cursor:pointer;flex:0 0 auto}
+.step-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:rgba(91,157,255,.16);border:1px solid rgba(91,157,255,.4);color:#CFE0FF;font-weight:800;font-size:16px}
+.step.done .step-num{background:rgba(52,211,153,.18);border-color:rgba(52,211,153,.5);color:#A7F3D0}
+.step-head h2{margin:0;font-size:clamp(19px,2.2vw,22px);font-weight:800;color:#fff;letter-spacing:-.01em}
+.step.done .step-head h2{color:#C5D2E6}
+.step-body > :first-child{margin-top:4px}
+.step-body ol{padding-left:22px}
+.step-body li{margin:8px 0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.empty-field{font-size:13.5px;color:var(--ink-2)}
+
+/* ── 코드 카드 ── */
+.code-card{border:1px solid var(--line-2);border-radius:18px;overflow:hidden;background:#0A0D15;margin:16px 0 6px}
+.code-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;background:#121829;border-bottom:1px solid var(--line)}
+.code-title{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px;color:#E8EEFB}
+.code-title .dot{width:10px;height:10px;border-radius:50%}
+.code-title .dot.srv{background:var(--green)}
+.code-title .dot.cli{background:var(--sky)}
+.tag{font-family:var(--mono);font-size:11.5px;font-weight:400;color:var(--ink-2);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.code-actions{display:flex;gap:8px;align-items:center}
+.copy-btn{font-family:inherit;font-size:14px;font-weight:800;color:#06101F;background:linear-gradient(135deg,#5B9DFF,#7DD3FC);border:none;border-radius:11px;padding:9px 16px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(91,157,255,.9);transition:transform .08s ease,filter .15s ease;white-space:nowrap}
+.copy-btn:hover{filter:brightness(1.08)}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.copied{background:linear-gradient(135deg,#34D399,#A7F3D0);color:#03251A}
+.toggle-btn{font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);background:transparent;border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.toggle-btn:hover{color:#fff;border-color:var(--sky)}
+pre.code{margin:0;padding:16px 18px;overflow:auto;max-height:430px;font-family:var(--mono);font-size:13px;line-height:1.6;color:#D7DEEE;background:#0A0D15;tab-size:2;-moz-tab-size:2;white-space:pre}
+.code-card.open pre.code{max-height:none}
+pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit;white-space:pre}
+pre.code .c{color:#7E8CA3}
+pre.code .k{color:#C792EA}
+pre.code .s{color:#9CE29A}
+pre.code .n{color:#F78C6C}
+pre.code .f{color:#82AAFF}
+pre.code .t{color:#7DD3FC}
+.code-foot{padding:9px 16px;font-size:12.5px;color:var(--ink-3);border-top:1px solid var(--line);background:#0D1120}
+
+/* ── 푸터 & 토스트 ── */
+footer{border-top:1px solid var(--line);padding:28px 22px 46px;text-align:center;color:var(--ink-3);font-size:13.5px}
+footer .foot-links{margin-top:6px}
+footer a{color:var(--ink-2)}
+footer a:hover{color:var(--sky)}
+#copyToast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#16233D;color:#DCE8FF;border:1px solid rgba(91,157,255,.5);border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;z-index:300;transition:opacity .2s ease,transform .2s ease;box-shadow:0 14px 34px -12px rgba(0,0,0,.9);max-width:92vw;text-align:center}
+#copyToast.show{opacity:1;transform:translate(-50%,0)}
+#copyToast.bad{background:#3A1A1A;border-color:rgba(248,113,113,.6);color:#FFD9D9}
+
+@media (max-width:720px){
+  .hero-inner{padding:22px 16px 32px}
+  main{padding:18px 14px 70px}
+  .panel,.step{padding:18px 16px;border-radius:20px}
+  .progress-inner{padding:8px 14px;gap:10px}
+  #progressText{font-size:12.5px}
+  pre.code{font-size:12px;padding:12px}
+  .two-col{grid-template-columns:1fr}
+  .copy-btn{font-size:13px;padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#steps">단계별 가이드로 건너뛰기</a>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="crumbs"><a href="../">SIAN STUDIO</a> <span>/</span> <span>roblox-dev</span></div>
+    <div class="badge">🎮 ROBLOX STUDIO · 1단계 프로토타입 가이드</div>
+    <h1>위험구역 파밍 &amp; 약탈전</h1>
+    <p class="lead">코딩 몰라도 OK! <b>파트 2개 + 마커 6개</b>만 놓고, 아래 <b>📋 복사하기</b> 버튼으로 스크립트 2개를 붙여넣으면 오늘 바로 플레이돼요.</p>
+    <ul class="chips">
+      <li>⏱ 약 10분</li>
+      <li>🧩 스크립트 2개 (복붙만)</li>
+      <li>🟩🟥 파트 2개 + 마커 6개</li>
+      <li>💾 보유 코인 저장 포함</li>
+    </ul>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <span id="progressText">0 / 8 단계 완료</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="ghost-btn" type="button" id="resetChecks">체크 초기화</button>
+  </div>
+</div>
+
+<main>
+
+<section class="panel" id="flow">
+  <h2>🎯 오늘 만들 게임 — 한 판 흐름</h2>
+  <ol class="flow">
+    <li><span class="flow-ico safe"></span><div><b>안전구역(SafeZone · 초록 바닥)</b>에서 시작해요. 여기서는 서로 공격할 수 없어요.</div></li>
+    <li><span class="flow-ico danger"></span><div><b>위험구역(DangerZone · 빨간 바닥)</b>에 발을 들이는 순간 <b>PvP ON</b>! 손에 <b>약탈용 검</b>이 자동으로 쥐어지고 화면 가장자리가 빨갛게 빛나요.</div></li>
+    <li><span class="flow-ico loot"></span><div>바닥에 반짝이는 <b>코인(10) · 보석(50) · 황금 유물(200)</b>에 가까이 가면 <b>가방</b>에 자동으로 담겨요. 가방은 최대 <b>10칸</b> — HUD에 <code>가방 3 / 10</code>으로 표시!</div></li>
+    <li><span class="flow-ico sword"></span><div>위험구역 안에서는 서로 <b>공격(마우스 클릭 · F)</b>이 돼요. 쓰러지면 가방에 든 <b>미정산 전리품이 바닥에 떨어지고</b>, 누구든 다시 주울 수 있어요.</div></li>
+    <li><span class="flow-ico safe"></span><div><b>안전구역으로 살아서 돌아오면</b> 가방 속 전리품이 <b>자동 정산</b> → 보유 코인(<code>Cash</code>)이 되고 리더보드 + <b>저장(DataStore)</b>까지 남아요.</div></li>
+  </ol>
+
+  <h3>🎮 조작법 (PC)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>하고 싶은 것</th><th>조작</th></tr></thead>
+      <tbody>
+        <tr><td>이동 / 점프</td><td class="nowrap"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / <kbd>Space</kbd></td></tr>
+        <tr><td>위험구역으로 가기</td><td>안전구역에서 빨간 바닥 쪽으로 걸어가기 (15스터드 정도, 금방이에요)</td></tr>
+        <tr><td>공격 (위험구역에서만)</td><td>마우스 <b>클릭</b> (검을 들고 있을 때) 또는 <kbd>F</kbd>, 또는 오른쪽 아래 <b>공격</b> 버튼</td></tr>
+        <tr><td>대시 (도망칠 때)</td><td><kbd>E</kbd> 또는 <b>대시</b> 버튼 (쿨다운 2.5초 — 버튼에 남은 시간 표시)</td></tr>
+        <tr><td>정산하기</td><td>초록 <b>SafeZone</b> 안으로 걸어 들어가기 (자동으로 정산돼요)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="prep">
+  <h2>🛠 시작 전에 딱 두 가지</h2>
+  <ol>
+    <li><b>Roblox Studio 설치</b> — PC 브라우저에서 <code>create.roblox.com</code> 접속 → Roblox 계정으로 로그인 → <b>Start Creating</b> → <b>Roblox Studio</b> 내려받아 실행. 무료예요. <span class="muted">(※ 스튜디오는 PC 전용 — 휴대폰에서는 만들 수 없어요)</span></li>
+    <li><b>새 게임 열기</b> — 스튜디오 홈에서 템플릿 <b>Baseplate</b> 클릭. (이미 스튜디오가 열려 있으면 <b>File → New → Baseplate</b>)</li>
+  </ol>
+  <div class="callout tip"><span class="ico">💡</span><div><b>Explorer</b>(오브젝트 목록) · <b>Properties</b>(속성) 창이 안 보이면 상단 <b>View</b> 탭 → <b>Explorer</b>, <b>Properties</b>에 체크하세요. 이 두 창을 제일 많이 씁니다.</div></div>
+</section>
+
+<section class="panel" id="map">
+  <h2>🗺 배치도 — 이 숫자 그대로만 넣으면 돼요</h2>
+  <p class="muted">Baseplate 위에 딱 이렇게 놓습니다. (위에서 내려다본 모습 · 비율은 실제와 달라요)</p>
+  <svg class="map" viewBox="0 0 800 500" role="img" aria-label="SafeZone 과 DangerZone 배치도">
+  <rect x="292.0" y="50.4" width="216" height="156" rx="12" fill="rgba(52,211,153,.16)" stroke="#34D399" stroke-width="2.5"/>
+  <text x="400" y="96" font-size="21" font-weight="800" fill="#A7F3D0" text-anchor="middle">SafeZone (안전구역)</text>
+  <text x="400" y="118" font-size="13.5" fill="#6EE7B7" text-anchor="middle">Size 60 × 1 × 60 · Position (0, 0.5, -36)</text>
+  <circle cx="400" cy="150" r="7" fill="#34D399" stroke="#0C0F17" stroke-width="2"/>
+  <text x="400" y="176" font-size="12.5" fill="#6EE7B7" text-anchor="middle">시작(리스폰) 위치 — 여기서는 PvP 안 됨</text>
+
+  <text x="400" y="228" font-size="13" fill="#9CA3AF" text-anchor="middle">↓ 이 사이 회색 바닥은 '구역 밖' (아직 PvP 아님) ↓</text>
+
+  <rect x="238.0" y="245.4" width="324" height="234" rx="12" fill="rgba(248,113,113,.15)" stroke="#F87171" stroke-width="2.5"/>
+  <text x="400" y="279" font-size="21" font-weight="800" fill="#FECACA" text-anchor="middle">DangerZone (위험구역)</text>
+  <text x="400" y="301" font-size="13.5" fill="#FCA5A5" text-anchor="middle">Size 90 × 1 × 90 · Position (0, 0.5, 54) · 들어가면 PvP ON</text>
+  <circle cx="299.2" cy="289.6" r="9" fill="#FDE047" stroke="#0C0F17" stroke-width="2"/><text x="299.2" y="293.6" font-size="11" font-weight="800" fill="#111827" text-anchor="middle">1</text><text x="313.2" y="293.6" font-size="11.5" fill="#FDE68A">Spawn1 (-28, 26)</text><circle cx="493.6" cy="294.8" r="9" fill="#FDE047" stroke="#0C0F17" stroke-width="2"/><text x="493.6" y="298.8" font-size="11" font-weight="800" fill="#111827" text-anchor="middle">2</text><text x="507.6" y="298.8" font-size="11.5" fill="#FDE68A">Spawn2 (26, 28)</text><circle cx="371.2" cy="346.8" r="9" fill="#FDE047" stroke="#0C0F17" stroke-width="2"/><text x="371.2" y="350.8" font-size="11" font-weight="800" fill="#111827" text-anchor="middle">3</text><text x="385.2" y="350.8" font-size="11.5" fill="#FDE68A">Spawn3 (-8, 48)</text><circle cx="472.0" cy="378.0" r="9" fill="#FDE047" stroke="#0C0F17" stroke-width="2"/><text x="472.0" y="382.0" font-size="11" font-weight="800" fill="#111827" text-anchor="middle">4</text><text x="486.0" y="382.0" font-size="11.5" fill="#FDE68A">Spawn4 (20, 60)</text><circle cx="292.0" cy="424.8" r="9" fill="#FDE047" stroke="#0C0F17" stroke-width="2"/><text x="292.0" y="428.8" font-size="11" font-weight="800" fill="#111827" text-anchor="middle">5</text><text x="306.0" y="428.8" font-size="11.5" fill="#FDE68A">Spawn5 (-30, 78)</text><circle cx="400.0" cy="461.2" r="9" fill="#FDE047" stroke="#0C0F17" stroke-width="2"/><text x="400.0" y="465.2" font-size="11" font-weight="800" fill="#111827" text-anchor="middle">6</text><text x="414.0" y="465.2" font-size="11.5" fill="#FDE68A">Spawn6 (0, 92)</text>
+</svg>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>오브젝트</th><th>종류</th><th>이름 (정확히)</th><th>Size (X, Y, Z)</th><th>Position (X, Y, Z)</th><th>색 추천</th></tr></thead>
+      <tbody>
+        <tr><td>안전구역</td><td>Part</td><td><code>SafeZone</code></td><td class="nowrap"><code>60, 1, 60</code></td><td class="nowrap"><code>0, 0.5, -36</code></td><td>초록</td></tr>
+        <tr><td>위험구역</td><td>Part</td><td><code>DangerZone</code></td><td class="nowrap"><code>90, 1, 90</code></td><td class="nowrap"><code>0, 0.5, 54</code></td><td>빨강</td></tr>
+        <tr><td>전리품 자리</td><td>Part × 6</td><td><code>Spawn1</code> ~ <code>Spawn6</code></td><td class="nowrap"><code>1, 1, 1</code></td><td>아래 표 참고</td><td>노랑(선택)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">※ Position은 파트 <b>가운데</b> 기준 좌표예요. 위 숫자를 그대로 넣으면 Baseplate 위에 딱 맞게 놓여요 (Y가 0.5면 바닥에 딱 붙음).</p>
+</section>
+
+<div class="steps" id="steps">
+
+  <article class="step" id="step1">
+    <div class="step-head">
+      <input type="checkbox" data-check="step1" id="check-step1" aria-label="1단계 완료">
+      <span class="step-num">1</span>
+      <h2>스튜디오 열고 새 Baseplate 만들기</h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li><b>create.roblox.com</b> 접속 → 로그인 → <b>Start Creating</b> → <b>Roblox Studio</b> 내려받아 실행.</li>
+        <li>스튜디오 홈에서 템플릿 <b>Baseplate</b> 클릭 (이미 열려 있으면 <b>File → New → Baseplate</b>).</li>
+        <li>화면에 <b>Explorer</b>와 <b>Properties</b> 창이 없으면 상단 <b>View</b> 탭 → <b>Explorer</b>, <b>Properties</b> 체크.</li>
+        <li>Explorer에서 <b>Workspace</b>를 펼쳐 보면 기본으로 <code>Baseplate</code>와 <code>SpawnLocation</code>이 들어 있어요. <b>그대로 두면 됩니다.</b></li>
+      </ol>
+      <div class="callout tip"><span class="ico">💡</span><div>오늘 추가할 건 딱 3개 — <code>SafeZone</code>(파트), <code>DangerZone</code>(파트), <code>LootSpawns</code>(폴더). 셋 다 <b>Workspace 바로 아래</b>에 두세요.</div></div>
+    </div>
+  </article>
+
+  <article class="step" id="step2">
+    <div class="step-head">
+      <input type="checkbox" data-check="step2" id="check-step2" aria-label="2단계 완료">
+      <span class="step-num">2</span>
+      <h2>안전구역 <code>SafeZone</code> 파트 만들기</h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>상단 <b>Home</b> 탭 → <b>Part</b> 버튼 클릭 (Part 옆 화살표를 누르면 <b>Block</b> 선택). Workspace에 새 파트가 생겨요.</li>
+        <li>Explorer에서 그 파트를 클릭 → <kbd>F2</kbd> (또는 우클릭 → <b>Rename</b>) → 이름을 <code>SafeZone</code>으로. <b>대소문자까지 정확히!</b></li>
+        <li><b>Properties</b> 창에서 아래 값 입력. (Properties 맨 위 검색칸에 <code>Size</code>, <code>Position</code>, <code>Anchored</code>를 치면 바로 찾혀요)</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Properties 항목</th><th>넣을 값</th></tr></thead>
+          <tbody>
+            <tr><td><code>Size</code></td><td><code>60</code> , <code>1</code> , <code>60</code> (X · Y · Z 칸에 하나씩)</td></tr>
+            <tr><td><code>Position</code></td><td><code>0</code> , <code>0.5</code> , <code>-36</code></td></tr>
+            <tr><td><code>Color</code></td><td>초록 계열 아무거나 (Color 칸 클릭 → 팔레트에서 초록)</td></tr>
+            <tr><td><code>Anchored</code></td><td>✔ 체크 (플레이할 때 안 떨어지게)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout ok"><span class="ico">✅</span><div>확인: 초록색 판이 Baseplate 위에 놓였고, Explorer에 <b>Workspace ▸ SafeZone</b>이 보이면 성공!</div></div>
+    </div>
+  </article>
+
+  <article class="step" id="step3">
+    <div class="step-head">
+      <input type="checkbox" data-check="step3" id="check-step3" aria-label="3단계 완료">
+      <span class="step-num">3</span>
+      <h2>위험구역 <code>DangerZone</code> 파트 만들기</h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>같은 방법으로 <b>Home → Part</b>로 파트 하나 더 추가.</li>
+        <li>이름을 <code>DangerZone</code>으로 (<kbd>F2</kbd>).</li>
+        <li>Properties에서 아래 값 입력.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Properties 항목</th><th>넣을 값</th></tr></thead>
+          <tbody>
+            <tr><td><code>Size</code></td><td><code>90</code> , <code>1</code> , <code>90</code></td></tr>
+            <tr><td><code>Position</code></td><td><code>0</code> , <code>0.5</code> , <code>54</code></td></tr>
+            <tr><td><code>Color</code></td><td>빨강 계열 (Color 칸 클릭)</td></tr>
+            <tr><td><code>Anchored</code></td><td>✔ 체크</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout ok"><span class="ico">✅</span><div>확인: 초록 판 아래쪽에 빨간 판이 놓이고, 두 판 사이에 회색 Baseplate가 15스터드쯤 보이면 딱 좋아요.</div></div>
+    </div>
+  </article>
+
+  <article class="step" id="step4">
+    <div class="step-head">
+      <input type="checkbox" data-check="step4" id="check-step4" aria-label="4단계 완료">
+      <span class="step-num">4</span>
+      <h2>전리품 자리 <code>LootSpawns</code> 폴더 + 마커 6개</h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>Explorer에서 <b>Workspace</b>를 클릭 → 오른쪽에 뜨는 <b>⊕(추가)</b> 버튼 (또는 우클릭 → <b>Insert Object</b>) → <code>Folder</code> 검색해서 추가 → 이름 <code>LootSpawns</code>.</li>
+        <li><b>Home → Part</b>로 파트 하나 더 추가 → 이름 <code>Spawn1</code> → Size <code>1, 1, 1</code> · Position <code>-28, 2, 26</code> · Color 노랑(선택) · Transparency <code>0.5</code>(선택).</li>
+        <li>Explorer에서 <code>Spawn1</code>을 마우스로 끌어서 <code>LootSpawns</code> 폴더 <b>안에</b> 넣기 → <b>Workspace ▸ LootSpawns ▸ Spawn1</b> 모양이 되면 OK.</li>
+        <li><code>Spawn1</code>을 선택한 채로 <kbd>Ctrl</kbd>+<kbd>D</kbd>를 5번 → 새로 생긴 것들의 이름을 <code>Spawn2</code>~<code>Spawn6</code>으로 바꾸고, <b>Position만</b> 아래 표대로 바꿔요.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>마커 이름</th><th>Position (X, Y, Z)</th></tr></thead>
+          <tbody>
+            <tr><td><code>Spawn1</code></td><td class="nowrap"><code>-28, 2, 26</code></td></tr>
+            <tr><td><code>Spawn2</code></td><td class="nowrap"><code>26, 2, 28</code></td></tr>
+            <tr><td><code>Spawn3</code></td><td class="nowrap"><code>-8, 2, 48</code></td></tr>
+            <tr><td><code>Spawn4</code></td><td class="nowrap"><code>20, 2, 60</code></td></tr>
+            <tr><td><code>Spawn5</code></td><td class="nowrap"><code>-30, 2, 78</code></td></tr>
+            <tr><td><code>Spawn6</code></td><td class="nowrap"><code>0, 2, 92</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip"><span class="ico">💡</span><div>마커는 "전리품이 여기 생겨!"라고 알려 주는 자리표시일 뿐이에요. 스크립트가 알아서 Anchored를 켜고 충돌(CanCollide)을 꺼 줘요. 전리품은 마커보다 <b>1.7스터드 위</b>에 생겨요. 폴더가 비어 있어도 위험구역 안에 알아서 랜덤으로 생기니 마음 편히 해도 돼요!</div></div>
+    </div>
+  </article>
+
+  <article class="step" id="step5">
+    <div class="step-head">
+      <input type="checkbox" data-check="step5" id="check-step5" aria-label="5단계 완료">
+      <span class="step-num">5</span>
+      <h2>서버 스크립트 붙여넣기 — <code>ServerScriptService</code></h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>Explorer에서 <b>ServerScriptService</b> 클릭 → <b>⊕(추가)</b> → <code>Script</code> 검색해서 추가 → 이름 <code>DangerZoneServer</code>.
+          <div class="callout warn"><span class="ico">⚠️</span><div>종류는 꼭 <b>Script</b>! <b>LocalScript</b>가 아니에요.</div></div>
+        </li>
+        <li>만든 스크립트를 <b>더블클릭</b>해 에디터를 연 다음, <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Delete</kbd>로 기본 내용(<code>print("Hello world!")</code>)을 지워요.</li>
+        <li>아래 <b>📋 복사하기</b> 버튼 클릭 → 스튜디오 에디터 안을 한 번 클릭하고 <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+        <li>에디터를 클릭한 뒤 <kbd>Ctrl</kbd>+<kbd>S</kbd>로 저장.</li>
+      </ol>
+      <div class="code-card" id="server">
+  <div class="code-head">
+    <div class="code-title"><span class="dot srv"></span>DangerZoneServer <span class="tag">Script · ServerScriptService</span></div>
+    <div class="code-actions">
+      <button class="toggle-btn" type="button" data-toggle="code-server">펼치기</button>
+      <button class="copy-btn" type="button" data-copy="code-server">📋 복사하기</button>
+    </div>
+  </div>
+  <pre class="code"><code id="code-server"><span class="c">-- ╔══════════════════════════════════════════════════════════════════════╗</span>
+<span class="c">-- ║  위험구역 파밍 &amp; 약탈전 — ① 서버 스크립트 (게임 규칙 전부 여기!)        ║</span>
+<span class="c">-- ║  붙여넣는 곳 : Explorer → ServerScriptService → Script 하나            ║</span>
+<span class="c">-- ║  (종류는 꼭 'Script' ! LocalScript 가 아니에요)                        ║</span>
+<span class="c">-- ╚══════════════════════════════════════════════════════════════════════╝</span>
+<span class="c">--</span>
+<span class="c">--  [이 스크립트가 하는 일]</span>
+<span class="c">--   1. Workspace 의 SafeZone / DangerZone 파트를 읽어서 "지금 안전구역인지 위험구역인지" 판정</span>
+<span class="c">--   2. 위험구역에 전리품(코인·보석·황금 유물)을 주기적으로 스폰 → 가까이 가면 가방에 자동으로 담김</span>
+<span class="c">--   3. 위험구역에 들어가면 '약탈용 검'을 주고, 위험구역 안에서만 PvP(서로 공격) 가능</span>
+<span class="c">--   4. 쓰러지면 가방에 든 미정산 전리품을 바닥에 떨어뜨림</span>
+<span class="c">--   5. 안전구역으로 살아서 돌아오면 가방을 자동 정산 → 보유 코인(Cash) + leaderstats + DataStore 저장</span>
+<span class="c">--   6. 화면(HUD)에 보여 줄 값들을 player 의 Attribute 로 올려 보냄 (클라이언트 스크립트가 읽음)</span>
+<span class="c">--</span>
+<span class="c">--  [Workspace 에 필요한 것] — 이름은 대소문자·철자까지 똑같이, Workspace 바로 아래에!</span>
+<span class="c">--   • SafeZone   (Part)   : 안전구역 바닥 (초록)</span>
+<span class="c">--   • DangerZone (Part)   : 위험구역 바닥 (빨강)</span>
+<span class="c">--   • LootSpawns (Folder) : 전리품이 생길 자리 표시용 Part 들을 넣는 폴더</span>
+<span class="c">--                           (폴더가 없거나 비어 있으면 위험구역 안에 자동으로 랜덤 스폰돼요)</span>
+
+<span class="k">local</span> Players = game:<span class="f">GetService</span>(<span class="s">"Players"</span>)
+<span class="k">local</span> ReplicatedStorage = game:<span class="f">GetService</span>(<span class="s">"ReplicatedStorage"</span>)
+<span class="k">local</span> DataStoreService = game:<span class="f">GetService</span>(<span class="s">"DataStoreService"</span>)
+<span class="k">local</span> Workspace = workspace
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- ⚙️ 1. 설정값 — 여기 숫자만 바꾸면 게임 밸런스가 바뀝니다</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> MAX_BAG_SLOTS         = <span class="n">10</span>    <span class="c">-- 기본 가방 칸 수 (HUD 에 "3 / 10" 으로 표시)</span>
+<span class="k">local</span> PICKUP_RADIUS         = <span class="n">6</span>     <span class="c">-- 이 거리(스터드) 안으로 오면 자동으로 줍기</span>
+<span class="k">local</span> LOOT_SPAWN_INTERVAL   = <span class="n">3</span>     <span class="c">-- 몇 초마다 전리품을 새로 뽑을지</span>
+<span class="k">local</span> LOOT_PER_SPAWN_TICK   = <span class="n">2</span>     <span class="c">-- 한 번 뽑을 때 몇 개나 생길지</span>
+<span class="k">local</span> MAX_LOOT_ON_FIELD     = <span class="n">24</span>    <span class="c">-- 바닥에 동시에 존재할 수 있는 전리품 최대 개수</span>
+<span class="k">local</span> DROPPED_LOOT_LIFETIME = <span class="n">120</span>   <span class="c">-- 죽어서 떨어진 전리품이 사라지기까지 걸리는 시간(초)</span>
+
+<span class="k">local</span> ATTACK_RANGE          = <span class="n">9</span>     <span class="c">-- 검 공격이 닿는 거리(스터드)</span>
+<span class="k">local</span> ATTACK_DAMAGE         = <span class="n">22</span>    <span class="c">-- 검 1방 데미지 (체력 100 → 5방에 쓰러짐)</span>
+<span class="k">local</span> ATTACK_COOLDOWN       = <span class="n">0.6</span>   <span class="c">-- 검 공격 쿨다운(초)</span>
+<span class="k">local</span> DASH_COOLDOWN         = <span class="n">2.5</span>   <span class="c">-- 대시 쿨다운(초) — 클라이언트가 이 값을 읽어요</span>
+
+<span class="k">local</span> RESPAWN_TIME          = <span class="n">3</span>     <span class="c">-- 죽은 뒤 다시 살아나기까지(초)</span>
+
+<span class="c">-- 전리품 종류 (Value = 정산되는 코인, Weight = 나올 확률 가중치, Shape·Size = 생김새)</span>
+<span class="k">local</span> LOOT_TYPES = {
+	{ Key = <span class="s">"coin"</span>,  Name = <span class="s">"코인"</span>,      Value = <span class="n">10</span>,  Weight = <span class="n">60</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">200</span>, <span class="n">40</span>),  Shape = <span class="t">Enum.PartType.Cylinder</span>, Size = <span class="t">Vector3.new</span>(<span class="n">0.4</span>, <span class="n">2.0</span>, <span class="n">2.0</span>) },
+	{ Key = <span class="s">"gem"</span>,   Name = <span class="s">"보석"</span>,      Value = <span class="n">50</span>,  Weight = <span class="n">30</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">80</span>, <span class="n">210</span>, <span class="n">255</span>),  Shape = <span class="t">Enum.PartType.Ball</span>,     Size = <span class="t">Vector3.new</span>(<span class="n">1.6</span>, <span class="n">1.6</span>, <span class="n">1.6</span>) },
+	{ Key = <span class="s">"relic"</span>, Name = <span class="s">"황금 유물"</span>, Value = <span class="n">200</span>, Weight = <span class="n">10</span>, Color = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">90</span>, <span class="n">200</span>),  Shape = <span class="t">Enum.PartType.Block</span>,    Size = <span class="t">Vector3.new</span>(<span class="n">1.8</span>, <span class="n">1.8</span>, <span class="n">1.8</span>) },
+}
+<span class="k">local</span> LOOT_TYPE_BY_KEY = {}
+<span class="k">local</span> TOTAL_WEIGHT = <span class="n">0</span>
+<span class="k">for</span> _, lootType <span class="k">in</span> <span class="f">ipairs</span>(LOOT_TYPES) <span class="k">do</span>
+	LOOT_TYPE_BY_KEY[lootType.Key] = lootType
+	TOTAL_WEIGHT = TOTAL_WEIGHT + lootType.Weight
+<span class="k">end</span>
+
+<span class="k">local</span> SWORD_NAME = <span class="s">"약탈용 검"</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 📡 2. RemoteEvent 3개를 코드로 자동 생성 (직접 만들 필요 없음!)</span>
+<span class="c">--   DZ_Attack : 클라이언트 → 서버 (공격 요청)</span>
+<span class="c">--   DZ_Notify : 서버 → 클라이언트 (화면에 잠깐 뜨는 메시지)</span>
+<span class="c">--   DZ_Swing  : 서버 → 클라이언트 (공격이 맞았는지 알려 줌)</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getOrCreateRemote</span>(remoteName)
+	<span class="k">local</span> remote = ReplicatedStorage:<span class="f">FindFirstChild</span>(remoteName)
+	<span class="k">if</span> <span class="k">not</span> remote <span class="k">then</span>
+		remote = <span class="t">Instance.new</span>(<span class="s">"RemoteEvent"</span>)
+		remote.Name = remoteName
+		remote.Parent = ReplicatedStorage
+	<span class="k">end</span>
+	<span class="k">return</span> remote
+<span class="k">end</span>
+
+<span class="k">local</span> AttackRemote = <span class="f">getOrCreateRemote</span>(<span class="s">"DZ_Attack"</span>)
+<span class="k">local</span> NotifyRemote = <span class="f">getOrCreateRemote</span>(<span class="s">"DZ_Notify"</span>)
+<span class="k">local</span> SwingRemote  = <span class="f">getOrCreateRemote</span>(<span class="s">"DZ_Swing"</span>)
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🧰 3. 작은 도우미 함수들</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 12345 → "12,345" 로 보기 좋게</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">formatNumber</span>(amount)
+	<span class="k">local</span> text = <span class="f">tostring</span>(math.<span class="f">floor</span>(<span class="f">tonumber</span>(amount) <span class="k">or</span> <span class="n">0</span>))
+	<span class="k">local</span> grouped = string.<span class="f">gsub</span>(string.<span class="f">reverse</span>(text), <span class="s">"(%d%d%d)"</span>, <span class="s">"%1,"</span>)
+	<span class="k">return</span> (string.<span class="f">gsub</span>(string.<span class="f">reverse</span>(grouped), <span class="s">"^,"</span>, <span class="s">""</span>))
+<span class="k">end</span>
+
+<span class="c">-- 플레이어 화면에 메시지 띄우기 (kind = "info" | "good" | "warn" | "bad")</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">notify</span>(player, message, kind)
+	NotifyRemote:<span class="f">FireClient</span>(player, message, kind <span class="k">or</span> <span class="s">"info"</span>)
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 💾 4. DataStore (보유 코인 저장) — Studio 에서 저장 기능이 꺼져 있어도 게임은 정상 동작!</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> cashStore = DataStoreService:<span class="f">GetDataStore</span>(<span class="s">"DangerZoneCash_v1"</span>)
+
+<span class="k">local</span> Bags = {}             <span class="c">-- [player] = { { Key = "coin", Value = 10 }, ... } 가방 속 미정산 전리품</span>
+<span class="k">local</span> Cash = {}             <span class="c">-- [player] = 보유 코인 숫자</span>
+<span class="k">local</span> DataLoaded = {}       <span class="c">-- [player] = DataStore 불러오기를 시도했는지</span>
+<span class="k">local</span> DataOk = {}           <span class="c">-- [player] = DataStore 를 쓸 수 있는지 (불러오기 성공 여부)</span>
+<span class="k">local</span> ZoneStates = {}       <span class="c">-- [player] = "safe" | "danger" | "outside"</span>
+<span class="k">local</span> LastAttack = {}       <span class="c">-- [player] = 마지막 공격 시각 (서버 쿨다운용)</span>
+<span class="k">local</span> LastBagFullWarn = {}  <span class="c">-- [player] = 마지막 "가방 가득" 안내 시각</span>
+<span class="k">local</span> ActiveLoot = {}       <span class="c">-- [Part] = { Type = lootType, BasePos = Vector3, Spin = number, ExpiresAt = number? }</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">setupLeaderstats</span>(player)
+	<span class="k">local</span> leaderstats = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
+	leaderstats.Name = <span class="s">"leaderstats"</span>
+
+	<span class="k">local</span> cashValue = <span class="t">Instance.new</span>(<span class="s">"IntValue"</span>)
+	cashValue.Name = <span class="s">"Cash"</span>
+	cashValue.Value = <span class="n">0</span>
+	cashValue.Parent = leaderstats
+
+	leaderstats.Parent = player
+<span class="k">end</span>
+
+<span class="c">-- 보유 코인을 HUD용 Attribute + leaderstats(Cash) 에 동시에 반영</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">pushCash</span>(player)
+	<span class="k">local</span> amount = Cash[player] <span class="k">or</span> <span class="n">0</span>
+	player:<span class="f">SetAttribute</span>(<span class="s">"Cash"</span>, amount)
+	<span class="k">local</span> leaderstats = player:<span class="f">FindFirstChild</span>(<span class="s">"leaderstats"</span>)
+	<span class="k">local</span> cashValue = leaderstats <span class="k">and</span> leaderstats:<span class="f">FindFirstChild</span>(<span class="s">"Cash"</span>)
+	<span class="k">if</span> cashValue <span class="k">then</span>
+		cashValue.Value = amount
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">saveCash</span>(player)
+	<span class="k">if</span> <span class="k">not</span> DataLoaded[player] <span class="k">or</span> <span class="k">not</span> DataOk[player] <span class="k">then</span>
+		<span class="k">return</span>
+	<span class="k">end</span>
+	<span class="k">local</span> amount = Cash[player] <span class="k">or</span> <span class="n">0</span>
+	<span class="k">local</span> ok, err = <span class="f">pcall</span>(<span class="k">function</span>()
+		cashStore:<span class="f">SetAsync</span>(<span class="s">"cash_"</span> .. <span class="f">tostring</span>(player.UserId), amount)
+	<span class="k">end</span>)
+	<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span>
+		<span class="f">warn</span>(<span class="s">"[위험구역] 저장 실패:"</span>, err)
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🛒 5. [게임패스 붙이는 곳] — 나중에 2단계에서 현질 상품을 붙일 자리!</span>
+<span class="c">--    지금은 기본값만 돌려주고, 게임패스를 만들면 이 함수들만 고치면 됩니다.</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- ★★★ [게임패스 붙이는 곳 ①] 가방 2배 게임패스 ★★★</span>
+<span class="c">--   예시)</span>
+<span class="c">--     local MarketplaceService = game:GetService("MarketplaceService")</span>
+<span class="c">--     local GAMEPASS_BAG_2X = 000000000   -- 게임패스 ID</span>
+<span class="c">--     if MarketplaceService:UserOwnsGamePassAsync(player.UserId, GAMEPASS_BAG_2X) then</span>
+<span class="c">--         return MAX_BAG_SLOTS * 2</span>
+<span class="c">--     end</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getBagCapacity</span>(player)
+	<span class="k">return</span> MAX_BAG_SLOTS
+<span class="k">end</span>
+
+<span class="c">-- ★★★ [게임패스 붙이는 곳 ②] 코인 2배 게임패스 ★★★</span>
+<span class="c">--   정산할 때 이 배수를 곱합니다. 게임패스를 산 사람은 return 2</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getCashMultiplier</span>(player)
+	<span class="k">return</span> <span class="n">1</span>
+<span class="k">end</span>
+
+<span class="c">-- ★★★ [게임패스 붙이는 곳 ③] 사망 시 아이템 보호권 ★★★</span>
+<span class="c">--   쓰러졌을 때 '가장 비싼 아이템 N개'는 안 떨어뜨리고 가방에 남겨 줍니다.</span>
+<span class="c">--   지금은 0개(전부 떨어짐). 보호권 상품이 생기면 조건문으로 1을 돌려주세요.</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getProtectedItemCount</span>(player)
+	<span class="k">return</span> <span class="n">0</span>
+<span class="k">end</span>
+
+<span class="c">-- ★★★ [게임패스 붙이는 곳 ④] 대시 쿨다운 단축 / 이속 부스트 ★★★</span>
+<span class="c">--   클라이언트 스크립트가 player:GetAttribute("DashCooldown") 값을 그대로 씁니다.</span>
+<span class="c">--   (예: return 1.2 → 대시를 두 배 자주!)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getDashCooldown</span>(player)
+	<span class="k">return</span> DASH_COOLDOWN
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🎒 6. 가방(Bag) 도우미</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getBag</span>(player)
+	<span class="k">local</span> bag = Bags[player]
+	<span class="k">if</span> <span class="k">not</span> bag <span class="k">then</span>
+		bag = {}
+		Bags[player] = bag
+	<span class="k">end</span>
+	<span class="k">return</span> bag
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">getBagTotalValue</span>(bag)
+	<span class="k">local</span> total = <span class="n">0</span>
+	<span class="k">for</span> _, item <span class="k">in</span> <span class="f">ipairs</span>(bag) <span class="k">do</span>
+		total = total + (item.Value <span class="k">or</span> <span class="n">0</span>)
+	<span class="k">end</span>
+	<span class="k">return</span> total
+<span class="k">end</span>
+
+<span class="c">-- 가방 상태를 HUD 가 읽는 Attribute 로 올림 (BagCount / BagMax / BagValue)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">pushBag</span>(player)
+	<span class="k">local</span> bag = <span class="f">getBag</span>(player)
+	<span class="k">local</span> capacity = <span class="f">getBagCapacity</span>(player)
+	player:<span class="f">SetAttribute</span>(<span class="s">"BagCount"</span>, #bag)
+	player:<span class="f">SetAttribute</span>(<span class="s">"BagMax"</span>, capacity)
+	player:<span class="f">SetAttribute</span>(<span class="s">"BagValue"</span>, <span class="f">getBagTotalValue</span>(bag))
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🟩🟥 7. 구역 판정 — SafeZone / DangerZone 파트의 위치·크기를 그대로 사용</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- Workspace 바로 아래에서 이름이 정확히 zoneName 인 BasePart 를 찾음</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getZonePart</span>(zoneName)
+	<span class="k">local</span> part = Workspace:<span class="f">FindFirstChild</span>(zoneName)
+	<span class="k">if</span> part <span class="k">and</span> part:<span class="f">IsA</span>(<span class="s">"BasePart"</span>) <span class="k">then</span>
+		part.Anchored = <span class="k">true</span>   <span class="c">-- 플레이를 눌러도 파트가 떨어지지 않게 자동 고정</span>
+		<span class="k">return</span> part
+	<span class="k">end</span>
+	<span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span>
+
+<span class="c">-- 발밑(파트) 기준으로 위아래 여유를 넉넉히 줘서 점프해도 같은 구역으로 인정</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">isInsideZone</span>(zonePart, position)
+	<span class="k">if</span> <span class="k">not</span> zonePart <span class="k">or</span> <span class="k">not</span> zonePart.Parent <span class="k">then</span>
+		<span class="k">return</span> <span class="k">false</span>
+	<span class="k">end</span>
+	<span class="k">local</span> localPoint = zonePart.CFrame:<span class="f">PointToObjectSpace</span>(position)
+	<span class="k">local</span> halfSize = zonePart.Size * <span class="n">0.5</span>
+	<span class="k">return</span> math.<span class="f">abs</span>(localPoint.X) &lt;= halfSize.X
+		<span class="k">and</span> math.<span class="f">abs</span>(localPoint.Z) &lt;= halfSize.Z
+		<span class="k">and</span> localPoint.Y &gt;= -halfSize.Y - <span class="n">4</span>
+		<span class="k">and</span> localPoint.Y &lt;= halfSize.Y + <span class="n">14</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- ⚔️ 8. 약탈용 검 — 위험구역에 들어가면 지급, 나가면 회수</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">buildSword</span>()
+	<span class="k">local</span> tool = <span class="t">Instance.new</span>(<span class="s">"Tool"</span>)
+	tool.Name = SWORD_NAME
+	tool.RequiresHandle = <span class="k">true</span>
+	tool.CanBeDropped = <span class="k">false</span>
+	tool.ToolTip = <span class="s">"위험구역 전용 · 클릭(또는 F)으로 공격"</span>
+
+	<span class="k">local</span> handle = <span class="t">Instance.new</span>(<span class="s">"Part"</span>)
+	handle.Name = <span class="s">"Handle"</span>
+	handle.Size = <span class="t">Vector3.new</span>(<span class="n">0.35</span>, <span class="n">3.4</span>, <span class="n">0.35</span>)
+	handle.Color = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">235</span>, <span class="n">160</span>)
+	handle.Material = <span class="t">Enum.Material.Neon</span>
+	handle.TopSurface = <span class="t">Enum.SurfaceType.Smooth</span>
+	handle.BottomSurface = <span class="t">Enum.SurfaceType.Smooth</span>
+	handle.Anchored = <span class="k">false</span>
+	handle.CanCollide = <span class="k">false</span>
+	handle.CanTouch = <span class="k">false</span>
+	handle.Massless = <span class="k">true</span>
+	handle.Parent = tool
+
+	tool.Grip = <span class="t">CFrame.new</span>(<span class="n">0</span>, -<span class="n">0.9</span>, <span class="n">0</span>)   <span class="c">-- 손에 잡히는 위치 (모양은 나중에 바꿔도 돼요)</span>
+	<span class="k">return</span> tool
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">giveSword</span>(player)
+	<span class="k">local</span> character = player.Character
+	<span class="k">local</span> backpack = player:<span class="f">FindFirstChild</span>(<span class="s">"Backpack"</span>)
+	<span class="k">if</span> <span class="k">not</span> character <span class="k">or</span> <span class="k">not</span> backpack <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	<span class="k">if</span> backpack:<span class="f">FindFirstChild</span>(SWORD_NAME) <span class="k">or</span> character:<span class="f">FindFirstChild</span>(SWORD_NAME) <span class="k">then</span>
+		<span class="k">return</span>
+	<span class="k">end</span>
+	<span class="k">local</span> tool = <span class="f">buildSword</span>()
+	tool.Parent = backpack
+	<span class="c">-- 바로 손에 들려 주기 → 들어가자마자 클릭 한 번이면 공격!</span>
+	<span class="k">local</span> humanoid = character:<span class="f">FindFirstChildOfClass</span>(<span class="s">"Humanoid"</span>)
+	<span class="k">if</span> humanoid <span class="k">then</span>
+		<span class="f">pcall</span>(<span class="k">function</span>()
+			humanoid:<span class="f">EquipTool</span>(tool)
+		<span class="k">end</span>)
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">removeSword</span>(player)
+	<span class="k">local</span> character = player.Character
+	<span class="k">if</span> character <span class="k">then</span>
+		<span class="k">local</span> held = character:<span class="f">FindFirstChild</span>(SWORD_NAME)
+		<span class="k">if</span> held <span class="k">then</span> held:<span class="f">Destroy</span>() <span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">local</span> backpack = player:<span class="f">FindFirstChild</span>(<span class="s">"Backpack"</span>)
+	<span class="k">if</span> backpack <span class="k">then</span>
+		<span class="k">local</span> stored = backpack:<span class="f">FindFirstChild</span>(SWORD_NAME)
+		<span class="k">if</span> stored <span class="k">then</span> stored:<span class="f">Destroy</span>() <span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 💰 9. 정산 — 안전구역으로 살아서 돌아오면 가방 속 전리품을 코인으로!</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">settleBag</span>(player)
+	<span class="k">local</span> bag = <span class="f">getBag</span>(player)
+	<span class="k">if</span> #bag == <span class="n">0</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="k">local</span> itemCount = #bag
+	<span class="k">local</span> rawValue = <span class="f">getBagTotalValue</span>(bag)
+	<span class="k">local</span> gained = math.<span class="f">floor</span>(rawValue * <span class="f">getCashMultiplier</span>(player))
+
+	Bags[player] = {}
+	Cash[player] = (Cash[player] <span class="k">or</span> <span class="n">0</span>) + gained
+	<span class="f">pushCash</span>(player)
+	<span class="f">pushBag</span>(player)
+	<span class="f">saveCash</span>(player)
+
+	<span class="f">notify</span>(player, <span class="s">"정산 완료! 전리품 "</span> .. itemCount .. <span class="s">"개 → +"</span> .. <span class="f">formatNumber</span>(gained) .. <span class="s">" 코인"</span>, <span class="s">"good"</span>)
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 💎 10. 전리품(Loot) 만들기</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> lootCounter = <span class="n">0</span>
+<span class="k">local</span> LootFolder = <span class="k">nil</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">getLootFolder</span>()
+	<span class="k">if</span> LootFolder <span class="k">and</span> <span class="t">LootFolder.Parent</span> <span class="k">then</span>
+		<span class="k">return</span> LootFolder
+	<span class="k">end</span>
+	LootFolder = Workspace:<span class="f">FindFirstChild</span>(<span class="s">"LootItems"</span>)
+	<span class="k">if</span> <span class="k">not</span> LootFolder <span class="k">then</span>
+		LootFolder = <span class="t">Instance.new</span>(<span class="s">"Folder"</span>)
+		<span class="t">LootFolder.Name</span> = <span class="s">"LootItems"</span>
+		<span class="t">LootFolder.Parent</span> = Workspace
+	<span class="k">end</span>
+	<span class="k">return</span> LootFolder
+<span class="k">end</span>
+
+<span class="c">-- expiresAt 을 nil 로 두면 저절로 사라지지 않음 (죽어서 떨어진 전리품만 시간 제한)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">spawnLootPart</span>(lootType, spawnPosition, expiresAt)
+	lootCounter = lootCounter + <span class="n">1</span>
+
+	<span class="k">local</span> part = <span class="t">Instance.new</span>(<span class="s">"Part"</span>)
+	part.Name = <span class="s">"Loot_"</span> .. lootType.Key .. <span class="s">"_"</span> .. <span class="f">tostring</span>(lootCounter)
+	part.Shape = lootType.Shape
+	part.Size = lootType.Size
+	part.Color = lootType.Color
+	part.Material = <span class="t">Enum.Material.Neon</span>
+	part.Anchored = <span class="k">true</span>
+	part.CanCollide = <span class="k">false</span>
+	part.CanTouch = <span class="k">false</span>
+	part.CanQuery = <span class="k">false</span>
+	part.CastShadow = <span class="k">false</span>
+	part.CFrame = <span class="t">CFrame.new</span>(spawnPosition)
+	part.Parent = <span class="f">getLootFolder</span>()
+
+	<span class="c">-- 머리 위에 "코인  10" 같은 이름표를 띄움</span>
+	<span class="k">local</span> billboard = <span class="t">Instance.new</span>(<span class="s">"BillboardGui"</span>)
+	billboard.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">130</span>, <span class="n">42</span>)
+	billboard.StudsOffset = <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">2.2</span>, <span class="n">0</span>)
+	billboard.AlwaysOnTop = <span class="k">true</span>
+	billboard.Adornee = part
+	billboard.Parent = part
+
+	<span class="k">local</span> label = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
+	label.Size = <span class="t">UDim2.fromScale</span>(<span class="n">1</span>, <span class="n">1</span>)
+	label.BackgroundTransparency = <span class="n">1</span>
+	label.Font = <span class="t">Enum.Font.GothamBold</span>
+	label.TextScaled = <span class="k">true</span>
+	label.TextColor3 = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>)
+	label.TextStrokeTransparency = <span class="n">0.35</span>
+	label.Text = lootType.Name .. <span class="s">"  "</span> .. <span class="f">tostring</span>(lootType.Value)
+	label.Parent = billboard
+
+	ActiveLoot[part] = {
+		Type = lootType,
+		BasePos = spawnPosition,
+		Spin = math.<span class="f">random</span>() * math.pi * <span class="n">2</span>,
+		ExpiresAt = expiresAt,
+	}
+	<span class="k">return</span> part
+<span class="k">end</span>
+
+<span class="c">-- 확률 가중치대로 전리품 종류 하나 뽑기</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">pickLootType</span>()
+	<span class="k">local</span> roll = math.<span class="f">random</span>() * TOTAL_WEIGHT
+	<span class="k">local</span> accumulated = <span class="n">0</span>
+	<span class="k">for</span> _, lootType <span class="k">in</span> <span class="f">ipairs</span>(LOOT_TYPES) <span class="k">do</span>
+		accumulated = accumulated + lootType.Weight
+		<span class="k">if</span> roll &lt;= accumulated <span class="k">then</span>
+			<span class="k">return</span> lootType
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">return</span> LOOT_TYPES[<span class="n">1</span>]
+<span class="k">end</span>
+
+<span class="c">-- LootSpawns 폴더 안의 마커 Part 목록 (마커는 알아서 고정하고 충돌을 끔)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">getLootMarkers</span>()
+	<span class="k">local</span> markers = {}
+	<span class="k">local</span> folder = Workspace:<span class="f">FindFirstChild</span>(<span class="s">"LootSpawns"</span>)
+	<span class="k">if</span> folder <span class="k">then</span>
+		<span class="k">for</span> _, child <span class="k">in</span> <span class="f">ipairs</span>(folder:<span class="f">GetChildren</span>()) <span class="k">do</span>
+			<span class="k">if</span> child:<span class="f">IsA</span>(<span class="s">"BasePart"</span>) <span class="k">then</span>
+				child.Anchored = <span class="k">true</span>
+				child.CanCollide = <span class="k">false</span>
+				table.<span class="f">insert</span>(markers, child)
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">return</span> markers
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">randomPointInDangerZone</span>(dangerZone)
+	<span class="k">local</span> halfSize = dangerZone.Size * <span class="n">0.5</span>
+	<span class="k">local</span> offset = <span class="t">Vector3.new</span>(
+		(math.<span class="f">random</span>() - <span class="n">0.5</span>) * halfSize.X * <span class="n">1.6</span>,
+		halfSize.Y + <span class="n">1.8</span>,
+		(math.<span class="f">random</span>() - <span class="n">0.5</span>) * halfSize.Z * <span class="n">1.6</span>
+	)
+	<span class="k">return</span> (dangerZone.CFrame * <span class="t">CFrame.new</span>(offset)).Position
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">countActiveLoot</span>()
+	<span class="k">local</span> count = <span class="n">0</span>
+	<span class="k">for</span> part <span class="k">in</span> <span class="f">pairs</span>(ActiveLoot) <span class="k">do</span>
+		<span class="k">if</span> part.Parent <span class="k">then</span>
+			count = count + <span class="n">1</span>
+		<span class="k">else</span>
+			ActiveLoot[part] = <span class="k">nil</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">return</span> count
+<span class="k">end</span>
+
+<span class="c">-- 전리품 하나 스폰: 마커가 있으면 비어 있는 마커 위에, 없으면 위험구역 안 랜덤한 곳에</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">trySpawnLoot</span>()
+	<span class="k">local</span> dangerZone = <span class="f">getZonePart</span>(<span class="s">"DangerZone"</span>)
+	<span class="k">if</span> <span class="k">not</span> dangerZone <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	<span class="k">if</span> <span class="f">countActiveLoot</span>() &gt;= MAX_LOOT_ON_FIELD <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="k">local</span> markers = <span class="f">getLootMarkers</span>()
+	<span class="k">local</span> freeMarkers = {}
+	<span class="k">for</span> _, marker <span class="k">in</span> <span class="f">ipairs</span>(markers) <span class="k">do</span>
+		<span class="k">if</span> <span class="f">isInsideZone</span>(dangerZone, marker.Position) <span class="k">then</span>
+			<span class="k">local</span> markerPos = marker.Position + <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">1.7</span>, <span class="n">0</span>)
+			<span class="k">local</span> occupied = <span class="k">false</span>
+			<span class="k">for</span> part, entry <span class="k">in</span> <span class="f">pairs</span>(ActiveLoot) <span class="k">do</span>
+				<span class="k">if</span> part.Parent <span class="k">and</span> (entry.BasePos - markerPos).Magnitude &lt; <span class="n">2.5</span> <span class="k">then</span>
+					occupied = <span class="k">true</span>
+					<span class="k">break</span>
+				<span class="k">end</span>
+			<span class="k">end</span>
+			<span class="k">if</span> <span class="k">not</span> occupied <span class="k">then</span>
+				table.<span class="f">insert</span>(freeMarkers, marker)
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+
+	<span class="k">if</span> #freeMarkers &gt; <span class="n">0</span> <span class="k">then</span>
+		<span class="k">local</span> chosen = freeMarkers[math.<span class="f">random</span>(#freeMarkers)]
+		<span class="f">spawnLootPart</span>(<span class="f">pickLootType</span>(), chosen.Position + <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">1.7</span>, <span class="n">0</span>), <span class="k">nil</span>)
+	<span class="k">elseif</span> #markers == <span class="n">0</span> <span class="k">then</span>
+		<span class="c">-- LootSpawns 마커가 아예 없으면 위험구역 안에 알아서 랜덤 스폰</span>
+		<span class="f">spawnLootPart</span>(<span class="f">pickLootType</span>(), <span class="f">randomPointInDangerZone</span>(dangerZone), <span class="k">nil</span>)
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- 전리품이 둥실둥실 떠서 빙글빙글 돌게 (0.06초마다 호출)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">updateLootAnimation</span>()
+	<span class="k">local</span> now = os.<span class="f">clock</span>()
+	<span class="k">for</span> part, entry <span class="k">in</span> <span class="f">pairs</span>(ActiveLoot) <span class="k">do</span>
+		<span class="k">if</span> part.Parent <span class="k">then</span>
+			<span class="k">local</span> angle = entry.Spin + now * <span class="n">1.6</span>
+			<span class="k">local</span> bob = math.<span class="f">sin</span>(now * <span class="n">2.2</span> + entry.Spin) * <span class="n">0.22</span>
+			part.CFrame = <span class="t">CFrame.new</span>(entry.<span class="t">BasePos.X</span>, entry.<span class="t">BasePos.Y</span> + bob, entry.<span class="t">BasePos.Z</span>)
+				* <span class="t">CFrame.Angles</span>(<span class="n">0</span>, angle, <span class="n">0</span>)
+		<span class="k">else</span>
+			ActiveLoot[part] = <span class="k">nil</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 💀 11. 쓰러졌을 때 — 가방 속 미정산 전리품을 바닥에 떨어뜨림</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">dropBagOnDeath</span>(player, character)
+	<span class="k">local</span> bag = <span class="f">getBag</span>(player)
+	<span class="k">if</span> #bag == <span class="n">0</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="c">-- 보호권(게임패스 ③)이 있으면 가장 비싼 것부터 protectCount 개는 남겨 줌</span>
+	<span class="k">local</span> protectCount = math.<span class="f">clamp</span>(<span class="f">getProtectedItemCount</span>(player), <span class="n">0</span>, #bag)
+	table.<span class="f">sort</span>(bag, <span class="k">function</span>(a, b)
+		<span class="k">return</span> (a.Value <span class="k">or</span> <span class="n">0</span>) &gt; (b.Value <span class="k">or</span> <span class="n">0</span>)
+	<span class="k">end</span>)
+
+	<span class="k">local</span> kept = {}
+	<span class="k">for</span> index = <span class="n">1</span>, protectCount <span class="k">do</span>
+		table.<span class="f">insert</span>(kept, bag[index])
+	<span class="k">end</span>
+	<span class="k">local</span> dropped = {}
+	<span class="k">for</span> index = protectCount + <span class="n">1</span>, #bag <span class="k">do</span>
+		table.<span class="f">insert</span>(dropped, bag[index])
+	<span class="k">end</span>
+	Bags[player] = kept
+
+	<span class="k">local</span> root = character <span class="k">and</span> character:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+	<span class="k">local</span> basePos = <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">10</span>, <span class="n">0</span>)
+	<span class="k">if</span> root <span class="k">then</span>
+		basePos = root.Position
+	<span class="k">else</span>
+		<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
+		<span class="k">if</span> safeZone <span class="k">then</span>
+			basePos = safeZone.Position + <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">4</span>, <span class="n">0</span>)
+		<span class="k">end</span>
+	<span class="k">end</span>
+
+	<span class="k">local</span> expiresAt = os.<span class="f">clock</span>() + DROPPED_LOOT_LIFETIME
+	<span class="k">local</span> droppedValue = <span class="n">0</span>
+	<span class="k">for</span> _, item <span class="k">in</span> <span class="f">ipairs</span>(dropped) <span class="k">do</span>
+		<span class="k">local</span> lootType = LOOT_TYPE_BY_KEY[item.Key] <span class="k">or</span> LOOT_TYPES[<span class="n">1</span>]
+		<span class="k">local</span> angle = math.<span class="f">random</span>() * math.pi * <span class="n">2</span>
+		<span class="k">local</span> distance = <span class="n">2</span> + math.<span class="f">random</span>() * <span class="n">3.5</span>
+		<span class="k">local</span> dropPos = basePos + <span class="t">Vector3.new</span>(math.<span class="f">cos</span>(angle) * distance, <span class="n">1.2</span>, math.<span class="f">sin</span>(angle) * distance)
+		<span class="f">spawnLootPart</span>(lootType, dropPos, expiresAt)
+		droppedValue = droppedValue + item.Value
+	<span class="k">end</span>
+
+	<span class="f">pushBag</span>(player)
+	<span class="k">if</span> #dropped &gt; <span class="n">0</span> <span class="k">then</span>
+		<span class="f">notify</span>(player, <span class="s">"쓰러졌어요! 가방의 전리품 "</span> .. #dropped .. <span class="s">"개("</span> .. <span class="f">formatNumber</span>(droppedValue) .. <span class="s">" 코인)를 바닥에 떨어뜨렸어요."</span>, <span class="s">"bad"</span>)
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🔄 12. 구역 판정 + 전환 처리 (0.12초마다 호출)</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">updateZones</span>()
+	<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
+	<span class="k">local</span> dangerZone = <span class="f">getZonePart</span>(<span class="s">"DangerZone"</span>)
+
+	<span class="k">for</span> _, player <span class="k">in</span> <span class="f">ipairs</span>(Players:<span class="f">GetPlayers</span>()) <span class="k">do</span>
+		<span class="k">local</span> character = player.Character
+		<span class="k">local</span> humanoid = character <span class="k">and</span> character:<span class="f">FindFirstChildOfClass</span>(<span class="s">"Humanoid"</span>)
+		<span class="k">local</span> root = character <span class="k">and</span> character:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+
+		<span class="k">if</span> humanoid <span class="k">and</span> root <span class="k">and</span> humanoid.Health &gt; <span class="n">0</span> <span class="k">then</span>
+			<span class="k">local</span> newZone = <span class="s">"outside"</span>
+			<span class="k">if</span> <span class="f">isInsideZone</span>(dangerZone, root.Position) <span class="k">then</span>
+				newZone = <span class="s">"danger"</span>
+			<span class="k">elseif</span> <span class="f">isInsideZone</span>(safeZone, root.Position) <span class="k">then</span>
+				newZone = <span class="s">"safe"</span>
+			<span class="k">end</span>
+
+			<span class="k">local</span> oldZone = ZoneStates[player]
+			<span class="k">if</span> newZone ~= oldZone <span class="k">then</span>
+				ZoneStates[player] = newZone
+				player:<span class="f">SetAttribute</span>(<span class="s">"Zone"</span>, newZone)
+
+				<span class="k">if</span> newZone == <span class="s">"danger"</span> <span class="k">then</span>
+					<span class="f">giveSword</span>(player)
+					<span class="f">notify</span>(player, <span class="s">"위험구역 진입! 이제 다른 플레이어를 공격할 수 있어요."</span>, <span class="s">"warn"</span>)
+				<span class="k">else</span>
+					<span class="f">removeSword</span>(player)
+					<span class="k">if</span> newZone == <span class="s">"safe"</span> <span class="k">then</span>
+						<span class="f">settleBag</span>(player)   <span class="c">-- 가방이 비어 있으면 아무 일도 안 함</span>
+					<span class="k">end</span>
+				<span class="k">end</span>
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🖱 13. 공격 요청 처리 — 서버가 거리·방향·쿨다운을 직접 검사 (치트 방지)</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">onAttackRequest</span>(player)
+	<span class="k">local</span> character = player.Character
+	<span class="k">local</span> humanoid = character <span class="k">and</span> character:<span class="f">FindFirstChildOfClass</span>(<span class="s">"Humanoid"</span>)
+	<span class="k">local</span> root = character <span class="k">and</span> character:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+	<span class="k">if</span> <span class="k">not</span> humanoid <span class="k">or</span> <span class="k">not</span> root <span class="k">or</span> humanoid.Health &lt;= <span class="n">0</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="c">-- 위험구역 안에서만 PvP 가능!</span>
+	<span class="k">if</span> ZoneStates[player] ~= <span class="s">"danger"</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="k">local</span> now = os.<span class="f">clock</span>()
+	<span class="k">if</span> now - (LastAttack[player] <span class="k">or</span> <span class="n">0</span>) &lt; ATTACK_COOLDOWN <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	LastAttack[player] = now
+
+	<span class="k">local</span> origin = root.Position
+	<span class="k">local</span> look = root.<span class="t">CFrame.LookVector</span>
+	<span class="k">local</span> lookFlat = <span class="t">Vector3.new</span>(look.X, <span class="n">0</span>, look.Z)
+	<span class="k">if</span> lookFlat.Magnitude &lt; <span class="n">0.01</span> <span class="k">then</span>
+		lookFlat = <span class="t">Vector3.new</span>(<span class="n">0</span>, <span class="n">0</span>, -<span class="n">1</span>)
+	<span class="k">else</span>
+		lookFlat = lookFlat.Unit
+	<span class="k">end</span>
+
+	<span class="k">local</span> hitName = <span class="k">nil</span>
+	<span class="k">local</span> hitCount = <span class="n">0</span>
+
+	<span class="k">for</span> _, other <span class="k">in</span> <span class="f">ipairs</span>(Players:<span class="f">GetPlayers</span>()) <span class="k">do</span>
+		<span class="k">if</span> other ~= player <span class="k">and</span> ZoneStates[other] == <span class="s">"danger"</span> <span class="k">then</span>
+			<span class="k">local</span> otherCharacter = other.Character
+			<span class="k">local</span> otherHumanoid = otherCharacter <span class="k">and</span> otherCharacter:<span class="f">FindFirstChildOfClass</span>(<span class="s">"Humanoid"</span>)
+			<span class="k">local</span> otherRoot = otherCharacter <span class="k">and</span> otherCharacter:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+			<span class="k">if</span> otherHumanoid <span class="k">and</span> otherRoot <span class="k">and</span> otherHumanoid.Health &gt; <span class="n">0</span> <span class="k">then</span>
+				<span class="k">local</span> offset = otherRoot.Position - origin
+				<span class="k">local</span> flatOffset = <span class="t">Vector3.new</span>(offset.X, <span class="n">0</span>, offset.Z)
+				<span class="k">local</span> flatDistance = flatOffset.Magnitude
+				<span class="k">if</span> flatDistance &lt;= ATTACK_RANGE <span class="k">and</span> math.<span class="f">abs</span>(offset.Y) &lt;= <span class="n">6</span> <span class="k">then</span>
+					<span class="c">-- 앞쪽 반원(180도) 안에 있는 상대만 맞음</span>
+					<span class="k">local</span> isInFront = <span class="k">true</span>
+					<span class="k">if</span> flatDistance &gt; <span class="n">0.05</span> <span class="k">then</span>
+						isInFront = flatOffset.Unit:<span class="f">Dot</span>(lookFlat) &gt; <span class="n">0</span>
+					<span class="k">end</span>
+					<span class="k">if</span> isInFront <span class="k">then</span>
+						otherHumanoid:<span class="f">TakeDamage</span>(ATTACK_DAMAGE)
+						hitCount = hitCount + <span class="n">1</span>
+						hitName = other.DisplayName
+					<span class="k">end</span>
+				<span class="k">end</span>
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+
+	SwingRemote:<span class="f">FireClient</span>(player, hitName, ATTACK_DAMAGE)
+
+	<span class="k">if</span> hitCount &gt; <span class="n">0</span> <span class="k">then</span>
+		<span class="c">-- [나중에 확장] 킬 보상, 처치 수 기록 등을 붙이고 싶으면 여기에!</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🎒 14. 전리품 줍기 처리 (0.1초마다 호출)</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">processPickups</span>()
+	<span class="k">local</span> now = os.<span class="f">clock</span>()
+
+	<span class="c">-- ① 사라진 것 / 시간이 다 된 떨어진 전리품 정리</span>
+	<span class="k">for</span> part, entry <span class="k">in</span> <span class="f">pairs</span>(ActiveLoot) <span class="k">do</span>
+		<span class="k">if</span> <span class="k">not</span> part.Parent <span class="k">then</span>
+			ActiveLoot[part] = <span class="k">nil</span>
+		<span class="k">elseif</span> entry.ExpiresAt <span class="k">and</span> now &gt;= entry.ExpiresAt <span class="k">then</span>
+			ActiveLoot[part] = <span class="k">nil</span>
+			part:<span class="f">Destroy</span>()
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">if</span> <span class="f">next</span>(ActiveLoot) == <span class="k">nil</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="c">-- ② 위험구역에 살아 있는 플레이어들의 위치와 가방을 미리 모아 둠</span>
+	<span class="k">local</span> collectors = {}
+	<span class="k">local</span> collectorCount = <span class="n">0</span>
+	<span class="k">for</span> _, player <span class="k">in</span> <span class="f">ipairs</span>(Players:<span class="f">GetPlayers</span>()) <span class="k">do</span>
+		<span class="k">if</span> ZoneStates[player] == <span class="s">"danger"</span> <span class="k">then</span>
+			<span class="k">local</span> character = player.Character
+			<span class="k">local</span> humanoid = character <span class="k">and</span> character:<span class="f">FindFirstChildOfClass</span>(<span class="s">"Humanoid"</span>)
+			<span class="k">local</span> root = character <span class="k">and</span> character:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+			<span class="k">if</span> humanoid <span class="k">and</span> humanoid.Health &gt; <span class="n">0</span> <span class="k">and</span> root <span class="k">then</span>
+				collectors[player] = {
+					Position = root.Position,
+					Bag = <span class="f">getBag</span>(player),
+					Capacity = <span class="f">getBagCapacity</span>(player),
+				}
+				collectorCount = collectorCount + <span class="n">1</span>
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">if</span> collectorCount == <span class="n">0</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="c">-- ③ 전리품마다 가장 가까운(가방에 자리 있는) 사람에게 담기</span>
+	<span class="k">for</span> part, entry <span class="k">in</span> <span class="f">pairs</span>(ActiveLoot) <span class="k">do</span>
+		<span class="k">if</span> part.Parent <span class="k">then</span>
+			<span class="k">local</span> lootPosition = part.Position
+			<span class="k">local</span> nearestPlayer = <span class="k">nil</span>
+			<span class="k">local</span> nearestDistance = PICKUP_RADIUS
+
+			<span class="k">for</span> player, info <span class="k">in</span> <span class="f">pairs</span>(collectors) <span class="k">do</span>
+				<span class="k">if</span> #info.Bag &lt; info.Capacity <span class="k">then</span>
+					<span class="k">local</span> distance = (info.Position - lootPosition).Magnitude
+					<span class="k">if</span> distance &lt;= nearestDistance <span class="k">then</span>
+						nearestDistance = distance
+						nearestPlayer = player
+					<span class="k">end</span>
+				<span class="k">end</span>
+			<span class="k">end</span>
+
+			<span class="k">if</span> nearestPlayer <span class="k">then</span>
+				<span class="k">local</span> info = collectors[nearestPlayer]
+				table.<span class="f">insert</span>(info.Bag, { Key = entry.<span class="t">Type.Key</span>, Value = entry.<span class="t">Type.Value</span> })
+				ActiveLoot[part] = <span class="k">nil</span>
+				part:<span class="f">Destroy</span>()
+				<span class="f">pushBag</span>(nearestPlayer)
+			<span class="k">else</span>
+				<span class="c">-- 가방이 꽉 찬 사람이 바로 옆에 있으면 2초에 한 번만 알려 줌</span>
+				<span class="k">for</span> player, info <span class="k">in</span> <span class="f">pairs</span>(collectors) <span class="k">do</span>
+					<span class="k">if</span> #info.Bag &gt;= info.Capacity <span class="k">and</span> (info.Position - lootPosition).Magnitude &lt;= PICKUP_RADIUS <span class="k">then</span>
+						<span class="k">if</span> now - (LastBagFullWarn[player] <span class="k">or</span> <span class="n">0</span>) &gt; <span class="n">2</span> <span class="k">then</span>
+							LastBagFullWarn[player] = now
+							<span class="f">notify</span>(player, <span class="s">"가방이 가득 찼어요! 안전구역으로 돌아가 정산하세요."</span>, <span class="s">"warn"</span>)
+						<span class="k">end</span>
+						<span class="k">break</span>
+					<span class="k">end</span>
+				<span class="k">end</span>
+			<span class="k">end</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 👤 15. 플레이어 입장 / 캐릭터 생성 / 퇴장</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">onCharacterSpawned</span>(player, character)
+	<span class="k">local</span> humanoid = character:<span class="f">WaitForChild</span>(<span class="s">"Humanoid"</span>, <span class="n">5</span>)
+	<span class="k">if</span> humanoid <span class="k">then</span>
+		humanoid.Died:<span class="f">Connect</span>(<span class="k">function</span>()
+			<span class="f">dropBagOnDeath</span>(player, character)
+			ZoneStates[player] = <span class="k">nil</span>
+			player:<span class="f">SetAttribute</span>(<span class="s">"Zone"</span>, <span class="s">"outside"</span>)
+		<span class="k">end</span>)
+	<span class="k">end</span>
+
+	<span class="c">-- 매번 SafeZone 한가운데 위로 리스폰 (기본 SpawnLocation 이 어디에 있든 OK)</span>
+	<span class="k">local</span> root = character:<span class="f">WaitForChild</span>(<span class="s">"HumanoidRootPart"</span>, <span class="n">5</span>)
+	<span class="k">if</span> root <span class="k">then</span>
+		task.<span class="f">wait</span>(<span class="n">0.15</span>)
+		<span class="k">local</span> safeZone = <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>)
+		<span class="k">if</span> safeZone <span class="k">and</span> character.Parent <span class="k">then</span>
+			<span class="k">local</span> spawnCFrame = safeZone.CFrame * <span class="t">CFrame.new</span>(<span class="n">0</span>, safeZone.<span class="t">Size.Y</span> * <span class="n">0.5</span> + <span class="n">4</span>, <span class="n">0</span>)
+			character:<span class="f">PivotTo</span>(<span class="t">CFrame.new</span>(spawnCFrame.Position))
+		<span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">onPlayerAdded</span>(player)
+	Bags[player] = {}
+	Cash[player] = <span class="n">0</span>
+	DataLoaded[player] = <span class="k">false</span>
+	DataOk[player] = <span class="k">false</span>
+	ZoneStates[player] = <span class="k">nil</span>
+
+	<span class="f">setupLeaderstats</span>(player)
+
+	<span class="c">-- HUD 가 바로 읽을 수 있게 기본값 세팅</span>
+	player:<span class="f">SetAttribute</span>(<span class="s">"Zone"</span>, <span class="s">"outside"</span>)
+	player:<span class="f">SetAttribute</span>(<span class="s">"BagCount"</span>, <span class="n">0</span>)
+	player:<span class="f">SetAttribute</span>(<span class="s">"BagMax"</span>, <span class="f">getBagCapacity</span>(player))
+	player:<span class="f">SetAttribute</span>(<span class="s">"BagValue"</span>, <span class="n">0</span>)
+	player:<span class="f">SetAttribute</span>(<span class="s">"Cash"</span>, <span class="n">0</span>)
+	player:<span class="f">SetAttribute</span>(<span class="s">"AttackCooldown"</span>, ATTACK_COOLDOWN)
+	player:<span class="f">SetAttribute</span>(<span class="s">"DashCooldown"</span>, <span class="f">getDashCooldown</span>(player))
+
+	player.CharacterAdded:<span class="f">Connect</span>(<span class="k">function</span>(character)
+		<span class="f">onCharacterSpawned</span>(player, character)
+	<span class="k">end</span>)
+
+	<span class="c">-- DataStore 에서 보유 코인 불러오기 (실패해도 게임은 그대로 진행)</span>
+	task.<span class="f">spawn</span>(<span class="k">function</span>()
+		<span class="k">local</span> ok, result = <span class="f">pcall</span>(<span class="k">function</span>()
+			<span class="k">return</span> cashStore:<span class="f">GetAsync</span>(<span class="s">"cash_"</span> .. <span class="f">tostring</span>(player.UserId))
+		<span class="k">end</span>)
+		DataLoaded[player] = <span class="k">true</span>
+		DataOk[player] = ok
+		<span class="k">if</span> ok <span class="k">then</span>
+			Cash[player] = <span class="f">tonumber</span>(result) <span class="k">or</span> <span class="n">0</span>
+			<span class="f">pushCash</span>(player)
+		<span class="k">else</span>
+			<span class="f">warn</span>(<span class="s">"[위험구역] DataStore 를 불러오지 못했어요 (가이드 7단계: API 서비스 켜기):"</span>, result)
+		<span class="k">end</span>
+	<span class="k">end</span>)
+
+	<span class="c">-- HUD 가 준비된 뒤에 안내 메시지를 띄우기 위해 3초 기다림</span>
+	task.<span class="f">delay</span>(<span class="n">3</span>, <span class="k">function</span>()
+		<span class="k">if</span> <span class="k">not</span> player.Parent <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+		<span class="k">if</span> DataLoaded[player] <span class="k">then</span>
+			<span class="k">if</span> DataOk[player] <span class="k">then</span>
+				<span class="k">if</span> (Cash[player] <span class="k">or</span> <span class="n">0</span>) &gt; <span class="n">0</span> <span class="k">then</span>
+					<span class="f">notify</span>(player, <span class="s">"지난번 보유 코인 "</span> .. <span class="f">formatNumber</span>(Cash[player]) .. <span class="s">" 코인을 불러왔어요."</span>, <span class="s">"info"</span>)
+				<span class="k">end</span>
+			<span class="k">else</span>
+				<span class="f">notify</span>(player, <span class="s">"저장 기능(DataStore)이 꺼져 있어 이번 판 기록은 저장되지 않아요. (가이드 7단계 참고)"</span>, <span class="s">"warn"</span>)
+			<span class="k">end</span>
+		<span class="k">end</span>
+
+		<span class="k">local</span> missing = {}
+		<span class="k">if</span> <span class="k">not</span> <span class="f">getZonePart</span>(<span class="s">"SafeZone"</span>) <span class="k">then</span> table.<span class="f">insert</span>(missing, <span class="s">"SafeZone"</span>) <span class="k">end</span>
+		<span class="k">if</span> <span class="k">not</span> <span class="f">getZonePart</span>(<span class="s">"DangerZone"</span>) <span class="k">then</span> table.<span class="f">insert</span>(missing, <span class="s">"DangerZone"</span>) <span class="k">end</span>
+		<span class="k">if</span> #missing &gt; <span class="n">0</span> <span class="k">then</span>
+			<span class="f">notify</span>(player, <span class="s">"Workspace 에 "</span> .. table.<span class="f">concat</span>(missing, <span class="s">", "</span>) .. <span class="s">" 파트가 없어요! 가이드 2~3단계를 확인해 주세요."</span>, <span class="s">"warn"</span>)
+		<span class="k">end</span>
+	<span class="k">end</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">onPlayerRemoving</span>(player)
+	<span class="f">saveCash</span>(player)
+	Bags[player] = <span class="k">nil</span>
+	Cash[player] = <span class="k">nil</span>
+	DataLoaded[player] = <span class="k">nil</span>
+	DataOk[player] = <span class="k">nil</span>
+	ZoneStates[player] = <span class="k">nil</span>
+	LastAttack[player] = <span class="k">nil</span>
+	LastBagFullWarn[player] = <span class="k">nil</span>
+<span class="k">end</span>
+
+<span class="t">Players.PlayerAdded</span>:<span class="f">Connect</span>(onPlayerAdded)
+<span class="t">Players.PlayerRemoving</span>:<span class="f">Connect</span>(onPlayerRemoving)
+<span class="t">Players.RespawnTime</span> = RESPAWN_TIME
+
+<span class="c">-- 이미 들어와 있는 플레이어가 있으면 처리</span>
+<span class="k">for</span> _, player <span class="k">in</span> <span class="f">ipairs</span>(Players:<span class="f">GetPlayers</span>()) <span class="k">do</span>
+	<span class="f">onPlayerAdded</span>(player)
+<span class="k">end</span>
+
+<span class="c">-- 공격 요청 연결</span>
+<span class="t">AttackRemote.OnServerEvent</span>:<span class="f">Connect</span>(<span class="k">function</span>(player)
+	<span class="k">local</span> ok, err = <span class="f">pcall</span>(onAttackRequest, player)
+	<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span>
+		<span class="f">warn</span>(<span class="s">"[위험구역] 공격 처리 중 오류:"</span>, err)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- 서버가 꺼질 때도 코인 저장</span>
+game:<span class="f">BindToClose</span>(<span class="k">function</span>()
+	<span class="k">for</span> _, player <span class="k">in</span> <span class="f">ipairs</span>(Players:<span class="f">GetPlayers</span>()) <span class="k">do</span>
+		<span class="f">saveCash</span>(player)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- ▶ 16. 계속 돌아가는 반복 작업들</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- ① 구역 판정 (0.12초마다)</span>
+task.<span class="f">spawn</span>(<span class="k">function</span>()
+	<span class="k">while</span> <span class="k">true</span> <span class="k">do</span>
+		<span class="k">local</span> ok, err = <span class="f">pcall</span>(updateZones)
+		<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="f">warn</span>(<span class="s">"[위험구역] 구역 판정 중 오류:"</span>, err) <span class="k">end</span>
+		task.<span class="f">wait</span>(<span class="n">0.12</span>)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ② 전리품 줍기 (0.1초마다)</span>
+task.<span class="f">spawn</span>(<span class="k">function</span>()
+	<span class="k">while</span> <span class="k">true</span> <span class="k">do</span>
+		<span class="k">local</span> ok, err = <span class="f">pcall</span>(processPickups)
+		<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="f">warn</span>(<span class="s">"[위험구역] 줍기 처리 중 오류:"</span>, err) <span class="k">end</span>
+		task.<span class="f">wait</span>(<span class="n">0.1</span>)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ③ 전리품 새로 스폰 (LOOT_SPAWN_INTERVAL 초마다)</span>
+task.<span class="f">spawn</span>(<span class="k">function</span>()
+	<span class="k">while</span> <span class="k">true</span> <span class="k">do</span>
+		<span class="k">local</span> ok, err = <span class="f">pcall</span>(<span class="k">function</span>()
+			<span class="k">for</span> _ = <span class="n">1</span>, LOOT_PER_SPAWN_TICK <span class="k">do</span>
+				<span class="f">trySpawnLoot</span>()
+			<span class="k">end</span>
+		<span class="k">end</span>)
+		<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="f">warn</span>(<span class="s">"[위험구역] 전리품 스폰 중 오류:"</span>, err) <span class="k">end</span>
+		task.<span class="f">wait</span>(LOOT_SPAWN_INTERVAL)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ④ 전리품 둥실둥실 회전 (0.06초마다)</span>
+task.<span class="f">spawn</span>(<span class="k">function</span>()
+	<span class="k">while</span> <span class="k">true</span> <span class="k">do</span>
+		<span class="k">local</span> ok, err = <span class="f">pcall</span>(updateLootAnimation)
+		<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="f">warn</span>(<span class="s">"[위험구역] 전리품 애니메이션 중 오류:"</span>, err) <span class="k">end</span>
+		task.<span class="f">wait</span>(<span class="n">0.06</span>)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ⑤ 보유 코인 자동 저장 (60초마다)</span>
+task.<span class="f">spawn</span>(<span class="k">function</span>()
+	<span class="k">while</span> <span class="k">true</span> <span class="k">do</span>
+		task.<span class="f">wait</span>(<span class="n">60</span>)
+		<span class="k">for</span> _, player <span class="k">in</span> <span class="f">ipairs</span>(Players:<span class="f">GetPlayers</span>()) <span class="k">do</span>
+			<span class="f">saveCash</span>(player)
+		<span class="k">end</span>
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="f">print</span>(<span class="s">"[위험구역] 서버 스크립트 시작 완료! Workspace 에 SafeZone / DangerZone 파트가 있는지 확인하세요."</span>)
+</code></pre>
+  <div class="code-foot">서버 스크립트 · 873줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+</div>
+    </div>
+  </article>
+
+  <article class="step" id="step6">
+    <div class="step-head">
+      <input type="checkbox" data-check="step6" id="check-step6" aria-label="6단계 완료">
+      <span class="step-num">6</span>
+      <h2>화면·조작 스크립트 붙여넣기 — <code>StarterPlayerScripts</code></h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>Explorer에서 <b>StarterPlayer</b>를 펼치기 → <b>StarterPlayerScripts</b> 클릭 → <b>⊕(추가)</b> → <code>LocalScript</code> 검색해서 추가 → 이름 <code>DangerZoneClient</code>.
+          <div class="callout warn"><span class="ico">⚠️</span><div><b>StarterPlayerScripts</b>예요! <b>StarterCharacterScripts</b>가 아니에요. 종류는 꼭 <b>LocalScript</b>!</div></div>
+        </li>
+        <li>더블클릭 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Delete</kbd> → 아래 <b>📋 복사하기</b> → 에디터에서 <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+      </ol>
+      <div class="code-card" id="client">
+  <div class="code-head">
+    <div class="code-title"><span class="dot cli"></span>DangerZoneClient <span class="tag">LocalScript · StarterPlayerScripts</span></div>
+    <div class="code-actions">
+      <button class="toggle-btn" type="button" data-toggle="code-client">펼치기</button>
+      <button class="copy-btn" type="button" data-copy="code-client">📋 복사하기</button>
+    </div>
+  </div>
+  <pre class="code"><code id="code-client"><span class="c">-- ╔══════════════════════════════════════════════════════════════════════╗</span>
+<span class="c">-- ║  위험구역 파밍 &amp; 약탈전 — ② 클라이언트 스크립트 (HUD · 대시 · 공격)     ║</span>
+<span class="c">-- ║  붙여넣는 곳 : Explorer → StarterPlayer → StarterPlayerScripts         ║</span>
+<span class="c">-- ║              → LocalScript 하나 (종류는 꼭 LocalScript!)               ║</span>
+<span class="c">-- ╚══════════════════════════════════════════════════════════════════════╝</span>
+<span class="c">--</span>
+<span class="c">--  [이 스크립트가 하는 일]</span>
+<span class="c">--   • 화면 위에 현재 구역(안전구역 / 위험구역 / 구역 밖), 가방 칸(3 / 10), 보유 코인 표시</span>
+<span class="c">--   • E키 또는 오른쪽 아래 '대시' 버튼 → 대시</span>
+<span class="c">--   • 위험구역에서 검을 들고 클릭(또는 F키 / '공격' 버튼) → 서버에 공격 요청</span>
+<span class="c">--   • 서버가 보내 주는 메시지(정산 완료, 가방 가득 참 등)를 화면에 잠깐 띄움</span>
+<span class="c">--</span>
+<span class="c">--  ※ 서버 스크립트(DangerZoneServer)를 먼저 넣어야 동작합니다.</span>
+<span class="c">--     (서버가 DZ_Attack / DZ_Notify / DZ_Swing 이라는 RemoteEvent 를 자동으로 만들어요)</span>
+
+<span class="k">local</span> Players = game:<span class="f">GetService</span>(<span class="s">"Players"</span>)
+<span class="k">local</span> ReplicatedStorage = game:<span class="f">GetService</span>(<span class="s">"ReplicatedStorage"</span>)
+<span class="k">local</span> TweenService = game:<span class="f">GetService</span>(<span class="s">"TweenService"</span>)
+<span class="k">local</span> UserInputService = game:<span class="f">GetService</span>(<span class="s">"UserInputService"</span>)
+<span class="k">local</span> RunService = game:<span class="f">GetService</span>(<span class="s">"RunService"</span>)
+
+<span class="k">local</span> player = <span class="t">Players.LocalPlayer</span>
+<span class="k">local</span> playerGui = player:<span class="f">WaitForChild</span>(<span class="s">"PlayerGui"</span>)
+
+<span class="c">-- 서버 스크립트가 만들어 주는 RemoteEvent 3개를 기다림</span>
+<span class="k">local</span> AttackRemote = ReplicatedStorage:<span class="f">WaitForChild</span>(<span class="s">"DZ_Attack"</span>, <span class="n">20</span>)
+<span class="k">local</span> NotifyRemote = ReplicatedStorage:<span class="f">WaitForChild</span>(<span class="s">"DZ_Notify"</span>, <span class="n">20</span>)
+<span class="k">local</span> SwingRemote  = ReplicatedStorage:<span class="f">WaitForChild</span>(<span class="s">"DZ_Swing"</span>, <span class="n">20</span>)
+<span class="k">if</span> <span class="k">not</span> (AttackRemote <span class="k">and</span> NotifyRemote <span class="k">and</span> SwingRemote) <span class="k">then</span>
+	<span class="f">warn</span>(<span class="s">"[위험구역] 서버 스크립트(DangerZoneServer)를 먼저 넣어 주세요. RemoteEvent 를 찾지 못했어요."</span>)
+	<span class="k">return</span>
+<span class="k">end</span>
+
+<span class="k">local</span> SWORD_NAME = <span class="s">"약탈용 검"</span>
+
+<span class="c">-- ── 색상 ──</span>
+<span class="k">local</span> COLOR_PANEL   = <span class="t">Color3.fromRGB</span>(<span class="n">18</span>, <span class="n">21</span>, <span class="n">31</span>)
+<span class="k">local</span> COLOR_TEXT    = <span class="t">Color3.fromRGB</span>(<span class="n">240</span>, <span class="n">243</span>, <span class="n">250</span>)
+<span class="k">local</span> COLOR_MUTED   = <span class="t">Color3.fromRGB</span>(<span class="n">150</span>, <span class="n">158</span>, <span class="n">178</span>)
+<span class="k">local</span> COLOR_SAFE    = <span class="t">Color3.fromRGB</span>(<span class="n">70</span>, <span class="n">225</span>, <span class="n">140</span>)
+<span class="k">local</span> COLOR_DANGER  = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">85</span>, <span class="n">85</span>)
+<span class="k">local</span> COLOR_OUTSIDE = <span class="t">Color3.fromRGB</span>(<span class="n">160</span>, <span class="n">168</span>, <span class="n">190</span>)
+<span class="k">local</span> COLOR_GOLD    = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">205</span>, <span class="n">70</span>)
+<span class="k">local</span> COLOR_GOOD    = <span class="t">Color3.fromRGB</span>(<span class="n">95</span>, <span class="n">230</span>, <span class="n">150</span>)
+<span class="k">local</span> COLOR_WARN    = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">190</span>, <span class="n">70</span>)
+<span class="k">local</span> COLOR_BAD     = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">110</span>, <span class="n">110</span>)
+<span class="k">local</span> COLOR_HIT     = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">235</span>, <span class="n">150</span>)
+
+<span class="c">-- 12345 → "12,345"</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">formatNumber</span>(amount)
+	<span class="k">local</span> text = <span class="f">tostring</span>(math.<span class="f">floor</span>(<span class="f">tonumber</span>(amount) <span class="k">or</span> <span class="n">0</span>))
+	<span class="k">local</span> grouped = string.<span class="f">gsub</span>(string.<span class="f">reverse</span>(text), <span class="s">"(%d%d%d)"</span>, <span class="s">"%1,"</span>)
+	<span class="k">return</span> (string.<span class="f">gsub</span>(string.<span class="f">reverse</span>(grouped), <span class="s">"^,"</span>, <span class="s">""</span>))
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🖥 1. HUD 만들기 — ScreenGui 를 코드로 직접 만듭니다 (Ui 편집 필요 없음!)</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> oldGui = playerGui:<span class="f">FindFirstChild</span>(<span class="s">"DangerZoneHUD"</span>)
+<span class="k">if</span> oldGui <span class="k">then</span> oldGui:<span class="f">Destroy</span>() <span class="k">end</span>
+
+<span class="k">local</span> gui = <span class="t">Instance.new</span>(<span class="s">"ScreenGui"</span>)
+gui.Name = <span class="s">"DangerZoneHUD"</span>
+gui.ResetOnSpawn = <span class="k">false</span>
+gui.ZIndexBehavior = <span class="t">Enum.ZIndexBehavior.Sibling</span>
+gui.Parent = playerGui
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">makeTextLabel</span>(parent, text, fontSize, color, font)
+	<span class="k">local</span> label = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
+	label.BackgroundTransparency = <span class="n">1</span>
+	label.Font = font <span class="k">or</span> <span class="t">Enum.Font.GothamBold</span>
+	label.TextSize = fontSize
+	label.TextColor3 = color <span class="k">or</span> COLOR_TEXT
+	label.Text = text
+	label.Parent = parent
+	<span class="k">return</span> label
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">addCorner</span>(parent, radius)
+	<span class="k">local</span> corner = <span class="t">Instance.new</span>(<span class="s">"UICorner"</span>)
+	corner.CornerRadius = radius
+	corner.Parent = parent
+	<span class="k">return</span> corner
+<span class="k">end</span>
+
+<span class="c">-- ── 1-1. 위험구역일 때 화면 가장자리가 빨갛게 빛나는 테두리 ──</span>
+<span class="k">local</span> vignette = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+vignette.Name = <span class="s">"DangerVignette"</span>
+vignette.Size = <span class="t">UDim2.fromScale</span>(<span class="n">1</span>, <span class="n">1</span>)
+vignette.BackgroundTransparency = <span class="n">1</span>
+vignette.BorderSizePixel = <span class="n">0</span>
+vignette.Parent = gui
+
+<span class="k">local</span> vignetteStroke = <span class="t">Instance.new</span>(<span class="s">"UIStroke"</span>)
+vignetteStroke.Thickness = <span class="n">8</span>
+vignetteStroke.Color = COLOR_DANGER
+vignetteStroke.Transparency = <span class="n">1</span>
+vignetteStroke.ApplyStrokeMode = <span class="t">Enum.ApplyStrokeMode.Border</span>
+vignetteStroke.Parent = vignette
+
+<span class="c">-- ── 1-2. 화면 위 가운데: 현재 구역 표시 (안전구역 / 위험구역 / 구역 밖) ──</span>
+<span class="k">local</span> zonePill = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+zonePill.Name = <span class="s">"ZonePill"</span>
+zonePill.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>)
+zonePill.Position = <span class="t">UDim2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">16</span>)
+zonePill.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">230</span>, <span class="n">50</span>)
+zonePill.BackgroundColor3 = COLOR_PANEL
+zonePill.BackgroundTransparency = <span class="n">0.08</span>
+zonePill.BorderSizePixel = <span class="n">0</span>
+zonePill.Parent = gui
+<span class="f">addCorner</span>(zonePill, <span class="t">UDim.new</span>(<span class="n">1</span>, <span class="n">0</span>))
+
+<span class="k">local</span> zonePillStroke = <span class="t">Instance.new</span>(<span class="s">"UIStroke"</span>)
+zonePillStroke.Thickness = <span class="n">2</span>
+zonePillStroke.Color = COLOR_OUTSIDE
+zonePillStroke.Transparency = <span class="n">0.15</span>
+zonePillStroke.Parent = zonePill
+
+<span class="k">local</span> zoneDot = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+zoneDot.Name = <span class="s">"ZoneDot"</span>
+zoneDot.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">0</span>, <span class="n">0.5</span>)
+zoneDot.Position = <span class="t">UDim2.new</span>(<span class="n">0</span>, <span class="n">20</span>, <span class="n">0.5</span>, <span class="n">0</span>)
+zoneDot.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">16</span>)
+zoneDot.BackgroundColor3 = COLOR_OUTSIDE
+zoneDot.BorderSizePixel = <span class="n">0</span>
+zoneDot.Parent = zonePill
+<span class="f">addCorner</span>(zoneDot, <span class="t">UDim.new</span>(<span class="n">1</span>, <span class="n">0</span>))
+
+<span class="k">local</span> zoneLabel = <span class="f">makeTextLabel</span>(zonePill, <span class="s">"확인 중..."</span>, <span class="n">22</span>, COLOR_TEXT)
+zoneLabel.Name = <span class="s">"ZoneLabel"</span>
+zoneLabel.Position = <span class="t">UDim2.new</span>(<span class="n">0</span>, <span class="n">46</span>, <span class="n">0</span>, <span class="n">0</span>)
+zoneLabel.Size = <span class="t">UDim2.new</span>(<span class="n">1</span>, -<span class="n">58</span>, <span class="n">1</span>, <span class="n">0</span>)
+zoneLabel.TextXAlignment = <span class="t">Enum.TextXAlignment.Left</span>
+
+<span class="c">-- ── 1-3. 왼쪽 위: 보유 코인 ──</span>
+<span class="k">local</span> cashPanel = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+cashPanel.Name = <span class="s">"CashPanel"</span>
+cashPanel.Position = <span class="t">UDim2.new</span>(<span class="n">0</span>, <span class="n">18</span>, <span class="n">0</span>, <span class="n">16</span>)
+cashPanel.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">196</span>, <span class="n">80</span>)
+cashPanel.BackgroundColor3 = COLOR_PANEL
+cashPanel.BackgroundTransparency = <span class="n">0.08</span>
+cashPanel.BorderSizePixel = <span class="n">0</span>
+cashPanel.Parent = gui
+<span class="f">addCorner</span>(cashPanel, <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">14</span>))
+
+<span class="k">local</span> cashStroke = <span class="t">Instance.new</span>(<span class="s">"UIStroke"</span>)
+cashStroke.Color = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>)
+cashStroke.Transparency = <span class="n">0.85</span>
+cashStroke.Thickness = <span class="n">1</span>
+cashStroke.Parent = cashPanel
+
+<span class="k">local</span> cashTitle = <span class="f">makeTextLabel</span>(cashPanel, <span class="s">"보유 코인"</span>, <span class="n">13</span>, COLOR_MUTED)
+cashTitle.Position = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">10</span>)
+cashTitle.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">164</span>, <span class="n">18</span>)
+cashTitle.TextXAlignment = <span class="t">Enum.TextXAlignment.Left</span>
+
+<span class="k">local</span> cashValue = <span class="f">makeTextLabel</span>(cashPanel, <span class="s">"0"</span>, <span class="n">30</span>, COLOR_GOLD)
+cashValue.Name = <span class="s">"CashValue"</span>
+cashValue.Position = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">30</span>)
+cashValue.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">164</span>, <span class="n">40</span>)
+cashValue.TextXAlignment = <span class="t">Enum.TextXAlignment.Left</span>
+
+<span class="c">-- ── 1-4. 오른쪽 위: 가방 (미정산 전리품) ──</span>
+<span class="k">local</span> bagPanel = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+bagPanel.Name = <span class="s">"BagPanel"</span>
+bagPanel.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">1</span>, <span class="n">0</span>)
+bagPanel.Position = <span class="t">UDim2.new</span>(<span class="n">1</span>, -<span class="n">18</span>, <span class="n">0</span>, <span class="n">16</span>)
+bagPanel.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">238</span>, <span class="n">96</span>)
+bagPanel.BackgroundColor3 = COLOR_PANEL
+bagPanel.BackgroundTransparency = <span class="n">0.08</span>
+bagPanel.BorderSizePixel = <span class="n">0</span>
+bagPanel.Parent = gui
+<span class="f">addCorner</span>(bagPanel, <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">14</span>))
+
+<span class="k">local</span> bagStroke = <span class="t">Instance.new</span>(<span class="s">"UIStroke"</span>)
+bagStroke.Color = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>)
+bagStroke.Transparency = <span class="n">0.85</span>
+bagStroke.Thickness = <span class="n">1</span>
+bagStroke.Parent = bagPanel
+
+<span class="k">local</span> bagTitle = <span class="f">makeTextLabel</span>(bagPanel, <span class="s">"가방 (미정산 전리품)"</span>, <span class="n">13</span>, COLOR_MUTED)
+bagTitle.Position = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">10</span>)
+bagTitle.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">206</span>, <span class="n">18</span>)
+bagTitle.TextXAlignment = <span class="t">Enum.TextXAlignment.Right</span>
+
+<span class="k">local</span> bagValue = <span class="f">makeTextLabel</span>(bagPanel, <span class="s">"0 / 10"</span>, <span class="n">26</span>, COLOR_TEXT)
+bagValue.Name = <span class="s">"BagValue"</span>
+bagValue.Position = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">28</span>)
+bagValue.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">206</span>, <span class="n">32</span>)
+bagValue.TextXAlignment = <span class="t">Enum.TextXAlignment.Right</span>
+
+<span class="k">local</span> bagWorth = <span class="f">makeTextLabel</span>(bagPanel, <span class="s">"정산 예상: 0 코인"</span>, <span class="n">13</span>, COLOR_MUTED, <span class="t">Enum.Font.Gotham</span>)
+bagWorth.Name = <span class="s">"BagWorth"</span>
+bagWorth.Position = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">60</span>)
+bagWorth.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">206</span>, <span class="n">18</span>)
+bagWorth.TextXAlignment = <span class="t">Enum.TextXAlignment.Right</span>
+
+<span class="k">local</span> bagBarBg = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+bagBarBg.Name = <span class="s">"BagBarBg"</span>
+bagBarBg.Position = <span class="t">UDim2.fromOffset</span>(<span class="n">16</span>, <span class="n">82</span>)
+bagBarBg.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">206</span>, <span class="n">8</span>)
+bagBarBg.BackgroundColor3 = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>)
+bagBarBg.BackgroundTransparency = <span class="n">0.85</span>
+bagBarBg.BorderSizePixel = <span class="n">0</span>
+bagBarBg.Parent = bagPanel
+<span class="f">addCorner</span>(bagBarBg, <span class="t">UDim.new</span>(<span class="n">1</span>, <span class="n">0</span>))
+
+<span class="k">local</span> bagBarFill = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+bagBarFill.Name = <span class="s">"BagBarFill"</span>
+bagBarFill.Size = <span class="t">UDim2.new</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>)
+bagBarFill.BackgroundColor3 = COLOR_GOLD
+bagBarFill.BorderSizePixel = <span class="n">0</span>
+bagBarFill.Parent = bagBarBg
+<span class="f">addCorner</span>(bagBarFill, <span class="t">UDim.new</span>(<span class="n">1</span>, <span class="n">0</span>))
+
+<span class="c">-- ── 1-5. 가운데 위: 서버가 보내는 메시지(토스트)가 잠깐 뜨는 곳 ──</span>
+<span class="k">local</span> toastContainer = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+toastContainer.Name = <span class="s">"Toasts"</span>
+toastContainer.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>)
+toastContainer.Position = <span class="t">UDim2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">76</span>)
+toastContainer.Size = <span class="t">UDim2.new</span>(<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)
+toastContainer.AutomaticSize = <span class="t">Enum.AutomaticSize.Y</span>
+toastContainer.BackgroundTransparency = <span class="n">1</span>
+toastContainer.Parent = gui
+
+<span class="k">local</span> toastLayout = <span class="t">Instance.new</span>(<span class="s">"UIListLayout"</span>)
+toastLayout.FillDirection = <span class="t">Enum.FillDirection.Vertical</span>
+toastLayout.HorizontalAlignment = <span class="t">Enum.HorizontalAlignment.Center</span>
+toastLayout.VerticalAlignment = <span class="t">Enum.VerticalAlignment.Top</span>
+toastLayout.Padding = <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">6</span>)
+toastLayout.SortOrder = <span class="t">Enum.SortOrder.LayoutOrder</span>
+toastLayout.Parent = toastContainer
+
+<span class="c">-- ── 1-6. 화면 가운데: 구역에 들어갈 때 크게 뜨는 배너 ──</span>
+<span class="k">local</span> banner = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
+banner.Name = <span class="s">"ZoneBanner"</span>
+banner.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">0.5</span>, <span class="n">0.5</span>)
+banner.Position = <span class="t">UDim2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>, <span class="n">0.3</span>, <span class="n">0</span>)
+banner.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">700</span>, <span class="n">64</span>)
+banner.BackgroundTransparency = <span class="n">1</span>
+banner.Font = <span class="t">Enum.Font.GothamBold</span>
+banner.TextSize = <span class="n">36</span>
+banner.TextColor3 = COLOR_TEXT
+banner.TextStrokeColor3 = <span class="t">Color3.fromRGB</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)
+banner.TextStrokeTransparency = <span class="n">0.4</span>
+banner.TextTransparency = <span class="n">1</span>
+banner.Text = <span class="s">""</span>
+banner.Parent = gui
+
+<span class="c">-- ── 1-7. 오른쪽 아래: 공격 / 대시 버튼 ──</span>
+<span class="k">local</span> buttonArea = <span class="t">Instance.new</span>(<span class="s">"Frame"</span>)
+buttonArea.Name = <span class="s">"Buttons"</span>
+buttonArea.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">1</span>, <span class="n">1</span>)
+buttonArea.Position = <span class="t">UDim2.new</span>(<span class="n">1</span>, -<span class="n">20</span>, <span class="n">1</span>, -<span class="n">20</span>)
+buttonArea.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">240</span>, <span class="n">114</span>)
+buttonArea.BackgroundTransparency = <span class="n">1</span>
+buttonArea.Parent = gui
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">makeCircleButton</span>(name, positionX, backgroundColor, borderColor, mainText, hintText)
+	<span class="k">local</span> button = <span class="t">Instance.new</span>(<span class="s">"TextButton"</span>)
+	button.Name = name
+	button.Position = <span class="t">UDim2.fromOffset</span>(positionX, <span class="n">0</span>)
+	button.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">114</span>, <span class="n">114</span>)
+	button.BackgroundColor3 = backgroundColor
+	button.BackgroundTransparency = <span class="n">0.15</span>
+	button.BorderSizePixel = <span class="n">0</span>
+	button.AutoButtonColor = <span class="k">true</span>
+	button.Font = <span class="t">Enum.Font.GothamBold</span>
+	button.TextSize = <span class="n">22</span>
+	button.TextColor3 = COLOR_TEXT
+	button.Text = mainText
+	button.Parent = buttonArea
+	<span class="f">addCorner</span>(button, <span class="t">UDim.new</span>(<span class="n">1</span>, <span class="n">0</span>))
+
+	<span class="k">local</span> stroke = <span class="t">Instance.new</span>(<span class="s">"UIStroke"</span>)
+	stroke.Color = borderColor
+	stroke.Transparency = <span class="n">0.25</span>
+	stroke.Thickness = <span class="n">2.5</span>
+	stroke.Parent = button
+
+	<span class="k">local</span> hint = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
+	hint.Name = <span class="s">"Hint"</span>
+	hint.BackgroundTransparency = <span class="n">1</span>
+	hint.AnchorPoint = <span class="t">Vector2.new</span>(<span class="n">0.5</span>, <span class="n">1</span>)
+	hint.Position = <span class="t">UDim2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>, <span class="n">1</span>, -<span class="n">18</span>)
+	hint.Size = <span class="t">UDim2.fromOffset</span>(<span class="n">110</span>, <span class="n">18</span>)
+	hint.Font = <span class="t">Enum.Font.Gotham</span>
+	hint.TextSize = <span class="n">13</span>
+	hint.TextColor3 = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>)
+	hint.TextTransparency = <span class="n">0.25</span>
+	hint.Text = hintText
+	hint.Parent = button
+
+	<span class="k">return</span> button
+<span class="k">end</span>
+
+<span class="k">local</span> attackBtn = <span class="f">makeCircleButton</span>(<span class="s">"AttackButton"</span>, <span class="n">0</span>, <span class="t">Color3.fromRGB</span>(<span class="n">150</span>, <span class="n">55</span>, <span class="n">55</span>), <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">120</span>, <span class="n">120</span>), <span class="s">"공격"</span>, <span class="s">"클릭 · F"</span>)
+<span class="k">local</span> dashBtn = <span class="f">makeCircleButton</span>(<span class="s">"DashButton"</span>, <span class="n">126</span>, <span class="t">Color3.fromRGB</span>(<span class="n">50</span>, <span class="n">95</span>, <span class="n">150</span>), <span class="t">Color3.fromRGB</span>(<span class="n">120</span>, <span class="n">190</span>, <span class="n">255</span>), <span class="s">"대시"</span>, <span class="s">"E 키"</span>)
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 💬 2. 토스트 / 배너 보여 주기</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> toastOrder = <span class="n">0</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">showToast</span>(message, kind)
+	toastOrder = toastOrder + <span class="n">1</span>
+
+	<span class="k">local</span> textColor = COLOR_TEXT
+	<span class="k">if</span> kind == <span class="s">"good"</span> <span class="k">then</span>
+		textColor = COLOR_GOOD
+	<span class="k">elseif</span> kind == <span class="s">"warn"</span> <span class="k">then</span>
+		textColor = COLOR_WARN
+	<span class="k">elseif</span> kind == <span class="s">"bad"</span> <span class="k">then</span>
+		textColor = COLOR_BAD
+	<span class="k">elseif</span> kind == <span class="s">"hit"</span> <span class="k">then</span>
+		textColor = COLOR_HIT
+	<span class="k">end</span>
+
+	<span class="c">-- 토스트가 너무 많이 쌓이면 오래된 것부터 정리 (최대 4개)</span>
+	<span class="k">local</span> existing = {}
+	<span class="k">for</span> _, child <span class="k">in</span> <span class="f">ipairs</span>(toastContainer:<span class="f">GetChildren</span>()) <span class="k">do</span>
+		<span class="k">if</span> child:<span class="f">IsA</span>(<span class="s">"TextLabel"</span>) <span class="k">then</span>
+			table.<span class="f">insert</span>(existing, child)
+		<span class="k">end</span>
+	<span class="k">end</span>
+	<span class="k">while</span> #existing &gt;= <span class="n">4</span> <span class="k">do</span>
+		<span class="k">local</span> oldest = table.<span class="f">remove</span>(existing, <span class="n">1</span>)
+		<span class="k">if</span> oldest <span class="k">then</span> oldest:<span class="f">Destroy</span>() <span class="k">end</span>
+	<span class="k">end</span>
+
+	<span class="k">local</span> toast = <span class="t">Instance.new</span>(<span class="s">"TextLabel"</span>)
+	toast.Name = <span class="s">"Toast"</span>
+	toast.LayoutOrder = toastOrder
+	toast.Size = <span class="t">UDim2.new</span>(<span class="n">0</span>, <span class="n">460</span>, <span class="n">0</span>, <span class="n">0</span>)
+	toast.AutomaticSize = <span class="t">Enum.AutomaticSize.Y</span>
+	toast.BackgroundColor3 = COLOR_PANEL
+	toast.BackgroundTransparency = <span class="n">0.12</span>
+	toast.BorderSizePixel = <span class="n">0</span>
+	toast.Font = <span class="t">Enum.Font.GothamBold</span>
+	toast.TextSize = <span class="n">17</span>
+	toast.TextColor3 = textColor
+	toast.TextWrapped = <span class="k">true</span>
+	toast.Text = message
+	toast.Parent = toastContainer
+	<span class="f">addCorner</span>(toast, <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">12</span>))
+
+	<span class="k">local</span> padding = <span class="t">Instance.new</span>(<span class="s">"UIPadding"</span>)
+	padding.PaddingTop = <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">9</span>)
+	padding.PaddingBottom = <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">9</span>)
+	padding.PaddingLeft = <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">14</span>)
+	padding.PaddingRight = <span class="t">UDim.new</span>(<span class="n">0</span>, <span class="n">14</span>)
+	padding.Parent = toast
+
+	<span class="c">-- 3초 뒤 스르륵 사라지기</span>
+	task.<span class="f">delay</span>(<span class="n">3</span>, <span class="k">function</span>()
+		<span class="k">if</span> <span class="k">not</span> toast.Parent <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+		TweenService:<span class="f">Create</span>(toast, <span class="t">TweenInfo.new</span>(<span class="n">0.5</span>), { BackgroundTransparency = <span class="n">1</span>, TextTransparency = <span class="n">1</span> }):<span class="f">Play</span>()
+		task.<span class="f">wait</span>(<span class="n">0.55</span>)
+		<span class="k">if</span> toast.Parent <span class="k">then</span>
+			toast:<span class="f">Destroy</span>()
+		<span class="k">end</span>
+	<span class="k">end</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> bannerToken = <span class="n">0</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">showBanner</span>(text, color)
+	bannerToken = bannerToken + <span class="n">1</span>
+	<span class="k">local</span> token = bannerToken
+
+	banner.Text = text
+	banner.TextColor3 = color
+	banner.TextTransparency = <span class="n">0</span>
+	banner.Position = <span class="t">UDim2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>, <span class="n">0.32</span>, <span class="n">0</span>)
+	TweenService:<span class="f">Create</span>(banner, <span class="t">TweenInfo.new</span>(<span class="n">0.25</span>), { Position = <span class="t">UDim2.new</span>(<span class="n">0.5</span>, <span class="n">0</span>, <span class="n">0.3</span>, <span class="n">0</span>) }):<span class="f">Play</span>()
+
+	task.<span class="f">delay</span>(<span class="n">1.6</span>, <span class="k">function</span>()
+		<span class="k">if</span> token ~= bannerToken <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+		<span class="k">local</span> fade = TweenService:<span class="f">Create</span>(banner, <span class="t">TweenInfo.new</span>(<span class="n">0.4</span>), { TextTransparency = <span class="n">1</span> })
+		fade:<span class="f">Play</span>()
+		fade.Completed:<span class="f">Connect</span>(<span class="k">function</span>()
+			<span class="k">if</span> token == bannerToken <span class="k">then</span>
+				banner.Text = <span class="s">""</span>
+			<span class="k">end</span>
+		<span class="k">end</span>)
+	<span class="k">end</span>)
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 🔄 3. HUD 내용 갱신 (서버가 올려 준 Attribute 를 읽어서 표시)</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> lastZone = <span class="k">nil</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">updateZoneUI</span>(showChangeBanner)
+	<span class="k">local</span> zone = player:<span class="f">GetAttribute</span>(<span class="s">"Zone"</span>) <span class="k">or</span> <span class="s">"outside"</span>
+
+	<span class="k">local</span> zoneText = <span class="s">"구역 밖"</span>
+	<span class="k">local</span> zoneColor = COLOR_OUTSIDE
+	<span class="k">if</span> zone == <span class="s">"safe"</span> <span class="k">then</span>
+		zoneText = <span class="s">"안전구역"</span>
+		zoneColor = COLOR_SAFE
+	<span class="k">elseif</span> zone == <span class="s">"danger"</span> <span class="k">then</span>
+		zoneText = <span class="s">"위험구역"</span>
+		zoneColor = COLOR_DANGER
+	<span class="k">end</span>
+
+	zoneLabel.Text = zoneText
+	zoneDot.BackgroundColor3 = zoneColor
+	zonePillStroke.Color = zoneColor
+
+	<span class="k">if</span> zone == <span class="s">"danger"</span> <span class="k">then</span>
+		TweenService:<span class="f">Create</span>(vignetteStroke, <span class="t">TweenInfo.new</span>(<span class="n">0.3</span>), { Transparency = <span class="n">0.35</span> }):<span class="f">Play</span>()
+	<span class="k">else</span>
+		TweenService:<span class="f">Create</span>(vignetteStroke, <span class="t">TweenInfo.new</span>(<span class="n">0.3</span>), { Transparency = <span class="n">1</span> }):<span class="f">Play</span>()
+	<span class="k">end</span>
+
+	<span class="k">if</span> showChangeBanner <span class="k">and</span> lastZone <span class="k">and</span> lastZone ~= zone <span class="k">then</span>
+		<span class="k">if</span> zone == <span class="s">"danger"</span> <span class="k">then</span>
+			<span class="f">showBanner</span>(<span class="s">"위험구역 진입! PvP 켜짐"</span>, COLOR_DANGER)
+		<span class="k">elseif</span> zone == <span class="s">"safe"</span> <span class="k">and</span> lastZone == <span class="s">"danger"</span> <span class="k">then</span>
+			<span class="f">showBanner</span>(<span class="s">"안전구역 도착 — 자동 정산!"</span>, COLOR_SAFE)
+		<span class="k">end</span>
+	<span class="k">end</span>
+
+	lastZone = zone
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">updateBagUI</span>()
+	<span class="k">local</span> count = player:<span class="f">GetAttribute</span>(<span class="s">"BagCount"</span>) <span class="k">or</span> <span class="n">0</span>
+	<span class="k">local</span> capacity = math.<span class="f">max</span>(player:<span class="f">GetAttribute</span>(<span class="s">"BagMax"</span>) <span class="k">or</span> <span class="n">10</span>, <span class="n">1</span>)
+	<span class="k">local</span> worth = player:<span class="f">GetAttribute</span>(<span class="s">"BagValue"</span>) <span class="k">or</span> <span class="n">0</span>
+	<span class="k">local</span> isFull = count &gt;= capacity
+
+	bagValue.Text = <span class="f">tostring</span>(count) .. <span class="s">" / "</span> .. <span class="f">tostring</span>(capacity)
+	bagValue.TextColor3 = isFull <span class="k">and</span> COLOR_DANGER <span class="k">or</span> COLOR_TEXT
+	bagWorth.Text = <span class="s">"정산 예상: "</span> .. <span class="f">formatNumber</span>(worth) .. <span class="s">" 코인"</span>
+	bagBarFill.Size = <span class="t">UDim2.new</span>(math.<span class="f">clamp</span>(count / capacity, <span class="n">0</span>, <span class="n">1</span>), <span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>)
+	bagBarFill.BackgroundColor3 = isFull <span class="k">and</span> COLOR_DANGER <span class="k">or</span> COLOR_GOLD
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">updateCashUI</span>()
+	cashValue.Text = <span class="f">formatNumber</span>(player:<span class="f">GetAttribute</span>(<span class="s">"Cash"</span>) <span class="k">or</span> <span class="n">0</span>)
+<span class="k">end</span>
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- ⚔️ 4. 공격 / 대시</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="k">local</span> lastAttackRequest = -<span class="n">999</span>
+<span class="k">local</span> lastDash = -<span class="n">999</span>
+
+<span class="c">-- 공격할 때 눈앞에 잠깐 번쩍이는 칼자국 효과 (내 화면에만 보임)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">playSlashEffect</span>()
+	<span class="k">local</span> character = player.Character
+	<span class="k">local</span> root = character <span class="k">and</span> character:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+	<span class="k">if</span> <span class="k">not</span> root <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="k">local</span> slash = <span class="t">Instance.new</span>(<span class="s">"Part"</span>)
+	slash.Name = <span class="s">"DZ_SlashEffect"</span>
+	slash.Anchored = <span class="k">true</span>
+	slash.CanCollide = <span class="k">false</span>
+	slash.CanTouch = <span class="k">false</span>
+	slash.CanQuery = <span class="k">false</span>
+	slash.CastShadow = <span class="k">false</span>
+	slash.Material = <span class="t">Enum.Material.Neon</span>
+	slash.Color = <span class="t">Color3.fromRGB</span>(<span class="n">255</span>, <span class="n">240</span>, <span class="n">180</span>)
+	slash.Transparency = <span class="n">0.25</span>
+	slash.Size = <span class="t">Vector3.new</span>(<span class="n">5.5</span>, <span class="n">0.4</span>, <span class="n">1.2</span>)
+	slash.CFrame = root.CFrame * <span class="t">CFrame.new</span>(<span class="n">0</span>, <span class="n">0.3</span>, -<span class="n">3.2</span>) * <span class="t">CFrame.Angles</span>(<span class="n">0</span>, <span class="n">0</span>, math.<span class="f">rad</span>(<span class="n">25</span>))
+	slash.Parent = workspace
+
+	<span class="k">local</span> tween = TweenService:<span class="f">Create</span>(slash, <span class="t">TweenInfo.new</span>(<span class="n">0.16</span>), { Transparency = <span class="n">1</span>, Size = <span class="t">Vector3.new</span>(<span class="n">6.5</span>, <span class="n">0.1</span>, <span class="n">1.6</span>) })
+	tween:<span class="f">Play</span>()
+	tween.Completed:<span class="f">Connect</span>(<span class="k">function</span>()
+		slash:<span class="f">Destroy</span>()
+	<span class="k">end</span>)
+	task.<span class="f">delay</span>(<span class="n">0.5</span>, <span class="k">function</span>()
+		<span class="k">if</span> slash.Parent <span class="k">then</span> slash:<span class="f">Destroy</span>() <span class="k">end</span>
+	<span class="k">end</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">requestAttack</span>()
+	<span class="k">local</span> cooldown = player:<span class="f">GetAttribute</span>(<span class="s">"AttackCooldown"</span>) <span class="k">or</span> <span class="n">0.6</span>
+	<span class="k">local</span> now = os.<span class="f">clock</span>()
+	<span class="k">if</span> now - lastAttackRequest &lt; cooldown <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	lastAttackRequest = now
+	AttackRemote:<span class="f">FireServer</span>()
+	<span class="f">playSlashEffect</span>()
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">tryDash</span>()
+	<span class="k">local</span> character = player.Character
+	<span class="k">if</span> <span class="k">not</span> character <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	<span class="k">local</span> humanoid = character:<span class="f">FindFirstChildOfClass</span>(<span class="s">"Humanoid"</span>)
+	<span class="k">local</span> root = character:<span class="f">FindFirstChild</span>(<span class="s">"HumanoidRootPart"</span>)
+	<span class="k">if</span> <span class="k">not</span> humanoid <span class="k">or</span> <span class="k">not</span> root <span class="k">or</span> humanoid.Health &lt;= <span class="n">0</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+
+	<span class="k">local</span> cooldown = player:<span class="f">GetAttribute</span>(<span class="s">"DashCooldown"</span>) <span class="k">or</span> <span class="n">2.5</span>
+	<span class="k">local</span> now = os.<span class="f">clock</span>()
+	<span class="k">if</span> now - lastDash &lt; cooldown <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	lastDash = now
+
+	<span class="c">-- 지금 걷고 있는 방향으로 대시 (가만히 있으면 카메라가 보는 방향으로)</span>
+	<span class="k">local</span> direction = humanoid.MoveDirection
+	<span class="k">if</span> direction.Magnitude &lt; <span class="n">0.05</span> <span class="k">then</span>
+		<span class="k">local</span> camera = workspace.CurrentCamera
+		<span class="k">if</span> camera <span class="k">then</span>
+			direction = camera.<span class="t">CFrame.LookVector</span>
+		<span class="k">end</span>
+	<span class="k">end</span>
+	direction = <span class="t">Vector3.new</span>(direction.X, <span class="n">0</span>, direction.Z)
+	<span class="k">if</span> direction.Magnitude &lt; <span class="n">0.05</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	direction = direction.Unit
+
+	<span class="k">local</span> dashSpeed = <span class="n">95</span>
+	<span class="k">local</span> velocity = root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity = <span class="t">Vector3.new</span>(direction.X * dashSpeed, math.<span class="f">max</span>(velocity.Y, <span class="n">0</span>), direction.Z * dashSpeed)
+<span class="k">end</span>
+
+<span class="c">-- 키보드 : E = 대시, F = 공격</span>
+<span class="t">UserInputService.InputBegan</span>:<span class="f">Connect</span>(<span class="k">function</span>(input, gameProcessed)
+	<span class="k">if</span> gameProcessed <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	<span class="k">if</span> input.KeyCode == <span class="t">Enum.KeyCode.E</span> <span class="k">then</span>
+		<span class="f">tryDash</span>()
+	<span class="k">elseif</span> input.KeyCode == <span class="t">Enum.KeyCode.F</span> <span class="k">then</span>
+		<span class="f">requestAttack</span>()
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- 화면 버튼 : 대시 / 공격</span>
+dashBtn.Activated:<span class="f">Connect</span>(tryDash)
+attackBtn.Activated:<span class="f">Connect</span>(requestAttack)
+
+<span class="c">-- 검을 들고 클릭하면 Tool.Activated 가 울림 → 공격!</span>
+<span class="k">local</span> boundTools = {}
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">hookTool</span>(child)
+	<span class="k">if</span> child:<span class="f">IsA</span>(<span class="s">"Tool"</span>) <span class="k">and</span> child.Name == SWORD_NAME <span class="k">and</span> <span class="k">not</span> boundTools[child] <span class="k">then</span>
+		boundTools[child] = <span class="k">true</span>
+		child.Activated:<span class="f">Connect</span>(requestAttack)
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> <span class="f">hookToolContainer</span>(container)
+	<span class="k">if</span> <span class="k">not</span> container <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+	container.ChildAdded:<span class="f">Connect</span>(<span class="k">function</span>(child)
+		<span class="f">hookTool</span>(child)
+	<span class="k">end</span>)
+	<span class="k">for</span> _, child <span class="k">in</span> <span class="f">ipairs</span>(container:<span class="f">GetChildren</span>()) <span class="k">do</span>
+		<span class="f">hookTool</span>(child)
+	<span class="k">end</span>
+<span class="k">end</span>
+
+<span class="f">hookToolContainer</span>(player:<span class="f">WaitForChild</span>(<span class="s">"Backpack"</span>, <span class="n">10</span>))
+player.CharacterAdded:<span class="f">Connect</span>(<span class="k">function</span>(character)
+	<span class="f">hookToolContainer</span>(character)
+<span class="k">end</span>)
+<span class="k">if</span> player.Character <span class="k">then</span>
+	<span class="f">hookToolContainer</span>(player.Character)
+<span class="k">end</span>
+
+<span class="c">-- 버튼 위에 남은 대시 쿨다운 표시 (매 프레임 갱신)</span>
+<span class="t">RunService.RenderStepped</span>:<span class="f">Connect</span>(<span class="k">function</span>()
+	<span class="k">local</span> now = os.<span class="f">clock</span>()
+
+	<span class="k">local</span> dashCooldown = player:<span class="f">GetAttribute</span>(<span class="s">"DashCooldown"</span>) <span class="k">or</span> <span class="n">2.5</span>
+	<span class="k">local</span> dashRemaining = lastDash + dashCooldown - now
+	<span class="k">if</span> dashRemaining &gt; <span class="n">0</span> <span class="k">then</span>
+		dashBtn.Text = string.<span class="f">format</span>(<span class="s">"%.1f초"</span>, dashRemaining)
+		dashBtn.BackgroundTransparency = <span class="n">0.45</span>
+	<span class="k">else</span>
+		dashBtn.Text = <span class="s">"대시"</span>
+		dashBtn.BackgroundTransparency = <span class="n">0.15</span>
+	<span class="k">end</span>
+
+	<span class="k">local</span> attackCooldown = player:<span class="f">GetAttribute</span>(<span class="s">"AttackCooldown"</span>) <span class="k">or</span> <span class="n">0.6</span>
+	<span class="k">local</span> attackRemaining = lastAttackRequest + attackCooldown - now
+	<span class="k">if</span> attackRemaining &gt; <span class="n">0</span> <span class="k">then</span>
+		attackBtn.BackgroundTransparency = <span class="n">0.45</span>
+	<span class="k">else</span>
+		attackBtn.BackgroundTransparency = <span class="n">0.15</span>
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="c">-- 📡 5. 서버가 보내는 신호 받기 + Attribute 변화 감지</span>
+<span class="c">-- ══════════════════════════════════════════════════════════════════════</span>
+<span class="t">NotifyRemote.OnClientEvent</span>:<span class="f">Connect</span>(<span class="k">function</span>(message, kind)
+	<span class="f">showToast</span>(<span class="f">tostring</span>(message), kind)
+<span class="k">end</span>)
+
+<span class="t">SwingRemote.OnClientEvent</span>:<span class="f">Connect</span>(<span class="k">function</span>(hitName, damage)
+	<span class="k">if</span> hitName <span class="k">then</span>
+		<span class="f">showToast</span>(<span class="s">"명중! "</span> .. <span class="f">tostring</span>(hitName) .. <span class="s">" 에게 "</span> .. <span class="f">tostring</span>(damage <span class="k">or</span> <span class="n">0</span>) .. <span class="s">" 대미지"</span>, <span class="s">"hit"</span>)
+	<span class="k">end</span>
+<span class="k">end</span>)
+
+player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"Zone"</span>):<span class="f">Connect</span>(<span class="k">function</span>()
+	<span class="f">updateZoneUI</span>(<span class="k">true</span>)
+<span class="k">end</span>)
+player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"BagCount"</span>):<span class="f">Connect</span>(updateBagUI)
+player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"BagMax"</span>):<span class="f">Connect</span>(updateBagUI)
+player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"BagValue"</span>):<span class="f">Connect</span>(updateBagUI)
+player:<span class="f">GetAttributeChangedSignal</span>(<span class="s">"Cash"</span>):<span class="f">Connect</span>(updateCashUI)
+
+<span class="c">-- 첫 화면 그리기</span>
+<span class="f">updateZoneUI</span>(<span class="k">false</span>)
+<span class="f">updateBagUI</span>()
+<span class="f">updateCashUI</span>()
+<span class="f">showToast</span>(<span class="s">"안전구역(초록 바닥)에서 시작! 빨간 위험구역에 들어가면 PvP 가 켜져요."</span>, <span class="s">"info"</span>)
+</code></pre>
+  <div class="code-foot">클라이언트 스크립트 · 609줄 · 복사 버튼을 누르면 코드 <b>전체</b>가 복사돼요 (길어서 화면엔 일부만 보여요)</div>
+</div>
+      <div class="callout tip"><span class="ico">💡</span><div>이 스크립트가 화면(HUD)을 <b>코드로 직접</b> 만들어요. 디자인을 직접 끌어다 놓을 필요 없어요. 서버 스크립트(<code>DangerZoneServer</code>)를 먼저 넣어야 동작해요.</div></div>
+    </div>
+  </article>
+
+  <article class="step" id="step7">
+    <div class="step-head">
+      <input type="checkbox" data-check="step7" id="check-step7" aria-label="7단계 완료">
+      <span class="step-num">7</span>
+      <h2>(선택) 저장 기능 켜기 — DataStore</h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>상단 <b>Home</b> 탭 → <b>Game Settings</b> (또는 <b>File → Game Settings</b>) → 왼쪽 <b>Security</b> → <b>Enable Studio Access to API Services</b> 토글 <b>ON</b> → <b>Save</b>.</li>
+        <li>한 번도 게시하지 않은 새 게임이면 <b>File → Publish to Roblox</b>로 한 번 게시해 두세요. (이름 예: <code>위험구역 파밍 &amp; 약탈전</code>)</li>
+      </ol>
+      <div class="callout tip"><span class="ico">💾</span><div>이 단계를 건너뛰어도 게임은 그대로 잘 돌아가요! 대신 <b>"저장 기능(DataStore)이 꺼져 있어…"</b> 안내가 뜨고, 껐다 켜면 보유 코인이 0부터 다시 시작해요. 나중에 해도 OK.</div></div>
+    </div>
+  </article>
+
+  <article class="step" id="step8">
+    <div class="step-head">
+      <input type="checkbox" data-check="step8" id="check-step8" aria-label="8단계 완료">
+      <span class="step-num">8</span>
+      <h2>▶ 플레이해서 확인하기</h2>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li>스튜디오 위쪽 <b>▶ Play</b> 버튼 (또는 <kbd>F5</kbd>) → 플레이 창이 열려요.</li>
+        <li>이 순서대로 확인해 보세요:
+          <ol>
+            <li>시작 위치가 <b>초록 SafeZone 한가운데</b>이고, HUD 위쪽에 초록 점 + <b>안전구역</b>이 보여요.</li>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>로 빨간 판(DangerZone) 쪽으로 걸어가기 → HUD가 빨간 점 <b>위험구역</b>, 화면 가장자리 빨강, 손에 <b>약탈용 검</b>, "위험구역 진입!" 배너.</li>
+            <li>반짝이는 전리품에 다가가기 → 오른쪽 위 <code>가방 1 / 10</code>, <code>정산 예상</code> 올라감.</li>
+            <li>가방이 꽉 차면 "가방이 가득 찼어요!" 안내 → 초록 판으로 걸어 돌아오기 → <b>정산 완료! +코인</b> + 왼쪽 위 <b>보유 코인</b> 증가.</li>
+            <li>위험구역에서 <kbd>E</kbd> 대시 → 순간이동하듯 확 빠져요(버튼에 쿨다운 표시).</li>
+          </ol>
+        </li>
+        <li><b>2인 PvP 테스트</b>: 상단 <b>Test</b> 탭 → <b>Clients and Servers</b> → <b>Players</b>를 <code>2</code>로 바꾸고 <b>Start</b>. 창 두 개가 뜨면 둘 다 빨간 판으로 들어가 서로 클릭(또는 <kbd>F</kbd>) → 맞은 쪽 체력이 깎이고, 쓰러지면 가방이 바닥에 떨어져요.</li>
+        <li>확인 끝났으면 ■ <b>Stop</b>. 작업한 내용은 <kbd>Ctrl</kbd>+<kbd>S</kbd>로 저장!</li>
+      </ol>
+      <div class="callout ok"><span class="ico">🎉</span><div>위 <b>1 · 2 · 3 · 4번만</b> 확인되면 1단계 성공이에요. 2인 테스트는 Studio 설정이 조금 걸릴 수 있으니, 안 되면 1인 테스트만 먼저 성공시켜 두세요!</div></div>
+    </div>
+  </article>
+
+</div>
+
+<section class="panel" id="tuning">
+  <h2>⚙️ 숫자만 바꿔서 밸런스 조절하기</h2>
+  <p class="muted">서버 스크립트 맨 위 <b>⚙️ 1. 설정값</b> 블록에서 숫자만 바꾸고 <kbd>Ctrl</kbd>+<kbd>S</kbd> → 다시 Play 하면 돼요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>설정 이름</th><th>기본값</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td><code>MAX_BAG_SLOTS</code></td><td>10</td><td>가방 칸 수 (HUD의 <code>3 / 10</code>)</td></tr>
+        <tr><td><code>PICKUP_RADIUS</code></td><td>6</td><td>이 거리(스터드) 안에 오면 자동으로 줍기</td></tr>
+        <tr><td><code>LOOT_SPAWN_INTERVAL</code></td><td>3</td><td>몇 초마다 전리품을 새로 스폰할지</td></tr>
+        <tr><td><code>LOOT_PER_SPAWN_TICK</code></td><td>2</td><td>한 번 스폰할 때 몇 개 생길지</td></tr>
+        <tr><td><code>MAX_LOOT_ON_FIELD</code></td><td>24</td><td>바닥에 동시에 있는 전리품 최대 개수</td></tr>
+        <tr><td><code>DROPPED_LOOT_LIFETIME</code></td><td>120</td><td>죽어서 떨어진 전리품이 사라지기까지(초)</td></tr>
+        <tr><td><code>ATTACK_RANGE</code></td><td>9</td><td>검 공격 사거리(스터드)</td></tr>
+        <tr><td><code>ATTACK_DAMAGE</code></td><td>22</td><td>검 1방 데미지 (체력 100 → 5방에 쓰러짐)</td></tr>
+        <tr><td><code>ATTACK_COOLDOWN</code></td><td>0.6</td><td>공격 쿨다운(초)</td></tr>
+        <tr><td><code>DASH_COOLDOWN</code></td><td>2.5</td><td>대시 쿨다운(초)</td></tr>
+        <tr><td><code>RESPAWN_TIME</code></td><td>3</td><td>쓰러진 뒤 다시 살아나기까지(초)</td></tr>
+        <tr><td><code>LOOT_TYPES</code></td><td>코인 10 · 보석 50 · 황금 유물 200</td><td>이름·값(Value)·확률 가중치(Weight)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="gamepass">
+  <h2>💳 게임패스(현질 상품) 붙일 자리 — 2단계 준비 완료</h2>
+  <p>서버 스크립트 안에 <b>★★★ [게임패스 붙이는 곳 ①~④] ★★★</b> 주석으로 자리를 미리 파 놨어요. 스튜디오 에디터에서 <kbd>Ctrl</kbd>+<kbd>F</kbd>로 <code>게임패스 붙이는 곳</code>을 검색하면 4군데가 바로 나와요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>붙이는 곳</th><th>서버 스크립트 안 함수 (검색어)</th><th>지금 기본값</th><th>상품 아이디어</th></tr></thead>
+      <tbody>
+        <tr><td>① 가방 2배</td><td><code>게임패스 붙이는 곳 ①</code> → <code>getBagCapacity</code></td><td>10칸</td><td>가방 확장 (20칸)</td></tr>
+        <tr><td>② 코인 2배</td><td><code>게임패스 붙이는 곳 ②</code> → <code>getCashMultiplier</code></td><td>×1</td><td>코인 2배 (정산 시 ×2)</td></tr>
+        <tr><td>③ 사망 시 아이템 보호</td><td><code>게임패스 붙이는 곳 ③</code> → <code>getProtectedItemCount</code></td><td>0개</td><td>보호권 (가장 비싼 1개는 안 떨어짐)</td></tr>
+        <tr><td>④ 대시 쿨다운 단축</td><td><code>게임패스 붙이는 곳 ④</code> → <code>getDashCooldown</code></td><td>2.5초</td><td>스피드 대시 (1.2초)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">2단계에서 할 일: create.roblox.com → Monetization → Passes에서 상품을 만들고, 나온 숫자 ID를 주석 예시처럼 <code>MarketplaceService:UserOwnsGamePassAsync(player.UserId, ID)</code>에 연결하면 끝!</p>
+</section>
+
+<section class="panel" id="trouble">
+  <h2>🔧 안 될 때 체크리스트</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>증상</th><th>확인할 것</th></tr></thead>
+      <tbody>
+        <tr><td>HUD(구역·가방·코인)가 안 보여요</td><td>클라이언트 스크립트가 <b>StarterPlayer ▸ StarterPlayerScripts</b> 아래 <b>LocalScript</b>인지 (StarterCharacterScripts 아님!), 서버 스크립트(<b>ServerScriptService ▸ Script</b>)도 넣었는지. 상단 <b>View → Output</b> 창에 빨간 오류가 있는지 보세요.</td></tr>
+        <tr><td>"Workspace에 SafeZone 파트가 없어요!" 안내</td><td><b>Workspace 바로 아래</b>에 있는지, 이름이 <code>SafeZone</code> / <code>DangerZone</code>으로 대소문자·철자까지 정확한지 확인.</td></tr>
+        <tr><td>파트가 아래로 사라져요</td><td>Properties의 <b>Anchored</b> ✔ 체크. (스크립트도 켜 주지만 직접 켜 두는 게 안전해요)</td></tr>
+        <tr><td>전리품이 안 생겨요</td><td><code>DangerZone</code> 이름 확인. <code>LootSpawns</code> 마커들은 <b>DangerZone 안</b>에 있어야 해요 (밖에 있으면 무시되고 위험구역 안에 랜덤으로 생김). 바닥 최대 24개 제한.</td></tr>
+        <tr><td>공격이 안 맞아요</td><td>두 사람 <b>모두</b> 위험구역 안에 있어야 PvP 가능. 상대가 내 <b>앞쪽 180° · 9스터드 이내</b>에 있어야 맞아요. 검을 들었는지 확인(진입하면 자동으로 들려요 · 내렸으면 숫자 <kbd>1</kbd> 키). 쿨다운 0.6초.</td></tr>
+        <tr><td>저장이 안 돼요 (껐다 켜면 0원)</td><td>7단계: <b>Enable Studio Access to API Services</b> ON + <b>Publish to Roblox</b>.</td></tr>
+        <tr><td>위험구역에서 죽었더니 가방 전리품이 없어졌어요</td><td>정상이에요! 미정산 전리품은 죽은 자리에 떨어집니다(원래 그런 게임). 이미 정산한 <b>보유 코인은 안 사라져요.</b></td></tr>
+        <tr><td>죽어서 떨어진 전리품이 계속 쌓여요</td><td>120초 뒤 자동으로 사라져요.</td></tr>
+        <tr><td>코드를 고쳤는데 반영이 안 돼요</td><td>■ Stop → 다시 ▶ Play. 코드 수정은 Play 중이 아니라 편집 화면에서!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="next">
+  <h2>🚀 1단계 끝! 다음에 이어 붙일 것들 (2단계 예고)</h2>
+  <ul>
+    <li><b>게임패스 4종 실제 부착</b> — 가방 2배 · 코인 2배 · 사망 시 보호권 · 대시 부스트</li>
+    <li><b>위험구역 안에 '희귀 구역 / 전설 구역'</b> — 안쪽으로 갈수록 비싼 전리품이 나오게</li>
+    <li><b>상자·금고</b> — 열면 한꺼번에 전리품이 쏟아지는 오브젝트</li>
+    <li><b>맵 꾸미기</b> — 조명·재질·장애물, 효과음과 이펙트</li>
+    <li><b>추가 리더보드</b> — 처치 수, 최고 보유 코인 기록</li>
+    <li><b>Publish 후 친구 초대</b>해서 같이 테스트</li>
+  </ul>
+  <div class="callout ok"><span class="ico">💬</span><div>1단계 끝냈으면 채팅에 <b>"1단계 됐어"</b>라고 말해 줘! 어디서 막혔는지 알려 줘도 돼요 — 다음 단계 코드도 준비해 둘게요.</div></div>
+</section>
+
+</main>
+
+<footer>
+  <p>SIAN STUDIO · 위험구역 파밍 &amp; 약탈전 — 1단계 만들기 가이드</p>
+  <p class="foot-links"><a href="../">← SIAN STUDIO 홈</a> · <a href="DangerZoneServer.luau" download>서버 스크립트 원본(.luau)</a> · <a href="DangerZoneClient.luau" download>클라이언트 스크립트 원본(.luau)</a></p>
+</footer>
+
+<div id="copyToast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // ── 체크리스트 (localStorage 저장) ──
+  var KEY = 'robloxDangerGuideChecks_v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-check]'));
+  var fill = document.getElementById('progressFill');
+  var text = document.getElementById('progressText');
+  var resetBtn = document.getElementById('resetChecks');
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  function render() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      var on = !!state[b.dataset.check];
+      b.checked = on;
+      var step = b.closest('.step');
+      if (step) step.classList.toggle('done', on);
+      if (on) done++;
+    });
+    var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    if (fill) fill.style.width = pct + '%';
+    if (text) text.textContent = done + ' / ' + boxes.length + ' 단계 완료';
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      state[b.dataset.check] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    });
+  });
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      state = {};
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      render();
+    });
+  }
+  render();
+
+  // ── 복사하기 버튼 ──
+  var toast = document.getElementById('copyToast');
+  var toastTimer = null;
+  function showToast(msg, ok) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.toggle('bad', !ok);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2800);
+  }
+  function legacyCopy(str) {
+    var ta = document.createElement('textarea');
+    ta.value = str;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '2em';
+    ta.style.height = '2em';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, str.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(str) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(str).then(function () { return true; }, function () { return legacyCopy(str); });
+    }
+    return Promise.resolve(legacyCopy(str));
+  }
+  Array.prototype.slice.call(document.querySelectorAll('.copy-btn[data-copy]')).forEach(function (btn) {
+    var original = btn.textContent;
+    var resetTimer = null;
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.dataset.copy);
+      if (!el) return;
+      var code = el.textContent;
+      copyText(code).then(function (ok) {
+        if (ok) {
+          btn.classList.add('copied');
+          btn.textContent = '✅ 복사됨! 에디터에서 Ctrl+V';
+          showToast('복사됐어요! 로블록스 스튜디오 에디터에서 Ctrl+V 하세요.', true);
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.textContent = original;
+          }, 2600);
+        } else {
+          showToast('자동 복사가 안 됐어요. 코드 칸을 클릭 → Ctrl+A → Ctrl+C 로 복사해 주세요.', false);
+        }
+      });
+    });
+  });
+
+  // ── 코드 펼치기 / 접기 ──
+  Array.prototype.slice.call(document.querySelectorAll('.toggle-btn[data-toggle]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.code-card');
+      if (!card) return;
+      var open = card.classList.toggle('open');
+      btn.textContent = open ? '접기' : '펼치기';
+      if (open) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  });
+})();
+</script>
+</body>
+</html>
