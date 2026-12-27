@@ -1,10 +1,12 @@
 --[[
-	⚔️ COLOSSEUM ARENA v3.1 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3.2 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 "ColosseumClient" 로 하면 끝.
 
 	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기·완벽 패링 | Q/Shift 대시 | X 궁극기
+	        📱 모바일 터치 버튼 5개(⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링 · ⚡ 대시 · 🌟 궁극기) · 오른쪽 아래 점프 버튼 위쪽
+	        🎮 콘솔 게임패드 RT 베기 · LT 강공 · LB(L1)/B 막기/패링 · X 대시 · Y 궁극기
 	■ 담당: 고대 로마풍 HUD (체력·대시 쿨·궁극기 게이지·킬/승/패/연승/골드·칭호·한/영 전환),
 	        검 휘두르기·방패 들기·기절 포즈(실시간), 3D 검기 호·패링 황금 충격파·피격 스파크·데미지 숫자,
 	        대시 잔상·궁극기 황금 일섬 연출·카메라 쉐이크·효과음
@@ -24,6 +26,14 @@
 	      왼쪽 메뉴 버튼도 숨긴다(로비 복귀 시 메뉴 버튼 다시 표시).
 	   ⑦ 대시 잔상(spawnAfterimage)이 악세서리(왕관 등)의 MeshPart Handle 의 Shape 를 건드리다
 	      나던 런타임 에러 수정 — 악세서리 파츠는 잔상에서 건너뛰고 Shape 는 Part 일 때만 복사 + pcall 보호.
+	■ [v3.2 추가]
+	   ⑧ 📱 모바일 터치 버튼: UserInputService.TouchEnabled(키보드+마우스 PC 제외)에서만 오른쪽 아래 자동 표시.
+	      ⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링(홀드) · ⚡ 대시 · 🌟 궁극기(게이지 100% 황금 강조).
+	      로비에서는 반투명, 결투 중 선명, 모달·메뉴가 열리면 숨김.
+	   ⑨ 🎮 콘솔 게임패드: Gamepad1~8 ButtonR2/L2/L1/B/X/Y 바인딩 + GamepadEnabled 면 하단 조작 안내 자동 전환(한/영).
+	      모달을 열면 GuiService.SelectedObject 로 첫 버튼에 포커스.
+	   ⑩ 반응형 스케일: 화면(ViewportSize)에 맞춰 UIScale 로 TopBar · 모달 3종 · 하단 전투 HUD · CombatHud ·
+	      메뉴 버튼 · 터치 패드를 자동 축소(844×390 같은 작은 가로 화면에서도 화면 밖·겹침 없음).
 --]]
 
 local Players = game:GetService("Players")
@@ -31,6 +41,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local player = Players.LocalPlayer
 if not player then return end
@@ -209,6 +220,15 @@ local STR = {
 		-- v3.1: 왼쪽 미니 메뉴 버튼
 		menu_btn = "☰ 메뉴",
 		menu_close = "✕ 닫기",
+		-- v3.2: 모바일 터치 · 콘솔 게임패드
+		guide_gamepad = "RT 베기 · LT 강공 · LB 막기/패링 · X 대시 · Y 궁극기",
+		guide_touch = "오른쪽 버튼: ⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링 · ⚡ 대시 · 🌟 궁극기",
+		touch_slash = "⚔️ 베기",
+		touch_heavy = "💥 강공",
+		touch_block = "🛡️ 막기/패링",
+		touch_blocking = "🛡️ 막는 중",
+		touch_dash = "⚡ 대시",
+		touch_ult = "🌟 궁극기",
 	},
 	en = {
 		title = "⚔ COLOSSEUM GLADIATOR",
@@ -339,6 +359,15 @@ local STR = {
 		-- v3.1: left mini menu button
 		menu_btn = "☰ MENU",
 		menu_close = "✕ CLOSE",
+		-- v3.2: mobile touch · console gamepad
+		guide_gamepad = "RT Slash · LT Heavy · LB Block/Parry · X Dash · Y Ultimate",
+		guide_touch = "On-screen buttons: ⚔️ Slash · 💥 Heavy · 🛡️ Block/Parry · ⚡ Dash · 🌟 Ultimate",
+		touch_slash = "⚔️ Slash",
+		touch_heavy = "💥 Heavy",
+		touch_block = "🛡️ Block/Parry",
+		touch_blocking = "🛡️ Blocking",
+		touch_dash = "⚡ Dash",
+		touch_ult = "🌟 Ult",
 	},
 }
 
@@ -427,6 +456,46 @@ local function addCorner(inst, radius)
 	return c
 end
 
+-- ── v3.2: 반응형 스케일(UIScale) · 입력 장치 감지 도우미 ─────────────────────
+local uiKit = {
+	scales = {},
+	state = { w = 0, h = 0, touch = false, padScale = 1, gamepad = false },
+}
+function uiKit.attach(inst)
+	local s = Instance.new("UIScale")
+	s.Name = "UIScale"
+	s.ScaleFactor = 1
+	s.Parent = inst
+	return s
+end
+function uiKit.isTouch()
+	local uis = UserInputService
+	if uis.TouchEnabled ~= true then return false end
+	-- PC(키보드+마우스가 함께 있는 노트북·데스크톱)에서는 터치 버튼을 띄우지 않는다
+	if uis.KeyboardEnabled == true and uis.MouseEnabled == true then return false end
+	return true
+end
+function uiKit.isGamepad()
+	return UserInputService.GamepadEnabled == true
+end
+function uiKit.isGamepadInput(ut)
+	return ut == Enum.UserInputType.Gamepad1 or ut == Enum.UserInputType.Gamepad2
+		or ut == Enum.UserInputType.Gamepad3 or ut == Enum.UserInputType.Gamepad4
+		or ut == Enum.UserInputType.Gamepad5 or ut == Enum.UserInputType.Gamepad6
+		or ut == Enum.UserInputType.Gamepad7 or ut == Enum.UserInputType.Gamepad8
+end
+function uiKit.guideKey()
+	if UserInputService.GamepadEnabled == true then return "guide_gamepad" end
+	if uiKit.isTouch() then return "guide_touch" end
+	return "guide"
+end
+function uiKit.focus(btn)
+	-- 콘솔/패드: 모달을 열면 첫 버튼에 포커스, 닫으면 해제 (GuiService.SelectedObject)
+	pcall(function()
+		if GuiService then GuiService.SelectedObject = btn end
+	end)
+end
+
 -- ── 상단 바: 킬 / 승 / 패 / 연승 / 골드 + 칭호 + 경기 신청 / 랭킹 / 언어 버튼 ──
 -- v3.1: 기본은 숨김(Visible = false). 왼쪽 작은 ☰ 메뉴 버튼을 누를 때만 열린다.
 local topBar = new("Frame", {
@@ -442,6 +511,7 @@ local topBar = new("Frame", {
 }, gui)
 addStroke(topBar, GOLD, 2.5, 0.12)
 addCorner(topBar, 12)
+uiKit.scales.topBar = uiKit.attach(topBar)
 
 -- ── v3.1: 왼쪽 미니 메뉴 버튼 (화면 왼쪽 중단 · 시야를 가리지 않는 작은 크기) ──
 local menuButton = new("TextButton", {
@@ -461,6 +531,7 @@ local menuButton = new("TextButton", {
 }, gui)
 addStroke(menuButton, GOLD, 2, 0.12)
 addCorner(menuButton, 10)
+uiKit.scales.menuButton = uiKit.attach(menuButton)
 
 -- v3.1: 메뉴 패널(TopBar) 열림 상태 — 기본 닫힘
 local menuOpen = false
@@ -601,6 +672,7 @@ local bottom = new("Frame", {
 }, gui)
 addStroke(bottom, GOLD, 2.5, 0.12)
 addCorner(bottom, 14)
+uiKit.scales.bottom = uiKit.attach(bottom)
 
 -- 체력 바
 local hpWrap = new("Frame", {
@@ -735,6 +807,11 @@ local keyGuide = new("TextLabel", {
 	Text = L("guide"),
 	ZIndex = 12,
 }, bottom)
+function uiKit.refreshGuide()
+	-- v3.2: 입력 장치에 따라 조작 안내 자동 전환 (PC 키보드·마우스 / 모바일 터치 / 콘솔 게임패드)
+	if keyGuide then keyGuide.Text = L(uiKit.guideKey()) end
+end
+uiKit.refreshGuide()
 
 -- 상태 표시 (기절 / 방어 / 무적 / 궁)
 local statusLabel = new("TextLabel", {
@@ -901,6 +978,7 @@ local countdownLabel = new("TextLabel", {
 	Visible = false,
 	ZIndex = 58,
 }, gui)
+uiKit.scales.countdown = uiKit.attach(countdownLabel)
 local countdownSub = new("TextLabel", {
 	Name = "CountdownSub",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -936,6 +1014,7 @@ local matchBanner = new("TextLabel", {
 }, gui)
 addStroke(matchBanner, GOLD, 1.5, 0.3)
 addCorner(matchBanner, 8)
+uiKit.scales.matchBanner = uiKit.attach(matchBanner)
 
 -- v3: 전투 최소 HUD — 상대 체력 바 (전투 중에만 표시). 내 체력·대시·궁 쿨다운은 하단 패널에 그대로.
 local combatHud = new("Frame", {
@@ -982,6 +1061,63 @@ local combatFoeFill = new("Frame", {
 	ZIndex = 17,
 }, combatFoeWrap)
 addCorner(combatFoeFill, 5)
+uiKit.scales.combatHud = uiKit.attach(combatHud)
+
+--==========================================================================
+-- 3-C. v3.2: 📱 모바일 터치 전투 버튼 (오른쪽 아래 · 기본 점프 버튼 위쪽)
+--   · UserInputService.TouchEnabled 인 모바일/태블릿에서만 표시 (PC 키보드+마우스에서는 숨김)
+--   · ⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링(홀드) · ⚡ 대시 · 🌟 궁극기 — 데스크톱 키/마우스와 완전히 같은 함수
+--   · 오른쪽 아래 112px 은 Roblox 기본 점프 버튼 자리로 비워 둔다
+--==========================================================================
+local touchUI = {
+	buttons = {},
+	labelKey = {
+		TouchSlash = "touch_slash", TouchHeavy = "touch_heavy", TouchBlock = "touch_block",
+		TouchDash = "touch_dash", TouchUlt = "touch_ult",
+	},
+	padScale = 1,
+}
+touchUI.pad = new("Frame", {
+	Name = "TouchPad",
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -8, 1, -112),
+	Size = UDim2.new(0, 200, 0, 176),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 25,
+}, gui)
+uiKit.scales.touchPad = uiKit.attach(touchUI.pad)
+
+function touchUI.makeButton(name, x, y, w, h, key, accent, bg)
+	local b = new("TextButton", {
+		Name = name,
+		Position = UDim2.new(0, x, 0, y),
+		Size = UDim2.new(0, w, 0, h),
+		BackgroundColor3 = bg or PANEL_BG2,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		Font = Enum.Font.Garamond,
+		TextSize = 16,
+		TextScaled = true,
+		TextColor3 = PARCHMENT,
+		Text = L(key),
+		AutoButtonColor = true,
+		ZIndex = 26,
+	}, touchUI.pad)
+	addStroke(b, accent or GOLD, 2, 0.2)
+	addCorner(b, 12)
+	touchUI.buttons[name] = b
+	return b
+end
+-- 1행: 🌟 궁극기 (가로 전체 · 게이지 100%면 황금빛 강조)
+touchUI.makeButton("TouchUlt", 0, 0, 200, 44, "touch_ult", GOLD, Color3.fromRGB(60, 44, 18))
+-- 2행: 🛡️ 막기/패링 (홀드) · ⚡ 대시
+touchUI.makeButton("TouchBlock", 0, 48, 100, 60, "touch_block", Color3.fromRGB(120, 190, 255))
+touchUI.makeButton("TouchDash", 108, 48, 92, 60, "touch_dash", CYAN, Color3.fromRGB(24, 58, 84))
+-- 3행: ⚔️ 베기 (주 버튼 · 크게) · 💥 강공
+touchUI.makeButton("TouchSlash", 0, 116, 108, 60, "touch_slash", GOLD)
+touchUI.makeButton("TouchHeavy", 116, 116, 84, 60, "touch_heavy", Color3.fromRGB(255, 150, 100))
 
 local function makeModal(name, w, h)
 	local modal = new("Frame", {
@@ -1032,6 +1168,7 @@ end
 
 -- ── ⚔ 경기 신청 모달 ──
 local queueModal = makeModal("MatchmakingModal", 440, 486)
+uiKit.scales.queueModal = uiKit.attach(queueModal)
 local queueModalTitle = new("TextLabel", {
 	Name = "ModalTitle",
 	Size = UDim2.new(1, 0, 0, 34),
@@ -1155,6 +1292,7 @@ local queueClose = makeModalClose("CloseButton", queueModal, 12)
 
 -- ── 🏆 시즌 랭킹 모달 ──
 local rankingModal = makeModal("RankingModal", 560, 640)
+uiKit.scales.rankingModal = uiKit.attach(rankingModal)
 local rankModalTitle = new("TextLabel", {
 	Name = "ModalTitle",
 	Size = UDim2.new(1, 0, 0, 34),
@@ -1291,6 +1429,7 @@ local PASS_ORDER = { "VIP", "DoubleGold", "GoldenSword" }
 local PASS_NAME_KEY = { VIP = "pass_vip_name", DoubleGold = "pass_doublegold_name", GoldenSword = "pass_goldensword_name" }
 local PASS_DESC_KEY = { VIP = "pass_vip_desc", DoubleGold = "pass_doublegold_desc", GoldenSword = "pass_goldensword_desc" }
 local passShopModal = makeModal("PassShopModal", 600, 540)
+uiKit.scales.passModal = uiKit.attach(passShopModal)
 local passModalTitle = new("TextLabel", {
 	Name = "ModalTitle",
 	Size = UDim2.new(1, 0, 0, 34),
@@ -1397,6 +1536,35 @@ local passHint = new("TextLabel", {
 }, passShopModal)
 local passClose = makeModalClose("CloseButton", passShopModal, 12)
 
+-- ── v3.2: 모달 열림 여부 · 반응형 레이아웃(화면 크기/장치별 UIScale) ──
+function uiKit.modalOpen()
+	return queueModal.Visible == true or rankingModal.Visible == true or passShopModal.Visible == true
+end
+function uiKit.applyLayout(vw, vh, touchOn)
+	vw = math.max(tonumber(vw) or 1280, 1)
+	vh = math.max(tonumber(vh) or 720, 1)
+	local st = uiKit.state
+	-- ① 오른쪽 아래 터치 패드(200×176 기준): 844×390 = 1.0, 더 작으면 0.78까지 축소 · 큰 태블릿은 1.2까지
+	local padS = math.clamp(math.min(vw / 844, vh / 390), 0.78, 1.2)
+	uiKit.scales.touchPad.ScaleFactor = padS
+	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 하단 전투 HUD(600×142) · 상대 체력 바(400×50)
+	uiKit.scales.topBar.ScaleFactor = math.clamp(math.min((vw - 16) / 760, (vh * 0.44) / 108), 0.55, 1)
+	uiKit.scales.menuButton.ScaleFactor = math.clamp(math.min(vw / 560, vh / 320), 0.85, 1)
+	local padW = 200 * padS
+	local byPad = (vw / 2 - 16 - (touchOn and (padW + 8) or 0)) / 300
+	uiKit.scales.bottom.ScaleFactor = math.clamp(math.min((vw - 16) / 600, (vh * 0.46) / 142, byPad), 0.48, 1)
+	uiKit.scales.combatHud.ScaleFactor = math.clamp(math.min((vw - 16) / 400, (vh * 0.24) / 50), 0.6, 1)
+	uiKit.scales.matchBanner.ScaleFactor = math.clamp((vw - 16) / 400, 0.6, 1)
+	uiKit.scales.countdown.ScaleFactor = math.clamp((vw - 16) / 760, 0.55, 1)
+	-- ③ 모달 3종 — 화면 안(가로·세로 8px 여백)에 들어오도록 각자 맞춤
+	uiKit.scales.queueModal.ScaleFactor = math.clamp(math.min((vw - 16) / 440, (vh - 16) / 486), 0.45, 1)
+	uiKit.scales.rankingModal.ScaleFactor = math.clamp(math.min((vw - 16) / 560, (vh - 16) / 640), 0.45, 1)
+	uiKit.scales.passModal.ScaleFactor = math.clamp(math.min((vw - 16) / 600, (vh - 16) / 540), 0.45, 1)
+	st.w, st.h, st.touch, st.padScale = vw, vh, touchOn, padS
+	touchUI.padScale = padS
+end
+uiKit.applyLayout(1280, 720, false)
+
 local rankingData = nil
 local function seasonText()
 	local sid = (rankingData and rankingData.seasonId) or (state and state.seasonId) or ""
@@ -1479,6 +1647,9 @@ local function openModal(which)
 		if queueModal.Visible then
 			updateQueueModal()
 			pcall(function() ActionRemote:FireServer("hello") end)
+			uiKit.focus(queueRows["1v1"] and queueRows["1v1"].button)
+		else
+			uiKit.focus(nil)
 		end
 	elseif which == "ranking" then
 		queueModal.Visible = false
@@ -1487,6 +1658,9 @@ local function openModal(which)
 		if rankingModal.Visible then
 			renderRankingModal()
 			pcall(function() ActionRemote:FireServer("get_ranking") end)
+			uiKit.focus(rankClose)
+		else
+			uiKit.focus(nil)
 		end
 	elseif which == "pass" then
 		-- v3: 💎 패스 상점 모달
@@ -1496,11 +1670,15 @@ local function openModal(which)
 		if passShopModal.Visible then
 			updatePassModal()
 			pcall(function() ActionRemote:FireServer("pass_refresh") end)
+			uiKit.focus(passRows[PASS_ORDER[1]] and passRows[PASS_ORDER[1]].button)
+		else
+			uiKit.focus(nil)
 		end
 	elseif which == "close" then
 		queueModal.Visible = false
 		rankingModal.Visible = false
 		passShopModal.Visible = false
+		uiKit.focus(nil)
 	end
 	-- v3.1: 모달을 열면 왼쪽 미니 메뉴에서 펼쳐 둔 TopBar 패널은 깔끔하게 닫는다
 	if which ~= "close" and (queueModal.Visible or rankingModal.Visible or passShopModal.Visible) then
@@ -2210,6 +2388,65 @@ local function updateHUD(now)
 		combatHud.Visible = false
 	end
 
+	-- v3.2: 📱 터치 전투 버튼 — 터치 기기에서만 표시 · 모달/메뉴가 열리면 숨김 · 로비는 반투명, 결투 중 선명
+	local modalOpenNow = uiKit.modalOpen()
+	local showTouch = uiKit.isTouch() and (not modalOpenNow) and (not menuOpen)
+	if touchUI.pad.Visible ~= showTouch then touchUI.pad.Visible = showTouch end
+	if showTouch then
+		local inMatchNow = state.inMatch == true
+		local bgAlpha = inMatchNow and 0.06 or 0.34
+		local btnSlash = touchUI.buttons.TouchSlash
+		local btnHeavy = touchUI.buttons.TouchHeavy
+		local btnBlock = touchUI.buttons.TouchBlock
+		local btnDash = touchUI.buttons.TouchDash
+		local btnUlt = touchUI.buttons.TouchUlt
+		if btnSlash and btnSlash.BackgroundTransparency ~= bgAlpha then
+			btnSlash.BackgroundTransparency = bgAlpha
+			btnHeavy.BackgroundTransparency = bgAlpha
+			btnBlock.BackgroundTransparency = bgAlpha
+			btnDash.BackgroundTransparency = bgAlpha
+			btnUlt.BackgroundTransparency = bgAlpha
+		end
+		-- 🛡️ 막기/패링 홀드 중이면 버튼이 파랗게 · 문구 "막는 중"
+		local held = (keyDownF == true) or (state.blocking == true)
+		if btnBlock and (btnBlock:GetAttribute("vHeld") == true) ~= held then
+			btnBlock:SetAttribute("vHeld", held)
+			btnBlock.Text = held and L("touch_blocking") or L("touch_block")
+			btnBlock.BackgroundColor3 = held and Color3.fromRGB(40, 92, 140) or PANEL_BG2
+			local heldStroke = btnBlock:FindFirstChildOfClass("UIStroke")
+			if heldStroke then heldStroke.Color = held and CYAN or Color3.fromRGB(120, 190, 255) end
+		end
+		-- ⚡ 대시 준비/쿨다운
+		if btnDash then
+			local dashReadyNow = dashReadyAt <= now
+			if (btnDash:GetAttribute("vReady") == true) ~= dashReadyNow then
+				btnDash:SetAttribute("vReady", dashReadyNow)
+				btnDash.BackgroundColor3 = dashReadyNow and Color3.fromRGB(24, 58, 84) or Color3.fromRGB(30, 28, 26)
+				btnDash.TextColor3 = dashReadyNow and Color3.fromRGB(190, 240, 255) or Color3.fromRGB(150, 140, 125)
+			end
+		end
+		-- 🌟 궁극기 게이지 100% → 황금빛 강조(테두리 반짝임)
+		if btnUlt then
+			local ultReadyNow = (state.ult or 0) >= 100 and not state.ultActive
+			if (btnUlt:GetAttribute("vUltReady") == true) ~= ultReadyNow then
+				btnUlt:SetAttribute("vUltReady", ultReadyNow)
+				btnUlt.BackgroundColor3 = ultReadyNow and Color3.fromRGB(128, 92, 18) or Color3.fromRGB(60, 44, 18)
+				btnUlt.TextColor3 = ultReadyNow and GOLD_BRIGHT or PARCHMENT
+				local ultStroke = btnUlt:FindFirstChildOfClass("UIStroke")
+				if ultStroke then
+					ultStroke.Color = ultReadyNow and GOLD_BRIGHT or GOLD
+					ultStroke.Thickness = ultReadyNow and 3 or 2
+				end
+			end
+			if ultReadyNow then
+				local pulse = 0.5 + 0.5 * math.sin(now * 9)
+				local ultStroke = btnUlt:FindFirstChildOfClass("UIStroke")
+				if ultStroke then ultStroke.Transparency = 0.05 + 0.2 * pulse end
+				btnUlt.BackgroundColor3 = Color3.fromRGB(math.floor(122 + 34 * pulse), 88 + math.floor(18 * pulse), 16)
+			end
+		end
+	end
+
 	-- 연타
 	if (state.comboStage or 0) >= 2 and now < (comboExpireLocal or 0) then
 		comboLabel.Text = string.format(L("combo_fmt"), state.comboStage)
@@ -2263,7 +2500,7 @@ local function applyLanguage()
 	lossesCap.Text = L("losses")
 	streakCap.Text = L("streak")
 	goldCap.Text = L("gold")
-	keyGuide.Text = L("guide")
+	uiKit.refreshGuide()
 	langButton.Text = L("lang_btn")
 	refreshMenuText()
 	deathTitle.Text = L("death_title")
@@ -2304,6 +2541,17 @@ local function applyLanguage()
 		end
 	end
 	updatePassModal()
+	-- v3.2: 터치 버튼 문구 한/영 전환 (막기 홀드 중이면 '막는 중' 유지)
+	for name, key in pairs(touchUI.labelKey) do
+		local b = touchUI.buttons[name]
+		if b then
+			if name == "TouchBlock" and ((keyDownF == true) or (state.blocking == true)) then
+				b.Text = L("touch_blocking")
+			else
+				b.Text = L(key)
+			end
+		end
+	end
 	updateHUD(os.clock())
 end
 
@@ -2495,6 +2743,7 @@ end
 
 local function onLight()
 	local now = os.clock()
+	if uiKit.modalOpen() then return end
 	if not canActLocal(now) then return end
 	if now < nextLightAtLocal then return end
 	if localAttack and now < localAttack.startedAt + localAttack.total then return end
@@ -2512,6 +2761,7 @@ end
 
 local function onHeavy()
 	local now = os.clock()
+	if uiKit.modalOpen() then return end
 	if not canActLocal(now) then return end
 	if now < nextHeavyAtLocal then return end
 	if localAttack and now < localAttack.startedAt + localAttack.total then return end
@@ -2526,6 +2776,7 @@ end
 
 local function onDash()
 	local now = os.clock()
+	if uiKit.modalOpen() then return end
 	if not canActLocal(now) then return end
 	if now < dashReadyAt then return end
 	if localDash and (now - localDash.startedAt) < localDash.duration then return end
@@ -2551,6 +2802,7 @@ end
 
 local function onUlt()
 	local now = os.clock()
+	if uiKit.modalOpen() then return end
 	if not canActLocal(now) then return end
 	if (state.ult or 0) < 100 then
 		showToast(L("ult_not_ready"), Color3.fromRGB(220, 205, 180))
@@ -2575,22 +2827,80 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	elseif ut == Enum.UserInputType.MouseButton2 then
 		onHeavy()
 	elseif key == Enum.KeyCode.F then
-		keyDownF = true
-		if canActLocal(os.clock()) then
-			ActionRemote:FireServer("block")
-		end
+		touchUI.blockStart()
 	elseif key == Enum.KeyCode.Q or key == Enum.KeyCode.LeftShift then
 		onDash()
 	elseif key == Enum.KeyCode.X then
 		onUlt()
+	-- v3.2: 🎮 콘솔 게임패드 (Gamepad1~8) — RT 베기 · LT 강공 · LB/B 막기/패링 · X 대시 · Y 궁극기
+	elseif uiKit.isGamepadInput(ut) then
+		if key == Enum.KeyCode.ButtonR2 then
+			onLight()
+		elseif key == Enum.KeyCode.ButtonL2 then
+			onHeavy()
+		elseif key == Enum.KeyCode.ButtonL1 or key == Enum.KeyCode.ButtonB then
+			if not uiKit.modalOpen() then touchUI.blockStart() end
+		elseif key == Enum.KeyCode.ButtonX then
+			onDash()
+		elseif key == Enum.KeyCode.ButtonY then
+			onUlt()
+		end
 	end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.F then
-		keyDownF = false
-		ActionRemote:FireServer("unblock")
+	local key = input.KeyCode
+	if key == Enum.KeyCode.F then
+		touchUI.blockEnd()
+	elseif (key == Enum.KeyCode.ButtonL1 or key == Enum.KeyCode.ButtonB) and uiKit.isGamepadInput(input.UserInputType) then
+		touchUI.blockEnd()
 	end
+end)
+
+--==========================================================================
+-- 9-B. v3.2: 🛡️ 막기/패링 홀드 공통 로직 + 📱 터치 버튼 연결
+--    F 키 · 터치 버튼(누르는 동안) · 패드 LB/B 모두 같은 blockStart/blockEnd 를 쓴다
+--==========================================================================
+touchUI.blockStart = function()
+	if uiKit.modalOpen() then return end
+	if keyDownF then return end
+	keyDownF = true
+	if canActLocal(os.clock()) then
+		ActionRemote:FireServer("block")
+	end
+end
+touchUI.blockEnd = function()
+	if not keyDownF then return end
+	keyDownF = false
+	ActionRemote:FireServer("unblock")
+end
+
+-- 탭으로 발동하는 4개 버튼: 좌클릭·우클릭·Q/Shift·X 와 완전히 같은 함수를 호출한다
+touchUI.buttons.TouchSlash.Activated:Connect(function() onLight() end)
+touchUI.buttons.TouchHeavy.Activated:Connect(function() onHeavy() end)
+touchUI.buttons.TouchDash.Activated:Connect(function() onDash() end)
+touchUI.buttons.TouchUlt.Activated:Connect(function() onUlt() end)
+-- 🛡️ 막기/패링: InputBegan/InputEnded(터치) 와 MouseButton1Down/Up(마우스·터치) 모두 처리
+--   두 이벤트가 같은 누름에 함께 올 수 있어 blockStart/blockEnd 의 keyDownF 가드로 1번만 전송된다
+touchUI.buttons.TouchBlock.InputBegan:Connect(function(input)
+	if isTyping() then return end
+	local ut = input and input.UserInputType
+	if ut == Enum.UserInputType.Touch or ut == Enum.UserInputType.MouseButton1 then
+		touchUI.blockStart()
+	end
+end)
+touchUI.buttons.TouchBlock.InputEnded:Connect(function(input)
+	local ut = input and input.UserInputType
+	if ut == Enum.UserInputType.Touch or ut == Enum.UserInputType.MouseButton1 then
+		touchUI.blockEnd()
+	end
+end)
+touchUI.buttons.TouchBlock.MouseButton1Down:Connect(function()
+	if isTyping() then return end
+	touchUI.blockStart()
+end)
+touchUI.buttons.TouchBlock.MouseButton1Up:Connect(function()
+	touchUI.blockEnd()
 end)
 
 --==========================================================================
@@ -2854,6 +3164,21 @@ ActionRemote:FireServer("hello")
 RunService.RenderStepped:Connect(function(dt)
 	local now = os.clock()
 	if not dt or dt <= 0 then dt = 1 / 60 end
+
+	-- ⓪ v3.2: 화면 크기·입력 장치(터치/게임패드) 변화 감지 → 반응형 UIScale · 조작 안내 자동 전환
+	local camNow = workspace.CurrentCamera
+	local vpNow = (camNow and camNow.ViewportSize) or Vector2.new(1280, 720)
+	local touchNow = uiKit.isTouch()
+	local gamepadNow = uiKit.isGamepad()
+	if vpNow.X ~= uiKit.state.w or vpNow.Y ~= uiKit.state.h or touchNow ~= uiKit.state.touch then
+		local touchChanged = touchNow ~= uiKit.state.touch
+		uiKit.applyLayout(vpNow.X, vpNow.Y, touchNow)
+		if touchChanged then uiKit.refreshGuide() end
+	end
+	if gamepadNow ~= uiKit.state.gamepad then
+		uiKit.state.gamepad = gamepadNow
+		uiKit.refreshGuide()
+	end
 
 	-- ① 로컬 대시 이동 + 잔상
 	if localDash then
