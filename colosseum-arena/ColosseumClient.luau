@@ -1,5 +1,5 @@
 --[[
-	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3.1 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 "ColosseumClient" 로 하면 끝.
@@ -18,6 +18,12 @@
 	   ⑤ 상단 💎 패스 상점 버튼 → 로벅스 게임패스 상점 모달 (👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검)
 	      * 실제 ID 설정 시 💎 구매 → 실제 로벅스 결제 창 / ID 0(테스트 모드)면 무료로 켜고 끄기
 	      * VIP: 칭호 앞 [VIP] 황금 태그 / 골드검: 황금빛 베기·패링 이펙트 / 전투 중 [VIP] 오라는 서버가 부착
+	■ [v3.1 수정]
+	   ⑥ 위쪽 2줄 간판(TopBar)은 기본 숨김! 화면 왼쪽 중단의 작은 `☰ 메뉴` 버튼을 누를 때만 열리고
+	      다시 누르거나 모달을 열면 깔끔하게 닫힌다. 결투 중에는 열려 있던 패널을 자동으로 닫고
+	      왼쪽 메뉴 버튼도 숨긴다(로비 복귀 시 메뉴 버튼 다시 표시).
+	   ⑦ 대시 잔상(spawnAfterimage)이 악세서리(왕관 등)의 MeshPart Handle 의 Shape 를 건드리다
+	      나던 런타임 에러 수정 — 악세서리 파츠는 잔상에서 건너뛰고 Shape 는 Part 일 때만 복사 + pcall 보호.
 --]]
 
 local Players = game:GetService("Players")
@@ -200,6 +206,9 @@ local STR = {
 		-- v3: 전투 최소 HUD
 		combat_foe_fmt = "⚔ 상대 팀  ❤ %d / %d",
 		combat_foe_single_fmt = "⚔ %s  ❤ %d / %d",
+		-- v3.1: 왼쪽 미니 메뉴 버튼
+		menu_btn = "☰ 메뉴",
+		menu_close = "✕ 닫기",
 	},
 	en = {
 		title = "⚔ COLOSSEUM GLADIATOR",
@@ -327,6 +336,9 @@ local STR = {
 		-- v3: minimal combat HUD
 		combat_foe_fmt = "⚔ ENEMY TEAM  ❤ %d / %d",
 		combat_foe_single_fmt = "⚔ %s  ❤ %d / %d",
+		-- v3.1: left mini menu button
+		menu_btn = "☰ MENU",
+		menu_close = "✕ CLOSE",
 	},
 }
 
@@ -416,6 +428,7 @@ local function addCorner(inst, radius)
 end
 
 -- ── 상단 바: 킬 / 승 / 패 / 연승 / 골드 + 칭호 + 경기 신청 / 랭킹 / 언어 버튼 ──
+-- v3.1: 기본은 숨김(Visible = false). 왼쪽 작은 ☰ 메뉴 버튼을 누를 때만 열린다.
 local topBar = new("Frame", {
 	Name = "TopBar",
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -424,11 +437,43 @@ local topBar = new("Frame", {
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.12,
 	BorderSizePixel = 0,
+	Visible = false,
 	ZIndex = 10,
 }, gui)
 addStroke(topBar, GOLD, 2.5, 0.12)
 addCorner(topBar, 12)
 
+-- ── v3.1: 왼쪽 미니 메뉴 버튼 (화면 왼쪽 중단 · 시야를 가리지 않는 작은 크기) ──
+local menuButton = new("TextButton", {
+	Name = "MenuButton",
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 14, 0.38, 0),
+	Size = UDim2.new(0, 96, 0, 40),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.08,
+	BorderSizePixel = 0,
+	Font = Enum.Font.Garamond,
+	TextSize = 17,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L("menu_btn"),
+	AutoButtonColor = true,
+	ZIndex = 30,
+}, gui)
+addStroke(menuButton, GOLD, 2, 0.12)
+addCorner(menuButton, 10)
+
+-- v3.1: 메뉴 패널(TopBar) 열림 상태 — 기본 닫힘
+local menuOpen = false
+local function refreshMenuText()
+	if menuButton then
+		menuButton.Text = menuOpen and L("menu_close") or L("menu_btn")
+	end
+end
+local function setMenuOpen(open)
+	menuOpen = open == true
+	topBar.Visible = menuOpen
+	refreshMenuText()
+end
 local STAT_X = { 12, 108, 204, 300, 396 }
 local function makeStat(name, x, captionKey, accent)
 	local stat = new("Frame", {
@@ -1457,6 +1502,10 @@ local function openModal(which)
 		rankingModal.Visible = false
 		passShopModal.Visible = false
 	end
+	-- v3.1: 모달을 열면 왼쪽 미니 메뉴에서 펼쳐 둔 TopBar 패널은 깔끔하게 닫는다
+	if which ~= "close" and (queueModal.Visible or rankingModal.Visible or passShopModal.Visible) then
+		setMenuOpen(false)
+	end
 end
 
 -- v3: 게임패스 보유/테스트 상태 도우미
@@ -1495,6 +1544,22 @@ passButton.Activated:Connect(function() openModal("pass") end)
 queueClose.Activated:Connect(function() openModal("close") end)
 rankClose.Activated:Connect(function() openModal("close") end)
 passClose.Activated:Connect(function() openModal("close") end)
+
+-- v3.1: 왼쪽 미니 메뉴 버튼 — 누르면 TopBar 패널 열기/닫기 토글 (열려 있던 모달은 정리)
+menuButton.Activated:Connect(function()
+	if state and state.inMatch == true then
+		-- 결투 중에는 메뉴를 열지 않는다 (updateHUD 가 버튼·패널을 숨김)
+		setMenuOpen(false)
+		return
+	end
+	if menuOpen then
+		openModal("close")
+		setMenuOpen(false)
+	else
+		openModal("close")
+		setMenuOpen(true)
+	end
+end)
 for _, key in ipairs(PASS_ORDER) do
 	local row = passRows[key]
 	row.button.Activated:Connect(function()
@@ -1870,32 +1935,49 @@ local function spawnDamageNumber(pos, amount, isUlt, isReflect)
 end
 
 -- 반투명 대시 잔상
+-- v3.1 수정: 악세서리(왕관 등)의 Handle 이 MeshPart 인 경우 `d.Shape` 가 존재하지 않아
+--   "Shape is not a valid member of MeshPart" 런타임 에러가 났다. 이제
+--   ① 악세서리(Accoutrement/Accessory) 파츠는 잔상에서 건너뛰고(머리 위 장식은 네온 박스로 그리지 않음),
+--   ② Shape 는 순수 Part 일 때만 복사하며(MeshPart·Union 등은 기본 Block),
+--   ③ 파츠 1개 처리 실패가 대시 잔상 전체를 멈추지 않도록 파츠마다 pcall 로 보호한다.
 local function spawnAfterimage(character, color)
 	if not character then return end
-	local parts = character:GetDescendants()
+	local okDesc, parts = pcall(function() return character:GetDescendants() end)
+	if not okDesc or type(parts) ~= "table" then return end
 	local count = 0
 	for _, d in ipairs(parts) do
 		if count > 26 then break end
 		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
-			local tr = d.Transparency
-			if tr < 0.9 then
+			local isAccessory = false
+			local okAcc = pcall(function()
+				isAccessory = d:FindFirstAncestorOfClass("Accoutrement") ~= nil
+			end)
+			if not okAcc then isAccessory = true end
+			local tr = 1
+			pcall(function() tr = d.Transparency end)
+			if (not isAccessory) and tr < 0.9 then
 				count = count + 1
-				local g = Instance.new("Part")
-				g.Name = "Afterimage"
-				g.Size = d.Size
-				g.CFrame = d.CFrame
-				g.Shape = d.Shape
-				g.Anchored = true
-				g.CanCollide = false
-				g.CanQuery = false
-				g.CanTouch = false
-				g.CastShadow = false
-				g.Material = Enum.Material.Neon
-				g.Color = color or Color3.fromRGB(120, 205, 255)
-				g.Transparency = 0.55
-				g.Parent = fxFolder
-				tween(g, 0.3, { Transparency = 1 })
-				destroyLater(g, 0.34)
+				pcall(function()
+					local g = Instance.new("Part")
+					g.Name = "Afterimage"
+					g.Size = d.Size
+					g.CFrame = d.CFrame
+					-- Shape 는 Part 전용 속성 (MeshPart 등에서 읽으면 에러)
+					if d:IsA("Part") then
+						g.Shape = d.Shape
+					end
+					g.Anchored = true
+					g.CanCollide = false
+					g.CanQuery = false
+					g.CanTouch = false
+					g.CastShadow = false
+					g.Material = Enum.Material.Neon
+					g.Color = color or Color3.fromRGB(120, 205, 255)
+					g.Transparency = 0.55
+					g.Parent = fxFolder
+					tween(g, 0.3, { Transparency = 1 })
+					destroyLater(g, 0.34)
+				end)
 			end
 		end
 	end
@@ -2097,9 +2179,17 @@ local function updateHUD(now)
 
 	-- v3: 전투 중(경기 진행·결과 대기)에는 시야를 가리는 상단 간판(TopBar)과 모달을 숨기고
 	--     전투 최소 HUD(내 체력·상대 체력·타이머·대시/궁 쿨다운)만 남긴다. 로비로 돌아오면 다시 표시.
+	-- v3.1: TopBar 는 기본 숨김이고 왼쪽 미니 메뉴 버튼으로만 연다. 결투 중에는 열려 있던 패널을
+	--       자동으로 닫고 왼쪽 메뉴 버튼도 숨긴다(로비 복귀 시 메뉴 버튼만 다시 표시).
 	local inCombat = state.inMatch == true
 	local inFight = inCombat and state.matchPhase == "fighting"
-	topBar.Visible = not inCombat
+	if inCombat then
+		if menuOpen then setMenuOpen(false) end
+		topBar.Visible = false
+	else
+		topBar.Visible = menuOpen
+	end
+	menuButton.Visible = not inCombat
 	if inCombat then
 		if queueModal.Visible then queueModal.Visible = false end
 		if rankingModal.Visible then rankingModal.Visible = false end
@@ -2175,6 +2265,7 @@ local function applyLanguage()
 	goldCap.Text = L("gold")
 	keyGuide.Text = L("guide")
 	langButton.Text = L("lang_btn")
+	refreshMenuText()
 	deathTitle.Text = L("death_title")
 	deathSub.Text = L("death_sub")
 	-- v2 모달/버튼 문자열

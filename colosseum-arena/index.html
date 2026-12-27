@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>⚔️ 콜로세움 검투사 아레나 v3 — 로벅스 게임패스(VIP·골드 2배·황금검)·전투 중 간판 숨김·1v1·2v2·3v3 매칭 | SIAN STUDIO</title>
-<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나 v3』 설치 가이드 — 로벅스 게임패스(VIP 검투사·골드 2배·전용 황금검) + Creator Hub 게임패스 ID 붙여넣기, 매칭 결투 중 간판 자동 숨김(전투 최소 HUD), 1v1·2v2·3v3 자동 매칭, 승패·연승 보상, 시즌 랭킹, 칭호 6단계." />
+<title>⚔️ 콜로세움 검투사 아레나 v3.1 — 왼쪽 미니 메뉴(상단 간판 숨김)·잔상 에러 수정·로벅스 게임패스(VIP·골드 2배·황금검)·전투 중 간판 숨김 | SIAN STUDIO</title>
+<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나 v3.1』 설치 가이드 — 위쪽 2줄 간판을 기본 숨기고 화면 왼쪽 작은 ☰ 메뉴 버튼으로 여는 토글, 왕관 악세서리 대시 잔상 에러 수정, 로벅스 게임패스(VIP 검투사·골드 2배·전용 황금검), 매칭 결투 중 간판 자동 숨김(전투 최소 HUD), 1v1·2v2·3v3 자동 매칭, 시즌 랭킹, 칭호 6단계." />
 <meta name="theme-color" content="#120D0A" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23120D0A'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="preload" href="../fonts/pretendard-bold.woff2" as="font" type="font/woff2" crossorigin />
@@ -40,6 +40,9 @@ header.hero{padding:46px 0 26px;text-align:center;position:relative}
 .chip.v3{border-color:rgba(120,220,255,.55);background:rgba(80,180,235,.14)}
 .chip.v3 b{color:#9BE7FF}
 table.keys tr.v3 td:first-child b{color:#8FE3FF}
+.chip.v31{border-color:rgba(140,255,180,.55);background:rgba(80,220,140,.14)}
+.chip.v31 b{color:#A6F5C0}
+table.keys tr.v31 td:first-child b{color:#A6F5C0}
 nav.toc{position:sticky;top:0;z-index:30;background:rgba(18,13,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
 nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}
 nav.toc .wrap::-webkit-scrollbar{display:none}
@@ -133,11 +136,13 @@ footer a{color:var(--ink2)}
 
 <header class="hero">
   <div class="wrap">
-    <div class="badge">SIAN STUDIO · ROBLOX · v3 UPDATE</div>
-    <h1>⚔️ 콜로세움 검투사 아레나 <span style="color:var(--gold2)">v3</span></h1>
-    <p class="sub">v2의 매칭·승패·연승·시즌 랭킹·칭호와 v1 전투는 <b>그대로</b>! 그 위에 <b>로벅스 게임패스(👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검)</b>와 <b>매칭 결투 중 간판 자동 숨김</b>이 붙었어요.</p>
+    <div class="badge">SIAN STUDIO · ROBLOX · v3.1 UPDATE</div>
+    <h1>⚔️ 콜로세움 검투사 아레나 <span style="color:var(--gold2)">v3.1</span></h1>
+    <p class="sub">v3의 게임패스·전투 최소 HUD는 <b>그대로</b>! 위쪽 2줄 간판은 <b>기본 숨김</b>으로 치우고, 화면 <b>왼쪽의 작은 <code>☰ 메뉴</code> 버튼</b>을 누를 때만 열리게 바꿨어요. 왕관 악세서리 대시 잔상 빨간 에러도 수정!</p>
     <div class="chips">
       <span class="chip">🛡️ <b>맵·스카이박스·스폰 그대로 보존</b></span>
+      <span class="chip v31">🎛️ <b>왼쪽 작은 ☰ 메뉴 버튼 (상단 간판 토글)</b></span>
+      <span class="chip v31">🩹 <b>대시 잔상 악세서리 에러 수정</b></span>
       <span class="chip v3">💎 <b>로벅스 게임패스 (VIP · 골드 2배 · 황금검)</b></span>
       <span class="chip v3">🙈 <b>전투 중 간판 숨김 + 최소 HUD</b></span>
       <span class="chip v2">⚔️ <b>1v1 · 2v2 · 3v3 자동 매칭</b></span>
@@ -159,6 +164,7 @@ footer a{color:var(--ink2)}
     <a href="#prep">v2에서 올라오기</a>
     <a href="#steps">1·2·3 설치</a>
     <a href="#keys">조작키·버튼</a>
+    <a href="#menu">🎛️ 왼쪽 메뉴</a>
     <a href="#pass">💎 게임패스</a>
     <a href="#combat">전투 중 간판 숨김</a>
     <a href="#match">매칭 1v1·2v2·3v3</a>
@@ -176,19 +182,21 @@ footer a{color:var(--ink2)}
   <section id="prep">
     <h2><span class="n">✓</span> v2에서 올라오기 — 10초 체크</h2>
     <div class="notice new">
-      <b>v2를 이미 넣었다면?</b> 탐색기의 <code>ColosseumServer</code> 와 <code>ColosseumClient</code> 안의 내용을 <b>전부 지우고</b> 이 페이지의 v3 코드를 그대로 붙여넣으면 끝이에요.
+      <b>v2를 이미 넣었다면?</b> 탐색기의 <code>ColosseumServer</code> 와 <code>ColosseumClient</code> 안의 내용을 <b>전부 지우고</b> 이 페이지의 v3.1 코드를 그대로 붙여넣으면 끝이에요.
       <b>맵 · SpawnLocation · 스카이박스 · 포탈 · RankingBoard 는 하나도 손댈 필요 없어요.</b>
       게임패스는 아직 ID를 안 넣어도 <b>테스트 모드(무료)로 바로 켜서 확인</b>할 수 있어요.
     </div>
     <div class="notice">
-      <b>v3에서 새로 바뀐 것 한눈에:</b>
+      <b>v3.1에서 새로 바뀐 것 한눈에:</b>
       <ul style="margin:8px 0 0;padding-left:20px;color:var(--ink2)">
-        <li>💎 <b>로벅스 게임패스 3종</b> — 👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검 (+ 상단 <code>💎 패스 상점</code> 모달)</li>
-        <li>🙈 <b>매칭 결투 중에는 위에 떠 있는 간판(상단 HUD·머리 위 칭호·봇 이름표·랭킹 간판·포탈 프롬프트)이 깔끔하게 사라짐</b> → 내 체력·상대 체력·타이머·스킬 쿨다운만 남는 <b>전투 최소 HUD</b>. 로비로 돌아오면 원래대로!</li>
+        <li>🎛️ <b>위쪽 2줄 간판(TopBar)은 이제 기본 숨김!</b> 화면 <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b>(96×40)을 누르면 킬/승/패/연승/골드 · 칭호 · ⚔ 경기 신청 · 🏆 랭킹 · 💎 패스 상점 · 🌐 EN 패널이 열려요. 다시 누르거나 모달을 열면 깔끔하게 닫혀요.</li>
+        <li>🙈 <b>결투 중(진행·결과 대기)에는 열려 있던 패널을 자동으로 닫고 왼쪽 메뉴 버튼도 숨겨요.</b> 로비로 돌아오면 왼쪽 메뉴 버튼만 다시 나타나요.</li>
+        <li>🩹 <b>대시 잔상 에러 수정</b> — 왕관 악세서리(Handle 이 MeshPart)에서 나던 <code>Shape is not a valid member of MeshPart</code> 빨간 에러가 더 이상 나지 않아요. 악세서리는 잔상에서 건너뛰고, 잔상 파츠마다 안전하게 처리해요.</li>
+        <li style="opacity:.85">v3 기능(💎 로벅스 게임패스 3종 · 🙈 전투 중 3D 간판 숨김 · 전투 최소 HUD)은 <b>그대로</b> 들어 있어요.</li>
       </ul>
     </div>
     <div class="notice good">
-      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> v3도 마찬가지로 건물·바닥·스폰을 새로 짓거나 덮어쓰지 않습니다.
+      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> v3.1도 마찬가지로 건물·바닥·스폰을 새로 짓거나 덮어쓰지 않습니다.
       포탈과 랭킹 간판, 추가 투기장은 <b>이름만 보고 자동으로 찾아서</b> 그 위에 기능만 얹어요(없으면 안전한 기본값으로 동작).
     </div>
     <div class="card">
@@ -209,7 +217,7 @@ footer a{color:var(--ink2)}
         <div class="num">1</div>
         <div>
           <h4>서버 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">ServerScriptService → Script</span></h4>
-          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 글자를 <b>전부 지운 뒤</b> 아래 ① 버튼으로 복사한 <b>v3 서버 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>). 이미 v1 코드가 들어 있다면 같은 자리에 덮어쓰면 돼요.</p>
+          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 글자를 <b>전부 지운 뒤</b> 아래 ① 버튼으로 복사한 <b>v3.1 서버 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>). 이미 v1 코드가 들어 있다면 같은 자리에 덮어쓰면 돼요.</p>
           <div class="copyrow"><button class="copybtn" data-copy="code-server" type="button">📋 ① 서버 코드 복사</button><span class="tiny">붙여넣은 뒤 <kbd>Ctrl</kbd>+<kbd>S</kbd> 로 저장!</span></div>
         </div>
       </div>
@@ -217,7 +225,7 @@ footer a{color:var(--ink2)}
         <div class="num">2</div>
         <div>
           <h4>클라이언트 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">StarterPlayer → StarterPlayerScripts → LocalScript</span></h4>
-          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 v3 클라이언트 코드</b>를 통째로 붙여넣기.</p>
+          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 v3.1 클라이언트 코드</b>를 통째로 붙여넣기.</p>
           <div class="copyrow"><button class="copybtn" data-copy="code-client" type="button">📋 ② 클라이언트 코드 복사</button><span class="tiny">LocalScript 인지 꼭 확인! (Script 아님)</span></div>
         </div>
       </div>
@@ -225,14 +233,14 @@ footer a{color:var(--ink2)}
         <div class="num">3</div>
         <div>
           <h4>▶ 플레이!</h4>
-          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 위에 <b>킬 · 승 · 패 · 연승 · 골드</b> 바와 <b>🎖 칭호</b>, <b>⚔ 경기 신청</b> · <b>🏆 랭킹</b> · <b>💎 패스 상점</b> 버튼이 떠요. <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 혼자서도 3초 뒤 결투(위 간판이 사라지고 전투 최소 HUD만 남음!) → 승리 팝업 → 랭킹 등록까지 전부 볼 수 있어요!</p>
+          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 <b>왼쪽 중단에 작은 <code>☰ 메뉴</code> 버튼</b>이 떠요(위쪽 2줄 간판은 <b>숨겨진 상태</b>!). <b>☰ 메뉴</b> 를 누르면 <b>킬 · 승 · 패 · 연승 · 골드</b> 바와 <b>🎖 칭호</b>, <b>⚔ 경기 신청</b> · <b>🏆 랭킹</b> · <b>💎 패스 상점</b> · <b>🌐 EN</b> 버튼이 열려요. <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 혼자서도 3초 뒤 결투(열려 있던 간판·메뉴 버튼이 사라지고 전투 최소 HUD만 남음!) → 승리 팝업 → 랭킹 등록까지 전부 볼 수 있어요!</p>
           <div class="copyrow"><span class="tiny">플레이를 멈추면(■ Stop) 코드가 만든 봇·무기·HUD 는 자동으로 사라져요. 맵은 그대로!</span></div>
         </div>
       </div>
     </div>
 
     <div class="notice">
-      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 ① <b>상단 2줄 바</b>(킬/승/패/연승/골드 + 🎖 칭호 + ⚔ 경기 신청 + 🏆 랭킹 + 💎 패스 상점 + 🌐 EN) ② <b>하단 금테 HUD</b> ③ 머리 위 <b>🎖 초보 검투사</b> 칭호 ④ <b>연습 봇 2기</b> 가 보이면 성공이에요!
+      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 ① <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b> (누르면 킬/승/패/연승/골드 + 🎖 칭호 + ⚔ 경기 신청 + 🏆 랭킹 + 💎 패스 상점 + 🌐 EN <b>상단 2줄 바</b>가 열림 · 평소엔 위쪽이 깨끗함!) ② <b>하단 금테 HUD</b> ③ 머리 위 <b>🎖 초보 검투사</b> 칭호 ④ <b>연습 봇 2기</b> 가 보이면 성공이에요!
     </div>
   </section>
 
@@ -250,14 +258,15 @@ footer a{color:var(--ink2)}
         <tr><td><kbd>X</kbd></td><td>🌟 궁극기 「황금 일섬」</td><td>게이지 100% 를 채우고 발동! 반경 16스터드에 <b>5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지</b> + 넉백 + 카메라 쉐이크. 시전 중 0.9초 무적.</td></tr>
       </table></div>
 
-      <h3>v2 · v3 버튼 · 포탈</h3>
+      <h3>v2 · v3 · v3.1 버튼 · 포탈</h3>
       <div class="tablewrap"><table class="keys">
         <tr><th>버튼 / 위치</th><th>하는 일</th><th>설명</th></tr>
-        <tr class="v3"><td><b>💎 패스 상점</b> (상단 바)</td><td>로벅스 게임패스 상점</td><td>👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검을 켜고 끄거나 구매해요. <b>ID가 0(테스트 모드)이면 무료로 켜고 끄기</b>, 숫자 ID를 넣으면 <b>💎 구매</b> 버튼이 실제 로벅스 결제 창을 띄워요. <b>결투 중에는 자동으로 닫히고 숨겨져요.</b></td></tr>
-        <tr class="v2"><td><b>⚔ 경기 신청</b> (상단 바)</td><td>1v1 / 2v2 / 3v3 대기열</td><td>누르면 매칭 창이 열려요. 방식을 고르고 <b>참가</b>를 누르면 대기열에 들어가고, 인원이 차면 <b>3초 카운트다운</b> 뒤 자동 매칭·이동! 대기 중에 다시 누르면 <b>취소</b>. 로비/아레나 어디서든 가능해요.</td></tr>
+        <tr class="v31"><td><b>☰ 메뉴</b> (화면 왼쪽 중단)</td><td>상단 간판 열기/닫기</td><td>평소에는 위쪽 2줄 간판이 <b>숨겨져 있어요</b>. 왼쪽의 작은 <code>☰ 메뉴</code> 버튼을 누르면 킬/승/패/연승/골드·칭호·⚔ 경기 신청·🏆 랭킹·💎 패스 상점·🌐 EN 패널이 열리고, 다시 누르면 닫혀요. 모달을 열면 자동으로 닫히고, <b>결투 중에는 버튼도 숨겨요.</b></td></tr>
+        <tr class="v3"><td><b>💎 패스 상점</b> (☰ 메뉴 → 상단 바)</td><td>로벅스 게임패스 상점</td><td>👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검을 켜고 끄거나 구매해요. <b>ID가 0(테스트 모드)이면 무료로 켜고 끄기</b>, 숫자 ID를 넣으면 <b>💎 구매</b> 버튼이 실제 로벅스 결제 창을 띄워요. <b>결투 중에는 자동으로 닫히고 숨겨져요.</b></td></tr>
+        <tr class="v2"><td><b>⚔ 경기 신청</b> (☰ 메뉴 → 상단 바)</td><td>1v1 / 2v2 / 3v3 대기열</td><td>누르면 매칭 창이 열려요. 방식을 고르고 <b>참가</b>를 누르면 대기열에 들어가고, 인원이 차면 <b>3초 카운트다운</b> 뒤 자동 매칭·이동! 대기 중에 다시 누르면 <b>취소</b>. 로비/아레나 어디서든 가능해요.</td></tr>
         <tr class="v2"><td><b>🤖 1v1 봇 결투 바로 시작</b></td><td>혼자서도 1v1</td><td>매칭 창 안의 빨간 버튼. 상대가 없어도 <b>3초 뒤 결투 봇</b>과 1v1 이 시작돼요. 승리도 전적·점수·칭호에 그대로 반영! 스튜디오 테스트용으로 딱 좋아요.</td></tr>
-        <tr class="v2"><td><b>🏆 랭킹</b> (상단 바)</td><td>시즌 랭킹 창</td><td>현재 시즌 <b>TOP 10</b>(순위·이름·칭호·승/패·연승·점수)과 <b>내 순위</b>를 보여줘요.</td></tr>
-        <tr class="v2"><td><b>🌐 EN / 한</b> (상단 바)</td><td>한/영 전환</td><td>HUD·팝업·모달뿐 아니라 <b>머리 위 칭호</b>와 <b>포탈 프롬프트</b>까지 즉시 바뀌어요.</td></tr>
+        <tr class="v2"><td><b>🏆 랭킹</b> (☰ 메뉴 → 상단 바)</td><td>시즌 랭킹 창</td><td>현재 시즌 <b>TOP 10</b>(순위·이름·칭호·승/패·연승·점수)과 <b>내 순위</b>를 보여줘요.</td></tr>
+        <tr class="v2"><td><b>🌐 EN / 한</b> (☰ 메뉴 → 상단 바)</td><td>한/영 전환</td><td>HUD·팝업·모달뿐 아니라 <b>머리 위 칭호</b>와 <b>포탈 프롬프트</b>까지 즉시 바뀌어요.</td></tr>
         <tr class="v2"><td><b>[E] 1v1 / 2v2 / 3v3 경기 신청</b> (로비 포탈)</td><td>포탈로 대기열 참가</td><td>시안 님이 만든 포탈에 코드가 <b>ProximityPrompt</b> 를 자동으로 붙여요. 다가가서 <kbd>E</kbd> → 대기열 참가, 한 번 더 누르면 취소.</td></tr>
       </table></div>
     </div>
@@ -265,7 +274,7 @@ footer a{color:var(--ink2)}
 
   <section id="match">
     <h2><span class="n">3</span> ⚔ 1v1 · 2v2 · 3v3 경기 신청 &amp; 자동 매칭</h2>
-    <p class="lead">두 가지 방법으로 대기열에 들어갈 수 있어요 — <b>① HUD ⚔ 경기 신청 버튼</b> 또는 <b>② 로비 포탈 [E]</b>.</p>
+    <p class="lead">두 가지 방법으로 대기열에 들어갈 수 있어요 — <b>① ☰ 메뉴 → ⚔ 경기 신청 버튼</b> 또는 <b>② 로비 포탈 [E]</b>.</p>
 
     <div class="card">
       <div class="tablewrap"><table class="keys">
@@ -312,7 +321,7 @@ footer a{color:var(--ink2)}
           <li><code>Workspace["Teleportation Portals"]</code> 안에 자식이 3개면 <b>이름 또는 순서대로</b> 1v1 / 2v2 / 3v3 로 인식.</li>
           <li>또는 이름에 모드가 들어간 모델/파트: <code>Portal_1v1</code> · <code>1대1</code> · <code>1v1</code> · <code>2대2</code> · <code>3v3</code> · <code>포탈/포털</code> 등.</li>
           <li>찾은 포탈 파트에 <b>ProximityPrompt</b>(<code>[E] 1v1 경기 신청</code>)를 코드가 자동으로 붙여요. 직접 만들 필요 없어요!</li>
-          <li>포트를 못 찾아도 <b>HUD ⚔ 경기 신청 버튼</b>으로 항상 참가 가능.</li>
+          <li>포트를 못 찾아도 <b>☰ 메뉴 → ⚔ 경기 신청 버튼</b>으로 항상 참가 가능.</li>
         </ul>
       </div>
     </div>
@@ -414,7 +423,7 @@ footer a{color:var(--ink2)}
 
   <section id="pass">
     <h2><span class="n">💎</span> 로벅스 게임패스 — VIP · 골드 2배 · 전용 황금검</h2>
-    <p class="lead">상단 <b>💎 패스 상점</b> 버튼을 누르면 게임패스 상점이 열려요. <b>서버 코드 맨 위 <code>GAMEPASS_IDS</code></b> 에 로블록스 게임패스 ID 숫자만 넣으면 바로 진짜 로벅스 결제가 붙어요.</p>
+    <p class="lead">☰ <b>메뉴</b> → <b>💎 패스 상점</b> 버튼을 누르면 게임패스 상점이 열려요. <b>서버 코드 맨 위 <code>GAMEPASS_IDS</code></b> 에 로블록스 게임패스 ID 숫자만 넣으면 바로 진짜 로벅스 결제가 붙어요.</p>
     <div class="card">
       <div class="tablewrap"><table class="keys">
         <tr><th>패스</th><th>혜택</th><th>숫자로 보면</th></tr>
@@ -457,6 +466,41 @@ footer a{color:var(--ink2)}
     </div>
   </section>
 
+  <section id="menu">
+    <h2><span class="n">🎛️</span> 왼쪽 미니 메뉴 버튼 + 🩹 대시 잔상 에러 수정 (v3.1)</h2>
+    <p class="lead">위쪽 2줄 간판이 로비 시야를 너무 많이 가려서, <b>평소에는 완전히 숨기고</b> 화면 <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b>을 눌렀을 때만 열리게 바꿨어요.</p>
+    <div class="detailgrid">
+      <div class="mini">
+        <h4>🎛️ 왼쪽 미니 메뉴 버튼</h4>
+        <ul>
+          <li>위치: 화면 <b>왼쪽 가장자리 14px · 세로 38% 지점</b> (시야 한가운데·위쪽 구석을 가리지 않아요)</li>
+          <li>크기: <b>96 × 40</b> — 기존 상단 2줄 간판(<code>760 × 108</code>) 대비 아주 작아요</li>
+          <li>문구: <code>☰ 메뉴</code> ↔ 열려 있으면 <code>✕ 닫기</code> (🌐 EN 이면 <code>☰ MENU</code> / <code>✕ CLOSE</code>)</li>
+          <li>누르면 <b>TopBar 열림</b>(킬·승·패·연승·골드 + 🎖 칭호 + ⚔ 경기 신청 · 🏆 랭킹 · 💎 패스 상점 · 🌐 EN), 다시 누르면 <b>닫힘</b></li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4>🔄 언제 자동으로 닫히나요?</h4>
+        <ul>
+          <li><b>모달을 열면</b> 상단 간판 패널이 자동으로 닫혀요 (경기 신청 · 랭킹 · 패스 상점)</li>
+          <li>모달을 X 로 닫아도 상단 간판은 <b>닫힌 상태 그대로</b> (필요할 때 다시 ☰ 메뉴)</li>
+          <li><b>결투 중(진행 · 결과 대기)</b> — 열려 있던 패널 자동 닫힘 + <b>☰ 메뉴 버튼도 숨김</b></li>
+          <li><b>로비 복귀</b> — 왼쪽 <b>☰ 메뉴 버튼만 다시 표시</b> (상단 간판은 닫힌 상태로 시작)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">🩹 대시 잔상 빨간 에러 수정 — 악세서리(MeshPart) Shape 에러</h3>
+      <p style="margin-top:0">대시할 때 몸을 따라 그리는 반투명 잔상(<code>spawnAfterimage</code>)이 <b>왕관 같은 악세서리의 Handle(MeshPart)</b> 을 처리하다가 <code>Shape</code> 속성을 읽어 빨간 에러가 났어요 (<code style="white-space:normal;overflow-wrap:anywhere">Shape is not a valid member of MeshPart</code>). 악세서리 Handle 은 보통 <code>MeshPart</code> 라서 <b>Part 전용 속성인 Shape 가 없어요</b>. v3.1에서는:</p>
+      <ul>
+        <li><b>악세서리(왕관·모자 등) 파츠는 잔상에서 건너뜀</b> — 머리 위 장식이 네온 박스로 그려지지도 않고 에러도 안 나요</li>
+        <li><b>Shape 는 순수 Part 일 때만 복사</b> (MeshPart 몸통 등은 기본 Block 박스로 안전하게)</li>
+        <li><b>파츠마다 <code>pcall</code> 보호</b> — 혹시 모를 다른 악세서리·커스텀 파츠가 있어도 잔상·대시가 멈추지 않아요</li>
+      </ul>
+      <p class="lead" style="margin-bottom:0">해결 방법: <b>클라이언트 코드(②)를 v3.1로</b> 바꿔 넣으면 돼요 (서버 코드도 v3.1로 함께 넣어 주세요).</p>
+    </div>
+  </section>
+
   <section id="combat">
     <h2><span class="n">🙈</span> 매칭 결투 중 간판 숨김 — 전투 최소 HUD</h2>
     <p class="lead">매칭이 잡혀 투기장에서 싸우기 시작하면(<code>inMatch</code> · <code>fighting</code>) <b>시야를 가리던 간판이 전부 사라지고</b>, 전투에 꼭 필요한 것만 남아요. 3초 뒤 로비로 돌아오면 다시 나타나요.</p>
@@ -464,7 +508,8 @@ footer a{color:var(--ink2)}
       <div class="mini">
         <h4>🙈 결투 중 사라지는 것</h4>
         <ul>
-          <li>화면 위 <b>상단 2줄 간판(TopBar)</b> — 킬/승/패/연승/골드 + 칭호 + 경기 신청 · 랭킹 · 패스 상점 버튼</li>
+          <li>화면 위 <b>상단 2줄 간판(TopBar)</b> — v3.1부터 평소에도 숨김이고, 결투 중에는 열려 있던 패널도 자동으로 닫힘</li>
+          <li><b>왼쪽 미니 <code>☰ 메뉴</code> 버튼</b> — 결투 중에는 버튼도 숨김 (로비 복귀 시 다시 표시)</li>
           <li>열려 있던 <b>모달 3종</b>(경기 신청 · 랭킹 · 패스 상점) 자동으로 닫힘</li>
           <li><b>3D 랭킹 간판</b>(RankingBoard SurfaceGui) <code>Enabled = false</code></li>
           <li><b>머리 위 칭호 간판</b>(GladiatorTitle BillboardGui — 나 포함 전원)</li>
@@ -485,18 +530,27 @@ footer a{color:var(--ink2)}
     <div class="card" style="margin-top:14px">
       <h3 style="margin-top:0">언제 숨고 언제 돌아오나요?</h3>
       <ol class="flow">
-        <li><b>로비 · 대기열 · 3초 카운트다운</b> — 상단 간판 · 3D 간판 그대로 (카운트다운 중엔 위 버튼으로 대기 취소도 가능)</li>
-        <li><b>투기장에서 결투 시작(fighting)</b> — 상단 간판 · 3D 간판 전부 숨김 + 위쪽에 <b>타이머 한 줄 + 상대 체력 바</b>만 등장</li>
-        <li><b>결과 대기(result, 3초)</b> — 상단 간판 · 3D 간판은 계속 숨김 (승리/패배 팝업에 집중)</li>
-        <li><b>로비 복귀(idle)</b> — 상단 간판 · 머리 위 칭호 · 봇 이름표 · 랭킹 간판 · 포탈 프롬프트가 <b>한 번에 다시 표시</b></li>
+        <li><b>로비 · 대기열 · 3초 카운트다운</b> — 왼쪽 <b>☰ 메뉴 버튼</b> 표시(누르면 상단 간판 열림) · 3D 간판 그대로 (카운트다운 중엔 버튼으로 대기 취소도 가능)</li>
+        <li><b>투기장에서 결투 시작(fighting)</b> — 열려 있던 상단 간판 패널 자동 닫힘 + <b>☰ 메뉴 버튼 숨김</b> + 3D 간판 전부 숨김 + 위쪽에 <b>타이머 한 줄 + 상대 체력 바</b>만 등장</li>
+        <li><b>결과 대기(result, 3초)</b> — 상단 간판 · 메뉴 버튼 · 3D 간판은 계속 숨김 (승리/패배 팝업에 집중)</li>
+        <li><b>로비 복귀(idle)</b> — <b>☰ 메뉴 버튼</b> · 머리 위 칭호 · 봇 이름표 · 랭킹 간판 · 포탈 프롬프트가 <b>다시 표시</b> (상단 간판은 닫힌 상태 — ☰ 메뉴를 누르면 열림)</li>
       </ol>
       <p class="lead" style="margin-bottom:0">서버가 만든 간판만 숨겨요 — 시안 님이 직접 만든 맵 파트 · 건물 · 스카이박스는 건드리지 않아요. 결투 중에 캐릭터가 리스폰돼도 새로 생긴 칭호 간판은 자동으로 숨김 상태로 시작해요.</p>
     </div>
   </section>
 
   <section id="numbers">
-    <h2><span class="n">7</span> 숫자로 보는 v3</h2>
-    <h3 style="margin-top:6px">v3 게임패스 · 전투 최소 HUD</h3>
+    <h2><span class="n">7</span> 숫자로 보는 v3.1</h2>
+    <h3 style="margin-top:6px">v3.1 왼쪽 미니 메뉴 · 잔상 수정</h3>
+    <div class="grid2">
+      <div class="stat"><div class="k">☰ 메뉴 버튼 크기</div><div class="v">96 × 40</div><div class="d">왼쪽 가장자리 14px · 세로 38% 지점 (기존 상단 간판 760×108)</div></div>
+      <div class="stat"><div class="k">기본 표시</div><div class="v">숨김</div><div class="d">누를 때만 TopBar 열림 · 다시 누르면 닫힘</div></div>
+      <div class="stat"><div class="k">모달 열면</div><div class="v">자동 닫힘</div><div class="d">경기 신청 · 랭킹 · 패스 상점 모달을 열면 TopBar 패널 닫힘</div></div>
+      <div class="stat"><div class="k">결투 중</div><div class="v">숨김</div><div class="d">TopBar 자동 닫힘 + ☰ 메뉴 버튼 숨김 → 로비 복귀 시 버튼만 다시 표시</div></div>
+      <div class="stat"><div class="k">잔상 파츠 처리</div><div class="v">pcall</div><div class="d">악세서리 파츠 제외 · Shape 는 Part 일 때만 복사 (MeshPart 에러 0)</div></div>
+      <div class="stat"><div class="k">로비 위쪽 간판</div><div class="v">0개</div><div class="d">화면 위쪽을 크게 가리던 2줄 간판이 사라져 시야 확보</div></div>
+    </div>
+    <h3 style="margin-top:22px">v3 게임패스 · 전투 최소 HUD</h3>
     <div class="grid2">
       <div class="stat"><div class="k">👑 VIP 승리 보너스</div><div class="v">+20%</div><div class="d">승리 점수 · 골드 모두 1.2배 (+[VIP] 태그 · 황금 오라)</div></div>
       <div class="stat"><div class="k">💰 골드 2배</div><div class="v">×2</div><div class="d">승리 · 연승 · 봇 처치 골드 (점수는 그대로)</div></div>
@@ -547,6 +601,7 @@ footer a{color:var(--ink2)}
         <tr class="v3"><td><b>VIP 승리 보너스</b></td><td><code>PASS.config.VIP.winBonus = 0.20</code> (+20%)</td></tr>
         <tr class="v3"><td><b>골드 2배 배수</b></td><td><code>PASS.config.DoubleGold.goldMult = 2</code></td></tr>
         <tr class="v3"><td><b>황금검 공격력 배수</b></td><td><code>PASS.config.GoldenSword.damageMult = 1.10</code> (+10%)</td></tr>
+        <tr class="v31"><td><b>왼쪽 미니 메뉴 버튼 위치·크기</b></td><td>클라이언트 코드 <code>MenuButton</code> 의 <code>Position = UDim2.new(0, 14, 0.38, 0)</code> · <code>Size = UDim2.new(0, 96, 0, 40)</code></td></tr>
         <tr class="v2"><td><b>칭호 조건 (승리/포인트)</b></td><td><code>TITLES = { ... minWins = 3, minPoints = 75 ... }</code> (서버 2-B 블록 · 클라이언트 <code>TITLE_NAMES</code> 는 이름표)</td></tr>
         <tr><td>일반 3연타 데미지</td><td><code>LIGHT_DAMAGE = { 14, 15, 18 }</code></td></tr>
         <tr><td>강공 데미지 · 선딜</td><td><code>HEAVY_DAMAGE</code> · <code>HEAVY_WINDUP</code></td></tr>
@@ -565,8 +620,16 @@ footer a{color:var(--ink2)}
   <section id="trouble">
     <h2><span class="n">9</span> 문제 해결 (FAQ)</h2>
     <details open>
-      <summary>❓ v3 버튼(💎 패스 상점 / ⚔ 경기 신청 / 🏆 랭킹)이 안 보여요</summary>
-      <p>① <b>서버 스크립트와 클라이언트 스크립트를 둘 다 v3 코드로</b> 바꿔 넣었는지 확인! (하나만 바꾸면 안 돼요) ② 붙여넣은 뒤 <b>Ctrl+S</b> 저장! ③ 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있으면 그 내용을 알려주세요.</p>
+      <summary>❓ 상단 간판(킬/승/패·⚔ 경기 신청·🏆 랭킹·💎 패스 상점)이 안 보여요</summary>
+      <p>v3.1부터 위쪽 2줄 간판은 <b>기본 숨김</b>이에요! 화면 <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b>을 누르면 열려요. ① <b>서버 스크립트와 클라이언트 스크립트를 둘 다 v3.1 코드로</b> 바꿔 넣었는지 확인! (하나만 바꾸면 안 돼요) ② 붙여넣은 뒤 <b>Ctrl+S</b> 저장! ③ 왼쪽 메뉴 버튼도 안 보이면 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있는지 확인해서 그 내용을 알려주세요.</p>
+    </details>
+    <details>
+      <summary>❓ 왼쪽 작은 ☰ 메뉴 버튼이 안 보여요 / 위치를 바꾸고 싶어요</summary>
+      <p>결투 중(<code>inMatch</code>)에는 버튼이 <b>일부러 숨겨져요</b> — 로비로 돌아오면 다시 나타나요. 위치·크기는 클라이언트 코드의 <code>MenuButton</code>(<code>Position = UDim2.new(0, 14, 0.38, 0)</code> · <code>Size = UDim2.new(0, 96, 0, 40)</code>) 숫자만 바꾸면 돼요.</p>
+    </details>
+    <details>
+      <summary>❓ 대시 잔상에서 왕관 악세서리 빨간 에러가 났어요</summary>
+      <p>v3.1에서 고쳤어요! 악세서리(왕관·모자 등)의 Handle 이 <code>MeshPart</code> 면 <code>Shape</code> 속성이 없어서 나던 에러로, 이제 악세서리 파츠는 잔상에서 건너뛰고 <code>Shape</code> 는 Part 일 때만 복사해요. <b>클라이언트 코드를 v3.1로</b> 바꿔 넣으면 해결돼요.</p>
     </details>
     <details>
       <summary>❓ 게임패스 💎 구매 버튼을 눌렀는데 실제 결제 창이 안 떠요</summary>
@@ -578,7 +641,7 @@ footer a{color:var(--ink2)}
     </details>
     <details>
       <summary>❓ 결투 중에 머리 위 칭호 · 랭킹 간판이 다시 보여요</summary>
-      <p>v3 코드는 <b>매칭 결투(fighting · result) 동안</b> 서버가 3D 간판(칭호 · 봇 이름표 · 랭킹 간판 · 포탈 E)을, 클라이언트가 상단 간판 · 모달을 숨겨요. 로비에서 자유 난투할 때는 원래처럼 보여요. 결투 중에 상단 바가 보인다면 <b>서버 · 클라이언트 둘 다 v3 코드</b>인지 확인하세요.</p>
+      <p>v3.1 코드는 <b>매칭 결투(fighting · result) 동안</b> 서버가 3D 간판(칭호 · 봇 이름표 · 랭킹 간판 · 포탈 E)을, 클라이언트가 상단 간판 패널 · 왼쪽 ☰ 메뉴 버튼 · 모달을 숨겨요. 로비에서 자유 난투할 때는 왼쪽 ☰ 메뉴 버튼이 다시 보이고, 누르면 상단 간판이 열려요. 결투 중에 상단 바가 보인다면 <b>서버 · 클라이언트 둘 다 v3.1 코드</b>인지 확인하세요.</p>
     </details>
     <details>
       <summary>❓ 로벅스 수익은 언제 들어오나요?</summary>
@@ -586,7 +649,7 @@ footer a{color:var(--ink2)}
     </details>
     <details>
       <summary>❓ 혼자 테스트하는데 상대가 없어서 경기가 시작되지 않아요</summary>
-      <p>혼자일 때는 <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르세요! 3초 뒤 결투 봇과 1v1 이 시작되고 승리도 기록에 반영돼요. 2v2·3v3 는 실제로 4명·6명이 필요해요 (Studio 의 <b>테스트 → 플레이어</b> 로 여러 명 접속을 시뮬레이션할 수 있어요).</p>
+      <p>혼자일 때는 <b>☰ 메뉴 → ⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르세요! 3초 뒤 결투 봇과 1v1 이 시작되고 승리도 기록에 반영돼요. 2v2·3v3 는 실제로 4명·6명이 필요해요 (Studio 의 <b>테스트 → 플레이어</b> 로 여러 명 접속을 시뮬레이션할 수 있어요).</p>
     </details>
     <details>
       <summary>❓ 포탈에 E 표시가 안 떠요</summary>
@@ -628,7 +691,7 @@ footer a{color:var(--ink2)}
 
     <div id="server">
       <div class="codehead">
-        <div><span class="fn">① ColosseumServer (v3)</span> <span class="meta">→ ServerScriptService · Script · 3869줄 · 약 128KB</span></div>
+        <div><span class="fn">① ColosseumServer (v3.1)</span> <span class="meta">→ ServerScriptService · Script · 3869줄 · 약 128KB</span></div>
         <button class="copybtn" data-copy="code-server" type="button">📋 서버 코드 복사</button>
       </div>
       <pre class="code" tabindex="0"><code id="code-server">--[[
@@ -4504,11 +4567,11 @@ end)
 
     <div id="client">
       <div class="codehead">
-        <div><span class="fn">② ColosseumClient (v3)</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 2816줄 · 약 97KB</span></div>
+        <div><span class="fn">② ColosseumClient (v3.1)</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 2907줄 · 약 101KB</span></div>
         <button class="copybtn" data-copy="code-client" type="button">📋 클라이언트 코드 복사</button>
       </div>
       <pre class="code" tabindex="0"><code id="code-client">--[[
-	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3.1 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumClient&quot; 로 하면 끝.
@@ -4527,6 +4590,12 @@ end)
 	   ⑤ 상단 💎 패스 상점 버튼 → 로벅스 게임패스 상점 모달 (👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검)
 	      * 실제 ID 설정 시 💎 구매 → 실제 로벅스 결제 창 / ID 0(테스트 모드)면 무료로 켜고 끄기
 	      * VIP: 칭호 앞 [VIP] 황금 태그 / 골드검: 황금빛 베기·패링 이펙트 / 전투 중 [VIP] 오라는 서버가 부착
+	■ [v3.1 수정]
+	   ⑥ 위쪽 2줄 간판(TopBar)은 기본 숨김! 화면 왼쪽 중단의 작은 `☰ 메뉴` 버튼을 누를 때만 열리고
+	      다시 누르거나 모달을 열면 깔끔하게 닫힌다. 결투 중에는 열려 있던 패널을 자동으로 닫고
+	      왼쪽 메뉴 버튼도 숨긴다(로비 복귀 시 메뉴 버튼 다시 표시).
+	   ⑦ 대시 잔상(spawnAfterimage)이 악세서리(왕관 등)의 MeshPart Handle 의 Shape 를 건드리다
+	      나던 런타임 에러 수정 — 악세서리 파츠는 잔상에서 건너뛰고 Shape 는 Part 일 때만 복사 + pcall 보호.
 --]]
 
 local Players = game:GetService(&quot;Players&quot;)
@@ -4709,6 +4778,9 @@ local STR = {
 		-- v3: 전투 최소 HUD
 		combat_foe_fmt = &quot;⚔ 상대 팀  ❤ %d / %d&quot;,
 		combat_foe_single_fmt = &quot;⚔ %s  ❤ %d / %d&quot;,
+		-- v3.1: 왼쪽 미니 메뉴 버튼
+		menu_btn = &quot;☰ 메뉴&quot;,
+		menu_close = &quot;✕ 닫기&quot;,
 	},
 	en = {
 		title = &quot;⚔ COLOSSEUM GLADIATOR&quot;,
@@ -4836,6 +4908,9 @@ local STR = {
 		-- v3: minimal combat HUD
 		combat_foe_fmt = &quot;⚔ ENEMY TEAM  ❤ %d / %d&quot;,
 		combat_foe_single_fmt = &quot;⚔ %s  ❤ %d / %d&quot;,
+		-- v3.1: left mini menu button
+		menu_btn = &quot;☰ MENU&quot;,
+		menu_close = &quot;✕ CLOSE&quot;,
 	},
 }
 
@@ -4925,6 +5000,7 @@ local function addCorner(inst, radius)
 end
 
 -- ── 상단 바: 킬 / 승 / 패 / 연승 / 골드 + 칭호 + 경기 신청 / 랭킹 / 언어 버튼 ──
+-- v3.1: 기본은 숨김(Visible = false). 왼쪽 작은 ☰ 메뉴 버튼을 누를 때만 열린다.
 local topBar = new(&quot;Frame&quot;, {
 	Name = &quot;TopBar&quot;,
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -4933,11 +5009,43 @@ local topBar = new(&quot;Frame&quot;, {
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.12,
 	BorderSizePixel = 0,
+	Visible = false,
 	ZIndex = 10,
 }, gui)
 addStroke(topBar, GOLD, 2.5, 0.12)
 addCorner(topBar, 12)
 
+-- ── v3.1: 왼쪽 미니 메뉴 버튼 (화면 왼쪽 중단 · 시야를 가리지 않는 작은 크기) ──
+local menuButton = new(&quot;TextButton&quot;, {
+	Name = &quot;MenuButton&quot;,
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 14, 0.38, 0),
+	Size = UDim2.new(0, 96, 0, 40),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.08,
+	BorderSizePixel = 0,
+	Font = Enum.Font.Garamond,
+	TextSize = 17,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L(&quot;menu_btn&quot;),
+	AutoButtonColor = true,
+	ZIndex = 30,
+}, gui)
+addStroke(menuButton, GOLD, 2, 0.12)
+addCorner(menuButton, 10)
+
+-- v3.1: 메뉴 패널(TopBar) 열림 상태 — 기본 닫힘
+local menuOpen = false
+local function refreshMenuText()
+	if menuButton then
+		menuButton.Text = menuOpen and L(&quot;menu_close&quot;) or L(&quot;menu_btn&quot;)
+	end
+end
+local function setMenuOpen(open)
+	menuOpen = open == true
+	topBar.Visible = menuOpen
+	refreshMenuText()
+end
 local STAT_X = { 12, 108, 204, 300, 396 }
 local function makeStat(name, x, captionKey, accent)
 	local stat = new(&quot;Frame&quot;, {
@@ -5966,6 +6074,10 @@ local function openModal(which)
 		rankingModal.Visible = false
 		passShopModal.Visible = false
 	end
+	-- v3.1: 모달을 열면 왼쪽 미니 메뉴에서 펼쳐 둔 TopBar 패널은 깔끔하게 닫는다
+	if which ~= &quot;close&quot; and (queueModal.Visible or rankingModal.Visible or passShopModal.Visible) then
+		setMenuOpen(false)
+	end
 end
 
 -- v3: 게임패스 보유/테스트 상태 도우미
@@ -6004,6 +6116,22 @@ passButton.Activated:Connect(function() openModal(&quot;pass&quot;) end)
 queueClose.Activated:Connect(function() openModal(&quot;close&quot;) end)
 rankClose.Activated:Connect(function() openModal(&quot;close&quot;) end)
 passClose.Activated:Connect(function() openModal(&quot;close&quot;) end)
+
+-- v3.1: 왼쪽 미니 메뉴 버튼 — 누르면 TopBar 패널 열기/닫기 토글 (열려 있던 모달은 정리)
+menuButton.Activated:Connect(function()
+	if state and state.inMatch == true then
+		-- 결투 중에는 메뉴를 열지 않는다 (updateHUD 가 버튼·패널을 숨김)
+		setMenuOpen(false)
+		return
+	end
+	if menuOpen then
+		openModal(&quot;close&quot;)
+		setMenuOpen(false)
+	else
+		openModal(&quot;close&quot;)
+		setMenuOpen(true)
+	end
+end)
 for _, key in ipairs(PASS_ORDER) do
 	local row = passRows[key]
 	row.button.Activated:Connect(function()
@@ -6379,32 +6507,49 @@ local function spawnDamageNumber(pos, amount, isUlt, isReflect)
 end
 
 -- 반투명 대시 잔상
+-- v3.1 수정: 악세서리(왕관 등)의 Handle 이 MeshPart 인 경우 `d.Shape` 가 존재하지 않아
+--   &quot;Shape is not a valid member of MeshPart&quot; 런타임 에러가 났다. 이제
+--   ① 악세서리(Accoutrement/Accessory) 파츠는 잔상에서 건너뛰고(머리 위 장식은 네온 박스로 그리지 않음),
+--   ② Shape 는 순수 Part 일 때만 복사하며(MeshPart·Union 등은 기본 Block),
+--   ③ 파츠 1개 처리 실패가 대시 잔상 전체를 멈추지 않도록 파츠마다 pcall 로 보호한다.
 local function spawnAfterimage(character, color)
 	if not character then return end
-	local parts = character:GetDescendants()
+	local okDesc, parts = pcall(function() return character:GetDescendants() end)
+	if not okDesc or type(parts) ~= &quot;table&quot; then return end
 	local count = 0
 	for _, d in ipairs(parts) do
 		if count &gt; 26 then break end
 		if d:IsA(&quot;BasePart&quot;) and d.Name ~= &quot;HumanoidRootPart&quot; then
-			local tr = d.Transparency
-			if tr &lt; 0.9 then
+			local isAccessory = false
+			local okAcc = pcall(function()
+				isAccessory = d:FindFirstAncestorOfClass(&quot;Accoutrement&quot;) ~= nil
+			end)
+			if not okAcc then isAccessory = true end
+			local tr = 1
+			pcall(function() tr = d.Transparency end)
+			if (not isAccessory) and tr &lt; 0.9 then
 				count = count + 1
-				local g = Instance.new(&quot;Part&quot;)
-				g.Name = &quot;Afterimage&quot;
-				g.Size = d.Size
-				g.CFrame = d.CFrame
-				g.Shape = d.Shape
-				g.Anchored = true
-				g.CanCollide = false
-				g.CanQuery = false
-				g.CanTouch = false
-				g.CastShadow = false
-				g.Material = Enum.Material.Neon
-				g.Color = color or Color3.fromRGB(120, 205, 255)
-				g.Transparency = 0.55
-				g.Parent = fxFolder
-				tween(g, 0.3, { Transparency = 1 })
-				destroyLater(g, 0.34)
+				pcall(function()
+					local g = Instance.new(&quot;Part&quot;)
+					g.Name = &quot;Afterimage&quot;
+					g.Size = d.Size
+					g.CFrame = d.CFrame
+					-- Shape 는 Part 전용 속성 (MeshPart 등에서 읽으면 에러)
+					if d:IsA(&quot;Part&quot;) then
+						g.Shape = d.Shape
+					end
+					g.Anchored = true
+					g.CanCollide = false
+					g.CanQuery = false
+					g.CanTouch = false
+					g.CastShadow = false
+					g.Material = Enum.Material.Neon
+					g.Color = color or Color3.fromRGB(120, 205, 255)
+					g.Transparency = 0.55
+					g.Parent = fxFolder
+					tween(g, 0.3, { Transparency = 1 })
+					destroyLater(g, 0.34)
+				end)
 			end
 		end
 	end
@@ -6606,9 +6751,17 @@ local function updateHUD(now)
 
 	-- v3: 전투 중(경기 진행·결과 대기)에는 시야를 가리는 상단 간판(TopBar)과 모달을 숨기고
 	--     전투 최소 HUD(내 체력·상대 체력·타이머·대시/궁 쿨다운)만 남긴다. 로비로 돌아오면 다시 표시.
+	-- v3.1: TopBar 는 기본 숨김이고 왼쪽 미니 메뉴 버튼으로만 연다. 결투 중에는 열려 있던 패널을
+	--       자동으로 닫고 왼쪽 메뉴 버튼도 숨긴다(로비 복귀 시 메뉴 버튼만 다시 표시).
 	local inCombat = state.inMatch == true
 	local inFight = inCombat and state.matchPhase == &quot;fighting&quot;
-	topBar.Visible = not inCombat
+	if inCombat then
+		if menuOpen then setMenuOpen(false) end
+		topBar.Visible = false
+	else
+		topBar.Visible = menuOpen
+	end
+	menuButton.Visible = not inCombat
 	if inCombat then
 		if queueModal.Visible then queueModal.Visible = false end
 		if rankingModal.Visible then rankingModal.Visible = false end
@@ -6684,6 +6837,7 @@ local function applyLanguage()
 	goldCap.Text = L(&quot;gold&quot;)
 	keyGuide.Text = L(&quot;guide&quot;)
 	langButton.Text = L(&quot;lang_btn&quot;)
+	refreshMenuText()
 	deathTitle.Text = L(&quot;death_title&quot;)
 	deathSub.Text = L(&quot;death_sub&quot;)
 	-- v2 모달/버튼 문자열
@@ -7344,7 +7498,7 @@ applyLanguage()
 
 <footer>
   <div class="wrap">
-    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v3) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
+    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v3.1) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
     <p>맵·스카이박스는 시안 님이 직접, 코딩은 꼬미가. 맵은 건드리지 않아요 🛡️</p>
   </div>
 </footer>
@@ -7400,7 +7554,7 @@ applyLanguage()
         setTimeout(function () { b.textContent = old; b.classList.remove('done'); }, 1800);
       })(btns[i]);
     }
-    toast(id === 'code-server' ? '① v3 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② v3 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
+    toast(id === 'code-server' ? '① v3.1 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② v3.1 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
   }
   var all = document.querySelectorAll('[data-copy]');
   for (var i = 0; i < all.length; i++) {
