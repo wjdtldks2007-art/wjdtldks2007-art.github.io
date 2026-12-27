@@ -5185,7 +5185,7 @@ local uiKit = {
 function uiKit.attach(inst)
 	local s = Instance.new(&quot;UIScale&quot;)
 	s.Name = &quot;UIScale&quot;
-	s.ScaleFactor = 1
+	s.Scale = 1
 	s.Parent = inst
 	return s
 end
@@ -6285,10 +6285,10 @@ function uiKit.applyLayout(vw, vh, touchOn)
 	local st = uiKit.state
 	-- ① 오른쪽 아래 터치 패드(200×176 기준) — v3.3 콤팩트: 844×390 = 0.88, 작은 폰 0.78~, 큰 화면도 최대 0.88
 	local padS = math.clamp(math.min(vw / 844, vh / 390), 0.78, 0.88)
-	uiKit.scales.touchPad.ScaleFactor = padS
+	uiKit.scales.touchPad.Scale = padS
 	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 상대 체력 바(400×50)
-	uiKit.scales.topBar.ScaleFactor = math.clamp(math.min((vw - 16) / 760, (vh * 0.44) / 108), 0.55, 1)
-	uiKit.scales.menuButton.ScaleFactor = math.clamp(math.min(vw / 560, vh / 320), 0.85, 1)
+	uiKit.scales.topBar.Scale = math.clamp(math.min((vw - 16) / 760, (vh * 0.44) / 108), 0.55, 1)
+	uiKit.scales.menuButton.Scale = math.clamp(math.min(vw / 560, vh / 320), 0.85, 1)
 	-- ③ 하단 전투 HUD — v3.3: 모바일은 왼쪽 아래 구석에 작게(가로 약 260~290px · 0.44~0.48배),
 	--    PC/콘솔(touchOn=false)은 하단 중앙 그대로(580×130 · 좁은 화면에서만 축소)
 	uiKit.layoutBottom(touchOn)
@@ -6298,14 +6298,14 @@ function uiKit.applyLayout(vw, vh, touchOn)
 	else
 		bottomS = math.clamp(math.min((vw - 16) / 580, (vh * 0.46) / 130), 0.48, 1)
 	end
-	uiKit.scales.bottom.ScaleFactor = bottomS
-	uiKit.scales.combatHud.ScaleFactor = math.clamp(math.min((vw - 16) / 400, (vh * 0.24) / 50), 0.6, 1)
-	uiKit.scales.matchBanner.ScaleFactor = math.clamp((vw - 16) / 400, 0.6, 1)
-	uiKit.scales.countdown.ScaleFactor = math.clamp((vw - 16) / 760, 0.55, 1)
+	uiKit.scales.bottom.Scale = bottomS
+	uiKit.scales.combatHud.Scale = math.clamp(math.min((vw - 16) / 400, (vh * 0.24) / 50), 0.6, 1)
+	uiKit.scales.matchBanner.Scale = math.clamp((vw - 16) / 400, 0.6, 1)
+	uiKit.scales.countdown.Scale = math.clamp((vw - 16) / 760, 0.55, 1)
 	-- ③ 모달 3종 — 화면 안(가로·세로 8px 여백)에 들어오도록 각자 맞춤
-	uiKit.scales.queueModal.ScaleFactor = math.clamp(math.min((vw - 16) / 440, (vh - 16) / 486), 0.45, 1)
-	uiKit.scales.rankingModal.ScaleFactor = math.clamp(math.min((vw - 16) / 560, (vh - 16) / 640), 0.45, 1)
-	uiKit.scales.passModal.ScaleFactor = math.clamp(math.min((vw - 16) / 600, (vh - 16) / 540), 0.45, 1)
+	uiKit.scales.queueModal.Scale = math.clamp(math.min((vw - 16) / 440, (vh - 16) / 486), 0.45, 1)
+	uiKit.scales.rankingModal.Scale = math.clamp(math.min((vw - 16) / 560, (vh - 16) / 640), 0.45, 1)
+	uiKit.scales.passModal.Scale = math.clamp(math.min((vw - 16) / 600, (vh - 16) / 540), 0.45, 1)
 	st.w, st.h, st.touch, st.padScale = vw, vh, touchOn, padS
 	touchUI.padScale = padS
 end
