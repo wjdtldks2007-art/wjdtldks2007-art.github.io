@@ -1,17 +1,23 @@
 --[[
-	⚔️ COLOSSEUM ARENA v2 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 "ColosseumClient" 로 하면 끝.
 
-	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
+	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기·완벽 패링 | Q/Shift 대시 | X 궁극기
 	■ 담당: 고대 로마풍 HUD (체력·대시 쿨·궁극기 게이지·킬/승/패/연승/골드·칭호·한/영 전환),
 	        검 휘두르기·방패 들기·기절 포즈(실시간), 3D 검기 호·패링 황금 충격파·피격 스파크·데미지 숫자,
 	        대시 잔상·궁극기 황금 일섬 연출·카메라 쉐이크·효과음
-	■ [v2 추가]
+	■ [v2 유지]
 	   ① 상단 ⚔ 경기 신청 버튼 → 1v1 / 2v2 / 3v3 대기열 참가·취소 모달 + 🤖 1v1 봇 결투 바로 시작
 	   ② 상단 🏆 랭킹 버튼 → 고대 로마풍 시즌 결투 랭킹 TOP 10 모달 (내 순위 표시, DZ_ColosseumRanking 수신)
 	   ③ 카운트다운 · 경기 배너(팀·남은 시간) · 승리/패배 결과 팝업 · 3연승 축하 · 칭호 승급 팝업
+	■ [v3 추가]
+	   ④ 매칭 결투 중(전투 중)에는 시야를 가리는 상단 간판(TopBar)과 모달을 깔끔하게 숨기고,
+	      전투에 꼭 필요한 최소 HUD(내 체력·상대 체력·타이머·대시/궁 쿨다운)만 남긴다. 로비로 돌아오면 다시 표시.
+	   ⑤ 상단 💎 패스 상점 버튼 → 로벅스 게임패스 상점 모달 (👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검)
+	      * 실제 ID 설정 시 💎 구매 → 실제 로벅스 결제 창 / ID 0(테스트 모드)면 무료로 켜고 끄기
+	      * VIP: 칭호 앞 [VIP] 황금 태그 / 골드검: 황금빛 베기·패링 이펙트 / 전투 중 [VIP] 오라는 서버가 부착
 --]]
 
 local Players = game:GetService("Players")
@@ -168,6 +174,32 @@ local STR = {
 		rank_my_fmt = "내 순위: %d위 · %d점 (승 %d / 패 %d · 🔥%d연승)",
 		rank_my_unranked = "내 순위: 아직 순위 밖 — 경기에 참가해서 점수를 쌓아 보세요!",
 		rank_updated_fmt = "시즌 %s 기준 · 실시간 서버 랭킹 + OrderedDataStore",
+		-- v3: 게임패스 상점
+		pass_btn = "💎 패스 상점",
+		pass_modal_title = "💎 로벅스 게임패스 상점",
+		pass_modal_sub = "패스는 계정에 영구 적용! 테스트 모드(ID 0)인 패스는 무료로 켜고 끌 수 있어요.",
+		pass_vip_name = "👑 VIP 검투사",
+		pass_vip_desc = "칭호 앞 [VIP] 황금 태그 · 전용 황금빛 오라 · 매치 승리 보상 +20%",
+		pass_doublegold_name = "💰 골드 2배",
+		pass_doublegold_desc = "승리 · 연승 · 봇 처치 골드 보상 2배",
+		pass_goldensword_name = "⚔ 전용 황금검",
+		pass_goldensword_desc = "황금 검 외형 · 황금빛 베기·패링 이펙트 · 공격력 +10%",
+		pass_buy = "💎 구매",
+		pass_owned = "✅ 보유 중",
+		pass_state_test = "🧪 테스트 모드 (ID 0)",
+		pass_state_locked = "🔒 미보유",
+		pass_owned_test = "✅ 테스트 ON",
+		pass_test_on = "🧪 무료 테스트 켜기",
+		pass_test_off = "🧪 테스트 끄기",
+		pass_test_hint = "🧪 표시된 패스는 ID가 0(테스트 모드)이라 무료로 켜고 끌 수 있어요. Creator Hub에서 게임패스를 만든 뒤 서버 코드 맨 위 GAMEPASS_IDS에 숫자 ID를 넣으면 실제 로벅스 결제 창이 뜹니다.",
+		pass_toggled_on_fmt = "🧪 테스트 모드: '%s' 효과 ON",
+		pass_toggled_off_fmt = "🧪 테스트 모드: '%s' 효과 OFF",
+		pass_purchased_fmt = "💎 '%s' 패스 구매 완료!",
+		pass_purchase_cancelled = "구매가 취소되었습니다",
+		pass_test_denied = "실제 게임패스가 설정된 패스는 구매해야 켜집니다",
+		-- v3: 전투 최소 HUD
+		combat_foe_fmt = "⚔ 상대 팀  ❤ %d / %d",
+		combat_foe_single_fmt = "⚔ %s  ❤ %d / %d",
 	},
 	en = {
 		title = "⚔ COLOSSEUM GLADIATOR",
@@ -269,6 +301,32 @@ local STR = {
 		rank_my_fmt = "My rank: #%d · %d pts (Wins %d / Losses %d · 🔥%d streak)",
 		rank_my_unranked = "My rank: unranked — join a match and earn points!",
 		rank_updated_fmt = "Season %s · live server ranking + OrderedDataStore",
+		-- v3: pass shop
+		pass_btn = "💎 PASS SHOP",
+		pass_modal_title = "💎 ROBUX GAMEPASS SHOP",
+		pass_modal_sub = "Passes stay on your account forever! Passes in test mode (ID 0) can be toggled free.",
+		pass_vip_name = "👑 VIP Gladiator",
+		pass_vip_desc = "Golden [VIP] tag · exclusive golden aura · +20% match win rewards",
+		pass_doublegold_name = "💰 Double Gold",
+		pass_doublegold_desc = "2× gold from wins, win streaks, and bot kills",
+		pass_goldensword_name = "⚔ Golden Sword",
+		pass_goldensword_desc = "Golden blade look · golden slash & parry FX · +10% attack",
+		pass_buy = "💎 BUY",
+		pass_owned = "✅ OWNED",
+		pass_state_test = "🧪 Test mode (ID 0)",
+		pass_state_locked = "🔒 Locked",
+		pass_owned_test = "✅ Test ON",
+		pass_test_on = "🧪 Free test ON",
+		pass_test_off = "🧪 Test OFF",
+		pass_test_hint = "🧪 Passes marked as test mode have ID 0 and can be toggled free. After creating passes on Creator Hub, paste the numeric IDs into GAMEPASS_IDS at the top of the server script to open the real Robux purchase window.",
+		pass_toggled_on_fmt = "🧪 Test mode: '%s' effect ON",
+		pass_toggled_off_fmt = "🧪 Test mode: '%s' effect OFF",
+		pass_purchased_fmt = "💎 Purchased the '%s' pass!",
+		pass_purchase_cancelled = "Purchase cancelled",
+		pass_test_denied = "This pass has a real gamepass ID — purchase it to activate",
+		-- v3: minimal combat HUD
+		combat_foe_fmt = "⚔ ENEMY TEAM  ❤ %d / %d",
+		combat_foe_single_fmt = "⚔ %s  ❤ %d / %d",
 	},
 }
 
@@ -362,7 +420,7 @@ local topBar = new("Frame", {
 	Name = "TopBar",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 8),
-	Size = UDim2.new(0, 640, 0, 108),
+	Size = UDim2.new(0, 760, 0, 108),
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.12,
 	BorderSizePixel = 0,
@@ -443,7 +501,7 @@ end
 local titleLabel = new("TextLabel", {
 	Name = "TitleLabel",
 	Position = UDim2.new(0, 12, 0, 66),
-	Size = UDim2.new(0, 224, 0, 30),
+	Size = UDim2.new(0, 190, 0, 30),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
 	TextSize = 17,
@@ -452,12 +510,13 @@ local titleLabel = new("TextLabel", {
 	Text = string.format(L("title_fmt"), titleName(1)),
 	ZIndex = 11,
 }, topBar)
-local queueButton = makeTopButton("QueueButton", 238, 146, L("queue_btn"))
-local rankButton = makeTopButton("RankButton", 390, 108, L("rank_btn"))
+local queueButton = makeTopButton("QueueButton", 206, 146, L("queue_btn"))
+local rankButton = makeTopButton("RankButton", 356, 104, L("rank_btn"))
+local passButton = makeTopButton("PassShopButton", 464, 140, L("pass_btn"))
 local seasonLabel = new("TextLabel", {
 	Name = "SeasonLabel",
-	Position = UDim2.new(0, 502, 0, 68),
-	Size = UDim2.new(0, 130, 0, 26),
+	Position = UDim2.new(0, 608, 0, 68),
+	Size = UDim2.new(0, 140, 0, 26),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
 	TextSize = 13,
@@ -774,6 +833,10 @@ local state = {
 	inMatch = false, team = nil, queueMode = nil, queueCounts = nil, queueNeeds = nil,
 	reservedMode = nil, matchPhase = "idle", matchMode = nil, matchCountdown = 0, matchRemain = 0,
 	lang = "ko",
+	-- v3: 게임패스 보유/테스트 여부 + 전투 최소 HUD 용 상대 체력
+	passes = { VIP = false, DoubleGold = false, GoldenSword = false },
+	passTest = { VIP = true, DoubleGold = true, GoldenSword = true },
+	foeHp = 0, foeMaxHp = 0, foeAlive = 0, foeCount = 0, foeName = "",
 }
 local showToastV2 = function() end -- 아래 showToast 정의 후 연결
 
@@ -808,21 +871,72 @@ local countdownSub = new("TextLabel", {
 	Visible = false,
 	ZIndex = 58,
 }, gui)
+-- v3: 경기 타이머 배너 — 전투 중에는 TopBar 를 숨기므로 화면 맨 위 중앙에 작게 떠있는 타이머 줄로 바뀐다
 local matchBanner = new("TextLabel", {
 	Name = "MatchBanner",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 122),
-	Size = UDim2.new(0, 640, 0, 28),
-	BackgroundTransparency = 1,
+	Position = UDim2.new(0.5, 0, 0, 10),
+	Size = UDim2.new(0, 400, 0, 30),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
 	Font = Enum.Font.Garamond,
-	TextSize = 20,
+	TextSize = 19,
 	TextColor3 = PARCHMENT,
 	TextStrokeColor3 = BLACK,
 	TextStrokeTransparency = 0.2,
 	Text = "",
 	Visible = false,
-	ZIndex = 40,
+	ZIndex = 15,
 }, gui)
+addStroke(matchBanner, GOLD, 1.5, 0.3)
+addCorner(matchBanner, 8)
+
+-- v3: 전투 최소 HUD — 상대 체력 바 (전투 중에만 표시). 내 체력·대시·궁 쿨다운은 하단 패널에 그대로.
+local combatHud = new("Frame", {
+	Name = "CombatHud",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 46),
+	Size = UDim2.new(0, 400, 0, 50),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 15,
+}, gui)
+addStroke(combatHud, GOLD, 1.5, 0.3)
+addCorner(combatHud, 10)
+local combatFoeLabel = new("TextLabel", {
+	Name = "CombatFoeLabel",
+	Position = UDim2.new(0, 12, 0, 5),
+	Size = UDim2.new(1, -24, 0, 18),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 15,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.3,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "",
+	ZIndex = 16,
+}, combatHud)
+local combatFoeWrap = new("Frame", {
+	Name = "CombatFoeHpWrap",
+	Position = UDim2.new(0, 12, 0, 26),
+	Size = UDim2.new(1, -24, 0, 15),
+	BackgroundColor3 = Color3.fromRGB(62, 16, 14),
+	BorderSizePixel = 0,
+	ZIndex = 16,
+}, combatHud)
+addCorner(combatFoeWrap, 5)
+local combatFoeFill = new("Frame", {
+	Name = "CombatFoeHpFill",
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(210, 48, 42),
+	BorderSizePixel = 0,
+	ZIndex = 17,
+}, combatFoeWrap)
+addCorner(combatFoeFill, 5)
 
 local function makeModal(name, w, h)
 	local modal = new("Frame", {
@@ -1127,6 +1241,117 @@ local rankUpdatedLabel = new("TextLabel", {
 }, rankingModal)
 local rankClose = makeModalClose("CloseButton", rankingModal, 12)
 
+-- ── 💎 v3: 로벅스 게임패스 상점 모달 ──
+local PASS_ORDER = { "VIP", "DoubleGold", "GoldenSword" }
+local PASS_NAME_KEY = { VIP = "pass_vip_name", DoubleGold = "pass_doublegold_name", GoldenSword = "pass_goldensword_name" }
+local PASS_DESC_KEY = { VIP = "pass_vip_desc", DoubleGold = "pass_doublegold_desc", GoldenSword = "pass_goldensword_desc" }
+local passShopModal = makeModal("PassShopModal", 600, 540)
+local passModalTitle = new("TextLabel", {
+	Name = "ModalTitle",
+	Size = UDim2.new(1, 0, 0, 34),
+	Position = UDim2.new(0, 0, 0, 14),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 27,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L("pass_modal_title"),
+	ZIndex = 82,
+}, passShopModal)
+local passModalSub = new("TextLabel", {
+	Name = "ModalSub",
+	Position = UDim2.new(0, 16, 0, 50),
+	Size = UDim2.new(1, -32, 0, 34),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(210, 190, 150),
+	TextWrapped = true,
+	Text = L("pass_modal_sub"),
+	ZIndex = 82,
+}, passShopModal)
+local passRows = {}
+for i, key in ipairs(PASS_ORDER) do
+	local row = new("Frame", {
+		Name = "PassRow_" .. key,
+		Position = UDim2.new(0, 16, 0, 92 + (i - 1) * 104),
+		Size = UDim2.new(1, -32, 0, 94),
+		BackgroundColor3 = PANEL_BG2,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 82,
+	}, passShopModal)
+	addStroke(row, GOLD, 1.5, 0.4)
+	addCorner(row, 10)
+	local nameLbl = new("TextLabel", {
+		Name = "PassName",
+		Position = UDim2.new(0, 14, 0, 6),
+		Size = UDim2.new(0, 350, 0, 24),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 20,
+		TextColor3 = GOLD_BRIGHT,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = L(PASS_NAME_KEY[key]),
+		ZIndex = 83,
+	}, row)
+	local descLbl = new("TextLabel", {
+		Name = "PassDesc",
+		Position = UDim2.new(0, 14, 0, 31),
+		Size = UDim2.new(0, 350, 0, 56),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 13,
+		TextColor3 = PARCHMENT,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Text = L(PASS_DESC_KEY[key]),
+		ZIndex = 83,
+	}, row)
+	local stateLbl = new("TextLabel", {
+		Name = "PassState",
+		Position = UDim2.new(0, 374, 0, 9),
+		Size = UDim2.new(0, 210, 0, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 13,
+		TextColor3 = Color3.fromRGB(200, 180, 140),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Text = "",
+		ZIndex = 83,
+	}, row)
+	local actBtn = new("TextButton", {
+		Name = "ActButton",
+		Position = UDim2.new(0, 374, 0, 34),
+		Size = UDim2.new(0, 210, 0, 44),
+		BackgroundColor3 = Color3.fromRGB(58, 40, 18),
+		BorderSizePixel = 0,
+		Font = Enum.Font.Garamond,
+		TextSize = 16,
+		TextColor3 = GOLD_BRIGHT,
+		Text = L("pass_buy"),
+		AutoButtonColor = true,
+		ZIndex = 84,
+	}, row)
+	addStroke(actBtn, GOLD, 2, 0.2)
+	addCorner(actBtn, 8)
+	passRows[key] = { row = row, name = nameLbl, desc = descLbl, state = stateLbl, button = actBtn }
+end
+local passHint = new("TextLabel", {
+	Name = "PassHint",
+	Position = UDim2.new(0, 18, 0, 404),
+	Size = UDim2.new(1, -36, 0, 56),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 12,
+	TextColor3 = Color3.fromRGB(170, 155, 125),
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = L("pass_test_hint"),
+	ZIndex = 83,
+}, passShopModal)
+local passClose = makeModalClose("CloseButton", passShopModal, 12)
+
 local rankingData = nil
 local function seasonText()
 	local sid = (rankingData and rankingData.seasonId) or (state and state.seasonId) or ""
@@ -1145,7 +1370,7 @@ local function renderRankingModal()
 			if e then
 				cells.row.Visible = true
 				cells.rank.Text = "#" .. tostring(e.rank or i)
-				cells.name.Text = tostring(e.name or "?")
+				cells.name.Text = ((e.vip == true) and "[VIP] " or "") .. tostring(e.name or "?")
 				cells.title.Text = titleName(e.titleTier or 1)
 				cells.wl.Text = string.format("%d / %d", e.wins or 0, e.losses or 0)
 				cells.streak.Text = string.format("🔥%d", e.winStreak or 0)
@@ -1199,9 +1424,12 @@ local function updateQueueModal()
 	end
 end
 
+local updatePassModal -- 아래에서 채워짐 (openModal 이 먼저 참조)
+
 local function openModal(which)
 	if which == "queue" then
 		rankingModal.Visible = false
+		passShopModal.Visible = false
 		queueModal.Visible = not queueModal.Visible
 		if queueModal.Visible then
 			updateQueueModal()
@@ -1209,21 +1437,74 @@ local function openModal(which)
 		end
 	elseif which == "ranking" then
 		queueModal.Visible = false
+		passShopModal.Visible = false
 		rankingModal.Visible = not rankingModal.Visible
 		if rankingModal.Visible then
 			renderRankingModal()
 			pcall(function() ActionRemote:FireServer("get_ranking") end)
 		end
+	elseif which == "pass" then
+		-- v3: 💎 패스 상점 모달
+		queueModal.Visible = false
+		rankingModal.Visible = false
+		passShopModal.Visible = not passShopModal.Visible
+		if passShopModal.Visible then
+			updatePassModal()
+			pcall(function() ActionRemote:FireServer("pass_refresh") end)
+		end
 	elseif which == "close" then
 		queueModal.Visible = false
 		rankingModal.Visible = false
+		passShopModal.Visible = false
 	end
 end
 
+-- v3: 게임패스 보유/테스트 상태 도우미
+local function passOwned(key)
+	return state.passes ~= nil and state.passes[key] == true
+end
+local function passTestMode(key)
+	if state.passTest == nil then return true end
+	return state.passTest[key] ~= false
+end
+local function updatePassModalImpl()
+	if not passShopModal then return end
+	for _, key in ipairs(PASS_ORDER) do
+		local row = passRows[key]
+		if row then
+			local owned = passOwned(key)
+			local test = passTestMode(key)
+			if test then
+				row.state.Text = owned and L("pass_owned_test") or L("pass_state_test")
+				row.button.Text = owned and L("pass_test_off") or L("pass_test_on")
+				row.button.BackgroundColor3 = owned and Color3.fromRGB(92, 28, 24) or Color3.fromRGB(30, 70, 40)
+			else
+				row.state.Text = owned and L("pass_owned") or L("pass_state_locked")
+				row.button.Text = owned and L("pass_owned") or L("pass_buy")
+				row.button.BackgroundColor3 = owned and Color3.fromRGB(30, 70, 40) or Color3.fromRGB(58, 40, 18)
+			end
+			row.state.TextColor3 = owned and Color3.fromRGB(140, 230, 150) or Color3.fromRGB(200, 180, 140)
+		end
+	end
+end
+updatePassModal = updatePassModalImpl
+
 queueButton.Activated:Connect(function() openModal("queue") end)
 rankButton.Activated:Connect(function() openModal("ranking") end)
+passButton.Activated:Connect(function() openModal("pass") end)
 queueClose.Activated:Connect(function() openModal("close") end)
 rankClose.Activated:Connect(function() openModal("close") end)
+passClose.Activated:Connect(function() openModal("close") end)
+for _, key in ipairs(PASS_ORDER) do
+	local row = passRows[key]
+	row.button.Activated:Connect(function()
+		if passTestMode(key) then
+			pcall(function() ActionRemote:FireServer("pass_test_toggle", key) end)
+		elseif not passOwned(key) then
+			pcall(function() ActionRemote:FireServer("pass_buy", key) end)
+		end
+	end)
+end
 for _, mode in ipairs(MODE_ORDER) do
 	local row = queueRows[mode]
 	row.button.Activated:Connect(function()
@@ -1368,6 +1649,12 @@ local function spawnSlashArc(caster, kind, stage)
 		radius = 6.2; segs = 16; arcDeg = 360
 		color = GOLD_BRIGHT; thick = 0.5
 	end
+	-- v3: ⚔ 전용 황금검 패스 — 내 베기 궤적이 황금빛으로 빛난다
+	local golden = (caster == player.Character) and (state.passes ~= nil) and (state.passes.GoldenSword == true)
+	if golden and not ult then
+		color = heavy and Color3.fromRGB(255, 190, 40) or GOLD_BRIGHT
+		thick = thick + 0.08
+	end
 	local sgn = 1
 	if kind == "light" and stage == 2 then sgn = -1 end
 
@@ -1419,10 +1706,11 @@ local function spawnBlockSpark(pos)
 	end
 end
 
--- 완벽 패링: 황금 충격파 링 2겹 + 별 모양 스파크
-local function spawnParryFx(pos)
+-- 완벽 패링: 황금 충격파 링 2겹 + 별 모양 스파크 (v3: 황금검 보유 시 더 크고 화려하게)
+local function spawnParryFx(pos, strong)
 	if not pos then return end
-	for ring = 1, 2 do
+	local ringCount = strong and 3 or 2
+	for ring = 1, ringCount do
 		local p = fxPart("ParryRing", Vector3.new(0.3, 2.2, 2.2), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), GOLD_BRIGHT, Enum.Material.Neon, 0.05)
 		p.Shape = Enum.PartType.Cylinder
 		local d = (ring - 1) * 0.07
@@ -1433,7 +1721,7 @@ local function spawnParryFx(pos)
 		end)
 		destroyLater(p, d + 0.5)
 	end
-	for i = 1, 10 do
+	for i = 1, (strong and 14 or 10) do
 		local ang = (i / 10) * math.pi * 2
 		local dir = Vector3.new(math.cos(ang), 0.15 + math.abs(math.sin(ang)), math.sin(ang)).Unit
 		local part = fxPart("ParrySpark", Vector3.new(0.3, 0.3, 1.1), CFrame.lookAt(pos, pos + dir), GOLD_BRIGHT, Enum.Material.Neon, 0.02)
@@ -1765,8 +2053,9 @@ local function updateHUD(now)
 	streakValue.Text = tostring(state.winStreak or 0)
 	goldValue.Text = tostring(state.gold or 0)
 
-	-- v2: 칭호 · 시즌 · 경기 신청 버튼
-	titleLabel.Text = string.format(L("title_fmt"), titleName(state.titleTier or 1))
+	-- v2: 칭호 · 시즌 · 경기 신청 버튼 (v3: VIP 패스 보유 시 칭호 앞 [VIP] 황금 태그)
+	local vipPrefix = ((state.passes ~= nil) and (state.passes.VIP == true)) and "[VIP] " or ""
+	titleLabel.Text = vipPrefix .. string.format(L("title_fmt"), titleName(state.titleTier or 1))
 	local sid = tostring(state.seasonId or "")
 	local wantSeason = (sid ~= "") and string.format(L("season_fmt"), sid) or L("season_fmt")
 	if seasonLabel.Text ~= wantSeason then seasonLabel.Text = wantSeason end
@@ -1780,6 +2069,7 @@ local function updateHUD(now)
 		queueButton.Text = L("queue_btn")
 	end
 	if queueModal.Visible then updateQueueModal() end
+	if passShopModal.Visible then updatePassModal() end
 
 	-- v2: 카운트다운 (참가 예약자에게만 표시)
 	local inCd = (state.matchPhase == "countdown") and (state.reservedMode ~= nil) and ((state.matchCountdown or 0) > 0)
@@ -1803,6 +2093,31 @@ local function updateHUD(now)
 		matchBanner.Text = L("match_result_banner")
 	else
 		matchBanner.Visible = false
+	end
+
+	-- v3: 전투 중(경기 진행·결과 대기)에는 시야를 가리는 상단 간판(TopBar)과 모달을 숨기고
+	--     전투 최소 HUD(내 체력·상대 체력·타이머·대시/궁 쿨다운)만 남긴다. 로비로 돌아오면 다시 표시.
+	local inCombat = state.inMatch == true
+	local inFight = inCombat and state.matchPhase == "fighting"
+	topBar.Visible = not inCombat
+	if inCombat then
+		if queueModal.Visible then queueModal.Visible = false end
+		if rankingModal.Visible then rankingModal.Visible = false end
+		if passShopModal.Visible then passShopModal.Visible = false end
+	end
+	if inFight then
+		combatHud.Visible = true
+		local foeMax = math.max(state.foeMaxHp or 0, 1)
+		local foeHp = math.clamp(state.foeHp or 0, 0, foeMax)
+		combatFoeFill.Size = UDim2.new(foeHp / foeMax, 0, 1, 0)
+		local foeName = tostring(state.foeName or "")
+		if foeName ~= "" then
+			combatFoeLabel.Text = string.format(L("combat_foe_single_fmt"), foeName, math.ceil(foeHp), math.floor(foeMax))
+		else
+			combatFoeLabel.Text = string.format(L("combat_foe_fmt"), math.ceil(foeHp), math.floor(foeMax))
+		end
+	else
+		combatHud.Visible = false
 	end
 
 	-- 연타
@@ -1884,6 +2199,20 @@ local function applyLanguage()
 		if h then h.Text = L(col.key) end
 	end
 	renderRankingModal()
+	-- v3: 패스 상점 문자열
+	passButton.Text = L("pass_btn")
+	passModalTitle.Text = L("pass_modal_title")
+	passModalSub.Text = L("pass_modal_sub")
+	passHint.Text = L("pass_test_hint")
+	passClose.Text = L("close")
+	for _, key in ipairs(PASS_ORDER) do
+		local row = passRows[key]
+		if row then
+			row.name.Text = L(PASS_NAME_KEY[key])
+			row.desc.Text = L(PASS_DESC_KEY[key])
+		end
+	end
+	updatePassModal()
 	updateHUD(os.clock())
 end
 
@@ -2250,7 +2579,8 @@ FxRemote.OnClientEvent:Connect(function(fx)
 			spawnBlockSpark(fx.pos)
 			playSound(SFX.metal, fx.pos, 0.55, 0.7)
 		elseif kind == "parry" then
-			spawnParryFx(fx.pos)
+			local goldenParry = (state.passes ~= nil) and (state.passes.GoldenSword == true)
+			spawnParryFx(fx.pos, goldenParry)
 			playSound(SFX.metal, fx.pos, 1.0, 1.5)
 			playSound(SFX.ping, fx.pos, 0.55, 1.25)
 			if fx.target == character or fx.attacker == character then
@@ -2369,6 +2699,19 @@ FxRemote.OnClientEvent:Connect(function(fx)
 			showToast(L("match_return"), PARCHMENT)
 		elseif kind == "seasonChange" then
 			showToast(string.format(L("season_change_fmt"), tostring(fx.seasonId or "")), GOLD_BRIGHT)
+		-- v3: 게임패스 상점 알림
+		elseif kind == "passToggled" then
+			local nm = tostring(fx.name or fx.key or "")
+			showToast(string.format(fx.owned and L("pass_toggled_on_fmt") or L("pass_toggled_off_fmt"), nm), fx.owned and GOLD_BRIGHT or PARCHMENT)
+			updatePassModal()
+		elseif kind == "passPurchased" then
+			showToast(string.format(L("pass_purchased_fmt"), tostring(fx.name or fx.key or "")), GOLD_BRIGHT)
+			flashScreen(GOLD_BRIGHT, 0.4, 0.5)
+			updatePassModal()
+		elseif kind == "passPurchaseCancelled" then
+			showToast(L("pass_purchase_cancelled"), Color3.fromRGB(220, 205, 180))
+		elseif kind == "passTestDenied" then
+			showToast(L("pass_test_denied"), Color3.fromRGB(255, 160, 120))
 		end
 	end)
 	if not ok then

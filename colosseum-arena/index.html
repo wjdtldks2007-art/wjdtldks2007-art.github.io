@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>⚔️ 콜로세움 검투사 아레나 v2 — 1v1·2v2·3v3 매칭·승패·연승·시즌 랭킹·칭호 | SIAN STUDIO</title>
-<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나 v2』 설치 가이드 — 1v1·2v2·3v3 자동 매칭·3초 카운트다운·투기장 텔레포트, 승패·연승 보상, 시즌 결투 랭킹(3D RankingBoard + HUD 랭킹 창), 검투사 칭호 6단계, v1 전투(3연타·강공·패링·대시·궁극기)는 그대로." />
+<title>⚔️ 콜로세움 검투사 아레나 v3 — 로벅스 게임패스(VIP·골드 2배·황금검)·전투 중 간판 숨김·1v1·2v2·3v3 매칭 | SIAN STUDIO</title>
+<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나 v3』 설치 가이드 — 로벅스 게임패스(VIP 검투사·골드 2배·전용 황금검) + Creator Hub 게임패스 ID 붙여넣기, 매칭 결투 중 간판 자동 숨김(전투 최소 HUD), 1v1·2v2·3v3 자동 매칭, 승패·연승 보상, 시즌 랭킹, 칭호 6단계." />
 <meta name="theme-color" content="#120D0A" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23120D0A'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="preload" href="../fonts/pretendard-bold.woff2" as="font" type="font/woff2" crossorigin />
@@ -37,6 +37,9 @@ header.hero{padding:46px 0 26px;text-align:center;position:relative}
 .chip{font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(33,24,18,.8);color:var(--ink2)}
 .chip b{color:var(--gold2)}
 .chip.v2{border-color:var(--line2);background:rgba(212,175,55,.12)}
+.chip.v3{border-color:rgba(120,220,255,.55);background:rgba(80,180,235,.14)}
+.chip.v3 b{color:#9BE7FF}
+table.keys tr.v3 td:first-child b{color:#8FE3FF}
 nav.toc{position:sticky;top:0;z-index:30;background:rgba(18,13,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
 nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}
 nav.toc .wrap::-webkit-scrollbar{display:none}
@@ -53,7 +56,9 @@ p.lead{color:var(--ink2);margin:4px 0 14px}
 .notice.good{border-color:rgba(120,200,120,.45);background:linear-gradient(180deg,rgba(120,200,120,.12),rgba(120,200,120,.03))}
 .notice.new{border-color:rgba(255,180,90,.55);background:linear-gradient(180deg,rgba(255,160,60,.16),rgba(255,160,60,.04))}
 .notice b{color:var(--gold2)}
-.steps{display:grid;gap:14px}
+.steps{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.step > div{min-width:0}
+.step pre.code{max-width:100%;overflow:auto}
 .step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
 .step .num{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#3a2616,#23150c);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--gold2);font-weight:800}
 .step h4{margin:2px 0 4px;font-size:18px;color:#FFF0CC}
@@ -128,11 +133,13 @@ footer a{color:var(--ink2)}
 
 <header class="hero">
   <div class="wrap">
-    <div class="badge">SIAN STUDIO · ROBLOX · v2 UPDATE</div>
-    <h1>⚔️ 콜로세움 검투사 아레나 <span style="color:var(--gold2)">v2</span></h1>
-    <p class="sub">v1의 전투(3연타 베기 · 강공 가드브레이크 · 완벽 패링 · 대시 무적 · 궁극기 황금 일섬 · 연습 봇)는 <b>그대로</b>! 그 위에 <b>1v1·2v2·3v3 자동 매칭</b>, <b>승패·연승 보상</b>, <b>시즌 결투 랭킹</b>, <b>검투사 칭호 6단계</b>가 붙었어요.</p>
+    <div class="badge">SIAN STUDIO · ROBLOX · v3 UPDATE</div>
+    <h1>⚔️ 콜로세움 검투사 아레나 <span style="color:var(--gold2)">v3</span></h1>
+    <p class="sub">v2의 매칭·승패·연승·시즌 랭킹·칭호와 v1 전투는 <b>그대로</b>! 그 위에 <b>로벅스 게임패스(👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검)</b>와 <b>매칭 결투 중 간판 자동 숨김</b>이 붙었어요.</p>
     <div class="chips">
       <span class="chip">🛡️ <b>맵·스카이박스·스폰 그대로 보존</b></span>
+      <span class="chip v3">💎 <b>로벅스 게임패스 (VIP · 골드 2배 · 황금검)</b></span>
+      <span class="chip v3">🙈 <b>전투 중 간판 숨김 + 최소 HUD</b></span>
       <span class="chip v2">⚔️ <b>1v1 · 2v2 · 3v3 자동 매칭</b></span>
       <span class="chip v2">📊 <b>승리 · 패배 · 연승 보상</b></span>
       <span class="chip v2">🏆 <b>시즌 랭킹 + 3D RankingBoard</b></span>
@@ -149,9 +156,11 @@ footer a{color:var(--ink2)}
 
 <nav class="toc">
   <div class="wrap">
-    <a href="#prep">v1에서 올라오기</a>
+    <a href="#prep">v2에서 올라오기</a>
     <a href="#steps">1·2·3 설치</a>
     <a href="#keys">조작키·버튼</a>
+    <a href="#pass">💎 게임패스</a>
+    <a href="#combat">전투 중 간판 숨김</a>
     <a href="#match">매칭 1v1·2v2·3v3</a>
     <a href="#reward">승패·연승</a>
     <a href="#rank">시즌 랭킹</a>
@@ -165,13 +174,21 @@ footer a{color:var(--ink2)}
 <main class="wrap">
 
   <section id="prep">
-    <h2><span class="n">✓</span> v1에서 올라오기 — 10초 체크</h2>
+    <h2><span class="n">✓</span> v2에서 올라오기 — 10초 체크</h2>
     <div class="notice new">
-      <b>v1을 이미 넣었다면?</b> 탐색기의 <code>ColosseumServer</code> 와 <code>ColosseumClient</code> 안의 내용을 <b>전부 지우고</b> 이 페이지의 v2 코드를 그대로 붙여넣으면 끝이에요.
+      <b>v2를 이미 넣었다면?</b> 탐색기의 <code>ColosseumServer</code> 와 <code>ColosseumClient</code> 안의 내용을 <b>전부 지우고</b> 이 페이지의 v3 코드를 그대로 붙여넣으면 끝이에요.
       <b>맵 · SpawnLocation · 스카이박스 · 포탈 · RankingBoard 는 하나도 손댈 필요 없어요.</b>
+      게임패스는 아직 ID를 안 넣어도 <b>테스트 모드(무료)로 바로 켜서 확인</b>할 수 있어요.
+    </div>
+    <div class="notice">
+      <b>v3에서 새로 바뀐 것 한눈에:</b>
+      <ul style="margin:8px 0 0;padding-left:20px;color:var(--ink2)">
+        <li>💎 <b>로벅스 게임패스 3종</b> — 👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검 (+ 상단 <code>💎 패스 상점</code> 모달)</li>
+        <li>🙈 <b>매칭 결투 중에는 위에 떠 있는 간판(상단 HUD·머리 위 칭호·봇 이름표·랭킹 간판·포탈 프롬프트)이 깔끔하게 사라짐</b> → 내 체력·상대 체력·타이머·스킬 쿨다운만 남는 <b>전투 최소 HUD</b>. 로비로 돌아오면 원래대로!</li>
+      </ul>
     </div>
     <div class="notice good">
-      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> v2도 마찬가지로 건물·바닥·스폰을 새로 짓거나 덮어쓰지 않습니다.
+      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> v3도 마찬가지로 건물·바닥·스폰을 새로 짓거나 덮어쓰지 않습니다.
       포탈과 랭킹 간판, 추가 투기장은 <b>이름만 보고 자동으로 찾아서</b> 그 위에 기능만 얹어요(없으면 안전한 기본값으로 동작).
     </div>
     <div class="card">
@@ -192,7 +209,7 @@ footer a{color:var(--ink2)}
         <div class="num">1</div>
         <div>
           <h4>서버 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">ServerScriptService → Script</span></h4>
-          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 글자를 <b>전부 지운 뒤</b> 아래 ① 버튼으로 복사한 <b>v2 서버 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>). 이미 v1 코드가 들어 있다면 같은 자리에 덮어쓰면 돼요.</p>
+          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 글자를 <b>전부 지운 뒤</b> 아래 ① 버튼으로 복사한 <b>v3 서버 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>). 이미 v1 코드가 들어 있다면 같은 자리에 덮어쓰면 돼요.</p>
           <div class="copyrow"><button class="copybtn" data-copy="code-server" type="button">📋 ① 서버 코드 복사</button><span class="tiny">붙여넣은 뒤 <kbd>Ctrl</kbd>+<kbd>S</kbd> 로 저장!</span></div>
         </div>
       </div>
@@ -200,7 +217,7 @@ footer a{color:var(--ink2)}
         <div class="num">2</div>
         <div>
           <h4>클라이언트 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">StarterPlayer → StarterPlayerScripts → LocalScript</span></h4>
-          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 v2 클라이언트 코드</b>를 통째로 붙여넣기.</p>
+          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 v3 클라이언트 코드</b>를 통째로 붙여넣기.</p>
           <div class="copyrow"><button class="copybtn" data-copy="code-client" type="button">📋 ② 클라이언트 코드 복사</button><span class="tiny">LocalScript 인지 꼭 확인! (Script 아님)</span></div>
         </div>
       </div>
@@ -208,14 +225,14 @@ footer a{color:var(--ink2)}
         <div class="num">3</div>
         <div>
           <h4>▶ 플레이!</h4>
-          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 위에 <b>킬 · 승 · 패 · 연승 · 골드</b> 바와 <b>🎖 칭호</b>, <b>⚔ 경기 신청</b> · <b>🏆 랭킹</b> 버튼이 떠요. <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 혼자서도 3초 뒤 결투 → 승리 팝업 → 랭킹 등록까지 전부 볼 수 있어요!</p>
+          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 위에 <b>킬 · 승 · 패 · 연승 · 골드</b> 바와 <b>🎖 칭호</b>, <b>⚔ 경기 신청</b> · <b>🏆 랭킹</b> · <b>💎 패스 상점</b> 버튼이 떠요. <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 혼자서도 3초 뒤 결투(위 간판이 사라지고 전투 최소 HUD만 남음!) → 승리 팝업 → 랭킹 등록까지 전부 볼 수 있어요!</p>
           <div class="copyrow"><span class="tiny">플레이를 멈추면(■ Stop) 코드가 만든 봇·무기·HUD 는 자동으로 사라져요. 맵은 그대로!</span></div>
         </div>
       </div>
     </div>
 
     <div class="notice">
-      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 ① <b>상단 2줄 바</b>(킬/승/패/연승/골드 + 🎖 칭호 + ⚔ 경기 신청 + 🏆 랭킹 + 🌐 EN) ② <b>하단 금테 HUD</b> ③ 머리 위 <b>🎖 초보 검투사</b> 칭호 ④ <b>연습 봇 2기</b> 가 보이면 성공이에요!
+      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 ① <b>상단 2줄 바</b>(킬/승/패/연승/골드 + 🎖 칭호 + ⚔ 경기 신청 + 🏆 랭킹 + 💎 패스 상점 + 🌐 EN) ② <b>하단 금테 HUD</b> ③ 머리 위 <b>🎖 초보 검투사</b> 칭호 ④ <b>연습 봇 2기</b> 가 보이면 성공이에요!
     </div>
   </section>
 
@@ -233,9 +250,10 @@ footer a{color:var(--ink2)}
         <tr><td><kbd>X</kbd></td><td>🌟 궁극기 「황금 일섬」</td><td>게이지 100% 를 채우고 발동! 반경 16스터드에 <b>5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지</b> + 넉백 + 카메라 쉐이크. 시전 중 0.9초 무적.</td></tr>
       </table></div>
 
-      <h3>v2 버튼 · 포탈</h3>
+      <h3>v2 · v3 버튼 · 포탈</h3>
       <div class="tablewrap"><table class="keys">
         <tr><th>버튼 / 위치</th><th>하는 일</th><th>설명</th></tr>
+        <tr class="v3"><td><b>💎 패스 상점</b> (상단 바)</td><td>로벅스 게임패스 상점</td><td>👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검을 켜고 끄거나 구매해요. <b>ID가 0(테스트 모드)이면 무료로 켜고 끄기</b>, 숫자 ID를 넣으면 <b>💎 구매</b> 버튼이 실제 로벅스 결제 창을 띄워요. <b>결투 중에는 자동으로 닫히고 숨겨져요.</b></td></tr>
         <tr class="v2"><td><b>⚔ 경기 신청</b> (상단 바)</td><td>1v1 / 2v2 / 3v3 대기열</td><td>누르면 매칭 창이 열려요. 방식을 고르고 <b>참가</b>를 누르면 대기열에 들어가고, 인원이 차면 <b>3초 카운트다운</b> 뒤 자동 매칭·이동! 대기 중에 다시 누르면 <b>취소</b>. 로비/아레나 어디서든 가능해요.</td></tr>
         <tr class="v2"><td><b>🤖 1v1 봇 결투 바로 시작</b></td><td>혼자서도 1v1</td><td>매칭 창 안의 빨간 버튼. 상대가 없어도 <b>3초 뒤 결투 봇</b>과 1v1 이 시작돼요. 승리도 전적·점수·칭호에 그대로 반영! 스튜디오 테스트용으로 딱 좋아요.</td></tr>
         <tr class="v2"><td><b>🏆 랭킹</b> (상단 바)</td><td>시즌 랭킹 창</td><td>현재 시즌 <b>TOP 10</b>(순위·이름·칭호·승/패·연승·점수)과 <b>내 순위</b>를 보여줘요.</td></tr>
@@ -394,8 +412,100 @@ footer a{color:var(--ink2)}
     </div>
   </section>
 
+  <section id="pass">
+    <h2><span class="n">💎</span> 로벅스 게임패스 — VIP · 골드 2배 · 전용 황금검</h2>
+    <p class="lead">상단 <b>💎 패스 상점</b> 버튼을 누르면 게임패스 상점이 열려요. <b>서버 코드 맨 위 <code>GAMEPASS_IDS</code></b> 에 로블록스 게임패스 ID 숫자만 넣으면 바로 진짜 로벅스 결제가 붙어요.</p>
+    <div class="card">
+      <div class="tablewrap"><table class="keys">
+        <tr><th>패스</th><th>혜택</th><th>숫자로 보면</th></tr>
+        <tr class="hi"><td><b>👑 VIP 검투사</b></td><td>칭호 앞 <b>[VIP] 황금 태그</b>(머리 위 칭호판 · HUD · 랭킹 · 3D 간판) + 전용 <b>황금빛 오라</b>(발광 구체 · 발밑 황금 링 · 별고리 · 빛) + 매치 승리 보상(점수 · 골드) <b>+20%</b></td><td>1연승 30점 · 65골드 → <b>36점 · 78골드</b></td></tr>
+        <tr><td><b>💰 골드 2배</b></td><td>승리 · 연승 · 봇 처치 골드 보상 <b>2배</b> (점수는 그대로, 골드만 ×2)</td><td>1연승 65골드 → <b>130골드</b> · 처치 25~40 → <b>50~80</b></td></tr>
+        <tr><td><b>⚔ 전용 황금검</b></td><td>글라디우스 검 <b>황금 외형</b>(검날 · 칼끝 · 황금 검기 오라) + <b>황금빛 베기 · 패링 이펙트</b> + 공격력 <b>+10%</b></td><td>일반 14→<b>15.4</b> · 강공 32→<b>35.2</b> · 궁극기 55→<b>60.5</b></td></tr>
+      </table></div>
+      <div class="mini" style="margin-top:12px">
+        <h4>🧪 지금 바로 테스트하기 (ID 0 = 테스트 모드)</h4>
+        <ul>
+          <li>처음 코드에는 <code>VIP = 0</code> · <code>DoubleGold = 0</code> · <code>GoldenSword = 0</code> 으로 비어 있어요.</li>
+          <li>이 상태에서 <b>💎 패스 상점</b> 을 열면 버튼이 <code>🧪 무료 테스트 켜기 / 끄기</code> 로 나와 <b>무료로 켜고 끌며 효과를 확인</b>할 수 있어요. (로벅스 안 나감!)</li>
+          <li>효과를 켜면 <b>[VIP] 태그 · 황금 오라 · 황금검 외형 · 승리 보상 배수</b>가 즉시 바뀌고, 끄면 원래대로 돌아와요.</li>
+          <li>패스마다 따로 설정할 수 있어요 — 예: VIP만 실제 ID, 나머지는 0(테스트) 으로 섞어도 돼요.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">🛠 Creator Hub에서 게임패스 만들고 ID 숫자만 붙여넣기 (초보자용 5단계)</h3>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div><h4>게임을 게시(Publish)하기</h4><p>Studio 위쪽 <b>파일 → 게임 게시(Publish to Roblox)</b> 로 이 체험을 한 번 게시해야 게임패스를 만들 수 있어요. (게시된 상태여야 실제 로벅스 결제도 동작해요)</p></div></div>
+        <div class="step"><div class="num">2</div><div><h4>Creator Hub 열기</h4><p>브라우저에서 <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener">create.roblox.com</a> → 로그인 → <b>Creations(제작물)</b> → 내 게임(콜로세움 아레나) 클릭.</p></div></div>
+        <div class="step"><div class="num">3</div><div><h4>게임 패스 만들기</h4><p>왼쪽 메뉴 <b>Monetization(수익 창출) → Passes(게임 패스)</b> → <b>Create a Pass(패스 만들기)</b>.<br>· 이름: <code>👑 VIP 검투사</code> / <code>💰 골드 2배</code> / <code>⚔ 전용 황금검</code> (3개를 각각 만들어요)<br>· 가격(로벅스): 예를 들어 VIP 99 · 골드 2배 49 · 황금검 59 처럼 시안 님이 정하면 돼요! (가격은 언제든 바꿀 수 있어요)<br>· 아이콘 · 설명은 비워도 동작해요 (넣으면 더 좋아요).</p></div></div>
+        <div class="step"><div class="num">4</div><div><h4>패스 ID 숫자 복사</h4><p>만든 패스의 <b>ID</b>(<code>1234567890</code> 같은 긴 숫자)를 클릭해서 복사해요. 게임 URL의 숫자가 아니라 <b>패스마다 따로 생기는 ID</b> 예요!</p></div></div>
+        <div class="step"><div class="num">5</div><div><h4>서버 코드 맨 위 <code>GAMEPASS_IDS</code> 에 붙여넣기</h4><p>가이드 <b>① 서버 코드</b> 맨 위의 표에 숫자만 바꿔 넣고 <kbd>Ctrl</kbd>+<kbd>S</kbd> 저장 → ▶ 플레이!</p>
+        <pre class="code" style="max-height:none"><code>local GAMEPASS_IDS = {
+	VIP = 1234567890,         -- 👑 VIP 검투사 패스 ID
+	DoubleGold = 2345678901,  -- 💰 골드 2배 패스 ID
+	GoldenSword = 3456789012, -- ⚔ 전용 황금검 패스 ID
+}</code></pre>
+        <p class="tiny" style="font-size:14px;color:var(--ink3);margin-top:6px">숫자 자리에 0 이 남아 있으면 그 패스만 테스트 모드로 남아요.</p></div></div>
+      </div>
+      <div class="notice good" style="margin-top:14px">
+        <b>왜 이렇게 쉬워요?</b> 게임패스는 <b>ID 숫자만</b> 코드에 넣으면 <code>MarketplaceService</code> 가 보유 확인(<code>UserOwnsGamePassAsync</code>) · 결제 창(<code>PromptGamePassPurchase</code>) · 결제 완료 처리(<code>PromptGamePassPurchaseFinished</code>)를 자동으로 해요. Developer Product 와 달리 별도 <code>ProcessReceipt</code> 서버 저장은 필요 없어요.
+      </div>
+      <div class="notice">
+        <b>💡 동작 순서:</b> ① 접속하면 보유 중인 게임패스를 자동 확인 → ② 상점에서 💎 구매를 누르면 로벅스 결제 창 → ③ 결제 완료되면 <b>즉시 패스 효과 적용 + "💎 'VIP 검투사' 패스 구매 완료!" 토스트</b> → ④ 다음 접속 때도 <code>UserOwnsGamePassAsync</code> 로 자동으로 다시 켜져요.
+      </div>
+    </div>
+  </section>
+
+  <section id="combat">
+    <h2><span class="n">🙈</span> 매칭 결투 중 간판 숨김 — 전투 최소 HUD</h2>
+    <p class="lead">매칭이 잡혀 투기장에서 싸우기 시작하면(<code>inMatch</code> · <code>fighting</code>) <b>시야를 가리던 간판이 전부 사라지고</b>, 전투에 꼭 필요한 것만 남아요. 3초 뒤 로비로 돌아오면 다시 나타나요.</p>
+    <div class="detailgrid">
+      <div class="mini">
+        <h4>🙈 결투 중 사라지는 것</h4>
+        <ul>
+          <li>화면 위 <b>상단 2줄 간판(TopBar)</b> — 킬/승/패/연승/골드 + 칭호 + 경기 신청 · 랭킹 · 패스 상점 버튼</li>
+          <li>열려 있던 <b>모달 3종</b>(경기 신청 · 랭킹 · 패스 상점) 자동으로 닫힘</li>
+          <li><b>3D 랭킹 간판</b>(RankingBoard SurfaceGui) <code>Enabled = false</code></li>
+          <li><b>머리 위 칭호 간판</b>(GladiatorTitle BillboardGui — 나 포함 전원)</li>
+          <li><b>봇 이름표 · 체력판</b>(BotTag BillboardGui — 연습 봇 · 결투 봇)</li>
+          <li>로비 <b>포탈 E 프롬프트</b>(ProximityPrompt)</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4>✅ 결투 중 남는 것 (전투 최소 HUD)</h4>
+        <ul>
+          <li><b>내 체력 바 · 대시 쿨다운 · 궁극기 게이지</b> (하단 패널)</li>
+          <li><b>상대 체력 바</b> — 화면 위 중앙에 새로 생긴 <code>⚔ 결투 봇 · DuelBot ❤ 68 / 100</code>, 2v2 · 3v3 는 <code>⚔ 상대 팀 ❤ 150 / 200</code>(팀 합산)</li>
+          <li><b>타이머 한 줄</b> — <code>⚔ 1v1 · 🔵 팀 A · ⏱ 88초</code> (결과 대기 땐 <code>🏁 경기 종료 — 3초 뒤 로비로 복귀합니다</code>)</li>
+          <li>연타 표시 · 상태 표시(기절/방어/무적) · 패링/가드브레이크 팝업 · 데미지 숫자 · 처치 토스트</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">언제 숨고 언제 돌아오나요?</h3>
+      <ol class="flow">
+        <li><b>로비 · 대기열 · 3초 카운트다운</b> — 상단 간판 · 3D 간판 그대로 (카운트다운 중엔 위 버튼으로 대기 취소도 가능)</li>
+        <li><b>투기장에서 결투 시작(fighting)</b> — 상단 간판 · 3D 간판 전부 숨김 + 위쪽에 <b>타이머 한 줄 + 상대 체력 바</b>만 등장</li>
+        <li><b>결과 대기(result, 3초)</b> — 상단 간판 · 3D 간판은 계속 숨김 (승리/패배 팝업에 집중)</li>
+        <li><b>로비 복귀(idle)</b> — 상단 간판 · 머리 위 칭호 · 봇 이름표 · 랭킹 간판 · 포탈 프롬프트가 <b>한 번에 다시 표시</b></li>
+      </ol>
+      <p class="lead" style="margin-bottom:0">서버가 만든 간판만 숨겨요 — 시안 님이 직접 만든 맵 파트 · 건물 · 스카이박스는 건드리지 않아요. 결투 중에 캐릭터가 리스폰돼도 새로 생긴 칭호 간판은 자동으로 숨김 상태로 시작해요.</p>
+    </div>
+  </section>
+
   <section id="numbers">
-    <h2><span class="n">7</span> 숫자로 보는 v2</h2>
+    <h2><span class="n">7</span> 숫자로 보는 v3</h2>
+    <h3 style="margin-top:6px">v3 게임패스 · 전투 최소 HUD</h3>
+    <div class="grid2">
+      <div class="stat"><div class="k">👑 VIP 승리 보너스</div><div class="v">+20%</div><div class="d">승리 점수 · 골드 모두 1.2배 (+[VIP] 태그 · 황금 오라)</div></div>
+      <div class="stat"><div class="k">💰 골드 2배</div><div class="v">×2</div><div class="d">승리 · 연승 · 봇 처치 골드 (점수는 그대로)</div></div>
+      <div class="stat"><div class="k">⚔ 황금검 공격력</div><div class="v">+10%</div><div class="d">일반 14→15.4 · 강공 32→35.2 · 궁극기 55→60.5</div></div>
+      <div class="stat"><div class="k">게임패스 종류</div><div class="v">3종</div><div class="d">VIP · 골드 2배 · 전용 황금검 (ID 0 = 무료 테스트)</div></div>
+      <div class="stat"><div class="k">전투 중 숨기는 간판</div><div class="v">6개</div><div class="d">상단 HUD · 모달 · 칭호 · 봇 이름표 · 랭킹 간판 · 포탈 프롬프트</div></div>
+      <div class="stat"><div class="k">전투 중 남는 HUD</div><div class="v">최소</div><div class="d">내 체력 · 상대 체력 · 타이머 · 대시/궁 쿨다운</div></div>
+    </div>
+    <h3 style="margin-top:22px">v2 매칭 · 랭킹 수치</h3>
     <div class="grid2">
       <div class="stat"><div class="k">매칭 인원</div><div class="v">2 / 4 / 6</div><div class="d">1v1 · 2v2 · 3v3</div></div>
       <div class="stat"><div class="k">카운트다운</div><div class="v">3초</div><div class="d">인원 충족 → 팀 배정 → 투기장 텔레포트</div></div>
@@ -433,6 +543,10 @@ footer a{color:var(--ink2)}
         <tr class="v2"><td><b>패배 위로 골드</b></td><td><code>LOSS_GOLD = 15</code></td></tr>
         <tr class="v2"><td><b>3연승 축하 기준</b></td><td><code>STREAK_CELEBRATE = 3</code></td></tr>
         <tr class="v2"><td><b>랭킹 표시 인원</b></td><td><code>MAX_RANKING = 10</code></td></tr>
+        <tr class="v3"><td><b>게임패스 ID (실제 결제)</b></td><td><code>GAMEPASS_IDS = { VIP = 0, DoubleGold = 0, GoldenSword = 0 }</code> (서버 코드 맨 위 · 0 = 테스트 모드)</td></tr>
+        <tr class="v3"><td><b>VIP 승리 보너스</b></td><td><code>PASS.config.VIP.winBonus = 0.20</code> (+20%)</td></tr>
+        <tr class="v3"><td><b>골드 2배 배수</b></td><td><code>PASS.config.DoubleGold.goldMult = 2</code></td></tr>
+        <tr class="v3"><td><b>황금검 공격력 배수</b></td><td><code>PASS.config.GoldenSword.damageMult = 1.10</code> (+10%)</td></tr>
         <tr class="v2"><td><b>칭호 조건 (승리/포인트)</b></td><td><code>TITLES = { ... minWins = 3, minPoints = 75 ... }</code> (서버 2-B 블록 · 클라이언트 <code>TITLE_NAMES</code> 는 이름표)</td></tr>
         <tr><td>일반 3연타 데미지</td><td><code>LIGHT_DAMAGE = { 14, 15, 18 }</code></td></tr>
         <tr><td>강공 데미지 · 선딜</td><td><code>HEAVY_DAMAGE</code> · <code>HEAVY_WINDUP</code></td></tr>
@@ -451,8 +565,24 @@ footer a{color:var(--ink2)}
   <section id="trouble">
     <h2><span class="n">9</span> 문제 해결 (FAQ)</h2>
     <details open>
-      <summary>❓ v2 버튼(⚔ 경기 신청 / 🏆 랭킹)이 안 보여요</summary>
-      <p>① <b>서버 스크립트와 클라이언트 스크립트를 둘 다 v2 코드로</b> 바꿔 넣었는지 확인! (하나만 바꾸면 안 돼요) ② 붙여넣은 뒤 <b>Ctrl+S</b> 저장! ③ 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있으면 그 내용을 알려주세요.</p>
+      <summary>❓ v3 버튼(💎 패스 상점 / ⚔ 경기 신청 / 🏆 랭킹)이 안 보여요</summary>
+      <p>① <b>서버 스크립트와 클라이언트 스크립트를 둘 다 v3 코드로</b> 바꿔 넣었는지 확인! (하나만 바꾸면 안 돼요) ② 붙여넣은 뒤 <b>Ctrl+S</b> 저장! ③ 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있으면 그 내용을 알려주세요.</p>
+    </details>
+    <details>
+      <summary>❓ 게임패스 💎 구매 버튼을 눌렀는데 실제 결제 창이 안 떠요</summary>
+      <p>① 서버 코드 맨 위 <code>GAMEPASS_IDS</code> 에 <b>실제 패스 ID 숫자</b>를 넣었는지 확인하세요 (0이면 테스트 모드라 무료 토글이에요). ② 게임이 <b>게시(Publish)</b>된 상태인지 확인하세요 — 스튜디오 로컬 테스트에선 결제 창이 뜨지 않습니다. ③ 패스 ID는 게임 ID가 아니라 <b>Creator Hub → Monetization → Passes</b> 에서 만든 <b>패스의 ID</b>예요. ④ 본인 계정이 이미 보유 중인 패스는 <code>✅ 보유 중</code> 으로 나와요.</p>
+    </details>
+    <details>
+      <summary>❓ 패스를 샀는데 다음에 들어오니 효과가 꺼져 있어요</summary>
+      <p>접속할 때 <code>UserOwnsGamePassAsync</code> 로 보유를 다시 확인해 자동으로 켜요. 결제 직후엔 <code>PromptGamePassPurchaseFinished</code> 로 즉시 켜지고, 보유 확인 API 응답이 늦어도 이미 켜진 패스는 되돌리지 않아요. 상점을 다시 열면 <code>pass_refresh</code> 로 한 번 더 확인해요.</p>
+    </details>
+    <details>
+      <summary>❓ 결투 중에 머리 위 칭호 · 랭킹 간판이 다시 보여요</summary>
+      <p>v3 코드는 <b>매칭 결투(fighting · result) 동안</b> 서버가 3D 간판(칭호 · 봇 이름표 · 랭킹 간판 · 포탈 E)을, 클라이언트가 상단 간판 · 모달을 숨겨요. 로비에서 자유 난투할 때는 원래처럼 보여요. 결투 중에 상단 바가 보인다면 <b>서버 · 클라이언트 둘 다 v3 코드</b>인지 확인하세요.</p>
+    </details>
+    <details>
+      <summary>❓ 로벅스 수익은 언제 들어오나요?</summary>
+      <p>로블록스 게임패스 결제와 정산은 로블록스가 처리해요. 수익은 로블록스 정산 주기에 맞춰 Creator Hub 수익 대시보드에 쌓이고, 환불 · 지급 조건은 로블록스 정책을 따라요.</p>
     </details>
     <details>
       <summary>❓ 혼자 테스트하는데 상대가 없어서 경기가 시작되지 않아요</summary>
@@ -498,11 +628,11 @@ footer a{color:var(--ink2)}
 
     <div id="server">
       <div class="codehead">
-        <div><span class="fn">① ColosseumServer (v2)</span> <span class="meta">→ ServerScriptService · Script · 3504줄 · 약 113KB</span></div>
+        <div><span class="fn">① ColosseumServer (v3)</span> <span class="meta">→ ServerScriptService · Script · 3869줄 · 약 128KB</span></div>
         <button class="copybtn" data-copy="code-server" type="button">📋 서버 코드 복사</button>
       </div>
       <pre class="code" tabindex="0"><code id="code-server">--[[
-	⚔️ COLOSSEUM ARENA v2 — 콜로세움 검투사 아레나 (서버 스크립트)
+	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (서버 스크립트)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → ServerScriptService 에 Script(스크립트) 1개 만들어서
 	      이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumServer&quot; 로 하면 끝.
@@ -511,13 +641,19 @@ footer a{color:var(--ink2)}
 	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 연습 봇 · 킬/골드 저장 · HUD 신호만 담당)
 	■ [v1 유지] 조작: 좌클릭 3연타 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
 	■ [v1 유지] 궁극기: 황금 일섬 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지, 연습 봇 2기
-	■ [v2 추가]
+	■ [v2 유지]
 	   ① 1v1 / 2v2 / 3v3 경기 신청·자동 매칭·3초 카운트다운·팀 배정·투기장 텔레포트·전멸/시간초과 판정
-	      (HUD 버튼 대기열, 로비 포탈 ProximityPrompt 자동 감지, 1v1 봇 결투, 투기장 자동 탐색)
 	   ② 승리/패배 기록 + 연승 보상(점수·골드·3연승 서버 축하)
 	   ③ 시즌 결투 랭킹 (시즌 = os.date 연월, 시즌 바뀌면 포인트 자동 리셋, TOP 10)
 	      + OrderedDataStore 폴백 + 3D RankingBoard SurfaceGui 자동 렌더링 + DZ_ColosseumRanking 동기화
 	   ④ 검투사 칭호 6단계 자동 해금/승급 + 머리 위 3D BillboardGui (이름·칭호·연승 배지, 한/영 실시간)
+	■ [v3 추가]
+	   ⑤ 로벅스 게임패스(MarketplaceService) — 👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검
+	      * GAMEPASS_IDS 맨 위 표에 실제 패스 ID 숫자를 넣으면 바로 실제 로벅스 결제 창이 뜬다.
+	      * 0 이면 스튜디오 테스트 모드: 💎 패스 상점에서 무료로 켜고/끌며 효과를 확인할 수 있다.
+	   ⑥ 매칭 결투 중(전투 중)에는 시야를 가리는 3D 간판(랭킹 간판 SurfaceGui · 머리 위 칭호 BillboardGui ·
+	      봇 이름표 · 포탈 프롬프트)을 서버에서 숨기고, 로비로 돌아오면 다시 보여준다.
+	      (HUD 상단 간판 숨김 + 전투 최소 HUD 에 상대 체력·타이머를 주는 것은 클라이언트 담당)
 	■ DataStore 는 전부 pcall 로 감싸 미게시(로컬) 스튜디오 플레이에서도 에러 0개
 --]]
 
@@ -531,6 +667,32 @@ local DataStoreService = game:GetService(&quot;DataStoreService&quot;)
 local okServer = pcall(function()
 	Players.RespawnTime = 3
 end)
+
+--==========================================================================
+-- 1-B. 💎 로벅스 게임패스 ID 설정 (v3) — 여기 숫자만 바꾸면 끝!
+--   · Roblox Creator Hub → 수익 창출(Monetization) → 게임 패스(Passes) → 새 패스 만들기
+--     → 만들어진 패스의 &quot;ID 숫자&quot;를 아래 해당 칸에 붙여넣으면 즉시 실제 로벅스 결제가 됩니다.
+--   · 0 = 스튜디오 테스트 모드: 💎 패스 상점에서 무료로 켜고/끌며 효과를 확인할 수 있어요.
+--   · 주의: 게임이 게시(Publish)된 뒤에만 실제 결제가 동작합니다 (스튜디오 테스트에서는 ID 0 권장).
+--==========================================================================
+local GAMEPASS_IDS = {
+	VIP = 0, -- 👑 VIP 검투사 — [VIP] 황금 태그 · 황금 오라 · 매치 승리 보상 +20%
+	DoubleGold = 0, -- 💰 골드 2배 — 승리·연승·봇 처치 골드 2배
+	GoldenSword = 0, -- ⚔ 전용 황금검 — 황금 검 외형 · 황금 베기/패링 이펙트 · 공격력 +10%
+}
+-- PASS: v3 게임패스 공통 테이블 (상점 순서 · 패스별 효과 수치 · 플레이어별 보유/테스트 상태)
+local PASS = {
+	order = { &quot;VIP&quot;, &quot;DoubleGold&quot;, &quot;GoldenSword&quot; },
+	config = {
+		VIP = { ko = &quot;VIP 검투사&quot;, en = &quot;VIP Gladiator&quot;, winBonus = 0.20 },
+		DoubleGold = { ko = &quot;골드 2배&quot;, en = &quot;Double Gold&quot;, goldMult = 2 },
+		GoldenSword = { ko = &quot;전용 황금검&quot;, en = &quot;Golden Sword&quot;, damageMult = 1.10 },
+	},
+	players = {}, -- [player] = { VIP = bool, DoubleGold = bool, GoldenSword = bool }
+	signageHidden = false, -- 매칭 결투 중 3D 간판 숨김 상태
+}
+-- MarketplaceService (게임패스 구매/보유 확인) — pcall 안전
+pcall(function() PASS.mp = game:GetService(&quot;MarketplaceService&quot;) end)
 
 --==========================================================================
 -- 2. 설정값 (밸런스는 여기 숫자만 바꾸면 된다)
@@ -1204,6 +1366,7 @@ local function setupPortals()
 			prompt.HoldDuration = 0
 			prompt.MaxActivationDistance = 14
 			prompt.RequiresLineOfSight = false
+			prompt.Enabled = true
 			prompt.Parent = e.part
 			e.prompt = prompt
 			prompt.Triggered:Connect(function(plr)
@@ -1308,7 +1471,7 @@ local function findLimb(character, rigType)
 	return right, left
 end
 
-local function attachGear(character, humanoid)
+local function attachGear(character, humanoid, golden)
 	if not character then return nil end
 	local existing = character:FindFirstChild(&quot;GladiatorGear&quot;)
 	if existing then existing:Destroy() end
@@ -1326,18 +1489,31 @@ local function attachGear(character, humanoid)
 
 	local gear = Instance.new(&quot;Model&quot;)
 	gear.Name = &quot;GladiatorGear&quot;
+	gear:SetAttribute(&quot;GoldenSword&quot;, golden == true)
 	local handY = (rigType == &quot;R15&quot;) and -0.05 or -0.75
 
 	-- ── 글라디우스 검 (오른손) ── 검날 방향 = -Z
+	--   v3: ⚔ 전용 황금검 패스 보유 시 검날·칼끝·가드 전체를 황금빛으로 (외형 전용)
+	local isGolden = golden == true
+	local bladeColor = isGolden and GLOW_GOLD or STEEL
+	local bladeMaterial = isGolden and Enum.Material.Foil or Enum.Material.Metal
+	local bladeTipColor = isGolden and Color3.fromRGB(255, 196, 60) or STEEL
+	local gripColor = isGolden and Color3.fromRGB(120, 72, 24) or LEATHER
 	local S = rightHand.CFrame * CFrame.new(0, handY, -0.12)
 	local swordParts = {}
-	local grip = gearPart(&quot;Grip&quot;, Vector3.new(0.17, 0.17, 0.8), S * CFrame.new(0, 0, 0.12), LEATHER, Enum.Material.Leather, gear)
+	local grip = gearPart(&quot;Grip&quot;, Vector3.new(0.17, 0.17, 0.8), S * CFrame.new(0, 0, 0.12), gripColor, Enum.Material.Leather, gear)
 	local pommel = gearPart(&quot;Pommel&quot;, Vector3.new(0.3, 0.3, 0.24), S * CFrame.new(0, 0, 0.62), GOLD, Enum.Material.Foil, gear)
 	local guard = gearPart(&quot;Guard&quot;, Vector3.new(0.74, 0.24, 0.16), S * CFrame.new(0, 0, -0.3), GOLD, Enum.Material.Foil, gear)
-	local blade = gearPart(&quot;Blade&quot;, Vector3.new(0.2, 0.09, 2.3), S * CFrame.new(0, 0, -1.52), STEEL, Enum.Material.Metal, gear)
-	local tip = gearPart(&quot;BladeTip&quot;, Vector3.new(0.14, 0.07, 0.42), S * CFrame.new(0, 0, -2.86), STEEL, Enum.Material.Metal, gear)
-	local rune = gearPart(&quot;GoldenFuller&quot;, Vector3.new(0.065, 0.11, 1.9), S * CFrame.new(0, 0, -1.5), GLOW_GOLD, Enum.Material.Neon, gear, 0.3)
+	local blade = gearPart(&quot;Blade&quot;, Vector3.new(0.2, 0.09, 2.3), S * CFrame.new(0, 0, -1.52), bladeColor, bladeMaterial, gear)
+	local tip = gearPart(&quot;BladeTip&quot;, Vector3.new(0.14, 0.07, 0.42), S * CFrame.new(0, 0, -2.86), bladeTipColor, bladeMaterial, gear)
+	local rune = gearPart(&quot;GoldenFuller&quot;, Vector3.new(0.065, 0.11, 1.9), S * CFrame.new(0, 0, -1.5), isGolden and Color3.fromRGB(255, 244, 190) or GLOW_GOLD, Enum.Material.Neon, gear, 0.3)
 	swordParts = { grip, pommel, guard, blade, tip, rune }
+	if isGolden then
+		-- 황금검 전용: 검날을 감싸는 반짝이는 황금빛 오라 한 줄
+		local bladeAura = gearPart(&quot;GoldenBladeAura&quot;, Vector3.new(0.34, 0.2, 2.55), S * CFrame.new(0, 0, -1.56), GLOW_GOLD, Enum.Material.Neon, gear, 0.72)
+		bladeAura.CastShadow = false
+		swordParts[#swordParts + 1] = bladeAura
+	end
 	for _, sp in ipairs(swordParts) do
 		weldTo(sp, rightHand)
 	end
@@ -1479,6 +1655,78 @@ local function refreshSpeed(c)
 	c.humanoid.WalkSpeed = speed
 end
 
+--==========================================================================
+-- 6-B. v3: 로벅스 게임패스 상태 (플레이어별 보유/테스트 여부)
+--==========================================================================
+PASS.idOf = function(key)
+	local id = GAMEPASS_IDS[key]
+	local n = tonumber(id)
+	if n and n &gt; 0 then return math.floor(n) end
+	return 0
+end
+-- ID 가 0 이면 스튜디오 테스트 모드(상점에서 무료로 켜고 끄기 가능)
+PASS.isTest = function(key)
+	return PASS.idOf(key) == 0
+end
+PASS.has = function(c, key)
+	if not c or c.kind ~= &quot;player&quot; or not c.player then return false end
+	local owned = PASS.players[c.player]
+	return (owned ~= nil) and (owned[key] == true)
+end
+PASS.nameOf = function(key, langCode)
+	local cfg = PASS.config[key]
+	if not cfg then return tostring(key) end
+	if langCode == &quot;en&quot; then return cfg.en end
+	return cfg.ko
+end
+PASS.snapshotOwned = function(player)
+	local out = { VIP = false, DoubleGold = false, GoldenSword = false }
+	local owned = player and PASS.players[player]
+	if owned then
+		for _, key in ipairs(PASS.order) do
+			out[key] = owned[key] == true
+		end
+	end
+	return out
+end
+PASS.testFlags = function()
+	local out = {}
+	for _, key in ipairs(PASS.order) do
+		out[key] = PASS.isTest(key)
+	end
+	return out
+end
+
+-- 매칭 결투 중 상대 팀 남은 체력 (전투 최소 HUD 용) — 내 스냅샷에 함께 보낸다
+PASS.foeInfo = function(c)
+	local info = { hp = 0, maxHp = 0, alive = 0, count = 0, name = &quot;&quot; }
+	if not c.inMatch or matchPhase ~= &quot;fighting&quot; or not c.team then return info end
+	local enemyTeam = (c.team == &quot;A&quot;) and &quot;B&quot; or &quot;A&quot;
+	local members = matchTeams[enemyTeam] or {}
+	local singleName = nil
+	local function addUnit(unit)
+		if not unit then return end
+		info.count = info.count + 1
+		info.maxHp = info.maxHp + (unit.maxHp or CONFIG.MAX_HP)
+		local aliveUnit = false
+		if unit.kind == &quot;player&quot; then
+			aliveUnit = (not matchEliminated[unit.player]) and unit.alive == true and (unit.hp or 0) &gt; 0
+		else
+			aliveUnit = unit.alive == true and (unit.hp or 0) &gt; 0
+		end
+		if aliveUnit then
+			info.alive = info.alive + 1
+			info.hp = info.hp + (unit.hp or 0)
+			singleName = unit.displayName or unit.name
+		end
+	end
+	for _, unit in ipairs(members) do addUnit(unit) end
+	-- 봇 결투: 결투 봇은 matchTeams 에 안 들어가므로 따로 합산 (팀 B)
+	if enemyTeam == &quot;B&quot; and matchDuelBot then addUnit(matchDuelBot) end
+	if info.count == 1 and singleName then info.name = tostring(singleName) end
+	return info
+end
+
 local function buildSnapshot(c)
 	local t = now()
 	local dashCd = c.dashCdUntil - t
@@ -1499,6 +1747,7 @@ local function buildSnapshot(c)
 		remain = matchEndsAt - t
 		if remain &lt; 0 then remain = 0 end
 	end
+	local foe = PASS.foeInfo(c)
 	return {
 		hp = c.hp,
 		maxHp = c.maxHp,
@@ -1536,6 +1785,14 @@ local function buildSnapshot(c)
 		matchCountdown = cd,
 		matchRemain = remain,
 		lang = (c.player and playerLang[c.player]) or &quot;ko&quot;,
+		-- v3: 게임패스 보유/테스트 여부 + 전투 최소 HUD 용 상대 체력
+		passes = PASS.snapshotOwned(c.player),
+		passTest = PASS.testFlags(),
+		foeHp = foe.hp,
+		foeMaxHp = foe.maxHp,
+		foeAlive = foe.alive,
+		foeCount = foe.count,
+		foeName = foe.name,
 	}
 end
 
@@ -1649,6 +1906,7 @@ local function saveProfile(player)
 				losses = c.losses or 0,
 				winStreak = c.winStreak or 0,
 				points = c.seasonPoints or 0,
+				vip = PASS.has(c, &quot;VIP&quot;),
 			})
 		end)
 	end
@@ -1753,6 +2011,10 @@ handleDeath = function(victim, killer)
 
 	if killer and killer ~= victim and killer.kind == &quot;player&quot; and killer.player then
 		local gold = math.random(CONFIG.GOLD_MIN, CONFIG.GOLD_MAX)
+		-- v3: 💰 골드 2배 패스 — 처치(봇 포함) 골드 보상 2배
+		if PASS.has(killer, &quot;DoubleGold&quot;) then
+			gold = gold * (PASS.config.DoubleGold.goldMult or 2)
+		end
 		killer.kills = (killer.kills or 0) + 1
 		killer.streak = (killer.streak or 0) + 1
 		if killer.streak &gt; (killer.bestStreak or 0) then
@@ -1917,6 +2179,10 @@ local function resolveAttackHit(c, kind, stage)
 		damage = isHeavy and CONFIG.BOT_DAMAGE_HEAVY or CONFIG.BOT_DAMAGE_LIGHT
 	else
 		damage = isHeavy and CONFIG.HEAVY_DAMAGE or (CONFIG.LIGHT_DAMAGE[stage] or CONFIG.LIGHT_DAMAGE[1])
+		-- v3: ⚔ 전용 황금검 패스 — 공격력 +10% (밸런스를 크게 해치지 않는 소폭 보너스)
+		if PASS.has(c, &quot;GoldenSword&quot;) then
+			damage = damage * (PASS.config.GoldenSword.damageMult or 1.10)
+		end
 	end
 	range = isHeavy and CONFIG.HEAVY_RANGE or CONFIG.LIGHT_RANGE
 	coneDot = isHeavy and CONFIG.HEAVY_CONE_DOT or CONFIG.LIGHT_CONE_DOT
@@ -2109,6 +2375,10 @@ end
 local function applyUltDamage(caster, target, amount)
 	local t = now()
 	if not target.alive or not target.root then return end
+	-- v3: ⚔ 전용 황금검 패스 — 궁극기 데미지에도 +10% 적용
+	if caster.kind == &quot;player&quot; and PASS.has(caster, &quot;GoldenSword&quot;) then
+		amount = amount * (PASS.config.GoldenSword.damageMult or 1.10)
+	end
 	if t &lt; target.invincibleUntil then
 		broadcast({ type = &quot;dodge&quot;, caster = target.character, pos = target.root.Position + Vector3.new(0, 1.5, 0) })
 		return
@@ -2226,6 +2496,7 @@ local function buildBotTag(head, index)
 	bb.StudsOffset = Vector3.new(0, 2.7, 0)
 	bb.AlwaysOnTop = true
 	bb.MaxDistance = 120
+	bb.Enabled = not PASS.signageHidden -- v3: 매칭 결투 중에는 봇 이름표 숨김
 	bb.Parent = head
 
 	local status = Instance.new(&quot;TextLabel&quot;)
@@ -2736,7 +3007,13 @@ refreshTitleBillboard = function(c)
 		end
 	end
 	if titleLbl then
-		titleLbl.Text = &quot;🎖 &quot; .. titleName(tier, langCode)
+		-- v3: 👑 VIP 검투사 패스 — 칭호 앞에 [VIP] 황금 태그
+		if PASS.has(c, &quot;VIP&quot;) then
+			titleLbl.Text = &quot;[VIP] 🎖 &quot; .. titleName(tier, langCode)
+			titleLbl.TextColor3 = GOLD_BRIGHT
+		else
+			titleLbl.Text = &quot;🎖 &quot; .. titleName(tier, langCode)
+		end
 	end
 	if nameLbl then
 		nameLbl.Text = string.format(&quot;%s  ·  %d승 %d패&quot;, tostring(c.displayName or c.name or &quot;&quot;), c.wins or 0, c.losses or 0)
@@ -2768,6 +3045,7 @@ local function attachTitleBillboard(c, character)
 		bb.StudsOffset = Vector3.new(0, 3.2, 0)
 		bb.AlwaysOnTop = true
 		bb.MaxDistance = 140
+		bb.Enabled = not PASS.signageHidden -- v3: 매칭 결투 중에는 머리 위 칭호 간판 숨김
 		bb.Parent = head
 		local badge = Instance.new(&quot;TextLabel&quot;)
 		badge.Name = &quot;StreakBadge&quot;
@@ -2847,6 +3125,7 @@ local function fetchExternalRanking()
 				points = tonumber(item.value) or 0,
 				offline = true,
 				seasonId = seasonId,
+				vip = (meta and meta.vip == true) or false,
 			}
 		end
 	end
@@ -2876,6 +3155,7 @@ local function computeRanking()
 					points = c.seasonPoints or 0,
 					offline = false,
 					seasonId = seasonId,
+					vip = PASS.has(c, &quot;VIP&quot;),
 				}
 			end
 		end
@@ -2903,6 +3183,7 @@ local function ensureBoardGui()
 		g.PixelsPerStud = 40
 		g.LightInfluence = 0
 		g.AlwaysOnTop = false
+		g.Enabled = not PASS.signageHidden -- v3: 매칭 결투 중에는 랭킹 간판 숨김
 		g.Parent = rankingBoardPart
 		local bg = Instance.new(&quot;Frame&quot;)
 		bg.Name = &quot;BoardBg&quot;
@@ -2987,7 +3268,9 @@ local function renderRankingBoard()
 			local e = entries[i]
 			if lbl then
 				if e then
-					lbl.Text = string.format(&quot;%d.  %s  —  %s   ·   %d승 %d패   ·   🔥%d   ·   %d점&quot;, e.rank or i, tostring(e.name or &quot;?&quot;), titleName(e.titleTier or 1, &quot;ko&quot;), e.wins or 0, e.losses or 0, e.winStreak or 0, e.points or 0)
+					local shownName = tostring(e.name or &quot;?&quot;)
+					if e.vip then shownName = &quot;[VIP] &quot; .. shownName end
+					lbl.Text = string.format(&quot;%d.  %s  —  %s   ·   %d승 %d패   ·   🔥%d   ·   %d점&quot;, e.rank or i, shownName, titleName(e.titleTier or 1, &quot;ko&quot;), e.wins or 0, e.losses or 0, e.winStreak or 0, e.points or 0)
 					lbl.Visible = true
 				else
 					lbl.Text = (i == 1) and &quot;아직 기록이 없습니다 — 첫 번째 검투사가 되어 보세요!&quot; or &quot;&quot;
@@ -3185,6 +3468,8 @@ beginMatch = function()
 	matchEndsAt = now() + CONFIG.MATCH_MAX_TIME
 	matchCountdownEndsAt = 0
 	matchResultInfo = nil
+	-- v3: 매칭 결투 시작 → 3D 간판(칭호·봇 이름표·랭킹 간판·포탈 프롬프트) 숨김
+	if PASS.setSignageHidden then PASS.setSignageHidden(true) end
 	for _, teamKey in ipairs({ &quot;A&quot;, &quot;B&quot; }) do
 		for _, c in ipairs(matchTeams[teamKey]) do
 			sendTo(c, { type = &quot;matchStart&quot;, mode = mode, team = teamKey, arena = (arena and arena.name) or &quot;Arena&quot;, duration = CONFIG.MATCH_MAX_TIME })
@@ -3325,6 +3610,18 @@ local function applyMatchWin(c)
 	if c.winStreak &gt; (c.bestWinStreak or 0) then c.bestWinStreak = c.winStreak end
 	local points = CONFIG.WIN_POINTS_BASE + c.winStreak * CONFIG.WIN_POINTS_PER_STREAK
 	local gold = CONFIG.WIN_GOLD_BASE + c.winStreak * CONFIG.WIN_GOLD_PER_STREAK
+	-- v3: 게임패스 보상 배수
+	--   👑 VIP 검투사: 매치 승리 보상(점수·골드) +20%   💰 골드 2배: 골드 ×2
+	local vip = PASS.has(c, &quot;VIP&quot;)
+	local doubleGold = PASS.has(c, &quot;DoubleGold&quot;)
+	if vip then
+		local bonus = 1 + (PASS.config.VIP.winBonus or 0.20)
+		points = math.floor(points * bonus + 0.5)
+		gold = math.floor(gold * bonus + 0.5)
+	end
+	if doubleGold then
+		gold = gold * (PASS.config.DoubleGold.goldMult or 2)
+	end
 	c.seasonPoints = (c.seasonPoints or 0) + points
 	c.gold = (c.gold or 0) + gold
 	local newTier = titleFor(c.wins, c.seasonPoints)
@@ -3334,6 +3631,7 @@ local function applyMatchWin(c)
 		type = &quot;matchResult&quot;, result = &quot;win&quot;, mode = matchMode,
 		points = points, gold = gold, streak = c.winStreak, wins = c.wins, losses = c.losses,
 		titleTier = newTier, promoted = newTier &gt; oldTier, titleName = titleName(newTier, playerLangOf(c.player)),
+		vip = vip, doubleGold = doubleGold,
 	})
 	if newTier &gt; oldTier then
 		sendTo(c, { type = &quot;titleUp&quot;, tier = newTier, name = titleName(newTier, playerLangOf(c.player)), prevTier = oldTier, nameKo = titleName(newTier, &quot;ko&quot;), nameEn = titleName(newTier, &quot;en&quot;) })
@@ -3455,6 +3753,8 @@ local function finishMatchReturn()
 	matchEndsAt = 0
 	matchResultEndsAt = 0
 	matchCountdownEndsAt = 0
+	-- v3: 로비로 돌아왔으니 숨겼던 3D 간판 다시 표시
+	if PASS.setSignageHidden then PASS.setSignageHidden(false) end
 	broadcast({ type = &quot;matchReturnAll&quot; })
 	tryStartMatch()
 end
@@ -3612,6 +3912,181 @@ end
 pcall(function() refreshRanking(false, true) end)
 
 --==========================================================================
+-- 11-C. v3: 💎 로벅스 게임패스 (VIP · 골드 2배 · 전용 황금검) + 결투 중 3D 간판 숨김
+--==========================================================================
+-- 👑 VIP 전용 황금빛 오라 (캐릭터에 부착 / 패스 해제 시 제거)
+PASS.updateAura = function(c)
+	if not c or c.kind ~= &quot;player&quot; then return end
+	local char = c.character
+	if not char then return end
+	local existing = char:FindFirstChild(&quot;VipAura&quot;)
+	if not PASS.has(c, &quot;VIP&quot;) then
+		if existing then pcall(function() existing:Destroy() end) end
+		return
+	end
+	if existing then return end
+	local ok, err = pcall(function()
+		local root = c.root or char:FindFirstChild(&quot;HumanoidRootPart&quot;)
+		local torso = char:FindFirstChild(&quot;UpperTorso&quot;) or char:FindFirstChild(&quot;Torso&quot;) or root
+		if not root or not torso then return end
+		local aura = Instance.new(&quot;Model&quot;)
+		aura.Name = &quot;VipAura&quot;
+		-- 황금빛 발광 구체 (전신 오라)
+		local glow = gearPart(&quot;VipAuraGlow&quot;, Vector3.new(4.4, 4.4, 4.4), root.CFrame, GLOW_GOLD, Enum.Material.Neon, aura, 0.82)
+		glow.Shape = Enum.PartType.Ball
+		glow.CastShadow = false
+		weldTo(glow, torso)
+		-- 발밑 황금 링
+		local ring = gearPart(&quot;VipAuraRing&quot;, Vector3.new(0.16, 5.4, 5.4), torso.CFrame * CFrame.new(0, -2.35, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 226, 120), Enum.Material.Neon, aura, 0.35)
+		ring.Shape = Enum.PartType.Cylinder
+		ring.CastShadow = false
+		weldTo(ring, torso)
+		-- 머리 위 황금 별고리
+		local crown = gearPart(&quot;VipAuraCrown&quot;, Vector3.new(0.9, 0.9, 0.9), root.CFrame * CFrame.new(0, 3.4, 0), Color3.fromRGB(255, 240, 170), Enum.Material.Neon, aura, 0.3)
+		crown.Shape = Enum.PartType.Ball
+		crown.CastShadow = false
+		weldTo(crown, torso)
+		local light = Instance.new(&quot;PointLight&quot;)
+		light.Name = &quot;VipAuraLight&quot;
+		light.Color = GLOW_GOLD
+		light.Range = 10
+		light.Brightness = 2
+		light.Parent = glow
+		aura.Parent = char
+	end)
+	if not ok then warn(&quot;[Colosseum] VIP 오라 오류: &quot; .. tostring(err)) end
+end
+
+-- 게임패스 보유 상태를 캐릭터 외형/오라/칭호/Attribute/스냅샷에 반영
+PASS.applyEffects = function(c)
+	if not c or c.kind ~= &quot;player&quot; or not c.player then return end
+	local p = c.player
+	pcall(function()
+		p:SetAttribute(&quot;Pass_VIP&quot;, PASS.has(c, &quot;VIP&quot;))
+		p:SetAttribute(&quot;Pass_DoubleGold&quot;, PASS.has(c, &quot;DoubleGold&quot;))
+		p:SetAttribute(&quot;Pass_GoldenSword&quot;, PASS.has(c, &quot;GoldenSword&quot;))
+	end)
+	pcall(refreshTitleBillboard, c)
+	if c.character then
+		local ok, err = pcall(function()
+			attachGear(c.character, c.humanoid, PASS.has(c, &quot;GoldenSword&quot;))
+			PASS.updateAura(c)
+		end)
+		if not ok then warn(&quot;[Colosseum] 패스 외형 적용 오류: &quot; .. tostring(err)) end
+	end
+	fireState(c)
+end
+
+-- 실제 게임패스(숫자 ID) 보유 여부를 PASS.mp:UserOwnsGamePassAsync 로 확인
+PASS.refreshOwnership = function(player)
+	local owned = PASS.players[player]
+	if not owned then return end
+	if not PASS.mp then return end
+	for _, key in ipairs(PASS.order) do
+		local id = PASS.idOf(key)
+		if id &gt; 0 then
+			local ok, res = pcall(function()
+				return PASS.mp:UserOwnsGamePassAsync(player.UserId, id)
+			end)
+			-- 확인되면 켜기만 한다 (이미 보유 처리된 패스는 구매 직후 API 반영이 늦어도 되돌리지 않음)
+			if ok and res == true then
+				owned[key] = true
+			end
+		end
+	end
+end
+
+-- 게임패스 구매 창 띄우기 (실제 ID) / 테스트 모드(ID 0)면 무료 토글
+PASS.buy = function(c, key)
+	if not c or c.kind ~= &quot;player&quot; or not c.player then return end
+	if not PASS.config[key] then return end
+	local id = PASS.idOf(key)
+	if id &gt; 0 then
+		if PASS.mp then
+			local ok, err = pcall(function()
+				PASS.mp:PromptGamePassPurchase(c.player, id)
+			end)
+			if not ok then warn(&quot;[Colosseum] 게임패스 구매 창 오류: &quot; .. tostring(err)) end
+		end
+	else
+		-- 테스트 모드: 무료로 켜고 끄기
+		local owned = PASS.players[c.player]
+		if not owned then return end
+		owned[key] = not owned[key]
+		PASS.applyEffects(c)
+		sendTo(c, { type = &quot;passToggled&quot;, key = key, owned = owned[key], name = PASS.nameOf(key, playerLangOf(c.player)) })
+	end
+end
+
+-- 테스트 모드(ID 0) 전용 무료 토글 — 실제 ID 가 설정된 패스는 구매해야만 켜진다
+PASS.toggleTest = function(c, key)
+	if not c or c.kind ~= &quot;player&quot; or not c.player then return end
+	if not PASS.config[key] then return end
+	if PASS.idOf(key) &gt; 0 then
+		sendTo(c, { type = &quot;passTestDenied&quot;, key = key })
+		return
+	end
+	local owned = PASS.players[c.player]
+	if not owned then return end
+	owned[key] = not owned[key]
+	PASS.applyEffects(c)
+	sendTo(c, { type = &quot;passToggled&quot;, key = key, owned = owned[key], name = PASS.nameOf(key, playerLangOf(c.player)) })
+end
+
+-- 로벅스 결제 완료/취소 콜백 → 패스 부여 + 효과 적용
+if PASS.mp and PASS.mp.PromptGamePassPurchaseFinished then
+	pcall(function()
+		PASS.mp.PromptGamePassPurchaseFinished:Connect(function(player, gamePassId, wasPurchased)
+			local key = nil
+			for _, k in ipairs(PASS.order) do
+				if PASS.idOf(k) &gt; 0 and PASS.idOf(k) == tonumber(gamePassId) then key = k break end
+			end
+			if not key then return end
+			local c = playerCombatants[player]
+			if wasPurchased then
+				local owned = PASS.players[player]
+				if owned then owned[key] = true end
+				if c then
+					PASS.applyEffects(c)
+					sendTo(c, { type = &quot;passPurchased&quot;, key = key, name = PASS.nameOf(key, playerLangOf(player)) })
+				end
+			elseif c then
+				sendTo(c, { type = &quot;passPurchaseCancelled&quot;, key = key })
+			end
+		end)
+	end)
+end
+
+-- 매칭 결투 중 3D 간판 숨김/복원 (서버가 만든 것만 — 사용자 맵은 그대로)
+PASS.setSignageHidden = function(hidden)
+	PASS.signageHidden = hidden == true
+	-- ① 3D 랭킹 간판 SurfaceGui
+	if rankingBoardPart then
+		local gui = rankingBoardPart:FindFirstChild(&quot;ColosseumRankingGui&quot;)
+		if gui then pcall(function() gui.Enabled = not PASS.signageHidden end) end
+	end
+	-- ② 머리 위 칭호 BillboardGui (모든 플레이어)
+	for _, c in ipairs(allList) do
+		if c.kind == &quot;player&quot; and c.titleGui then
+			pcall(function() c.titleGui.Enabled = not PASS.signageHidden end)
+		end
+	end
+	for _, bb in pairs(titleBillboards) do
+		pcall(function() bb.Enabled = not PASS.signageHidden end)
+	end
+	-- ③ 봇 이름표·체력판 BillboardGui (연습 봇 + 결투 봇)
+	for _, bot in ipairs(allList) do
+		if bot.kind == &quot;bot&quot; and bot.tagGui then
+			pcall(function() bot.tagGui.Enabled = not PASS.signageHidden end)
+		end
+	end
+	-- ④ 로비 포탈 ProximityPrompt
+	for _, e in ipairs(portalList) do
+		if e.prompt then pcall(function() e.prompt.Enabled = not PASS.signageHidden end) end
+	end
+end
+
+--==========================================================================
 -- 12. 플레이어 연결 / 캐릭터 바인딩
 --==========================================================================
 local function bindPlayerCharacter(c, character)
@@ -3660,10 +4135,12 @@ local function bindPlayerCharacter(c, character)
 		end
 	end
 
-	attachGear(character, humanoid)
+	attachGear(character, humanoid, PASS.has(c, &quot;GoldenSword&quot;))
 
 	-- v2: 머리 위 칭호 BillboardGui (이름 + 칭호 + 연승 배지)
 	attachTitleBillboard(c, character)
+
+	-- v3: 👑 VIP 검투사 패스 → 황금빛 오라
 
 	-- v2: 경기 중 부활 처리 — 탈락자는 관전자, 살아있는 참가자는 자기 팀 스폰으로
 	if c.inMatch and matchPhase == &quot;fighting&quot; then
@@ -3748,8 +4225,12 @@ local function onPlayerAdded(player)
 	}
 	playerCombatants[player] = c
 	playerLang[player] = &quot;ko&quot;
+	PASS.players[player] = { VIP = false, DoubleGold = false, GoldenSword = false }
+	-- v3: 실제 게임패스(숫자 ID) 보유 여부 확인 — pcall 안전 (스튜디오/미게시에서도 에러 0)
+	PASS.refreshOwnership(player)
 	addToAll(c)
 	syncAttributes(c)
+	PASS.applyEffects(c)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(c, character)
@@ -3785,6 +4266,7 @@ local function onPlayerRemoving(player)
 	pcall(handlePlayerLeaveMatch, c)
 	saveProfile(player)
 	playerCombatants[player] = nil
+	PASS.players[player] = nil
 	removeFromAll(c)
 end
 
@@ -3832,6 +4314,19 @@ local ACTION_HANDLERS = {
 		pcall(refreshRanking, false, false)
 		if c.player then
 			pcall(function() RankingRemote:FireClient(c.player, buildRankingPayload(c.player)) end)
+		end
+	end,
+	-- v3: 💎 로벅스 게임패스 상점
+	pass_buy = function(c, a)
+		if type(a) == &quot;string&quot; then PASS.buy(c, a) end
+	end,
+	pass_test_toggle = function(c, a)
+		if type(a) == &quot;string&quot; then PASS.toggleTest(c, a) end
+	end,
+	pass_refresh = function(c)
+		if c.player then
+			PASS.refreshOwnership(c.player)
+			PASS.applyEffects(c)
 		end
 	end,
 }
@@ -4009,23 +4504,29 @@ end)
 
     <div id="client">
       <div class="codehead">
-        <div><span class="fn">② ColosseumClient (v2)</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 2473줄 · 약 83KB</span></div>
+        <div><span class="fn">② ColosseumClient (v3)</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 2816줄 · 약 97KB</span></div>
         <button class="copybtn" data-copy="code-client" type="button">📋 클라이언트 코드 복사</button>
       </div>
       <pre class="code" tabindex="0"><code id="code-client">--[[
-	⚔️ COLOSSEUM ARENA v2 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumClient&quot; 로 하면 끝.
 
-	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
+	■ 입력: 좌클릭 3연타 베기 | 우클릭 강공(가드 브레이크) | F 막기·완벽 패링 | Q/Shift 대시 | X 궁극기
 	■ 담당: 고대 로마풍 HUD (체력·대시 쿨·궁극기 게이지·킬/승/패/연승/골드·칭호·한/영 전환),
 	        검 휘두르기·방패 들기·기절 포즈(실시간), 3D 검기 호·패링 황금 충격파·피격 스파크·데미지 숫자,
 	        대시 잔상·궁극기 황금 일섬 연출·카메라 쉐이크·효과음
-	■ [v2 추가]
+	■ [v2 유지]
 	   ① 상단 ⚔ 경기 신청 버튼 → 1v1 / 2v2 / 3v3 대기열 참가·취소 모달 + 🤖 1v1 봇 결투 바로 시작
 	   ② 상단 🏆 랭킹 버튼 → 고대 로마풍 시즌 결투 랭킹 TOP 10 모달 (내 순위 표시, DZ_ColosseumRanking 수신)
 	   ③ 카운트다운 · 경기 배너(팀·남은 시간) · 승리/패배 결과 팝업 · 3연승 축하 · 칭호 승급 팝업
+	■ [v3 추가]
+	   ④ 매칭 결투 중(전투 중)에는 시야를 가리는 상단 간판(TopBar)과 모달을 깔끔하게 숨기고,
+	      전투에 꼭 필요한 최소 HUD(내 체력·상대 체력·타이머·대시/궁 쿨다운)만 남긴다. 로비로 돌아오면 다시 표시.
+	   ⑤ 상단 💎 패스 상점 버튼 → 로벅스 게임패스 상점 모달 (👑 VIP 검투사 · 💰 골드 2배 · ⚔ 전용 황금검)
+	      * 실제 ID 설정 시 💎 구매 → 실제 로벅스 결제 창 / ID 0(테스트 모드)면 무료로 켜고 끄기
+	      * VIP: 칭호 앞 [VIP] 황금 태그 / 골드검: 황금빛 베기·패링 이펙트 / 전투 중 [VIP] 오라는 서버가 부착
 --]]
 
 local Players = game:GetService(&quot;Players&quot;)
@@ -4182,6 +4683,32 @@ local STR = {
 		rank_my_fmt = &quot;내 순위: %d위 · %d점 (승 %d / 패 %d · 🔥%d연승)&quot;,
 		rank_my_unranked = &quot;내 순위: 아직 순위 밖 — 경기에 참가해서 점수를 쌓아 보세요!&quot;,
 		rank_updated_fmt = &quot;시즌 %s 기준 · 실시간 서버 랭킹 + OrderedDataStore&quot;,
+		-- v3: 게임패스 상점
+		pass_btn = &quot;💎 패스 상점&quot;,
+		pass_modal_title = &quot;💎 로벅스 게임패스 상점&quot;,
+		pass_modal_sub = &quot;패스는 계정에 영구 적용! 테스트 모드(ID 0)인 패스는 무료로 켜고 끌 수 있어요.&quot;,
+		pass_vip_name = &quot;👑 VIP 검투사&quot;,
+		pass_vip_desc = &quot;칭호 앞 [VIP] 황금 태그 · 전용 황금빛 오라 · 매치 승리 보상 +20%&quot;,
+		pass_doublegold_name = &quot;💰 골드 2배&quot;,
+		pass_doublegold_desc = &quot;승리 · 연승 · 봇 처치 골드 보상 2배&quot;,
+		pass_goldensword_name = &quot;⚔ 전용 황금검&quot;,
+		pass_goldensword_desc = &quot;황금 검 외형 · 황금빛 베기·패링 이펙트 · 공격력 +10%&quot;,
+		pass_buy = &quot;💎 구매&quot;,
+		pass_owned = &quot;✅ 보유 중&quot;,
+		pass_state_test = &quot;🧪 테스트 모드 (ID 0)&quot;,
+		pass_state_locked = &quot;🔒 미보유&quot;,
+		pass_owned_test = &quot;✅ 테스트 ON&quot;,
+		pass_test_on = &quot;🧪 무료 테스트 켜기&quot;,
+		pass_test_off = &quot;🧪 테스트 끄기&quot;,
+		pass_test_hint = &quot;🧪 표시된 패스는 ID가 0(테스트 모드)이라 무료로 켜고 끌 수 있어요. Creator Hub에서 게임패스를 만든 뒤 서버 코드 맨 위 GAMEPASS_IDS에 숫자 ID를 넣으면 실제 로벅스 결제 창이 뜹니다.&quot;,
+		pass_toggled_on_fmt = &quot;🧪 테스트 모드: &#x27;%s&#x27; 효과 ON&quot;,
+		pass_toggled_off_fmt = &quot;🧪 테스트 모드: &#x27;%s&#x27; 효과 OFF&quot;,
+		pass_purchased_fmt = &quot;💎 &#x27;%s&#x27; 패스 구매 완료!&quot;,
+		pass_purchase_cancelled = &quot;구매가 취소되었습니다&quot;,
+		pass_test_denied = &quot;실제 게임패스가 설정된 패스는 구매해야 켜집니다&quot;,
+		-- v3: 전투 최소 HUD
+		combat_foe_fmt = &quot;⚔ 상대 팀  ❤ %d / %d&quot;,
+		combat_foe_single_fmt = &quot;⚔ %s  ❤ %d / %d&quot;,
 	},
 	en = {
 		title = &quot;⚔ COLOSSEUM GLADIATOR&quot;,
@@ -4283,6 +4810,32 @@ local STR = {
 		rank_my_fmt = &quot;My rank: #%d · %d pts (Wins %d / Losses %d · 🔥%d streak)&quot;,
 		rank_my_unranked = &quot;My rank: unranked — join a match and earn points!&quot;,
 		rank_updated_fmt = &quot;Season %s · live server ranking + OrderedDataStore&quot;,
+		-- v3: pass shop
+		pass_btn = &quot;💎 PASS SHOP&quot;,
+		pass_modal_title = &quot;💎 ROBUX GAMEPASS SHOP&quot;,
+		pass_modal_sub = &quot;Passes stay on your account forever! Passes in test mode (ID 0) can be toggled free.&quot;,
+		pass_vip_name = &quot;👑 VIP Gladiator&quot;,
+		pass_vip_desc = &quot;Golden [VIP] tag · exclusive golden aura · +20% match win rewards&quot;,
+		pass_doublegold_name = &quot;💰 Double Gold&quot;,
+		pass_doublegold_desc = &quot;2× gold from wins, win streaks, and bot kills&quot;,
+		pass_goldensword_name = &quot;⚔ Golden Sword&quot;,
+		pass_goldensword_desc = &quot;Golden blade look · golden slash &amp; parry FX · +10% attack&quot;,
+		pass_buy = &quot;💎 BUY&quot;,
+		pass_owned = &quot;✅ OWNED&quot;,
+		pass_state_test = &quot;🧪 Test mode (ID 0)&quot;,
+		pass_state_locked = &quot;🔒 Locked&quot;,
+		pass_owned_test = &quot;✅ Test ON&quot;,
+		pass_test_on = &quot;🧪 Free test ON&quot;,
+		pass_test_off = &quot;🧪 Test OFF&quot;,
+		pass_test_hint = &quot;🧪 Passes marked as test mode have ID 0 and can be toggled free. After creating passes on Creator Hub, paste the numeric IDs into GAMEPASS_IDS at the top of the server script to open the real Robux purchase window.&quot;,
+		pass_toggled_on_fmt = &quot;🧪 Test mode: &#x27;%s&#x27; effect ON&quot;,
+		pass_toggled_off_fmt = &quot;🧪 Test mode: &#x27;%s&#x27; effect OFF&quot;,
+		pass_purchased_fmt = &quot;💎 Purchased the &#x27;%s&#x27; pass!&quot;,
+		pass_purchase_cancelled = &quot;Purchase cancelled&quot;,
+		pass_test_denied = &quot;This pass has a real gamepass ID — purchase it to activate&quot;,
+		-- v3: minimal combat HUD
+		combat_foe_fmt = &quot;⚔ ENEMY TEAM  ❤ %d / %d&quot;,
+		combat_foe_single_fmt = &quot;⚔ %s  ❤ %d / %d&quot;,
 	},
 }
 
@@ -4376,7 +4929,7 @@ local topBar = new(&quot;Frame&quot;, {
 	Name = &quot;TopBar&quot;,
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 8),
-	Size = UDim2.new(0, 640, 0, 108),
+	Size = UDim2.new(0, 760, 0, 108),
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.12,
 	BorderSizePixel = 0,
@@ -4457,7 +5010,7 @@ end
 local titleLabel = new(&quot;TextLabel&quot;, {
 	Name = &quot;TitleLabel&quot;,
 	Position = UDim2.new(0, 12, 0, 66),
-	Size = UDim2.new(0, 224, 0, 30),
+	Size = UDim2.new(0, 190, 0, 30),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
 	TextSize = 17,
@@ -4466,12 +5019,13 @@ local titleLabel = new(&quot;TextLabel&quot;, {
 	Text = string.format(L(&quot;title_fmt&quot;), titleName(1)),
 	ZIndex = 11,
 }, topBar)
-local queueButton = makeTopButton(&quot;QueueButton&quot;, 238, 146, L(&quot;queue_btn&quot;))
-local rankButton = makeTopButton(&quot;RankButton&quot;, 390, 108, L(&quot;rank_btn&quot;))
+local queueButton = makeTopButton(&quot;QueueButton&quot;, 206, 146, L(&quot;queue_btn&quot;))
+local rankButton = makeTopButton(&quot;RankButton&quot;, 356, 104, L(&quot;rank_btn&quot;))
+local passButton = makeTopButton(&quot;PassShopButton&quot;, 464, 140, L(&quot;pass_btn&quot;))
 local seasonLabel = new(&quot;TextLabel&quot;, {
 	Name = &quot;SeasonLabel&quot;,
-	Position = UDim2.new(0, 502, 0, 68),
-	Size = UDim2.new(0, 130, 0, 26),
+	Position = UDim2.new(0, 608, 0, 68),
+	Size = UDim2.new(0, 140, 0, 26),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
 	TextSize = 13,
@@ -4788,6 +5342,10 @@ local state = {
 	inMatch = false, team = nil, queueMode = nil, queueCounts = nil, queueNeeds = nil,
 	reservedMode = nil, matchPhase = &quot;idle&quot;, matchMode = nil, matchCountdown = 0, matchRemain = 0,
 	lang = &quot;ko&quot;,
+	-- v3: 게임패스 보유/테스트 여부 + 전투 최소 HUD 용 상대 체력
+	passes = { VIP = false, DoubleGold = false, GoldenSword = false },
+	passTest = { VIP = true, DoubleGold = true, GoldenSword = true },
+	foeHp = 0, foeMaxHp = 0, foeAlive = 0, foeCount = 0, foeName = &quot;&quot;,
 }
 local showToastV2 = function() end -- 아래 showToast 정의 후 연결
 
@@ -4822,21 +5380,72 @@ local countdownSub = new(&quot;TextLabel&quot;, {
 	Visible = false,
 	ZIndex = 58,
 }, gui)
+-- v3: 경기 타이머 배너 — 전투 중에는 TopBar 를 숨기므로 화면 맨 위 중앙에 작게 떠있는 타이머 줄로 바뀐다
 local matchBanner = new(&quot;TextLabel&quot;, {
 	Name = &quot;MatchBanner&quot;,
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 122),
-	Size = UDim2.new(0, 640, 0, 28),
-	BackgroundTransparency = 1,
+	Position = UDim2.new(0.5, 0, 0, 10),
+	Size = UDim2.new(0, 400, 0, 30),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
 	Font = Enum.Font.Garamond,
-	TextSize = 20,
+	TextSize = 19,
 	TextColor3 = PARCHMENT,
 	TextStrokeColor3 = BLACK,
 	TextStrokeTransparency = 0.2,
 	Text = &quot;&quot;,
 	Visible = false,
-	ZIndex = 40,
+	ZIndex = 15,
 }, gui)
+addStroke(matchBanner, GOLD, 1.5, 0.3)
+addCorner(matchBanner, 8)
+
+-- v3: 전투 최소 HUD — 상대 체력 바 (전투 중에만 표시). 내 체력·대시·궁 쿨다운은 하단 패널에 그대로.
+local combatHud = new(&quot;Frame&quot;, {
+	Name = &quot;CombatHud&quot;,
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 46),
+	Size = UDim2.new(0, 400, 0, 50),
+	BackgroundColor3 = PANEL_BG,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 15,
+}, gui)
+addStroke(combatHud, GOLD, 1.5, 0.3)
+addCorner(combatHud, 10)
+local combatFoeLabel = new(&quot;TextLabel&quot;, {
+	Name = &quot;CombatFoeLabel&quot;,
+	Position = UDim2.new(0, 12, 0, 5),
+	Size = UDim2.new(1, -24, 0, 18),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 15,
+	TextColor3 = GOLD_BRIGHT,
+	TextStrokeColor3 = BLACK,
+	TextStrokeTransparency = 0.3,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = &quot;&quot;,
+	ZIndex = 16,
+}, combatHud)
+local combatFoeWrap = new(&quot;Frame&quot;, {
+	Name = &quot;CombatFoeHpWrap&quot;,
+	Position = UDim2.new(0, 12, 0, 26),
+	Size = UDim2.new(1, -24, 0, 15),
+	BackgroundColor3 = Color3.fromRGB(62, 16, 14),
+	BorderSizePixel = 0,
+	ZIndex = 16,
+}, combatHud)
+addCorner(combatFoeWrap, 5)
+local combatFoeFill = new(&quot;Frame&quot;, {
+	Name = &quot;CombatFoeHpFill&quot;,
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(210, 48, 42),
+	BorderSizePixel = 0,
+	ZIndex = 17,
+}, combatFoeWrap)
+addCorner(combatFoeFill, 5)
 
 local function makeModal(name, w, h)
 	local modal = new(&quot;Frame&quot;, {
@@ -5141,6 +5750,117 @@ local rankUpdatedLabel = new(&quot;TextLabel&quot;, {
 }, rankingModal)
 local rankClose = makeModalClose(&quot;CloseButton&quot;, rankingModal, 12)
 
+-- ── 💎 v3: 로벅스 게임패스 상점 모달 ──
+local PASS_ORDER = { &quot;VIP&quot;, &quot;DoubleGold&quot;, &quot;GoldenSword&quot; }
+local PASS_NAME_KEY = { VIP = &quot;pass_vip_name&quot;, DoubleGold = &quot;pass_doublegold_name&quot;, GoldenSword = &quot;pass_goldensword_name&quot; }
+local PASS_DESC_KEY = { VIP = &quot;pass_vip_desc&quot;, DoubleGold = &quot;pass_doublegold_desc&quot;, GoldenSword = &quot;pass_goldensword_desc&quot; }
+local passShopModal = makeModal(&quot;PassShopModal&quot;, 600, 540)
+local passModalTitle = new(&quot;TextLabel&quot;, {
+	Name = &quot;ModalTitle&quot;,
+	Size = UDim2.new(1, 0, 0, 34),
+	Position = UDim2.new(0, 0, 0, 14),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 27,
+	TextColor3 = GOLD_BRIGHT,
+	Text = L(&quot;pass_modal_title&quot;),
+	ZIndex = 82,
+}, passShopModal)
+local passModalSub = new(&quot;TextLabel&quot;, {
+	Name = &quot;ModalSub&quot;,
+	Position = UDim2.new(0, 16, 0, 50),
+	Size = UDim2.new(1, -32, 0, 34),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(210, 190, 150),
+	TextWrapped = true,
+	Text = L(&quot;pass_modal_sub&quot;),
+	ZIndex = 82,
+}, passShopModal)
+local passRows = {}
+for i, key in ipairs(PASS_ORDER) do
+	local row = new(&quot;Frame&quot;, {
+		Name = &quot;PassRow_&quot; .. key,
+		Position = UDim2.new(0, 16, 0, 92 + (i - 1) * 104),
+		Size = UDim2.new(1, -32, 0, 94),
+		BackgroundColor3 = PANEL_BG2,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 82,
+	}, passShopModal)
+	addStroke(row, GOLD, 1.5, 0.4)
+	addCorner(row, 10)
+	local nameLbl = new(&quot;TextLabel&quot;, {
+		Name = &quot;PassName&quot;,
+		Position = UDim2.new(0, 14, 0, 6),
+		Size = UDim2.new(0, 350, 0, 24),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 20,
+		TextColor3 = GOLD_BRIGHT,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = L(PASS_NAME_KEY[key]),
+		ZIndex = 83,
+	}, row)
+	local descLbl = new(&quot;TextLabel&quot;, {
+		Name = &quot;PassDesc&quot;,
+		Position = UDim2.new(0, 14, 0, 31),
+		Size = UDim2.new(0, 350, 0, 56),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 13,
+		TextColor3 = PARCHMENT,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Text = L(PASS_DESC_KEY[key]),
+		ZIndex = 83,
+	}, row)
+	local stateLbl = new(&quot;TextLabel&quot;, {
+		Name = &quot;PassState&quot;,
+		Position = UDim2.new(0, 374, 0, 9),
+		Size = UDim2.new(0, 210, 0, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Garamond,
+		TextSize = 13,
+		TextColor3 = Color3.fromRGB(200, 180, 140),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Text = &quot;&quot;,
+		ZIndex = 83,
+	}, row)
+	local actBtn = new(&quot;TextButton&quot;, {
+		Name = &quot;ActButton&quot;,
+		Position = UDim2.new(0, 374, 0, 34),
+		Size = UDim2.new(0, 210, 0, 44),
+		BackgroundColor3 = Color3.fromRGB(58, 40, 18),
+		BorderSizePixel = 0,
+		Font = Enum.Font.Garamond,
+		TextSize = 16,
+		TextColor3 = GOLD_BRIGHT,
+		Text = L(&quot;pass_buy&quot;),
+		AutoButtonColor = true,
+		ZIndex = 84,
+	}, row)
+	addStroke(actBtn, GOLD, 2, 0.2)
+	addCorner(actBtn, 8)
+	passRows[key] = { row = row, name = nameLbl, desc = descLbl, state = stateLbl, button = actBtn }
+end
+local passHint = new(&quot;TextLabel&quot;, {
+	Name = &quot;PassHint&quot;,
+	Position = UDim2.new(0, 18, 0, 404),
+	Size = UDim2.new(1, -36, 0, 56),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Garamond,
+	TextSize = 12,
+	TextColor3 = Color3.fromRGB(170, 155, 125),
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = L(&quot;pass_test_hint&quot;),
+	ZIndex = 83,
+}, passShopModal)
+local passClose = makeModalClose(&quot;CloseButton&quot;, passShopModal, 12)
+
 local rankingData = nil
 local function seasonText()
 	local sid = (rankingData and rankingData.seasonId) or (state and state.seasonId) or &quot;&quot;
@@ -5159,7 +5879,7 @@ local function renderRankingModal()
 			if e then
 				cells.row.Visible = true
 				cells.rank.Text = &quot;#&quot; .. tostring(e.rank or i)
-				cells.name.Text = tostring(e.name or &quot;?&quot;)
+				cells.name.Text = ((e.vip == true) and &quot;[VIP] &quot; or &quot;&quot;) .. tostring(e.name or &quot;?&quot;)
 				cells.title.Text = titleName(e.titleTier or 1)
 				cells.wl.Text = string.format(&quot;%d / %d&quot;, e.wins or 0, e.losses or 0)
 				cells.streak.Text = string.format(&quot;🔥%d&quot;, e.winStreak or 0)
@@ -5213,9 +5933,12 @@ local function updateQueueModal()
 	end
 end
 
+local updatePassModal -- 아래에서 채워짐 (openModal 이 먼저 참조)
+
 local function openModal(which)
 	if which == &quot;queue&quot; then
 		rankingModal.Visible = false
+		passShopModal.Visible = false
 		queueModal.Visible = not queueModal.Visible
 		if queueModal.Visible then
 			updateQueueModal()
@@ -5223,21 +5946,74 @@ local function openModal(which)
 		end
 	elseif which == &quot;ranking&quot; then
 		queueModal.Visible = false
+		passShopModal.Visible = false
 		rankingModal.Visible = not rankingModal.Visible
 		if rankingModal.Visible then
 			renderRankingModal()
 			pcall(function() ActionRemote:FireServer(&quot;get_ranking&quot;) end)
 		end
+	elseif which == &quot;pass&quot; then
+		-- v3: 💎 패스 상점 모달
+		queueModal.Visible = false
+		rankingModal.Visible = false
+		passShopModal.Visible = not passShopModal.Visible
+		if passShopModal.Visible then
+			updatePassModal()
+			pcall(function() ActionRemote:FireServer(&quot;pass_refresh&quot;) end)
+		end
 	elseif which == &quot;close&quot; then
 		queueModal.Visible = false
 		rankingModal.Visible = false
+		passShopModal.Visible = false
 	end
 end
 
+-- v3: 게임패스 보유/테스트 상태 도우미
+local function passOwned(key)
+	return state.passes ~= nil and state.passes[key] == true
+end
+local function passTestMode(key)
+	if state.passTest == nil then return true end
+	return state.passTest[key] ~= false
+end
+local function updatePassModalImpl()
+	if not passShopModal then return end
+	for _, key in ipairs(PASS_ORDER) do
+		local row = passRows[key]
+		if row then
+			local owned = passOwned(key)
+			local test = passTestMode(key)
+			if test then
+				row.state.Text = owned and L(&quot;pass_owned_test&quot;) or L(&quot;pass_state_test&quot;)
+				row.button.Text = owned and L(&quot;pass_test_off&quot;) or L(&quot;pass_test_on&quot;)
+				row.button.BackgroundColor3 = owned and Color3.fromRGB(92, 28, 24) or Color3.fromRGB(30, 70, 40)
+			else
+				row.state.Text = owned and L(&quot;pass_owned&quot;) or L(&quot;pass_state_locked&quot;)
+				row.button.Text = owned and L(&quot;pass_owned&quot;) or L(&quot;pass_buy&quot;)
+				row.button.BackgroundColor3 = owned and Color3.fromRGB(30, 70, 40) or Color3.fromRGB(58, 40, 18)
+			end
+			row.state.TextColor3 = owned and Color3.fromRGB(140, 230, 150) or Color3.fromRGB(200, 180, 140)
+		end
+	end
+end
+updatePassModal = updatePassModalImpl
+
 queueButton.Activated:Connect(function() openModal(&quot;queue&quot;) end)
 rankButton.Activated:Connect(function() openModal(&quot;ranking&quot;) end)
+passButton.Activated:Connect(function() openModal(&quot;pass&quot;) end)
 queueClose.Activated:Connect(function() openModal(&quot;close&quot;) end)
 rankClose.Activated:Connect(function() openModal(&quot;close&quot;) end)
+passClose.Activated:Connect(function() openModal(&quot;close&quot;) end)
+for _, key in ipairs(PASS_ORDER) do
+	local row = passRows[key]
+	row.button.Activated:Connect(function()
+		if passTestMode(key) then
+			pcall(function() ActionRemote:FireServer(&quot;pass_test_toggle&quot;, key) end)
+		elseif not passOwned(key) then
+			pcall(function() ActionRemote:FireServer(&quot;pass_buy&quot;, key) end)
+		end
+	end)
+end
 for _, mode in ipairs(MODE_ORDER) do
 	local row = queueRows[mode]
 	row.button.Activated:Connect(function()
@@ -5382,6 +6158,12 @@ local function spawnSlashArc(caster, kind, stage)
 		radius = 6.2; segs = 16; arcDeg = 360
 		color = GOLD_BRIGHT; thick = 0.5
 	end
+	-- v3: ⚔ 전용 황금검 패스 — 내 베기 궤적이 황금빛으로 빛난다
+	local golden = (caster == player.Character) and (state.passes ~= nil) and (state.passes.GoldenSword == true)
+	if golden and not ult then
+		color = heavy and Color3.fromRGB(255, 190, 40) or GOLD_BRIGHT
+		thick = thick + 0.08
+	end
 	local sgn = 1
 	if kind == &quot;light&quot; and stage == 2 then sgn = -1 end
 
@@ -5433,10 +6215,11 @@ local function spawnBlockSpark(pos)
 	end
 end
 
--- 완벽 패링: 황금 충격파 링 2겹 + 별 모양 스파크
-local function spawnParryFx(pos)
+-- 완벽 패링: 황금 충격파 링 2겹 + 별 모양 스파크 (v3: 황금검 보유 시 더 크고 화려하게)
+local function spawnParryFx(pos, strong)
 	if not pos then return end
-	for ring = 1, 2 do
+	local ringCount = strong and 3 or 2
+	for ring = 1, ringCount do
 		local p = fxPart(&quot;ParryRing&quot;, Vector3.new(0.3, 2.2, 2.2), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), GOLD_BRIGHT, Enum.Material.Neon, 0.05)
 		p.Shape = Enum.PartType.Cylinder
 		local d = (ring - 1) * 0.07
@@ -5447,7 +6230,7 @@ local function spawnParryFx(pos)
 		end)
 		destroyLater(p, d + 0.5)
 	end
-	for i = 1, 10 do
+	for i = 1, (strong and 14 or 10) do
 		local ang = (i / 10) * math.pi * 2
 		local dir = Vector3.new(math.cos(ang), 0.15 + math.abs(math.sin(ang)), math.sin(ang)).Unit
 		local part = fxPart(&quot;ParrySpark&quot;, Vector3.new(0.3, 0.3, 1.1), CFrame.lookAt(pos, pos + dir), GOLD_BRIGHT, Enum.Material.Neon, 0.02)
@@ -5779,8 +6562,9 @@ local function updateHUD(now)
 	streakValue.Text = tostring(state.winStreak or 0)
 	goldValue.Text = tostring(state.gold or 0)
 
-	-- v2: 칭호 · 시즌 · 경기 신청 버튼
-	titleLabel.Text = string.format(L(&quot;title_fmt&quot;), titleName(state.titleTier or 1))
+	-- v2: 칭호 · 시즌 · 경기 신청 버튼 (v3: VIP 패스 보유 시 칭호 앞 [VIP] 황금 태그)
+	local vipPrefix = ((state.passes ~= nil) and (state.passes.VIP == true)) and &quot;[VIP] &quot; or &quot;&quot;
+	titleLabel.Text = vipPrefix .. string.format(L(&quot;title_fmt&quot;), titleName(state.titleTier or 1))
 	local sid = tostring(state.seasonId or &quot;&quot;)
 	local wantSeason = (sid ~= &quot;&quot;) and string.format(L(&quot;season_fmt&quot;), sid) or L(&quot;season_fmt&quot;)
 	if seasonLabel.Text ~= wantSeason then seasonLabel.Text = wantSeason end
@@ -5794,6 +6578,7 @@ local function updateHUD(now)
 		queueButton.Text = L(&quot;queue_btn&quot;)
 	end
 	if queueModal.Visible then updateQueueModal() end
+	if passShopModal.Visible then updatePassModal() end
 
 	-- v2: 카운트다운 (참가 예약자에게만 표시)
 	local inCd = (state.matchPhase == &quot;countdown&quot;) and (state.reservedMode ~= nil) and ((state.matchCountdown or 0) &gt; 0)
@@ -5817,6 +6602,31 @@ local function updateHUD(now)
 		matchBanner.Text = L(&quot;match_result_banner&quot;)
 	else
 		matchBanner.Visible = false
+	end
+
+	-- v3: 전투 중(경기 진행·결과 대기)에는 시야를 가리는 상단 간판(TopBar)과 모달을 숨기고
+	--     전투 최소 HUD(내 체력·상대 체력·타이머·대시/궁 쿨다운)만 남긴다. 로비로 돌아오면 다시 표시.
+	local inCombat = state.inMatch == true
+	local inFight = inCombat and state.matchPhase == &quot;fighting&quot;
+	topBar.Visible = not inCombat
+	if inCombat then
+		if queueModal.Visible then queueModal.Visible = false end
+		if rankingModal.Visible then rankingModal.Visible = false end
+		if passShopModal.Visible then passShopModal.Visible = false end
+	end
+	if inFight then
+		combatHud.Visible = true
+		local foeMax = math.max(state.foeMaxHp or 0, 1)
+		local foeHp = math.clamp(state.foeHp or 0, 0, foeMax)
+		combatFoeFill.Size = UDim2.new(foeHp / foeMax, 0, 1, 0)
+		local foeName = tostring(state.foeName or &quot;&quot;)
+		if foeName ~= &quot;&quot; then
+			combatFoeLabel.Text = string.format(L(&quot;combat_foe_single_fmt&quot;), foeName, math.ceil(foeHp), math.floor(foeMax))
+		else
+			combatFoeLabel.Text = string.format(L(&quot;combat_foe_fmt&quot;), math.ceil(foeHp), math.floor(foeMax))
+		end
+	else
+		combatHud.Visible = false
 	end
 
 	-- 연타
@@ -5898,6 +6708,20 @@ local function applyLanguage()
 		if h then h.Text = L(col.key) end
 	end
 	renderRankingModal()
+	-- v3: 패스 상점 문자열
+	passButton.Text = L(&quot;pass_btn&quot;)
+	passModalTitle.Text = L(&quot;pass_modal_title&quot;)
+	passModalSub.Text = L(&quot;pass_modal_sub&quot;)
+	passHint.Text = L(&quot;pass_test_hint&quot;)
+	passClose.Text = L(&quot;close&quot;)
+	for _, key in ipairs(PASS_ORDER) do
+		local row = passRows[key]
+		if row then
+			row.name.Text = L(PASS_NAME_KEY[key])
+			row.desc.Text = L(PASS_DESC_KEY[key])
+		end
+	end
+	updatePassModal()
 	updateHUD(os.clock())
 end
 
@@ -6264,7 +7088,8 @@ FxRemote.OnClientEvent:Connect(function(fx)
 			spawnBlockSpark(fx.pos)
 			playSound(SFX.metal, fx.pos, 0.55, 0.7)
 		elseif kind == &quot;parry&quot; then
-			spawnParryFx(fx.pos)
+			local goldenParry = (state.passes ~= nil) and (state.passes.GoldenSword == true)
+			spawnParryFx(fx.pos, goldenParry)
 			playSound(SFX.metal, fx.pos, 1.0, 1.5)
 			playSound(SFX.ping, fx.pos, 0.55, 1.25)
 			if fx.target == character or fx.attacker == character then
@@ -6383,6 +7208,19 @@ FxRemote.OnClientEvent:Connect(function(fx)
 			showToast(L(&quot;match_return&quot;), PARCHMENT)
 		elseif kind == &quot;seasonChange&quot; then
 			showToast(string.format(L(&quot;season_change_fmt&quot;), tostring(fx.seasonId or &quot;&quot;)), GOLD_BRIGHT)
+		-- v3: 게임패스 상점 알림
+		elseif kind == &quot;passToggled&quot; then
+			local nm = tostring(fx.name or fx.key or &quot;&quot;)
+			showToast(string.format(fx.owned and L(&quot;pass_toggled_on_fmt&quot;) or L(&quot;pass_toggled_off_fmt&quot;), nm), fx.owned and GOLD_BRIGHT or PARCHMENT)
+			updatePassModal()
+		elseif kind == &quot;passPurchased&quot; then
+			showToast(string.format(L(&quot;pass_purchased_fmt&quot;), tostring(fx.name or fx.key or &quot;&quot;)), GOLD_BRIGHT)
+			flashScreen(GOLD_BRIGHT, 0.4, 0.5)
+			updatePassModal()
+		elseif kind == &quot;passPurchaseCancelled&quot; then
+			showToast(L(&quot;pass_purchase_cancelled&quot;), Color3.fromRGB(220, 205, 180))
+		elseif kind == &quot;passTestDenied&quot; then
+			showToast(L(&quot;pass_test_denied&quot;), Color3.fromRGB(255, 160, 120))
 		end
 	end)
 	if not ok then
@@ -6493,10 +7331,11 @@ applyLanguage()
     <div class="card">
       <ul>
         <li>🛒 <b>골드 상점</b> — 골드로 검·방패 스킨, 체력 물약, 칭호 테두리</li>
-        <li>🏟 <b>관중석 · 경기 시작 함성 · 승리 세리머니</b> 연출</li>
-        <li>📱 <b>모바일 터치 버튼</b> (베기·강공·막기·대시·궁 버튼)</li>
+        <li>👹 <b>보스전 &amp; 관전 모드</b> — 혼자서도 보스 봇 도전 + 로비 관전</li>
         <li>🎺 <b>웨이브 모드</b> — 점점 강해지는 검투사 봇 무리 + 관중 함성</li>
+        <li>📱 <b>모바일 터치 버튼</b> (베기·강공·막기·대시·궁 버튼)</li>
         <li>👥 <b>친구 초대 · 팀 초대</b> (같은 팀으로 들어가기), <b>토너먼트 대진표</b></li>
+        <li>🚀 <b>로블록스에 Public 공개 출시</b> 점검</li>
       </ul>
     </div>
   </section>
@@ -6505,7 +7344,7 @@ applyLanguage()
 
 <footer>
   <div class="wrap">
-    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v2) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
+    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v3) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
     <p>맵·스카이박스는 시안 님이 직접, 코딩은 꼬미가. 맵은 건드리지 않아요 🛡️</p>
   </div>
 </footer>
@@ -6561,7 +7400,7 @@ applyLanguage()
         setTimeout(function () { b.textContent = old; b.classList.remove('done'); }, 1800);
       })(btns[i]);
     }
-    toast(id === 'code-server' ? '① v2 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② v2 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
+    toast(id === 'code-server' ? '① v3 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② v3 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
   }
   var all = document.querySelectorAll('[data-copy]');
   for (var i = 0; i < all.length; i++) {
