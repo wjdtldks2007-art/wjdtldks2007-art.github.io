@@ -1,5 +1,5 @@
 --[[
-	⚔️ COLOSSEUM ARENA v3.3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3.4 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 "ColosseumClient" 로 하면 끝.
@@ -42,6 +42,11 @@
 	      PC/콘솔(touchOn=false)은 하단 중앙 유지 + 살짝 슬림하게(580×130).
 	   ⑬ 오른쪽 터치 패드(TouchPad)도 0.78~0.88배로 작게, 오른쪽 10px · 아래 110px 위에 배치해
 	      기본 점프 버튼(약 90×90)과 절대 겹치지 않는다.
+	■ [v3.4 수정]
+	   ⑭ PC/콘솔(touchOn=false)일 때도 하단 전투 HUD(BottomPanel)를 왼쪽 아래 구석으로 옮기고
+	      작게(0.52~0.62배 · 1280×720에서 0.62배 → 약 360×81px · Position (0,12, 1,-12)) 줄인다.
+	      조작법 줄(KeyGuide)은 PC/콘솔에서 그대로 표시, 모바일은 v3.3 그대로(0.44~0.48배 · (0,10, 1,-10)).
+	      → PC·모바일 모두 왼쪽 아래 구석에 작게 — 화면 가운데와 시야를 전혀 가리지 않는다.
 --]]
 
 local Players = game:GetService("Players")
@@ -668,8 +673,8 @@ addCorner(langButton, 8)
 -- ── 하단 패널: 체력 · 대시 · 궁극기 · 조작키 안내 ─────────────────────────
 local bottom = new("Frame", {
 	Name = "BottomPanel",
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -10),
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 12, 1, -12),
 	Size = UDim2.new(0, 580, 0, 130),
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.1,
@@ -1546,7 +1551,9 @@ local passClose = makeModalClose("CloseButton", passShopModal, 12)
 function uiKit.modalOpen()
 	return queueModal.Visible == true or rankingModal.Visible == true or passShopModal.Visible == true
 end
--- v3.3: 하단 전투 HUD 배치 — 모바일(touch=true)은 왼쪽 아래 구석에 작게, PC/콘솔은 하단 중앙(살짝 슬림)
+-- v3.4: 하단 전투 HUD 배치 — PC/콘솔·모바일 모두 왼쪽 아래 구석에 작게
+--   모바일(touchOn=true): v3.3 그대로 — AnchorPoint(0,1) · Position (0,10, 1,-10) · 600×104 · 조작법 줄 숨김 · 스케일 0.44~0.48
+--   PC/콘솔(touchOn=false): AnchorPoint(0,1) · Position (0,12, 1,-12) · 580×130 · 조작법 줄 표시 · 스케일 0.52~0.62
 function uiKit.layoutBottom(touchOn)
 	if touchOn then
 		bottom.AnchorPoint = Vector2.new(0, 1)
@@ -1556,8 +1563,8 @@ function uiKit.layoutBottom(touchOn)
 		statusLabel.Position = UDim2.new(0, 8, 0, 72)
 		statusLabel.Size = UDim2.new(1, -16, 0, 24)
 	else
-		bottom.AnchorPoint = Vector2.new(0.5, 1)
-		bottom.Position = UDim2.new(0.5, 0, 1, -10)
+		bottom.AnchorPoint = Vector2.new(0, 1)
+		bottom.Position = UDim2.new(0, 12, 1, -12)
 		bottom.Size = UDim2.new(0, 580, 0, 130)
 		keyGuide.Visible = true
 		keyGuide.Position = UDim2.new(0, 8, 0, 74)
@@ -1576,14 +1583,15 @@ function uiKit.applyLayout(vw, vh, touchOn)
 	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 상대 체력 바(400×50)
 	uiKit.scales.topBar.Scale = math.clamp(math.min((vw - 16) / 760, (vh * 0.44) / 108), 0.55, 1)
 	uiKit.scales.menuButton.Scale = math.clamp(math.min(vw / 560, vh / 320), 0.85, 1)
-	-- ③ 하단 전투 HUD — v3.3: 모바일은 왼쪽 아래 구석에 작게(가로 약 260~290px · 0.44~0.48배),
-	--    PC/콘솔(touchOn=false)은 하단 중앙 그대로(580×130 · 좁은 화면에서만 축소)
+	-- ③ 하단 전투 HUD — v3.4: PC/콘솔·모바일 모두 왼쪽 아래 구석에 작게
+	--    모바일: 가로 약 260~290px · 0.44~0.48배 (v3.3 그대로)
+	--    PC/콘솔: 가로 약 320~370px · 0.52~0.62배 (1280×720에서 0.62배 → 약 360×81px)
 	uiKit.layoutBottom(touchOn)
 	local bottomS
 	if touchOn then
 		bottomS = math.clamp(math.min((vw * 0.34) / 600, (vh * 0.28) / 104), 0.44, 0.48)
 	else
-		bottomS = math.clamp(math.min((vw - 16) / 580, (vh * 0.46) / 130), 0.48, 1)
+		bottomS = math.clamp(math.min((vw * 0.30) / 580, (vh * 0.24) / 130), 0.52, 0.62)
 	end
 	uiKit.scales.bottom.Scale = bottomS
 	uiKit.scales.combatHud.Scale = math.clamp(math.min((vw - 16) / 400, (vh * 0.24) / 50), 0.6, 1)
