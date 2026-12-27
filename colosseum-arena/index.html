@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>⚔️ 콜로세움 검투사 아레나 v3.2 — 모바일 터치 버튼·콘솔 게임패드 지원·반응형 UI·로벅스 게임패스(VIP·골드 2배·황금검)·왼쪽 미니 메뉴 | SIAN STUDIO</title>
-<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나 v3.2』 설치 가이드 — 📱 모바일 터치 전투 버튼 5개(베기·강공·막기/패링·대시·궁극기), 🎮 콘솔 게임패드(RT·LT·LB/B·X·Y) 완벽 지원, 844×390 작은 화면도 화면 밖·겹침 없이 자동으로 맞춰지는 반응형 UIScale, 크리에이터 허브 장치(휴대폰·태블릿·콘솔) 체크박스 켜는 팁, 왼쪽 미니 ☰ 메뉴 버튼(상단 간판 기본 숨김), 로벅스 게임패스(VIP·골드 2배·황금검), 매칭 결투 중 간판 자동 숨김(전투 최소 HUD), 1v1·2v2·3v3 자동 매칭, 시즌 랭킹, 칭호 6단계." />
+<title>⚔️ 콜로세움 검투사 아레나 v3.3 — 모바일 하단 HUD 왼쪽 아래 구석 축소·터치 감지 확실화·로비 연습 봇 제거·콘솔 게임패드·로벅스 게임패스 | SIAN STUDIO</title>
+<meta name="description" content="로블록스 스튜디오 『콜로세움 검투사 아레나 v3.3』 설치 가이드 — 📱 모바일 하단 전투 HUD 를 왼쪽 아래 구석으로 작게(0.44~0.48배 · 가로 264~288px), 오른쪽 터치 버튼 5개(베기·강공·막기/패링·대시·궁극기)는 기본 점프 버튼과 겹침 0(0.78~0.88배 · 오른쪽 10px · 아래 110px), TouchEnabled 기반 터치 감지 확실화(아이폰·아이패드), 로비 연습 봇 2기 제거(1v1 봇 결투 DuelBot 은 유지), 🎮 콘솔 게임패드(RT·LT·LB/B·X·Y), 로벅스 게임패스(VIP·골드 2배·황금검), 매칭 결투 중 간판 자동 숨김(전투 최소 HUD), 1v1·2v2·3v3 자동 매칭, 시즌 랭킹, 칭호 6단계." />
 <meta name="theme-color" content="#120D0A" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23120D0A'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="preload" href="../fonts/pretendard-bold.woff2" as="font" type="font/woff2" crossorigin />
@@ -46,6 +46,9 @@ table.keys tr.v31 td:first-child b{color:#A6F5C0}
 .chip.v32{border-color:rgba(255,150,220,.6);background:rgba(235,90,190,.16)}
 .chip.v32 b{color:#FFB3E6}
 table.keys tr.v32 td:first-child b{color:#FFB3E6}
+.chip.v33{border-color:rgba(255,214,90,.7);background:rgba(255,190,60,.18)}
+.chip.v33 b{color:#FFE08A}
+table.keys tr.v33 td:first-child b{color:#FFE08A}
 nav.toc{position:sticky;top:0;z-index:30;background:rgba(18,13,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
 nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}
 nav.toc .wrap::-webkit-scrollbar{display:none}
@@ -139,11 +142,14 @@ footer a{color:var(--ink2)}
 
 <header class="hero">
   <div class="wrap">
-    <div class="badge">SIAN STUDIO · ROBLOX · v3.2 UPDATE</div>
-    <h1>⚔️ 콜로세움 검투사 아레나 <span style="color:var(--gold2)">v3.2</span></h1>
-    <p class="sub">이제 <b>폰 · 태블릿 · 콘솔(게임패드)</b>에서도 그대로 플레이! 📱 화면 오른쪽 아래에 <b>터치 전투 버튼 5개</b>(⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링 · ⚡ 대시 · 🌟 궁극기)가 자동으로 뜨고, 🎮 콘솔 게임패드도 <b>RT·LT·LB/B·X·Y</b> 로 완벽 지원해요. 작은 폰(844×390)에서도 화면 밖·겹침 없이 <b>반응형</b>으로 맞춰져요.</p>
+    <div class="badge">SIAN STUDIO · ROBLOX · v3.3 UPDATE</div>
+    <h1>⚔️ 콜로세움 검투사 아레나 <span style="color:var(--gold2)">v3.3</span></h1>
+    <p class="sub">아이폰에서도 <b>터치 버튼이 확실하게</b> 뜨고, 아래 <b>체력·대시 HUD 는 왼쪽 아래 구석에 작게</b> 들어가요! 화면 가운데와 오른쪽 기본 점프 버튼 자리는 깨끗하게 비워 두고, 오른쪽에는 <b>터치 전투 버튼 5개</b>(⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링 · ⚡ 대시 · 🌟 궁극기)가 <b>겹치지 않게</b> 쏙 들어가요. 로비를 어지럽히던 <b>연습 봇 2기도 제거</b> — 🤖 1v1 봇 결투의 결투 봇(DuelBot)은 그대로!</p>
     <div class="chips">
       <span class="chip">🛡️ <b>맵·스카이박스·스폰 그대로 보존</b></span>
+      <span class="chip v33">📱 <b>모바일 하단 HUD 왼쪽 아래 구석 · 작게</b></span>
+      <span class="chip v33">👆 <b>터치 감지 확실화 (아이폰·아이패드)</b></span>
+      <span class="chip v33">🧹 <b>로비 연습 봇 제거</b></span>
       <span class="chip v32">📱 <b>모바일 터치 전투 버튼 5개</b></span>
       <span class="chip v32">🎮 <b>콘솔 게임패드 RT·LT·LB/B·X·Y</b></span>
       <span class="chip v32">📐 <b>반응형 UIScale (844×390 대응)</b></span>
@@ -189,21 +195,21 @@ footer a{color:var(--ink2)}
   <section id="prep">
     <h2><span class="n">✓</span> v2에서 올라오기 — 10초 체크</h2>
     <div class="notice new">
-      <b>v3.1을 이미 넣었다면?</b> 이번 v3.2는 <b>클라이언트 코드(②)만</b> 바꿔 넣어도 충분해요 (서버 코드 ①은 v3.1과 <b>내용이 똑같아요</b> — 실제 게임패스 ID 3개 포함). 새로 설치하는 경우엔 <b>① 서버 + ② 클라이언트를 둘 다</b> 붙여넣으면 끝!
+      <b>이미 v3.2까지 넣었다면?</b> 이번 v3.3은 <b>서버 코드(①) + 클라이언트 코드(②) 둘 다</b> 바꿔 넣어 주세요 — 서버는 <b>로비 연습 봇 제거</b>, 클라이언트는 <b>모바일 하단 HUD 왼쪽 아래 축소 · 터치 감지 확실화 · 터치 패드 컴팩트</b>예요. (실제 게임패스 ID 3개는 그대로!)
       <b>맵 · SpawnLocation · 스카이박스 · 포탈 · RankingBoard 는 하나도 손댈 필요 없어요.</b>
     </div>
     <div class="notice">
-      <b>v3.2에서 새로 바뀐 것 한눈에:</b>
+      <b>v3.3에서 새로 바뀐 것 한눈에:</b>
       <ul style="margin:8px 0 0;padding-left:20px;color:var(--ink2)">
-        <li>📱 <b>모바일(폰·태블릿) 터치 전투 버튼 5개</b> — 화면 <b>오른쪽 아래 · 기본 점프 버튼 위쪽</b>에 <b>⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링(누르는 동안) · ⚡ 대시 · 🌟 궁극기</b> 버튼이 자동으로 나타나요. PC(키보드+마우스)에서는 보이지 않아요.</li>
-        <li>🎮 <b>콘솔 게임패드 완벽 지원</b> — <b>RT</b> 베기 · <b>LT</b> 강공 · <b>LB(L1) 또는 B</b> 막기/패링(홀드) · <b>X</b> 대시 · <b>Y</b> 궁극기. 게임패드가 켜지면 하단 조작 안내도 <b>RT 베기 · LT 강공 · LB 막기/패링 · X 대시 · Y 궁극기</b> 로 자동 전환(한/영)돼요.</li>
-        <li>📐 <b>반응형 UIScale</b> — 844×390 같은 작은 가로 화면에서도 TopBar · 모달 3종(경기 신청·랭킹·패스 상점) · 하단 HUD · 상대 체력 바 · 왼쪽 <code>☰ 메뉴</code> 버튼이 <b>화면을 벗어나거나 겹치지 않게</b> 자동으로 맞춰져요.</li>
-        <li>💡 Creator Hub / 스튜디오에서 <b>장치(휴대폰 · 태블릿 · 콘솔) 체크박스</b>를 켜는 방법도 <a href="#mobile">📱🎮 모바일·콘솔 섹션</a>에 정리했어요.</li>
-        <li style="opacity:.85">v3.1 기능(🎛️ 왼쪽 미니 메뉴 · 🩹 잔상 에러 수정)과 v3 기능(💎 게임패스 3종 · 🙈 전투 중 간판 숨김 · 전투 최소 HUD)은 <b>그대로</b> 들어 있어요.</li>
+        <li>📱 <b>모바일 하단 HUD(BottomPanel)를 왼쪽 아래 구석으로 작게</b> — <b>0.44~0.48배(가로 약 264~288px)</b>, 조작법 줄은 숨겨 컴팩트해요. 화면 가운데와 오른쪽 점프·터치 버튼 영역을 가리지 않아요. PC·콘솔은 하단 중앙 그대로(살짝 슬림 580×130).</li>
+        <li>👆 <b>터치 감지 확실화</b> — <code>UserInputService.TouchEnabled == true</code> 이면 키보드·마우스 플래그가 함께 켜진 <b>아이폰·아이패드에서도 터치 버튼이 확실히</b> 떠요.</li>
+        <li>🎮 <b>오른쪽 터치 패드 5개 컴팩트</b> — <b>0.78~0.88배(844×390에서 176×155)</b>, <b>오른쪽 10px · 아래 110px 위</b>라 기본 점프 버튼(약 90×90)과 절대 겹치지 않아요.</li>
+        <li>🧹 <b>로비 연습 봇 2기 제거</b> — 로비가 깔끔해져요. <b>🤖 1v1 봇 결투</b>의 결투 봇(DuelBot)은 투기장 안에서 그대로! (서버 코드 ① 업데이트)</li>
+        <li style="opacity:.85">v3.2 기능(📱 터치 버튼 5개 · 🎮 콘솔 게임패드 · 📐 반응형 UIScale)과 v3.1·v3 기능은 <b>그대로</b> 들어 있어요.</li>
       </ul>
     </div>
     <div class="notice good">
-      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> v3.2도 마찬가지로 건물·바닥·스폰을 새로 짓거나 덮어쓰지 않습니다.
+      <b>시안 님이 만든 콜로세움 맵은 절대 안 건드려요.</b> v3.3도 마찬가지로 건물·바닥·스폰을 새로 짓거나 덮어쓰지 않습니다.
       포탈과 랭킹 간판, 추가 투기장은 <b>이름만 보고 자동으로 찾아서</b> 그 위에 기능만 얹어요(없으면 안전한 기본값으로 동작).
     </div>
     <div class="card">
@@ -224,7 +230,7 @@ footer a{color:var(--ink2)}
         <div class="num">1</div>
         <div>
           <h4>서버 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">ServerScriptService → Script</span></h4>
-          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 글자를 <b>전부 지운 뒤</b> 아래 ① 버튼으로 복사한 <b>v3.2 서버 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>). 이미 v1 코드가 들어 있다면 같은 자리에 덮어쓰면 돼요.</p>
+          <p>탐색기에서 <b>ServerScriptService</b> 오른쪽 클릭 → <b>삽입(Insert) → Script</b> → 이름을 <code>ColosseumServer</code> 로 바꾸고, 안에 있는 글자를 <b>전부 지운 뒤</b> 아래 ① 버튼으로 복사한 <b>v3.3 서버 코드</b>를 통째로 붙여넣기 (<kbd>Ctrl</kbd>+<kbd>V</kbd>). 이미 v1 코드가 들어 있다면 같은 자리에 덮어쓰면 돼요.</p>
           <div class="copyrow"><button class="copybtn" data-copy="code-server" type="button">📋 ① 서버 코드 복사</button><span class="tiny">붙여넣은 뒤 <kbd>Ctrl</kbd>+<kbd>S</kbd> 로 저장!</span></div>
         </div>
       </div>
@@ -232,7 +238,7 @@ footer a{color:var(--ink2)}
         <div class="num">2</div>
         <div>
           <h4>클라이언트 스크립트 넣기 <span class="meta" style="font-family:var(--mono);font-size:13px;color:var(--ink3)">StarterPlayer → StarterPlayerScripts → LocalScript</span></h4>
-          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 v3.2 클라이언트 코드</b>를 통째로 붙여넣기. <span class="tiny">(v3.1에서 올라온다면 클라이언트만 바꾸면 돼요!)</span></p>
+          <p>탐색기에서 <b>StarterPlayer</b> 펼치기 → <b>StarterPlayerScripts</b> 오른쪽 클릭 → <b>삽입 → LocalScript</b> → 이름을 <code>ColosseumClient</code> 로 바꾸고, 기본 글자를 지운 뒤 <b>② 버튼으로 복사한 v3.3 클라이언트 코드</b>를 통째로 붙여넣기. <span class="tiny">(v3.2에서 올라온다면 서버 ①·클라이언트 ② 둘 다 바꿔 주세요!)</span></p>
           <div class="copyrow"><button class="copybtn" data-copy="code-client" type="button">📋 ② 클라이언트 코드 복사</button><span class="tiny">LocalScript 인지 꼭 확인! (Script 아님)</span></div>
         </div>
       </div>
@@ -240,14 +246,14 @@ footer a{color:var(--ink2)}
         <div class="num">3</div>
         <div>
           <h4>▶ 플레이!</h4>
-          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 <b>왼쪽 중단에 작은 <code>☰ 메뉴</code> 버튼</b>이 떠요(위쪽 2줄 간판은 <b>숨겨진 상태</b>!). 📱 폰/태블릿(또는 Studio 장치 에뮬레이션)에서는 <b>오른쪽 아래 터치 전투 버튼 5개</b>가, 🎮 게임패드가 연결되면 하단 안내가 <b>RT 베기 · LT 강공 · LB 막기/패링 · X 대시 · Y 궁극기</b> 로 바뀌어요. <b>☰ 메뉴</b> 를 누르면 <b>킬 · 승 · 패 · 연승 · 골드</b> 바와 <b>🎖 칭호</b>, <b>⚔ 경기 신청</b> · <b>🏆 랭킹</b> · <b>💎 패스 상점</b> · <b>🌐 EN</b> 버튼이 열려요. <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 혼자서도 3초 뒤 결투(열려 있던 간판·메뉴 버튼이 사라지고 전투 최소 HUD만 남음!) → 승리 팝업 → 랭킹 등록까지 전부 볼 수 있어요!</p>
+          <p>위쪽 <b>▶ (Play)</b> 를 누르면 화면 <b>왼쪽 중단에 작은 <code>☰ 메뉴</code> 버튼</b>이 떠요(위쪽 2줄 간판은 <b>숨겨진 상태</b>!). 📱 폰/태블릿(또는 Studio 장치 에뮬레이션)에서는 <b>오른쪽 아래 터치 전투 버튼 5개</b>가 뜨고 <b>하단 체력·대시 HUD 는 왼쪽 아래 구석에 작게</b> 들어가요. 🎮 게임패드가 연결되면 하단 안내가 <b>RT 베기 · LT 강공 · LB 막기/패링 · X 대시 · Y 궁극기</b> 로 바뀌어요. <b>☰ 메뉴</b> 를 누르면 <b>킬 · 승 · 패 · 연승 · 골드</b> 바와 <b>🎖 칭호</b>, <b>⚔ 경기 신청</b> · <b>🏆 랭킹</b> · <b>💎 패스 상점</b> · <b>🌐 EN</b> 버튼이 열려요. <b>⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 혼자서도 3초 뒤 결투(열려 있던 간판·메뉴 버튼이 사라지고 전투 최소 HUD만 남음!) → 승리 팝업 → 랭킹 등록까지 전부 볼 수 있어요!</p>
           <div class="copyrow"><span class="tiny">플레이를 멈추면(■ Stop) 코드가 만든 봇·무기·HUD 는 자동으로 사라져요. 맵은 그대로!</span></div>
         </div>
       </div>
     </div>
 
     <div class="notice">
-      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 ① <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b> (누르면 킬/승/패/연승/골드 + 🎖 칭호 + ⚔ 경기 신청 + 🏆 랭킹 + 💎 패스 상점 + 🌐 EN <b>상단 2줄 바</b>가 열림 · 평소엔 위쪽이 깨끗함!) ② <b>하단 금테 HUD</b> ③ 머리 위 <b>🎖 초보 검투사</b> 칭호 ④ <b>연습 봇 2기</b> 가 보이면 성공이에요!
+      <b>💡 잘 넣었는지 5초 확인:</b> ▶ 를 눌렀을 때 ① <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b> (누르면 킬/승/패/연승/골드 + 🎖 칭호 + ⚔ 경기 신청 + 🏆 랭킹 + 💎 패스 상점 + 🌐 EN <b>상단 2줄 바</b>가 열림 · 평소엔 위쪽이 깨끗함!) ② <b>하단 금테 HUD</b> (📱 모바일·태블릿에선 <b>왼쪽 아래 구석에 작게</b>) ③ 머리 위 <b>🎖 초보 검투사</b> 칭호 ④ <b>로비가 깔끔</b>(v3.3부터 로비 연습 봇 없음 — 봇은 <b>⚔ 경기 신청 → 🤖 1v1 봇 결투</b>로 투기장에서만 등장!) 하면 성공이에요!
     </div>
   </section>
 
@@ -266,7 +272,7 @@ footer a{color:var(--ink2)}
       </table></div>
 
       <h3>v2 · v3 · v3.1 버튼 · 포탈</h3>
-      <p class="tiny" style="margin-top:-6px">📱 <b>v3.2 모바일 터치 버튼 · 🎮 콘솔 게임패드 · 📐 반응형 스케일</b>은 바로 아래 <a href="#mobile">📱🎮 모바일·콘솔 섹션</a>에 있어요!</p>
+      <p class="tiny" style="margin-top:-6px">📱 <b>v3.3 모바일 하단 HUD 왼쪽 아래 구석 · 터치 감지 확실화 · 🎮 콘솔 게임패드 · 📐 반응형 스케일</b>은 바로 아래 <a href="#mobile">📱🎮 모바일·콘솔 섹션</a>에 있어요!</p>
       <div class="tablewrap"><table class="keys">
         <tr><th>버튼 / 위치</th><th>하는 일</th><th>설명</th></tr>
         <tr class="v31"><td><b>☰ 메뉴</b> (화면 왼쪽 중단)</td><td>상단 간판 열기/닫기</td><td>평소에는 위쪽 2줄 간판이 <b>숨겨져 있어요</b>. 왼쪽의 작은 <code>☰ 메뉴</code> 버튼을 누르면 킬/승/패/연승/골드·칭호·⚔ 경기 신청·🏆 랭킹·💎 패스 상점·🌐 EN 패널이 열리고, 다시 누르면 닫혀요. 모달을 열면 자동으로 닫히고, <b>결투 중에는 버튼도 숨겨요.</b></td></tr>
@@ -311,7 +317,7 @@ footer a{color:var(--ink2)}
           <li>경기 중이 아닌 <b>로비에서는 v1처럼 자유 난투</b>(봇 + 다른 플레이어)가 그대로 돼요.</li>
           <li><b>경기 중에는 팀킬 불가</b> — 같은 팀 플레이어에게는 피해가 0이에요.</li>
           <li>경기 중 <b>탈락</b>하면 그 경기에서는 <b>관전자</b>(공격 불가·피격 불가)가 되고, 경기가 끝나면 로비로 복귀.</li>
-          <li><b>대기열에 있는 동안은 연습 봇이 공격하지 않아요</b> — 로비에서 안전하게 기다릴 수 있어요.</li>
+          <li><b>v3.3부터 로비 연습 봇이 없어요</b> — 대기열에서 기다리는 동안 공격하는 봇이 없어서 안전해요.</li>
         </ul>
       </div>
       <div class="mini">
@@ -505,16 +511,16 @@ footer a{color:var(--ink2)}
         <li><b>Shape 는 순수 Part 일 때만 복사</b> (MeshPart 몸통 등은 기본 Block 박스로 안전하게)</li>
         <li><b>파츠마다 <code>pcall</code> 보호</b> — 혹시 모를 다른 악세서리·커스텀 파츠가 있어도 잔상·대시가 멈추지 않아요</li>
       </ul>
-      <p class="lead" style="margin-bottom:0">해결 방법: <b>클라이언트 코드(②)를 v3.2로</b> 바꿔 넣으면 돼요 (서버 코드 ①은 v3.1과 내용이 같아요 — 새로 설치한다면 ①·② 둘 다 넣어 주세요).</p>
+      <p class="lead" style="margin-bottom:0">해결 방법: <b>클라이언트 코드(②)를 v3.3으로</b> 바꿔 넣으면 돼요 (새로 설치한다면 서버 ①·클라이언트 ② 둘 다 넣어 주세요).</p>
     </div>
   </section>
 
   <section id="mobile">
-    <h2><span class="n">📱</span> 모바일 터치 · 🎮 콘솔 게임패드 · 📐 반응형 UI (v3.2)</h2>
-    <p class="lead"><b>폰 · 태블릿(터치)</b>과 <b>콘솔(게임패드)</b> 환경을 자동으로 감지해서 조작 버튼과 안내를 알아서 바꿔 줘요. 클라이언트 코드(②) 하나만 바꾸면 바로 적용돼요.</p>
+    <h2><span class="n">📱</span> 모바일 터치 · 🎮 콘솔 게임패드 · 📐 반응형 UI (v3.3)</h2>
+    <p class="lead"><b>폰 · 태블릿(터치)</b>과 <b>콘솔(게임패드)</b> 환경을 자동으로 감지해서 조작 버튼과 안내를 알아서 바꿔 줘요. v3.3부터는 <b>하단 체력·대시 HUD 가 왼쪽 아래 구석으로 작게</b> 옮겨가 화면 가운데를 비워 두고, <b>터치 버튼도 더 작고 확실하게</b> 떠요.</p>
 
     <div class="card">
-      <h3 style="margin-top:0">📱 모바일 터치 전투 버튼 5개 — 화면 오른쪽 아래 · 기본 점프 버튼 위쪽</h3>
+      <h3 style="margin-top:0">📱 모바일 터치 전투 버튼 5개 — 화면 오른쪽 아래 · 기본 점프 버튼 위쪽 (v3.3 컴팩트 0.78~0.88배)</h3>
       <div class="tablewrap"><table class="keys">
         <tr><th>버튼</th><th>하는 일 (데스크톱과 <b>똑같은</b> 동작)</th><th>설명</th></tr>
         <tr class="v32"><td><b>⚔️ 베기</b> (큼직한 주 버튼)</td><td>일반 공격 3연타 = <kbd>좌클릭</kbd></td><td>탭하면 좌클릭과 같은 함수(<code>onLight</code>)를 호출해요. 0.35초 쿨다운·3연타 콤보 그대로.</td></tr>
@@ -524,10 +530,24 @@ footer a{color:var(--ink2)}
         <tr class="v32"><td><b>🌟 궁극기</b> (맨 위 가로 바)</td><td>황금 일섬 = <kbd>X</kbd></td><td>게이지가 <b>100%</b> 가 되면 버튼이 <b>황금빛으로 반짝</b>이며 강조돼요. 부족하면 토스트로 알려 줘요.</td></tr>
       </table></div>
       <ul style="margin:12px 0 0;padding-left:20px;color:var(--ink2)">
-        <li><b>표시 규칙</b> — <b>모바일/태블릿(터치 기기)에서만 자동 표시</b>. PC에서 키보드+마우스로 플레이할 때는 <b>보이지 않아요</b> (터치스크린 노트북 포함).</li>
-        <li><b>로비</b>에서는 <b>반투명</b>, <b>결투 중</b>에는 <b>선명하게</b> 보여요(로비에서도 연습 봇을 칠 수 있어서 로비에서도 사용 가능!).</li>
+        <li><b>표시 규칙 (v3.3)</b> — <code>UserInputService.TouchEnabled == true</code> 인 <b>모바일/태블릿에서 자동 표시</b>! PC 데스크톱(<code>TouchEnabled=false</code>)에서는 보이지 않아요. v3.3부터는 아이폰·아이패드에서 키보드/마우스 플래그가 함께 true 로 잡혀도 <b>확실히 표시</b>돼요.</li>
+        <li><b>로비</b>에서는 <b>반투명</b>, <b>결투 중</b>에는 <b>선명하게</b> 보여요 (v3.3부터 로비 연습 봇은 없고, 🤖 1v1 봇 결투의 결투 봇이 상대예요).</li>
         <li><b>모달(경기 신청 · 랭킹 · 패스 상점)</b> 또는 <b>왼쪽 ☰ 메뉴(TopBar)</b> 가 열리면 터치 버튼은 <b>깔끔하게 숨겨져요</b> (열린 상태에서 공격 입력도 무시).</li>
-        <li><b>기본 점프 버튼과 겹치지 않게</b> 터치 패드는 오른쪽 아래에서 <b>8px · 아래로 112px</b> 띄워 놓았어요 (그 아래 112px 은 Roblox 기본 점프 버튼 자리로 비워 둠).</li>
+        <li><b>기본 점프 버튼과 겹치지 않게 (v3.3)</b> — 터치 패드를 <b>오른쪽 10px · 아래 110px 위</b>에 놓고 <b>0.78~0.88배</b>로 작게 줄였어요 (844×390에서 176×155, 그 아래 110px 은 Roblox 기본 점프 버튼 자리로 비워 둠).</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">📱 v3.3 모바일 하단 HUD — 왼쪽 아래 구석에 작게 (화면 가운데 · 점프 버튼 안 가림)</h3>
+      <div class="tablewrap"><table class="keys">
+        <tr><th>구분</th><th>위치</th><th>크기 (UIScale)</th><th>조작법 줄</th></tr>
+        <tr class="v33"><td><b>📱 모바일</b> (touchOn=true)</td><td>왼쪽 아래 구석 — AnchorPoint <code>(0,1)</code> · Position <code>(0,10, 1,-10)</code></td><td>기준 600×104 · <b>0.44~0.48배</b> → 844×390에서 <b>약 287×50</b> (가로 264~288px)</td><td>숨김 (컴팩트)</td></tr>
+        <tr class="v33"><td><b>🖥 PC · 콘솔</b> (touchOn=false)</td><td>하단 중앙 — AnchorPoint <code>(0.5,1)</code> · Position <code>(0.5,0, 1,-10)</code></td><td>기준 580×130 · 보통 1.00배</td><td>표시</td></tr>
+      </table></div>
+      <ul style="margin:12px 0 0;padding-left:20px;color:var(--ink2)">
+        <li><b>왼쪽 절반 안</b> — 844×390에서도 하단 HUD 오른쪽 끝이 화면 왼쪽 절반(422px)을 넘지 않아 <b>화면 가운데가 깨끗</b>해요 (실제 오른쪽 끝 약 297px).</li>
+        <li><b>겹침 0</b> — 오른쪽 터치 패드 · 왼쪽 <code>☰ 메뉴</code> 버튼 · 기본 점프 버튼 자리(오른쪽 아래 110×110) · 상대 체력 바 와 전부 겹치지 않아요.</li>
+        <li>위치·크기를 바꾸고 싶으면 클라이언트 코드 <code>uiKit.layoutBottom(touchOn)</code> 의 <code>Position</code> · <code>Size</code> 숫자만 고치면 돼요.</li>
       </ul>
     </div>
 
@@ -553,15 +573,16 @@ footer a{color:var(--ink2)}
       <p style="margin-top:0">화면 크기(<code>ViewportSize</code>)가 바뀌면 매 프레임이 아니라 <b>바뀐 순간</b>만 <code>uiKit.applyLayout(vw, vh, touchOn)</code> 이 다시 계산해서 UI 에 <code>UIScale</code> 을 적용해요.</p>
       <div class="tablewrap"><table class="keys">
         <tr><th>화면 (가로×세로)</th><th>TouchPad</th><th>TopBar</th><th>MenuButton</th><th>하단 전투 HUD</th><th>경기 신청 모달</th><th>랭킹 모달</th><th>패스 상점 모달</th></tr>
-        <tr class="v32"><td><b>844 × 390</b> (폰 가로)</td><td>1.00</td><td>1.00</td><td>1.00</td><td>0.66</td><td>0.77</td><td>0.58</td><td>0.69</td></tr>
-        <tr class="v32"><td><b>667 × 375</b> (작은 폰)</td><td>0.79</td><td>0.86</td><td>1.00</td><td>0.51</td><td>0.74</td><td>0.56</td><td>0.66</td></tr>
-        <tr class="v32"><td><b>1920 × 1080</b> (큰 태블릿)</td><td>1.20</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
+        <tr class="v33"><td><b>844 × 390</b> (폰 가로)</td><td>0.88</td><td>1.00</td><td>1.00</td><td>0.48</td><td>0.77</td><td>0.58</td><td>0.69</td></tr>
+        <tr class="v33"><td><b>667 × 375</b> (작은 폰)</td><td>0.79</td><td>0.86</td><td>1.00</td><td>0.44</td><td>0.74</td><td>0.56</td><td>0.66</td></tr>
+        <tr class="v33"><td><b>1920 × 1080</b> (큰 태블릿)</td><td>0.88</td><td>1.00</td><td>1.00</td><td>0.48</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
         <tr class="v32"><td><b>1280 × 720</b> (PC)</td><td>(숨김)</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
       </table></div>
       <ul style="margin:12px 0 0;padding-left:20px;color:var(--ink2)">
-        <li><b>화면 밖으로 나가지 않음</b> — TopBar · 모달 3종 · 하단 HUD · 상대 체력 바 · 왼쪽 ☰ 메뉴 버튼 모두 화면 안(8px 여백)에 들어와요.</li>
-        <li><b>겹치지 않음</b> — 터치가 켜지면 하단 HUD 가 자동으로 더 작아져 <b>오른쪽 아래 터치 패드와 겹치지 않아요</b>. (844×390 에서 하단 HUD 0.66 — 하단 HUD 오른쪽 끝 620px < 터치 패드 왼쪽 636px, 위 282px > 패드 아래 278px)</li>
-        <li><b>터치 버튼은 최소 0.78배</b>까지만 줄여 손가락으로 누르기 좋은 크기를 유지해요 (<code>MenuButton</code> 은 0.85배 하한).</li>
+        <li><b>화면 밖으로 나가지 않음</b> — TopBar · 모달 3종 · 하단 HUD · 상대 체력 바 · 왼쪽 ☰ 메뉴 버튼 · 터치 패드 모두 화면 안에 들어와요.</li>
+        <li><b>겹치지 않음 (v3.3)</b> — 모바일 하단 HUD 는 <b>왼쪽 아래 구석</b>, 터치 패드는 <b>오른쪽 아래(아래 110px 위)</b> — 844×390에서 하단 HUD 오른쪽 끝 약 297px &lt; 터치 패드 왼쪽 658px, 하단 HUD 위 330px &gt; 터치 패드 아래 280px.</li>
+        <li><b>터치 패드는 0.78~0.88배</b> — 작은 폰은 0.78배까지, 큰 화면은 최대 0.88배로 콤팩트하게 유지해요 (<code>MenuButton</code> 은 0.85배 하한).</li>
+        <li>🔍 <b>v3.3 터치 감지</b> — <code>uiKit.isTouch()</code> 는 <code>UserInputService.TouchEnabled == true</code> 하나만 봐요. PC 데스크톱은 <code>TouchEnabled</code> 가 false 라 터치 버튼이 안 떠요.</li>
       </ul>
     </div>
 
@@ -588,7 +609,7 @@ footer a{color:var(--ink2)}
           <li>열려 있던 <b>모달 3종</b>(경기 신청 · 랭킹 · 패스 상점) 자동으로 닫힘</li>
           <li><b>3D 랭킹 간판</b>(RankingBoard SurfaceGui) <code>Enabled = false</code></li>
           <li><b>머리 위 칭호 간판</b>(GladiatorTitle BillboardGui — 나 포함 전원)</li>
-          <li><b>봇 이름표 · 체력판</b>(BotTag BillboardGui — 연습 봇 · 결투 봇)</li>
+          <li><b>결투 봇 이름표 · 체력판</b>(BotTag BillboardGui — v3.3부터 결투 봇(DuelBot)만)</li>
           <li>로비 <b>포탈 E 프롬프트</b>(ProximityPrompt)</li>
         </ul>
       </div>
@@ -608,21 +629,23 @@ footer a{color:var(--ink2)}
         <li><b>로비 · 대기열 · 3초 카운트다운</b> — 왼쪽 <b>☰ 메뉴 버튼</b> 표시(누르면 상단 간판 열림) · 3D 간판 그대로 (카운트다운 중엔 버튼으로 대기 취소도 가능)</li>
         <li><b>투기장에서 결투 시작(fighting)</b> — 열려 있던 상단 간판 패널 자동 닫힘 + <b>☰ 메뉴 버튼 숨김</b> + 3D 간판 전부 숨김 + 위쪽에 <b>타이머 한 줄 + 상대 체력 바</b>만 등장</li>
         <li><b>결과 대기(result, 3초)</b> — 상단 간판 · 메뉴 버튼 · 3D 간판은 계속 숨김 (승리/패배 팝업에 집중)</li>
-        <li><b>로비 복귀(idle)</b> — <b>☰ 메뉴 버튼</b> · 머리 위 칭호 · 봇 이름표 · 랭킹 간판 · 포탈 프롬프트가 <b>다시 표시</b> (상단 간판은 닫힌 상태 — ☰ 메뉴를 누르면 열림)</li>
+        <li><b>로비 복귀(idle)</b> — <b>☰ 메뉴 버튼</b> · 머리 위 칭호 · 랭킹 간판 · 포탈 프롬프트가 <b>다시 표시</b> (결투 봇은 정리되고, v3.3부터 로비 연습 봇은 없어요 · 상단 간판은 닫힌 상태 — ☰ 메뉴를 누르면 열림)</li>
       </ol>
       <p class="lead" style="margin-bottom:0">서버가 만든 간판만 숨겨요 — 시안 님이 직접 만든 맵 파트 · 건물 · 스카이박스는 건드리지 않아요. 결투 중에 캐릭터가 리스폰돼도 새로 생긴 칭호 간판은 자동으로 숨김 상태로 시작해요.</p>
     </div>
   </section>
 
   <section id="numbers">
-    <h2><span class="n">7</span> 숫자로 보는 v3.2</h2>
-    <h3 style="margin-top:6px">v3.2 모바일 터치 · 콘솔 게임패드 · 반응형</h3>
+    <h2><span class="n">7</span> 숫자로 보는 v3.3</h2>
+    <h3 style="margin-top:6px">v3.3 모바일 하단 HUD 구석 축소 · 터치 감지 · 로비 정리</h3>
     <div class="grid2">
-      <div class="stat"><div class="k">📱 터치 버튼 개수</div><div class="v">5개</div><div class="d">⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링(홀드) · ⚡ 대시 · 🌟 궁극기</div></div>
-      <div class="stat"><div class="k">터치 패드 크기</div><div class="v">200 × 176</div><div class="d">오른쪽 8px · 아래 112px 위쪽 (기본 점프 버튼 자리 비움)</div></div>
-      <div class="stat"><div class="k">기본 점프 버튼 여백</div><div class="v">112px</div><div class="d">터치 패드 아래 112px 은 Roblox 기본 점프 버튼 자리</div></div>
-      <div class="stat"><div class="k">🎮 게임패드 버튼</div><div class="v">RT · LT · LB/B · X · Y</div><div class="d">베기 · 강공 · 막기/패링 · 대시 · 궁극기 (Gamepad1~8)</div></div>
-      <div class="stat"><div class="k">844×390 하단 HUD</div><div class="v">0.66배</div><div class="d">터치 패드와 겹치지 않게 자동 축소 · 모달 0.77 / 0.58 / 0.69</div></div>
+      <div class="stat"><div class="k">📱 모바일 하단 HUD 위치</div><div class="v">왼쪽 아래 구석</div><div class="d">AnchorPoint (0,1) · Position (0,10, 1,-10) — 화면 가운데 · 오른쪽 점프 버튼 안 가림</div></div>
+      <div class="stat"><div class="k">모바일 하단 HUD 크기</div><div class="v">0.44~0.48배</div><div class="d">기준 600×104 → 가로 264~288px (844×390에서 약 287×50) · 조작법 줄 숨김</div></div>
+      <div class="stat"><div class="k">🖥 PC · 콘솔 하단 HUD</div><div class="v">580 × 130</div><div class="d">하단 중앙 유지 (0.5,0, 1,-10) · 스케일 1.00 · 조작법 줄 표시</div></div>
+      <div class="stat"><div class="k">터치 패드 (5버튼)</div><div class="v">0.78~0.88배</div><div class="d">844×390에서 176×155 · 오른쪽 10px · 아래 110px 위 (기본 점프 버튼 자리 비움)</div></div>
+      <div class="stat"><div class="k">기본 점프 버튼 여백</div><div class="v">110px</div><div class="d">터치 패드 아래 110px 은 Roblox 기본 점프 버튼(약 90×90) 자리</div></div>
+      <div class="stat"><div class="k">👆 터치 감지 (v3.3)</div><div class="v">TouchEnabled</div><div class="d">true 이면 표시 — 키보드·마우스 플래그가 함께 켜진 아이폰·아이패드도 OK</div></div>
+      <div class="stat"><div class="k">🧹 로비 연습 봇</div><div class="v">0기</div><div class="d">v3.3에서 제거 · 🤖 1v1 봇 결투의 결투 봇(DuelBot)은 투기장에서 유지</div></div>
       <div class="stat"><div class="k">로비 터치 버튼</div><div class="v">반투명 0.34</div><div class="d">결투 중 0.06(선명) · 모달/메뉴 열리면 숨김</div></div>
     </div>
     <h3 style="margin-top:22px">v3.1 왼쪽 미니 메뉴 · 잔상 수정</h3>
@@ -686,10 +709,11 @@ footer a{color:var(--ink2)}
         <tr class="v3"><td><b>골드 2배 배수</b></td><td><code>PASS.config.DoubleGold.goldMult = 2</code></td></tr>
         <tr class="v3"><td><b>황금검 공격력 배수</b></td><td><code>PASS.config.GoldenSword.damageMult = 1.10</code> (+10%)</td></tr>
         <tr class="v31"><td><b>왼쪽 미니 메뉴 버튼 위치·크기</b></td><td>클라이언트 코드 <code>MenuButton</code> 의 <code>Position = UDim2.new(0, 14, 0.38, 0)</code> · <code>Size = UDim2.new(0, 96, 0, 40)</code></td></tr>
-        <tr class="v32"><td><b>터치 패드 위치·크기</b></td><td>클라이언트 코드 <code>TouchPad</code> 의 <code>Position = UDim2.new(1, -8, 1, -112)</code> · <code>Size = UDim2.new(0, 200, 0, 176)</code> (아래 <code>-112</code> 이 기본 점프 버튼 여백)</td></tr>
+        <tr class="v33"><td><b>터치 패드 위치·크기</b></td><td>클라이언트 코드 <code>TouchPad</code> 의 <code>Position = UDim2.new(1, -10, 1, -110)</code> · <code>Size = UDim2.new(0, 200, 0, 176)</code> (아래 <code>-110</code> 이 기본 점프 버튼 여백)</td></tr>
+        <tr class="v33"><td><b>모바일 하단 HUD 위치·크기</b></td><td><code>uiKit.layoutBottom(touchOn)</code> — 모바일: AnchorPoint <code>(0,1)</code> · Position <code>(0,10, 1,-10)</code> · Size <code>600×104</code> / PC: <code>(0.5,1)</code> · <code>(0.5,0, 1,-10)</code> · <code>580×130</code></td></tr>
         <tr class="v32"><td><b>터치 버튼 5개 배치·크기</b></td><td><code>touchUI.makeButton("TouchSlash", 0, 116, 108, 60, ...)</code> 같은 줄의 숫자 (x, y, 가로, 세로)</td></tr>
-        <tr class="v32"><td><b>반응형 스케일 기준</b></td><td><code>uiKit.applyLayout(vw, vh, touchOn)</code> — 터치 패드는 <code>vw/844 · vh/390</code> 기준(0.78~1.2), 하단 HUD 는 <code>byPad</code> 로 터치 패드와 겹치지 않게</td></tr>
-        <tr class="v32"><td><b>터치/게임패드 감지</b></td><td><code>uiKit.isTouch()</code> (<code>TouchEnabled</code> 이고 키보드+마우스 둘 다 있으면 PC로 간주) · <code>uiKit.isGamepad()</code> (<code>GamepadEnabled</code>)</td></tr>
+        <tr class="v32"><td><b>반응형 스케일 기준</b></td><td><code>uiKit.applyLayout(vw, vh, touchOn)</code> — 터치 패드는 <code>vw/844 · vh/390</code> 기준(0.78~0.88), 모바일 하단 HUD 는 0.44~0.48, PC 하단 HUD 는 좁은 화면에서만 축소</td></tr>
+        <tr class="v32"><td><b>터치/게임패드 감지</b></td><td><code>uiKit.isTouch()</code> (<code>UserInputService.TouchEnabled == true</code> — v3.3) · <code>uiKit.isGamepad()</code> (<code>GamepadEnabled</code>)</td></tr>
         <tr class="v32"><td><b>게임패드 버튼 매핑</b></td><td>클라이언트 <code>InputBegan</code> 의 <code>ButtonR2 / ButtonL2 / ButtonL1·ButtonB / ButtonX / ButtonY</code> 줄</td></tr>
         <tr class="v2"><td><b>칭호 조건 (승리/포인트)</b></td><td><code>TITLES = { ... minWins = 3, minPoints = 75 ... }</code> (서버 2-B 블록 · 클라이언트 <code>TITLE_NAMES</code> 는 이름표)</td></tr>
         <tr><td>일반 3연타 데미지</td><td><code>LIGHT_DAMAGE = { 14, 15, 18 }</code></td></tr>
@@ -699,7 +723,7 @@ footer a{color:var(--ink2)}
         <tr><td>방패 막기 경감률</td><td><code>BLOCK_REDUCTION = 0.75</code></td></tr>
         <tr><td>대시 쿨타임 · 무적 시간</td><td><code>DASH_COOLDOWN = 2.0</code> · <code>DASH_INVINCIBLE = 0.25</code></td></tr>
         <tr><td>궁극기 데미지 · 반경</td><td><code>ULT_DAMAGE_FLURRY / ULT_DAMAGE_BURST</code> · <code>ULT_RADIUS = 16</code></td></tr>
-        <tr><td>봇 수 · 봇 체력 · 봇 데미지</td><td><code>BOT_COUNT = 2</code> · <code>BOT_HP</code> · <code>BOT_DAMAGE_LIGHT / HEAVY</code></td></tr>
+        <tr class="v33"><td>로비 연습 봇 수 · 봇 체력 · 봇 데미지</td><td><code>BOT_COUNT = 0</code> (v3.3 로비 연습 봇 없음 · 🤖 1v1 봇 결투 DuelBot 은 유지) · <code>BOT_HP</code> · <code>BOT_DAMAGE_LIGHT / HEAVY</code></td></tr>
         <tr><td>봇 경고 시간</td><td><code>BOT_TELEGRAPH_LIGHT = 0.40</code> · <code>BOT_TELEGRAPH_HEAVY = 0.55</code></td></tr>
       </table></div>
       <p class="lead" style="margin-bottom:0">클라이언트 코드 위쪽 <code>T = { ... }</code> 는 <b>모션 타이밍(거의 안 바꿔도 됨)</b> 이에요. 서버 숫자를 바꿨다면 클라이언트에도 같은 이름의 타이밍이 있어 살짝 맞춰 주면 더 정확해요.</p>
@@ -710,7 +734,7 @@ footer a{color:var(--ink2)}
     <h2><span class="n">9</span> 문제 해결 (FAQ)</h2>
     <details open>
       <summary>❓ 상단 간판(킬/승/패·⚔ 경기 신청·🏆 랭킹·💎 패스 상점)이 안 보여요</summary>
-      <p>v3.1부터 위쪽 2줄 간판은 <b>기본 숨김</b>이에요! 화면 <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b>을 누르면 열려요. ① <b>서버 스크립트와 클라이언트 스크립트를 둘 다 v3.2 코드로</b> 바꿔 넣었는지 확인! (하나만 바꾸면 안 돼요) ② 붙여넣은 뒤 <b>Ctrl+S</b> 저장! ③ 왼쪽 메뉴 버튼도 안 보이면 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있는지 확인해서 그 내용을 알려주세요.</p>
+      <p>v3.1부터 위쪽 2줄 간판은 <b>기본 숨김</b>이에요! 화면 <b>왼쪽 중단의 작은 <code>☰ 메뉴</code> 버튼</b>을 누르면 열려요. ① <b>서버 스크립트와 클라이언트 스크립트를 둘 다 v3.3 코드로</b> 바꿔 넣었는지 확인! (하나만 바꾸면 안 돼요) ② 붙여넣은 뒤 <b>Ctrl+S</b> 저장! ③ 왼쪽 메뉴 버튼도 안 보이면 위쪽 <b>출력(Output)</b> 창에 빨간 오류가 있는지 확인해서 그 내용을 알려주세요.</p>
     </details>
     <details>
       <summary>❓ 왼쪽 작은 ☰ 메뉴 버튼이 안 보여요 / 위치를 바꾸고 싶어요</summary>
@@ -718,7 +742,7 @@ footer a{color:var(--ink2)}
     </details>
     <details>
       <summary>❓ 대시 잔상에서 왕관 악세서리 빨간 에러가 났어요</summary>
-      <p>v3.1에서 고쳤어요! 악세서리(왕관·모자 등)의 Handle 이 <code>MeshPart</code> 면 <code>Shape</code> 속성이 없어서 나던 에러로, 이제 악세서리 파츠는 잔상에서 건너뛰고 <code>Shape</code> 는 Part 일 때만 복사해요. <b>클라이언트 코드를 v3.2로</b> 바꿔 넣으면 해결돼요.</p>
+      <p>v3.1에서 고쳤어요! 악세서리(왕관·모자 등)의 Handle 이 <code>MeshPart</code> 면 <code>Shape</code> 속성이 없어서 나던 에러로, 이제 악세서리 파츠는 잔상에서 건너뛰고 <code>Shape</code> 는 Part 일 때만 복사해요. <b>클라이언트 코드를 v3.3으로</b> 바꿔 넣으면 해결돼요.</p>
     </details>
     <details>
       <summary>❓ 게임패스 💎 구매 버튼을 눌렀는데 실제 결제 창이 안 떠요</summary>
@@ -730,7 +754,7 @@ footer a{color:var(--ink2)}
     </details>
     <details>
       <summary>❓ 결투 중에 머리 위 칭호 · 랭킹 간판이 다시 보여요</summary>
-      <p>v3.1·v3.2 코드는 <b>매칭 결투(fighting · result) 동안</b> 서버가 3D 간판(칭호 · 봇 이름표 · 랭킹 간판 · 포탈 E)을, 클라이언트가 상단 간판 패널 · 왼쪽 ☰ 메뉴 버튼 · 모달을 숨겨요. 로비에서 자유 난투할 때는 왼쪽 ☰ 메뉴 버튼이 다시 보이고, 누르면 상단 간판이 열려요. 결투 중에 상단 바가 보인다면 <b>클라이언트가 v3.2 코드</b>인지 확인하세요.</p>
+      <p>v3.1·v3.2·v3.3 코드는 <b>매칭 결투(fighting · result) 동안</b> 서버가 3D 간판(칭호 · 결투 봇 이름표 · 랭킹 간판 · 포탈 E)을, 클라이언트가 상단 간판 패널 · 왼쪽 ☰ 메뉴 버튼 · 모달을 숨겨요. 로비에서는 왼쪽 ☰ 메뉴 버튼이 다시 보이고, 누르면 상단 간판이 열려요. 결투 중에 상단 바가 보인다면 <b>클라이언트가 v3.3 코드</b>인지 확인하세요.</p>
     </details>
     <details>
       <summary>❓ 로벅스 수익은 언제 들어오나요?</summary>
@@ -738,19 +762,27 @@ footer a{color:var(--ink2)}
     </details>
     <details open>
       <summary>❓ 📱 모바일에서 터치 버튼(⚔️ 베기 등)이 안 보여요</summary>
-      <p>① <b>클라이언트 코드(②)를 v3.2로</b> 바꿔 넣었는지 확인하세요! ② PC에서 키보드+마우스로 ▶ 플레이하면 터치 버튼은 <b>일부러 안 보여요</b> (PC로 자동 감지). 확인하려면 Studio 위쪽 <b>테스트 → 장치 에뮬레이션 → iPhone/iPad</b> 를 고르고 ▶ 플레이하거나, 실제 폰의 Roblox 앱에서 열어 보세요. ③ 실제 폰에서 안 보이면 <b>Creator Hub → 체험 → 설정 → 플레이스 → 기기</b> 에서 <b>휴대폰·태블릿·콘솔</b> 체크박스가 켜져 있는지 확인하세요! ④ 모달(경기 신청·랭킹·패스 상점)이나 ☰ 메뉴가 열려 있으면 숨겨지는 게 정상이에요 — 닫으면 다시 나타나요.</p>
+      <p>① <b>서버 코드(①)와 클라이언트 코드(②)를 둘 다 v3.3으로</b> 바꿔 넣었는지 확인하세요! ② v3.3은 <code>UserInputService.TouchEnabled == true</code> 이면 키보드·마우스 플래그가 함께 true 로 잡힌 <b>아이폰·아이패드에서도 터치 버튼을 확실히 표시</b>해요 (예전 v3.2는 이 조건 때문에 아이폰에서 숨겨질 수 있었어요). ③ PC 데스크톱(<code>TouchEnabled=false</code>)에서 ▶ 플레이하면 터치 버튼은 <b>일부러 안 보여요</b> — Studio 위쪽 <b>테스트 → 장치 에뮬레이션 → iPhone/iPad</b> 나 실제 폰의 Roblox 앱에서 확인하세요. ④ 실제 폰에서도 안 보이면 <b>Creator Hub → 체험 → 설정 → 플레이스 → 기기</b> 에서 <b>휴대폰·태블릿·콘솔</b> 체크박스가 켜져 있는지 확인하세요! ⑤ 모달(경기 신청·랭킹·패스 상점)이나 ☰ 메뉴가 열려 있으면 숨겨지는 게 정상이에요 — 닫으면 다시 나타나요.</p>
+    </details>
+    <details open>
+      <summary>❓ 📱 아래 체력·대시 창(BottomPanel)이 너무 커서 화면 가운데·점프 버튼을 가려요</summary>
+      <p>v3.3에서 모바일 하단 HUD(BottomPanel)를 <b>왼쪽 아래 구석</b>으로 옮기고 <b>0.44~0.48배(가로 약 264~288px)</b>로 줄였어요. 조작법 줄도 숨겨서 세로도 50px 안팎으로 컴팩트해요. <b>클라이언트 코드(②)를 v3.3으로</b> 바꿔 넣으세요! PC·콘솔은 기존처럼 하단 중앙(580×130)이에요. 위치·크기는 클라이언트 코드 <code>uiKit.layoutBottom(touchOn)</code> 에서 바꿀 수 있어요.</p>
+    </details>
+    <details open>
+      <summary>❓ 로비에 있던 연습 봇 2기는 어디 갔어요?</summary>
+      <p>v3.3에서 로비를 어지럽히던 <b>연습 봇(GladiatorBot 2기)을 제거</b>했어요. 봇과 싸우고 싶으면 <b>☰ 메뉴 → ⚔ 경기 신청 → 🤖 1v1 봇 결투 바로 시작</b> 을 누르면 투기장 안에 <b>결투 봇(DuelBot)</b> 이 나타나 1v1 로 싸울 수 있어요. <b>서버 코드(①)를 v3.3으로</b> 바꿔 넣어야 적용돼요 (로비 연습 봇 수는 서버 <code>BOT_COUNT = 0</code>).</p>
     </details>
     <details>
       <summary>❓ 📱 터치 버튼이 기본 점프 버튼과 겹쳐요 / 위치를 바꾸고 싶어요</summary>
-      <p>v3.2는 기본 점프 버튼 자리를 피해서 터치 패드를 <b>오른쪽 8px · 아래 112px 위쪽</b>에 띄웠어요. 기기마다 점프 버튼 크기가 달라 조금 겹치면 클라이언트 코드 <code>TouchPad</code> 의 <code>Position = UDim2.new(1, -8, 1, -112)</code> 에서 <code>-112</code>(위로 띄우는 px) 나 <code>Size = UDim2.new(0, 200, 0, 176)</code> 숫자만 바꾸면 돼요.</p>
+      <p>v3.3은 기본 점프 버튼 자리를 피해서 터치 패드를 <b>오른쪽 10px · 아래 110px 위</b>에 놓고 <b>0.78~0.88배</b>로 작게 줄였어요 (844×390에서 176×155). 기기마다 점프 버튼 크기가 달라 조금 겹치면 클라이언트 코드 <code>TouchPad</code> 의 <code>Position = UDim2.new(1, -10, 1, -110)</code> 에서 <code>-110</code>(위로 띄우는 px) 숫자만 더 키우면 돼요.</p>
     </details>
     <details>
       <summary>❓ 🎮 콘솔 / 게임패드 버튼이 안 먹어요</summary>
-      <p>① <b>클라이언트 코드(②)를 v3.2로</b> 바꿔 넣었는지 확인! ② 게임패드가 켜져 있으면 하단 안내가 <b>RT 베기 · LT 강공 · LB 막기/패링 · X 대시 · Y 궁극기</b> 로 자동 바뀌어요 — 이 문구가 보이면 정상 감지된 거예요. ③ 모달(경기 신청·랭킹·패스 상점)이 열려 있으면 게임패드 입력은 <b>모달 버튼 선택용</b>으로 넘어가서 전투(RT·LB 등)는 잠시 꺼져요. 모달을 닫으면 다시 싸울 수 있어요. ④ 콘솔에서 체험에 못 들어가면 <b>Creator Hub → 설정 → 플레이스 → 기기 → 콘솔</b> 체크박스를 켜세요.</p>
+      <p>① <b>클라이언트 코드(②)를 v3.3으로</b> 바꿔 넣었는지 확인! ② 게임패드가 켜져 있으면 하단 안내가 <b>RT 베기 · LT 강공 · LB 막기/패링 · X 대시 · Y 궁극기</b> 로 자동 바뀌어요 — 이 문구가 보이면 정상 감지된 거예요. ③ 모달(경기 신청·랭킹·패스 상점)이 열려 있으면 게임패드 입력은 <b>모달 버튼 선택용</b>으로 넘어가서 전투(RT·LB 등)는 잠시 꺼져요. 모달을 닫으면 다시 싸울 수 있어요. ④ 콘솔에서 체험에 못 들어가면 <b>Creator Hub → 설정 → 플레이스 → 기기 → 콘솔</b> 체크박스를 켜세요.</p>
     </details>
     <details>
       <summary>❓ 📐 작은 폰(가로)에서 모달이나 위쪽 바가 화면 밖으로 나가요</summary>
-      <p>v3.2는 <code>ViewportSize</code> 기준으로 <b>UIScale</b> 을 자동 적용해요. <b>클라이언트 코드(②)를 v3.2로</b> 바꿔 넣었는지 확인하세요! Studio 장치 에뮬레이션을 바꾸면 몇 프레임 안에 자동으로 다시 맞춰져요 (844×390에서 랭킹 모달 0.58배 · 패스 상점 0.69배 · 경기 신청 0.77배 · 하단 HUD 0.66배).</p>
+      <p>v3.3은 <code>ViewportSize</code> 기준으로 <b>UIScale</b> 을 자동 적용해요. <b>클라이언트 코드(②)를 v3.3으로</b> 바꿔 넣었는지 확인하세요! Studio 장치 에뮬레이션을 바꾸면 몇 프레임 안에 자동으로 다시 맞춰져요 (844×390에서 터치 패드 0.88배 · 하단 HUD 0.48배(왼쪽 아래 구석) · 랭킹 모달 0.58배 · 패스 상점 0.69배 · 경기 신청 0.77배).</p>
     </details>
     <details>
       <summary>❓ 혼자 테스트하는데 상대가 없어서 경기가 시작되지 않아요</summary>
@@ -796,19 +828,21 @@ footer a{color:var(--ink2)}
 
     <div id="server">
       <div class="codehead">
-        <div><span class="fn">① ColosseumServer (v3.2)</span> <span class="meta">→ ServerScriptService · Script · 3869줄 · 약 129KB</span></div>
+        <div><span class="fn">① ColosseumServer (v3.3)</span> <span class="meta">→ ServerScriptService · Script · 3873줄 · 약 129KB</span></div>
         <button class="copybtn" data-copy="code-server" type="button">📋 서버 코드 복사</button>
       </div>
       <pre class="code" tabindex="0"><code id="code-server">--[[
-	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (서버 스크립트)
+	⚔️ COLOSSEUM ARENA v3.3 — 콜로세움 검투사 아레나 (서버 스크립트)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → ServerScriptService 에 Script(스크립트) 1개 만들어서
 	      이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumServer&quot; 로 하면 끝.
 
 	■ 사용자가 직접 만든 콜로세움 맵 / 스카이박스 / SpawnLocation 은 절대 건드리지 않는다.
-	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 연습 봇 · 킬/골드 저장 · HUD 신호만 담당)
+	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 결투 봇(DuelBot) · 킬/골드 저장 · HUD 신호만 담당)
 	■ [v1 유지] 조작: 좌클릭 3연타 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
-	■ [v1 유지] 궁극기: 황금 일섬 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지, 연습 봇 2기
+	■ [v1 유지] 궁극기: 황금 일섬 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지
+	■ [v3.3 수정] 로비에 서 있던 연습 봇(GladiatorBot 2기) 제거 — 로비가 깔끔해진다.
+	  · 🤖 1v1 봇 결투로 투기장 안에서 싸우는 결투 봇(DuelBot · GladiatorBot_Duel)은 그대로 유지.
 	■ [v2 유지]
 	   ① 1v1 / 2v2 / 3v3 경기 신청·자동 매칭·3초 카운트다운·팀 배정·투기장 텔레포트·전멸/시간초과 판정
 	   ② 승리/패배 기록 + 연승 보상(점수·골드·3연승 서버 축하)
@@ -924,8 +958,8 @@ local CONFIG = {
 	GOLD_MIN = 25,
 	GOLD_MAX = 40,
 
-	-- 연습용 검투사 봇 (GladiatorBot)
-	BOT_COUNT = 2,
+	-- 봇 (GladiatorBot) — v3.3: 로비 연습 봇 제거(0기). 1v1 봇 결투의 결투 봇(DuelBot)만 사용.
+	BOT_COUNT = 0,
 	BOT_HP = 100,
 	BOT_DAMAGE_LIGHT = 12,
 	BOT_DAMAGE_HEAVY = 28,
@@ -3081,6 +3115,8 @@ local function respawnBot(bot)
 end
 
 local function spawnAllBots()
+	-- v3.3: 로비 연습 봇 제거 — BOT_COUNT = 0 이면 아무 봇도 스폰하지 않는다.
+	if CONFIG.BOT_COUNT &lt;= 0 then return end
 	for i = 1, CONFIG.BOT_COUNT do
 		local bot = {
 			kind = &quot;bot&quot;,
@@ -4672,11 +4708,11 @@ end)
 
     <div id="client">
       <div class="codehead">
-        <div><span class="fn">② ColosseumClient (v3.2)</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 3232줄 · 약 116KB</span></div>
+        <div><span class="fn">② ColosseumClient (v3.3)</span> <span class="meta">→ StarterPlayer → StarterPlayerScripts · LocalScript · 3265줄 · 약 118KB</span></div>
         <button class="copybtn" data-copy="code-client" type="button">📋 클라이언트 코드 복사</button>
       </div>
       <pre class="code" tabindex="0"><code id="code-client">--[[
-	⚔️ COLOSSEUM ARENA v3.2 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3.3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 &quot;ColosseumClient&quot; 로 하면 끝.
@@ -4711,6 +4747,14 @@ end)
 	      모달을 열면 GuiService.SelectedObject 로 첫 버튼에 포커스.
 	   ⑩ 반응형 스케일: 화면(ViewportSize)에 맞춰 UIScale 로 TopBar · 모달 3종 · 하단 전투 HUD · CombatHud ·
 	      메뉴 버튼 · 터치 패드를 자동 축소(844×390 같은 작은 가로 화면에서도 화면 밖·겹침 없음).
+	■ [v3.3 수정]
+	   ⑪ 모바일 터치 감지 확실화: UserInputService.TouchEnabled == true 이면 터치 버튼 표시.
+	      (iPhone/iPad 일부는 KeyboardEnabled·MouseEnabled 까지 true 로 잡혀 예전 조건이 터치 버튼을 숨겼다)
+	   ⑫ 모바일 하단 전투 HUD(BottomPanel)를 왼쪽 아래 구석으로 작게(가로 약 260~290px · 0.44~0.48배) 옮기고
+	      조작법 줄(KeyGuide)은 숨겨 컴팩트하게 — 화면 가운데와 오른쪽 점프/터치 버튼 영역을 가리지 않는다.
+	      PC/콘솔(touchOn=false)은 하단 중앙 유지 + 살짝 슬림하게(580×130).
+	   ⑬ 오른쪽 터치 패드(TouchPad)도 0.78~0.88배로 작게, 오른쪽 10px · 아래 110px 위에 배치해
+	      기본 점프 버튼(약 90×90)과 절대 겹치지 않는다.
 --]]
 
 local Players = game:GetService(&quot;Players&quot;)
@@ -5146,11 +5190,9 @@ function uiKit.attach(inst)
 	return s
 end
 function uiKit.isTouch()
-	local uis = UserInputService
-	if uis.TouchEnabled ~= true then return false end
-	-- PC(키보드+마우스가 함께 있는 노트북·데스크톱)에서는 터치 버튼을 띄우지 않는다
-	if uis.KeyboardEnabled == true and uis.MouseEnabled == true then return false end
-	return true
+	-- v3.3: TouchEnabled == true 이면 터치 기기로 본다. (PC 데스크톱은 TouchEnabled 가 false 라 안전)
+	-- iPhone/iPad 일부는 KeyboardEnabled·MouseEnabled 가 함께 true 로 잡혀서 예전 조건이 터치 버튼을 숨겼다.
+	return UserInputService.TouchEnabled == true
 end
 function uiKit.isGamepad()
 	return UserInputService.GamepadEnabled == true
@@ -5340,8 +5382,8 @@ addCorner(langButton, 8)
 local bottom = new(&quot;Frame&quot;, {
 	Name = &quot;BottomPanel&quot;,
 	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -14),
-	Size = UDim2.new(0, 600, 0, 142),
+	Position = UDim2.new(0.5, 0, 1, -10),
+	Size = UDim2.new(0, 580, 0, 130),
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.1,
 	BorderSizePixel = 0,
@@ -5474,8 +5516,8 @@ local ultText = new(&quot;TextLabel&quot;, {
 -- 조작키 미니 가이드
 local keyGuide = new(&quot;TextLabel&quot;, {
 	Name = &quot;KeyGuide&quot;,
-	Position = UDim2.new(0, 8, 0, 77),
-	Size = UDim2.new(1, -16, 0, 22),
+	Position = UDim2.new(0, 8, 0, 74),
+	Size = UDim2.new(1, -16, 0, 20),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
 	TextSize = 15,
@@ -5493,7 +5535,7 @@ uiKit.refreshGuide()
 -- 상태 표시 (기절 / 방어 / 무적 / 궁)
 local statusLabel = new(&quot;TextLabel&quot;, {
 	Name = &quot;StatusLabel&quot;,
-	Position = UDim2.new(0, 8, 0, 100),
+	Position = UDim2.new(0, 8, 0, 94),
 	Size = UDim2.new(1, -16, 0, 24),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
@@ -5742,9 +5784,9 @@ uiKit.scales.combatHud = uiKit.attach(combatHud)
 
 --==========================================================================
 -- 3-C. v3.2: 📱 모바일 터치 전투 버튼 (오른쪽 아래 · 기본 점프 버튼 위쪽)
---   · UserInputService.TouchEnabled 인 모바일/태블릿에서만 표시 (PC 키보드+마우스에서는 숨김)
+--   · v3.3: UserInputService.TouchEnabled == true 인 모바일/태블릿에서 표시 (PC 데스크톱은 false)
 --   · ⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링(홀드) · ⚡ 대시 · 🌟 궁극기 — 데스크톱 키/마우스와 완전히 같은 함수
---   · 오른쪽 아래 112px 은 Roblox 기본 점프 버튼 자리로 비워 둔다
+--   · 오른쪽 10px · 아래 110px 은 Roblox 기본 점프 버튼(약 90×90) 자리로 비워 둔다
 --==========================================================================
 local touchUI = {
 	buttons = {},
@@ -5757,7 +5799,7 @@ local touchUI = {
 touchUI.pad = new(&quot;Frame&quot;, {
 	Name = &quot;TouchPad&quot;,
 	AnchorPoint = Vector2.new(1, 1),
-	Position = UDim2.new(1, -8, 1, -112),
+	Position = UDim2.new(1, -10, 1, -110),
 	Size = UDim2.new(0, 200, 0, 176),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
@@ -6217,19 +6259,46 @@ local passClose = makeModalClose(&quot;CloseButton&quot;, passShopModal, 12)
 function uiKit.modalOpen()
 	return queueModal.Visible == true or rankingModal.Visible == true or passShopModal.Visible == true
 end
+-- v3.3: 하단 전투 HUD 배치 — 모바일(touch=true)은 왼쪽 아래 구석에 작게, PC/콘솔은 하단 중앙(살짝 슬림)
+function uiKit.layoutBottom(touchOn)
+	if touchOn then
+		bottom.AnchorPoint = Vector2.new(0, 1)
+		bottom.Position = UDim2.new(0, 10, 1, -10)
+		bottom.Size = UDim2.new(0, 600, 0, 104)
+		keyGuide.Visible = false
+		statusLabel.Position = UDim2.new(0, 8, 0, 72)
+		statusLabel.Size = UDim2.new(1, -16, 0, 24)
+	else
+		bottom.AnchorPoint = Vector2.new(0.5, 1)
+		bottom.Position = UDim2.new(0.5, 0, 1, -10)
+		bottom.Size = UDim2.new(0, 580, 0, 130)
+		keyGuide.Visible = true
+		keyGuide.Position = UDim2.new(0, 8, 0, 74)
+		keyGuide.Size = UDim2.new(1, -16, 0, 20)
+		statusLabel.Position = UDim2.new(0, 8, 0, 94)
+		statusLabel.Size = UDim2.new(1, -16, 0, 24)
+	end
+end
 function uiKit.applyLayout(vw, vh, touchOn)
 	vw = math.max(tonumber(vw) or 1280, 1)
 	vh = math.max(tonumber(vh) or 720, 1)
 	local st = uiKit.state
-	-- ① 오른쪽 아래 터치 패드(200×176 기준): 844×390 = 1.0, 더 작으면 0.78까지 축소 · 큰 태블릿은 1.2까지
-	local padS = math.clamp(math.min(vw / 844, vh / 390), 0.78, 1.2)
+	-- ① 오른쪽 아래 터치 패드(200×176 기준) — v3.3 콤팩트: 844×390 = 0.88, 작은 폰 0.78~, 큰 화면도 최대 0.88
+	local padS = math.clamp(math.min(vw / 844, vh / 390), 0.78, 0.88)
 	uiKit.scales.touchPad.ScaleFactor = padS
-	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 하단 전투 HUD(600×142) · 상대 체력 바(400×50)
+	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 상대 체력 바(400×50)
 	uiKit.scales.topBar.ScaleFactor = math.clamp(math.min((vw - 16) / 760, (vh * 0.44) / 108), 0.55, 1)
 	uiKit.scales.menuButton.ScaleFactor = math.clamp(math.min(vw / 560, vh / 320), 0.85, 1)
-	local padW = 200 * padS
-	local byPad = (vw / 2 - 16 - (touchOn and (padW + 8) or 0)) / 300
-	uiKit.scales.bottom.ScaleFactor = math.clamp(math.min((vw - 16) / 600, (vh * 0.46) / 142, byPad), 0.48, 1)
+	-- ③ 하단 전투 HUD — v3.3: 모바일은 왼쪽 아래 구석에 작게(가로 약 260~290px · 0.44~0.48배),
+	--    PC/콘솔(touchOn=false)은 하단 중앙 그대로(580×130 · 좁은 화면에서만 축소)
+	uiKit.layoutBottom(touchOn)
+	local bottomS
+	if touchOn then
+		bottomS = math.clamp(math.min((vw * 0.34) / 600, (vh * 0.28) / 104), 0.44, 0.48)
+	else
+		bottomS = math.clamp(math.min((vw - 16) / 580, (vh * 0.46) / 130), 0.48, 1)
+	end
+	uiKit.scales.bottom.ScaleFactor = bottomS
 	uiKit.scales.combatHud.ScaleFactor = math.clamp(math.min((vw - 16) / 400, (vh * 0.24) / 50), 0.6, 1)
 	uiKit.scales.matchBanner.ScaleFactor = math.clamp((vw - 16) / 400, 0.6, 1)
 	uiKit.scales.countdown.ScaleFactor = math.clamp((vw - 16) / 760, 0.55, 1)
@@ -7928,7 +7997,7 @@ applyLanguage()
 
 <footer>
   <div class="wrap">
-    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v3.2) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
+    <p>⚔️ SIAN STUDIO · 콜로세움 검투사 아레나 가이드 (v3.3) · <a href="../index.html">SIAN STUDIO 홈</a> · <a href="../roblox-dev/">위험구역 가이드</a></p>
     <p>맵·스카이박스는 시안 님이 직접, 코딩은 꼬미가. 맵은 건드리지 않아요 🛡️</p>
   </div>
 </footer>
@@ -7984,7 +8053,7 @@ applyLanguage()
         setTimeout(function () { b.textContent = old; b.classList.remove('done'); }, 1800);
       })(btns[i]);
     }
-    toast(id === 'code-server' ? '① v3.2 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② v3.2 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
+    toast(id === 'code-server' ? '① v3.3 서버 코드가 복사됐어요 → ColosseumServer 안에 붙여넣기!' : '② v3.3 클라이언트 코드가 복사됐어요 → ColosseumClient 안에 붙여넣기!');
   }
   var all = document.querySelectorAll('[data-copy]');
   for (var i = 0; i < all.length; i++) {

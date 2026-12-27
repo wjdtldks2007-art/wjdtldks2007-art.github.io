@@ -1,5 +1,5 @@
 --[[
-	⚔️ COLOSSEUM ARENA v3.2 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
+	⚔️ COLOSSEUM ARENA v3.3 — 콜로세움 검투사 아레나 (클라이언트 LocalScript)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → StarterPlayer → StarterPlayerScripts 안에
 	      LocalScript 1개 만들어서 이 코드를 통째로 붙여넣고, 이름을 "ColosseumClient" 로 하면 끝.
@@ -34,6 +34,14 @@
 	      모달을 열면 GuiService.SelectedObject 로 첫 버튼에 포커스.
 	   ⑩ 반응형 스케일: 화면(ViewportSize)에 맞춰 UIScale 로 TopBar · 모달 3종 · 하단 전투 HUD · CombatHud ·
 	      메뉴 버튼 · 터치 패드를 자동 축소(844×390 같은 작은 가로 화면에서도 화면 밖·겹침 없음).
+	■ [v3.3 수정]
+	   ⑪ 모바일 터치 감지 확실화: UserInputService.TouchEnabled == true 이면 터치 버튼 표시.
+	      (iPhone/iPad 일부는 KeyboardEnabled·MouseEnabled 까지 true 로 잡혀 예전 조건이 터치 버튼을 숨겼다)
+	   ⑫ 모바일 하단 전투 HUD(BottomPanel)를 왼쪽 아래 구석으로 작게(가로 약 260~290px · 0.44~0.48배) 옮기고
+	      조작법 줄(KeyGuide)은 숨겨 컴팩트하게 — 화면 가운데와 오른쪽 점프/터치 버튼 영역을 가리지 않는다.
+	      PC/콘솔(touchOn=false)은 하단 중앙 유지 + 살짝 슬림하게(580×130).
+	   ⑬ 오른쪽 터치 패드(TouchPad)도 0.78~0.88배로 작게, 오른쪽 10px · 아래 110px 위에 배치해
+	      기본 점프 버튼(약 90×90)과 절대 겹치지 않는다.
 --]]
 
 local Players = game:GetService("Players")
@@ -469,11 +477,9 @@ function uiKit.attach(inst)
 	return s
 end
 function uiKit.isTouch()
-	local uis = UserInputService
-	if uis.TouchEnabled ~= true then return false end
-	-- PC(키보드+마우스가 함께 있는 노트북·데스크톱)에서는 터치 버튼을 띄우지 않는다
-	if uis.KeyboardEnabled == true and uis.MouseEnabled == true then return false end
-	return true
+	-- v3.3: TouchEnabled == true 이면 터치 기기로 본다. (PC 데스크톱은 TouchEnabled 가 false 라 안전)
+	-- iPhone/iPad 일부는 KeyboardEnabled·MouseEnabled 가 함께 true 로 잡혀서 예전 조건이 터치 버튼을 숨겼다.
+	return UserInputService.TouchEnabled == true
 end
 function uiKit.isGamepad()
 	return UserInputService.GamepadEnabled == true
@@ -663,8 +669,8 @@ addCorner(langButton, 8)
 local bottom = new("Frame", {
 	Name = "BottomPanel",
 	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -14),
-	Size = UDim2.new(0, 600, 0, 142),
+	Position = UDim2.new(0.5, 0, 1, -10),
+	Size = UDim2.new(0, 580, 0, 130),
 	BackgroundColor3 = PANEL_BG,
 	BackgroundTransparency = 0.1,
 	BorderSizePixel = 0,
@@ -797,8 +803,8 @@ local ultText = new("TextLabel", {
 -- 조작키 미니 가이드
 local keyGuide = new("TextLabel", {
 	Name = "KeyGuide",
-	Position = UDim2.new(0, 8, 0, 77),
-	Size = UDim2.new(1, -16, 0, 22),
+	Position = UDim2.new(0, 8, 0, 74),
+	Size = UDim2.new(1, -16, 0, 20),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
 	TextSize = 15,
@@ -816,7 +822,7 @@ uiKit.refreshGuide()
 -- 상태 표시 (기절 / 방어 / 무적 / 궁)
 local statusLabel = new("TextLabel", {
 	Name = "StatusLabel",
-	Position = UDim2.new(0, 8, 0, 100),
+	Position = UDim2.new(0, 8, 0, 94),
 	Size = UDim2.new(1, -16, 0, 24),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Garamond,
@@ -1065,9 +1071,9 @@ uiKit.scales.combatHud = uiKit.attach(combatHud)
 
 --==========================================================================
 -- 3-C. v3.2: 📱 모바일 터치 전투 버튼 (오른쪽 아래 · 기본 점프 버튼 위쪽)
---   · UserInputService.TouchEnabled 인 모바일/태블릿에서만 표시 (PC 키보드+마우스에서는 숨김)
+--   · v3.3: UserInputService.TouchEnabled == true 인 모바일/태블릿에서 표시 (PC 데스크톱은 false)
 --   · ⚔️ 베기 · 💥 강공 · 🛡️ 막기/패링(홀드) · ⚡ 대시 · 🌟 궁극기 — 데스크톱 키/마우스와 완전히 같은 함수
---   · 오른쪽 아래 112px 은 Roblox 기본 점프 버튼 자리로 비워 둔다
+--   · 오른쪽 10px · 아래 110px 은 Roblox 기본 점프 버튼(약 90×90) 자리로 비워 둔다
 --==========================================================================
 local touchUI = {
 	buttons = {},
@@ -1080,7 +1086,7 @@ local touchUI = {
 touchUI.pad = new("Frame", {
 	Name = "TouchPad",
 	AnchorPoint = Vector2.new(1, 1),
-	Position = UDim2.new(1, -8, 1, -112),
+	Position = UDim2.new(1, -10, 1, -110),
 	Size = UDim2.new(0, 200, 0, 176),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
@@ -1540,19 +1546,46 @@ local passClose = makeModalClose("CloseButton", passShopModal, 12)
 function uiKit.modalOpen()
 	return queueModal.Visible == true or rankingModal.Visible == true or passShopModal.Visible == true
 end
+-- v3.3: 하단 전투 HUD 배치 — 모바일(touch=true)은 왼쪽 아래 구석에 작게, PC/콘솔은 하단 중앙(살짝 슬림)
+function uiKit.layoutBottom(touchOn)
+	if touchOn then
+		bottom.AnchorPoint = Vector2.new(0, 1)
+		bottom.Position = UDim2.new(0, 10, 1, -10)
+		bottom.Size = UDim2.new(0, 600, 0, 104)
+		keyGuide.Visible = false
+		statusLabel.Position = UDim2.new(0, 8, 0, 72)
+		statusLabel.Size = UDim2.new(1, -16, 0, 24)
+	else
+		bottom.AnchorPoint = Vector2.new(0.5, 1)
+		bottom.Position = UDim2.new(0.5, 0, 1, -10)
+		bottom.Size = UDim2.new(0, 580, 0, 130)
+		keyGuide.Visible = true
+		keyGuide.Position = UDim2.new(0, 8, 0, 74)
+		keyGuide.Size = UDim2.new(1, -16, 0, 20)
+		statusLabel.Position = UDim2.new(0, 8, 0, 94)
+		statusLabel.Size = UDim2.new(1, -16, 0, 24)
+	end
+end
 function uiKit.applyLayout(vw, vh, touchOn)
 	vw = math.max(tonumber(vw) or 1280, 1)
 	vh = math.max(tonumber(vh) or 720, 1)
 	local st = uiKit.state
-	-- ① 오른쪽 아래 터치 패드(200×176 기준): 844×390 = 1.0, 더 작으면 0.78까지 축소 · 큰 태블릿은 1.2까지
-	local padS = math.clamp(math.min(vw / 844, vh / 390), 0.78, 1.2)
+	-- ① 오른쪽 아래 터치 패드(200×176 기준) — v3.3 콤팩트: 844×390 = 0.88, 작은 폰 0.78~, 큰 화면도 최대 0.88
+	local padS = math.clamp(math.min(vw / 844, vh / 390), 0.78, 0.88)
 	uiKit.scales.touchPad.ScaleFactor = padS
-	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 하단 전투 HUD(600×142) · 상대 체력 바(400×50)
+	-- ② 상단 TopBar(760×108) · 왼쪽 메뉴(96×40) · 상대 체력 바(400×50)
 	uiKit.scales.topBar.ScaleFactor = math.clamp(math.min((vw - 16) / 760, (vh * 0.44) / 108), 0.55, 1)
 	uiKit.scales.menuButton.ScaleFactor = math.clamp(math.min(vw / 560, vh / 320), 0.85, 1)
-	local padW = 200 * padS
-	local byPad = (vw / 2 - 16 - (touchOn and (padW + 8) or 0)) / 300
-	uiKit.scales.bottom.ScaleFactor = math.clamp(math.min((vw - 16) / 600, (vh * 0.46) / 142, byPad), 0.48, 1)
+	-- ③ 하단 전투 HUD — v3.3: 모바일은 왼쪽 아래 구석에 작게(가로 약 260~290px · 0.44~0.48배),
+	--    PC/콘솔(touchOn=false)은 하단 중앙 그대로(580×130 · 좁은 화면에서만 축소)
+	uiKit.layoutBottom(touchOn)
+	local bottomS
+	if touchOn then
+		bottomS = math.clamp(math.min((vw * 0.34) / 600, (vh * 0.28) / 104), 0.44, 0.48)
+	else
+		bottomS = math.clamp(math.min((vw - 16) / 580, (vh * 0.46) / 130), 0.48, 1)
+	end
+	uiKit.scales.bottom.ScaleFactor = bottomS
 	uiKit.scales.combatHud.ScaleFactor = math.clamp(math.min((vw - 16) / 400, (vh * 0.24) / 50), 0.6, 1)
 	uiKit.scales.matchBanner.ScaleFactor = math.clamp((vw - 16) / 400, 0.6, 1)
 	uiKit.scales.countdown.ScaleFactor = math.clamp((vw - 16) / 760, 0.55, 1)

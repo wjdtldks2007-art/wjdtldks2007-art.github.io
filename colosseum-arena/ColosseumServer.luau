@@ -1,13 +1,15 @@
 --[[
-	⚔️ COLOSSEUM ARENA v3 — 콜로세움 검투사 아레나 (서버 스크립트)
+	⚔️ COLOSSEUM ARENA v3.3 — 콜로세움 검투사 아레나 (서버 스크립트)
 	──────────────────────────────────────────────────────────────────────────
 	설치: Roblox Studio → ServerScriptService 에 Script(스크립트) 1개 만들어서
 	      이 코드를 통째로 붙여넣고, 이름을 "ColosseumServer" 로 하면 끝.
 
 	■ 사용자가 직접 만든 콜로세움 맵 / 스카이박스 / SpawnLocation 은 절대 건드리지 않는다.
-	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 연습 봇 · 킬/골드 저장 · HUD 신호만 담당)
+	  (이 스크립트는 전투 · 무기 · 패링 · 궁극기 · 결투 봇(DuelBot) · 킬/골드 저장 · HUD 신호만 담당)
 	■ [v1 유지] 조작: 좌클릭 3연타 | 우클릭 강공(가드 브레이크) | F 막기/완벽 패링 | Q/Shift 대시 | X 궁극기
-	■ [v1 유지] 궁극기: 황금 일섬 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지, 연습 봇 2기
+	■ [v1 유지] 궁극기: 황금 일섬 — 5연속 참격(9×5) + 마무리 폭발(10) = 총 55 데미지
+	■ [v3.3 수정] 로비에 서 있던 연습 봇(GladiatorBot 2기) 제거 — 로비가 깔끔해진다.
+	  · 🤖 1v1 봇 결투로 투기장 안에서 싸우는 결투 봇(DuelBot · GladiatorBot_Duel)은 그대로 유지.
 	■ [v2 유지]
 	   ① 1v1 / 2v2 / 3v3 경기 신청·자동 매칭·3초 카운트다운·팀 배정·투기장 텔레포트·전멸/시간초과 판정
 	   ② 승리/패배 기록 + 연승 보상(점수·골드·3연승 서버 축하)
@@ -123,8 +125,8 @@ local CONFIG = {
 	GOLD_MIN = 25,
 	GOLD_MAX = 40,
 
-	-- 연습용 검투사 봇 (GladiatorBot)
-	BOT_COUNT = 2,
+	-- 봇 (GladiatorBot) — v3.3: 로비 연습 봇 제거(0기). 1v1 봇 결투의 결투 봇(DuelBot)만 사용.
+	BOT_COUNT = 0,
 	BOT_HP = 100,
 	BOT_DAMAGE_LIGHT = 12,
 	BOT_DAMAGE_HEAVY = 28,
@@ -2280,6 +2282,8 @@ local function respawnBot(bot)
 end
 
 local function spawnAllBots()
+	-- v3.3: 로비 연습 봇 제거 — BOT_COUNT = 0 이면 아무 봇도 스폰하지 않는다.
+	if CONFIG.BOT_COUNT <= 0 then return end
 	for i = 1, CONFIG.BOT_COUNT do
 		local bot = {
 			kind = "bot",
